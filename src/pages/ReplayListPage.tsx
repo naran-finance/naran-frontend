@@ -4,15 +4,13 @@ import Header from "../components/Header";
 import SiteFooter from "../components/SiteFooter";
 import SubPageHeader from "../components/SubPageHeader";
 import LoadError from "../components/LoadError";
-import EducationNotice from "../components/EducationNotice";
+import { PageSkeleton } from "../components/Skeleton";
 import { api } from "../api/client";
 import type { ReplayScenarioList, ReplaySessionSummary } from "../api/types";
 import { useAuth } from "../context/AuthContext";
+import "../styles/lab.css";
 
-/**
- * 차트 복기 시작 화면. 시나리오 설명은 누구나 보고, 세션 시작과 기록은 로그인 후에 한다.
- * 목록 응답에는 시세가 없으므로 판단 전에 결과를 엿볼 수 없다.
- */
+/** 차트 복기 시작 화면 (/replay) — 평면 헤어라인 시나리오 목록 및 기록. */
 export default function ReplayListPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -20,7 +18,6 @@ export default function ReplayListPage() {
   const [sessions, setSessions] = useState<ReplaySessionSummary[]>([]);
   const [starting, setStarting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
@@ -47,68 +44,134 @@ export default function ReplayListPage() {
   const seen = new Set(sessions.filter(session => session.step > 0).map(session => session.scenarioId));
 
   return (
-    <div className="app-page">
+    <div className="app-page lab-shell">
       <Header />
       <SubPageHeader
         section="practice"
         current="/replay"
         title="차트 복기"
-        description="판단 시점까지의 가격과 공시만 보고 보유 비중과 근거를 확정합니다. 확정해야 다음 구간이 열리고, 끝나면 수익과 근거를 나눠 회고합니다. 되돌릴 수 없고, 이미 본 시나리오를 다시 하면 연습으로 표시됩니다."
-        actions={<Link className="btn btn-secondary" to="/learn">개념 학습으로 가기</Link>}
+        description="미래 가격은 가린 채 시점별 가격과 공시만 보고 비중을 결정하고, 완료 후 판단 근거를 회고합니다."
+        actions={<Link className="lab-btn" to="/learn">개념 학습</Link>}
+        help={{
+          what: "과거/합성 시세를 한 구간씩만 공개해, '결과를 알고 나서 말하기(사후 편향)' 없이 실제 매매 판단 습관을 점검하는 훈련 도구입니다.",
+          steps: [
+            "로그인 후 아래 시나리오 중 하나를 선택해 세션을 시작합니다.",
+            "공개된 가격과 공시만 보고 보유 비중과 선택 근거를 확정합니다 (되돌리기 불가).",
+            "모든 판단을 마치면 수익 결과와 당시 근거를 나란히 비교하며 회고합니다.",
+          ],
+          note: "합성 데이터 기반 연습입니다. 미래 수익률을 보장하지 않으며 이미 본 시나리오 재도전은 '연습'으로 기록됩니다.",
+        }}
       />
-      <main className="practice-main">
 
-        <EducationNotice>차트 복기는 합성 데이터로 판단을 연습하는 기능이며, 결과는 미래 수익을 예측하거나 보장하지 않습니다.</EducationNotice>
-        {catalog && <p className="replay-notice" role="note">{catalog.notice}</p>}
-        {error && !catalog && <LoadError message={error} onRetry={() => { setError(null); setReload(value => value + 1); }} />}
-        {error && catalog && <p className="error-text" role="alert">{error}</p>}
-        {!catalog && !error && <p className="subtle" role="status">시나리오를 불러오는 중…</p>}
+      <main className="lab-body">
+        <div className="lab-auth-bar">
+          {user ? (
+            <>
+              <span><strong>{user.name} 님</strong> 진행 기록과 회고 노트가 계정에 자동 저장됩니다.</span>
+              <div className="lab-auth-actions">
+                <Link to="/wealth" className="lab-btn">내 자산 연결/진단</Link>
+                <Link to="/me" className="lab-btn">내 학습 보기</Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <span>시나리오 설명은 비회원도 볼 수 있습니다. <strong>로그인</strong>하면 판단 기록, 회고 노트, 자산 연동 기능이 열립니다.</span>
+              <div className="lab-auth-actions">
+                <Link to="/login" state={{ from: "/replay" }} className="lab-btn is-primary">로그인하고 시작하기</Link>
+              </div>
+            </>
+          )}
+        </div>
 
-        <section className="replay-scenarios" aria-label="시나리오">
-          {catalog?.scenarios.map(scenario => (
-            <article key={scenario.id} className="card replay-scenario">
-              <span className="replay-badge">합성 데이터 · {scenario.instrument}</span>
-              <h2>{scenario.title}</h2>
-              <p>{scenario.summary}</p>
-              <p className="subtle">
-                {scenario.totalDays}거래일 · 판단 {scenario.decisionCount}번 · 데이터 {scenario.dataVersion}
-              </p>
-              {user ? (
-                <button className="btn btn-primary" disabled={starting !== null} onClick={() => start(scenario.id)}>
-                  {starting === scenario.id ? "준비 중…" : seen.has(scenario.id) ? "연습으로 다시 하기" : "시작하기"}
-                </button>
-              ) : (
-                <Link className="btn btn-primary" to="/login" state={{ from: "/replay" }}>로그인하고 시작하기</Link>
-              )}
-            </article>
-          ))}
-        </section>
+        {error && !catalog && <div className="lab-pad"><LoadError message={error} onRetry={() => { setError(null); setReload(v => v + 1); }} /></div>}
+        {error && catalog && <div className="lab-msg is-err" role="alert">{error}</div>}
+        {!catalog && !error && <div className="lab-pad"><PageSkeleton rows={3} variant="list" label="시나리오를 불러오는 중" /></div>}
 
         {catalog && (
-          <details className="card replay-costs">
-            <summary>비용 가정 ({catalog.costModel.version})</summary>
-            <p>
-              시작 금액 {catalog.costModel.initialCapital.toLocaleString("ko-KR")}원 · 수수료 {catalog.costModel.commissionPct}% · 체결
-              미끄러짐 {catalog.costModel.slippagePct}% · 매도 세금 {catalog.costModel.sellTaxPct}%
-            </p>
-            <p className="subtle">{catalog.costModel.note}</p>
-          </details>
+          <>
+            <div className="lab-pane-head">
+              <h2>시나리오 목록 ({catalog.scenarios.length})</h2>
+              <span className="lab-meta">{catalog.notice}</span>
+            </div>
+            <div className="lab-table-wrap">
+              <table className="lab-table">
+                <thead>
+                  <tr>
+                    <th>시나리오</th>
+                    <th>종목 유형</th>
+                    <th className="is-num">거래일</th>
+                    <th className="is-num">판단 횟수</th>
+                    <th>버전</th>
+                    <th className="is-num">실행</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {catalog.scenarios.map(s => (
+                    <tr key={s.id}>
+                      <td>
+                        <strong>{s.title}</strong>
+                        <div className="lab-meta" style={{ maxWidth: "460px", whiteSpace: "normal", marginTop: "2px" }}>{s.summary}</div>
+                      </td>
+                      <td><span className="lab-tag is-warn">합성 / {s.instrument}</span></td>
+                      <td className="is-num">{s.totalDays}일</td>
+                      <td className="is-num">{s.decisionCount}회</td>
+                      <td className="lab-meta">{s.dataVersion}</td>
+                      <td className="is-num">
+                        {user ? (
+                          <button type="button" className="lab-btn is-primary" disabled={starting !== null} onClick={() => start(s.id)}>
+                            {starting === s.id ? "준비 중..." : seen.has(s.id) ? "다시 연습" : "시작"}
+                          </button>
+                        ) : (
+                          <Link to="/login" state={{ from: "/replay" }} className="lab-btn">로그인 필요</Link>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <details className="lab-detail-row">
+              <summary>적용 비용 가정 ({catalog.costModel.version})</summary>
+              <p style={{ margin: "8px 0 4px", fontSize: "12.5px", color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>
+                시작 자금 {catalog.costModel.initialCapital.toLocaleString("ko-KR")}원 / 수수료 {catalog.costModel.commissionPct}% / 슬리피지 {catalog.costModel.slippagePct}% / 매도 세금 {catalog.costModel.sellTaxPct}%
+              </p>
+              <p className="lab-meta" style={{ margin: 0 }}>{catalog.costModel.note}</p>
+            </details>
+          </>
         )}
 
         {sessions.length > 0 && (
-          <section className="card replay-history">
-            <h2>내 기록</h2>
-            <ul>
-              {sessions.map(session => (
-                <li key={session.id}>
-                  <Link to={`/replay/${session.id}`}>{session.scenarioTitle}</Link>
-                  <span className="subtle">
-                    {session.status === "COMPLETED" ? "회고 가능" : `판단 ${session.step}/${session.totalSteps}`}
-                    {session.practice ? " · 연습" : ""} · {new Date(session.createdAt).toLocaleDateString("ko-KR")}
-                  </span>
-                </li>
-              ))}
-            </ul>
+          <section aria-label="내 복기 기록">
+            <div className="lab-pane-head"><h2>내 복기 기록 ({sessions.length})</h2></div>
+            <div className="lab-table-wrap">
+              <table className="lab-table">
+                <thead>
+                  <tr>
+                    <th>시나리오</th>
+                    <th>상태</th>
+                    <th>구분</th>
+                    <th className="is-num">시작일</th>
+                    <th className="is-num">열기</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sessions.map(session => (
+                    <tr key={session.id}>
+                      <td><strong>{session.scenarioTitle}</strong></td>
+                      <td>
+                        <span className={`lab-tag ${session.status === "COMPLETED" ? "is-good" : "is-warn"}`}>
+                          {session.status === "COMPLETED" ? "회고 가능" : `판단 ${session.step}/${session.totalSteps}`}
+                        </span>
+                      </td>
+                      <td className="lab-meta">{session.practice ? "연습" : "첫 도전"}</td>
+                      <td className="is-num lab-meta">{new Date(session.createdAt).toLocaleDateString("ko-KR")}</td>
+                      <td className="is-num"><Link to={`/replay/${session.id}`} className="lab-btn">이어서 보기</Link></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
         )}
       </main>

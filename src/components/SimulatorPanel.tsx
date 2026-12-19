@@ -98,7 +98,7 @@ export default function SimulatorPanel({ slug }: { slug: string }) {
       )}
 
       <header className="sim-head">
-        <span className="eyebrow">모의투자 · {active.id}</span>
+        <span className="eyebrow">모의투자, {active.id}</span>
         <h3>{active.question}</h3>
         <p className="subtle">{active.summary}</p>
         <p className="sim-mechanism">{active.mechanism}</p>

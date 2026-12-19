@@ -252,7 +252,7 @@ function NarrativeStep({ value, onChange, submitting, error, onBack, onSubmit }:
   return (
     <div style={{ width: 620, maxWidth: "100%", display: "flex", flexDirection: "column", gap: 20 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: "var(--primary)" }}>마지막 단계 · 선택</span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: "var(--primary)" }}>마지막 단계, 선택</span>
         <span style={{ fontSize: 13, color: "var(--text-faint)" }}>모든 문항 답변 완료</span>
       </div>
       <section className="card narrative-step">
@@ -271,7 +271,7 @@ function NarrativeStep({ value, onChange, submitting, error, onBack, onSubmit }:
           placeholder="예: 작년에 펀드로 손해를 본 뒤로 겁이 많아졌어요. 3년 안에 집 계약금으로 쓸 돈이라 크게 잃고 싶지 않아요."
         />
         <div className="narrative-meta"><span>성향 등급은 위 5개 문항으로만 정해집니다.</span><span>{value.length} / {NARRATIVE_LIMIT}</span></div>
-        <p className="privacy-note">입력한 문장은 저장하지 않습니다. 모델이 추정한 성향·관심사 태그·확신도만 이번 진단 기록에 남습니다.</p>
+        <p className="privacy-note">입력한 문장은 저장하지 않습니다. 모델이 추정한 성향, 관심사 태그, 확신도만 이번 진단 기록에 남습니다.</p>
       </section>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <button className="btn btn-secondary" onClick={onBack} disabled={submitting}>이전</button>

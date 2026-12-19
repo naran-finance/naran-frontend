@@ -32,7 +32,7 @@ export default function StartPage() {
         <div className="card"><h2>왜 안내되지 않을까?</h2><p>성향과 상품 위험의 차이를 확인하고 기초 개념부터 배웁니다.</p></div>
         <div className="card"><h2>무엇이 달라졌을까?</h2><p>다음 달에는 이전 결과와 달라진 답변을 비교합니다.</p></div>
       </div>
-      <p className="subtle">교육용 탐색 서비스입니다. 실제 상품 가입·매매 기능은 제공하지 않습니다.</p>
+      <p className="subtle">교육용 탐색 서비스입니다. 실제 상품 가입, 매매 기능은 제공하지 않습니다.</p>
     </main>
   </div>;
 }

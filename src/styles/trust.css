@@ -1,7 +1,7 @@
 /* 신뢰·고지 관련 공통 스타일: 화면별 교육 고지, 약관·처리방침 화면, 푸터 정책 링크, 최상위 오류 화면. */
 
 /* 화면별 교육 고지. 투자 로드맵의 고지 상자와 같은 모양(왼쪽 오렌지 선, 종이색 배경)을 쓴다. */
-.edu-notice { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 14px 18px; border: 1px solid var(--border); border-left: 4px solid var(--accent); background: var(--surface-paper); color: var(--text-muted); }
+.edu-notice { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 14px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); color: var(--text-muted); }
 .edu-notice > svg { flex-shrink: 0; margin-top: 3px; color: var(--primary); }
 .edu-notice p { margin: 0; font-size: var(--fs-small); line-height: 1.7; word-break: keep-all; }
 .edu-notice strong { margin-right: 6px; color: var(--text); }
@@ -16,10 +16,10 @@
 
 /* 약관·처리방침 */
 .subpage-head + main.legal-main { padding-top: 32px; }
-.legal-draft { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 28px; padding: 14px 18px; border: 1px solid var(--danger-border); border-left: 4px solid var(--danger); background: var(--danger-bg); color: var(--text); font-size: var(--fs-small); line-height: 1.7; word-break: keep-all; }
+.legal-draft { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 28px; padding: 14px 18px; border: 1px solid var(--danger-border); border-radius: 12px; background: var(--danger-bg); color: var(--text); font-size: var(--fs-small); line-height: 1.7; word-break: keep-all; }
 .legal-draft > svg { flex-shrink: 0; margin-top: 3px; color: #b23434; }
 .legal-draft strong { margin-right: 6px; color: #b23434; }
-.legal-placeholder { padding: 0 3px; background: #fff3c4; color: var(--warn-text); font-weight: 700; }
+.legal-placeholder { padding: 0 3px; background: var(--legal-hl-bg); color: var(--warn-text); font-weight: 700; }
 .legal-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; align-items: start; }
 .legal-toc { position: sticky; top: calc(var(--header-height, 72px) + 16px); padding: 18px 20px; border: 1px solid var(--border); background: var(--surface); }
 .legal-toc > strong { display: block; margin-bottom: 10px; color: var(--text); font-size: var(--fs-small); }

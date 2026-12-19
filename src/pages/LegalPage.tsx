@@ -46,10 +46,10 @@ function Block({ block }: { block: LegalBlock }) {
   }
 }
 
-/** 개인정보 처리방침·이용약관 공통 화면. 내용은 content/legal.ts의 정적 문서를 그대로 그린다. */
+/** 개인정보 처리방침, 이용약관 공통 화면. 내용은 content/legal.ts의 정적 문서를 그대로 그린다. */
 export default function LegalPage({ doc }: { doc: LegalDocument }) {
   const { hash } = useLocation();
-  // 가입 화면·고지의 "/terms#education-only" 같은 링크로 들어오면 해당 조항으로 이동한다(라우터는 해시로 스크롤하지 않는다).
+  // 가입 화면, 고지의 "/terms#education-only" 같은 링크로 들어오면 해당 조항으로 이동한다(라우터는 해시로 스크롤하지 않는다).
   useEffect(() => {
     if (!hash) return;
     document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ behavior: "instant", block: "start" });
@@ -63,7 +63,7 @@ export default function LegalPage({ doc }: { doc: LegalDocument }) {
         current={doc.path}
         title={doc.title}
         description={doc.summary}
-        meta={<>문서 버전 {doc.version} · 시행일 {withPlaceholders(doc.effectiveDate)}</>}
+        meta={<>문서 버전 {doc.version}, 시행일 {withPlaceholders(doc.effectiveDate)}</>}
       />
       <main className="practice-main legal-main">
         <p className="legal-draft" role="note">

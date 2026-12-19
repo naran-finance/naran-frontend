@@ -21,7 +21,7 @@ interface QuizForm extends AdminQuizItem {
 
 /**
  * 목록 필드는 입력 중인 줄바꿈이 사라지지 않도록 원문 그대로 들고 있다가 저장할 때 나눈다.
- * 설명은 빈 줄로 문단을, 확인 포인트·체크리스트는 줄 단위로 항목을 나눈다.
+ * 설명은 빈 줄로 문단을, 확인 포인트, 체크리스트는 줄 단위로 항목을 나눈다.
  */
 interface ConceptForm {
   parent: string;
@@ -80,7 +80,7 @@ function statusPill(status: AdminConceptSummary["status"]) {
 }
 
 /**
- * 학습 개념·확인 문제 운영 화면. 개념 본문과 그 문항들은 한 초안으로 저장되고, 검증 게시를 거쳐야
+ * 학습 개념, 확인 문제 운영 화면. 개념 본문과 그 문항들은 한 초안으로 저장되고, 검증 게시를 거쳐야
  * 개념 학습 화면과 채점에 반영된다. 게시하면 학습 콘텐츠 버전이 바뀌어 이전에 불러 둔 문제는 다시 불러오게 된다.
  */
 export default function AdminLearningPage() {
@@ -246,14 +246,14 @@ export default function AdminLearningPage() {
       <main className="admin-main">
         <AdminTabs />
         <span className="eyebrow">CONTENT OPERATIONS</span>
-        <h1>학습 개념·확인 문제 편집과 게시</h1>
-        <p className="intro-copy">개념 본문과 확인 문제는 한 초안으로 저장되고, 트리·정답·해설·출처 검증을 통과해야 게시됩니다. 게시하면 개념 학습 화면과 채점에 재시작 없이 바로 반영됩니다.</p>
+        <h1>학습 개념, 확인 문제 편집과 게시</h1>
+        <p className="intro-copy">개념 본문과 확인 문제는 한 초안으로 저장되고, 트리, 정답, 해설, 출처 검증을 통과해야 게시됩니다. 게시하면 개념 학습 화면과 채점에 재시작 없이 바로 반영됩니다.</p>
         {overview && <div className="admin-overview" aria-label="운영 현황">
           <div className="card"><strong>{overview.publishedConcepts}</strong><span>공개 개념</span></div>
           <div className="card"><strong>{overview.hiddenConcepts}</strong><span>비공개 개념</span></div>
           <div className="card"><strong>{overview.pendingConceptDrafts}</strong><span>게시 대기 초안</span></div>
           <div className="card"><strong>{overview.quizAttempts}</strong><span>확인 문제 시도</span></div>
-          <div className="card admin-version"><strong title={contentVersion}>{contentVersion}</strong><span>학습 콘텐츠 버전 · 게시하면 바뀝니다</span></div>
+          <div className="card admin-version"><strong title={contentVersion}>{contentVersion}</strong><span>학습 콘텐츠 버전, 게시하면 바뀝니다</span></div>
         </div>}
         {loading ? <p role="status" className="subtle">관리자 자료를 불러오는 중…</p> : error && concepts.length === 0 ? <div role="alert" className="card glossary-message">{error} <button className="btn btn-secondary" onClick={() => setRetry(value => value + 1)}>다시 시도</button></div> : (
           <div className="admin-layout">
@@ -270,25 +270,25 @@ export default function AdminLearningPage() {
                 {visible.map(item => <button key={item.slug} type="button" className={item.slug === selected?.slug ? "is-selected" : ""}
                   style={{ paddingLeft: 10 + (item.level - 1) * 14 }} onClick={() => select(item.slug)}>
                   <strong>{item.title}</strong>
-                  <small>{statusPill(item.status)} 문제 {item.quizCount}개{item.hasDraft ? " · 초안 있음" : ""}</small>
+                  <small>{statusPill(item.status)} 문제 {item.quizCount}개{item.hasDraft ? ", 초안 있음" : ""}</small>
                 </button>)}
               </div>
             </aside>
             {form && selected && <form className="card admin-editor" onSubmit={save}>
               <div className="admin-editor-head">
                 <div><span className="eyebrow">{selected.slug}</span><h2>{selected.content.title}</h2>
-                  <small>{statusPill(selected.status)} 버전 {selected.contentVersion}{selected.hasDraft ? " · 미게시 초안 편집 중" : ""}{dirty ? " · 저장하지 않은 변경" : ""}</small></div>
+                  <small>{statusPill(selected.status)} 버전 {selected.contentVersion}{selected.hasDraft ? ", 미게시 초안 편집 중" : ""}{dirty ? ", 저장하지 않은 변경" : ""}</small></div>
                 {selected.status === "PUBLISHED" && <Link to={`/learn?concept=${encodeURIComponent(selected.slug)}`}>게시된 내용 보기 ↗</Link>}
               </div>
               <div className="admin-fields">
                 <label>제목<input className="field-input" value={form.title} maxLength={160} onChange={event => update("title", event.target.value)} required /></label>
                 <label>요약<input className="field-input" value={form.summary} maxLength={300} onChange={event => update("summary", event.target.value)} required /></label>
                 <label>레벨<select className="field-input" value={form.level} onChange={event => changeLevel(Number(event.target.value))}>
-                  <option value={1}>1 · 대분류</option><option value={2}>2 · 상품군/핵심 개념</option><option value={3}>3 · 세부 개념</option>
+                  <option value={1}>1, 대분류</option><option value={2}>2, 상품군/핵심 개념</option><option value={3}>3, 세부 개념</option>
                 </select></label>
                 <label>상위 개념<select className="field-input" value={form.parent} disabled={form.level === 1} onChange={event => update("parent", event.target.value)} required={form.level > 1}>
                   <option value="">{form.level === 1 ? "없음 (최상위)" : "선택하세요"}</option>
-                  {parentOptions.map(item => <option key={item.slug} value={item.slug}>{item.title} ({item.slug}){item.status === "DRAFT" ? " · 비공개" : ""}</option>)}
+                  {parentOptions.map(item => <option key={item.slug} value={item.slug}>{item.title} ({item.slug}){item.status === "DRAFT" ? ", 비공개" : ""}</option>)}
                 </select></label>
                 <label>같은 층 안의 순서<input className="field-input" type="number" min={0} max={999} value={form.order} onChange={event => update("order", Number(event.target.value))} required /></label>
                 <label>모의투자 시나리오<select className="field-input" value={form.simulationId} onChange={event => update("simulationId", event.target.value)}>
@@ -296,11 +296,11 @@ export default function AdminLearningPage() {
                   {scenarios.map(scenario => <option key={scenario.id} value={scenario.id}>{scenario.title}</option>)}
                 </select></label>
                 <label className="admin-wide">한 줄 정의<textarea className="field-input" value={form.oneLiner} maxLength={500} onChange={event => update("oneLiner", event.target.value)} required /></label>
-                <label className="admin-wide">설명 · 빈 줄로 문단 구분<textarea className="field-input admin-tall" value={form.explanationText} onChange={event => update("explanationText", event.target.value)} required /></label>
-                <label className="admin-wide">확인 포인트 · 한 줄에 하나<textarea className="field-input" value={form.keyPointsText} onChange={event => update("keyPointsText", event.target.value)} required /></label>
-                <label className="admin-wide">상품을 볼 때 확인할 문서·항목 · 한 줄에 하나<textarea className="field-input" value={form.checklistText} onChange={event => update("checklistText", event.target.value)} required /></label>
+                <label className="admin-wide">설명, 빈 줄로 문단 구분<textarea className="field-input admin-tall" value={form.explanationText} onChange={event => update("explanationText", event.target.value)} required /></label>
+                <label className="admin-wide">확인 포인트, 한 줄에 하나<textarea className="field-input" value={form.keyPointsText} onChange={event => update("keyPointsText", event.target.value)} required /></label>
+                <label className="admin-wide">상품을 볼 때 확인할 문서, 항목, 한 줄에 하나<textarea className="field-input" value={form.checklistText} onChange={event => update("checklistText", event.target.value)} required /></label>
                 <label className="admin-wide">자주 하는 오해<textarea className="field-input" value={form.misconception} maxLength={1000} onChange={event => update("misconception", event.target.value)} required /></label>
-                <label>구조 그림 키 · 영문 대문자<input className="field-input" value={form.diagramKey} pattern="[A-Z][A-Z_]*" onChange={event => update("diagramKey", event.target.value.toUpperCase())} required /></label>
+                <label>구조 그림 키, 영문 대문자<input className="field-input" value={form.diagramKey} pattern="[A-Z][A-Z_]*" onChange={event => update("diagramKey", event.target.value.toUpperCase())} required /></label>
                 <div className="admin-diagram-preview" aria-label="구조 그림 미리보기"><ConceptDiagram kind={form.diagramKey} /></div>
                 <label>출처 이름<input className="field-input" value={form.sourceName} maxLength={200} onChange={event => update("sourceName", event.target.value)} required /></label>
                 <label>출처 URL<input className="field-input" type="url" value={form.sourceUrl} onChange={event => update("sourceUrl", event.target.value)} required /></label>
@@ -315,7 +315,7 @@ export default function AdminLearningPage() {
                 {form.quiz.map((item, itemIndex) => <fieldset key={item.key} className="admin-quiz-item">
                   <legend>문항 {itemIndex + 1}</legend>
                   <div className="admin-fields">
-                    <label>문항 id{item.isNew ? " · 새 문항" : " · 복습 기록의 키라 고정"}<input className="field-input" value={item.id} readOnly={!item.isNew}
+                    <label>문항 id{item.isNew ? ", 새 문항" : ", 복습 기록의 키라 고정"}<input className="field-input" value={item.id} readOnly={!item.isNew}
                       pattern="[a-z0-9]+(-[a-z0-9]+)*" onChange={event => updateQuiz(item.key, current => ({ ...current, id: event.target.value.toLowerCase() }))} required /></label>
                     <label>난이도<select className="field-input" value={item.difficulty} onChange={event => updateQuiz(item.key, current => ({ ...current, difficulty: event.target.value as AdminQuizItem["difficulty"] }))}>
                       {Object.entries(DIFFICULTY_LABEL).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -363,7 +363,7 @@ export default function AdminLearningPage() {
               <section aria-label="게시 이력" style={{ marginTop: 18 }}>
                 <h3 style={{ fontSize: 14, margin: "0 0 8px" }}>게시 이력</h3>
                 {revisions.length === 0 ? <p className="subtle" style={{ margin: 0 }}>관리자 화면에서 바뀐 기록이 없습니다. 시드 콘텐츠 그대로입니다.</p>
-                  : <ul className="revision-list">{revisions.map(revision => <li key={revision.id}><span><b>{ACTION_LABEL[revision.action]}</b> · {revision.editorEmail}</span><span>{new Date(revision.createdAt).toLocaleString("ko-KR")}</span></li>)}</ul>}
+                  : <ul className="revision-list">{revisions.map(revision => <li key={revision.id}><span><b>{ACTION_LABEL[revision.action]}</b>, {revision.editorEmail}</span><span>{new Date(revision.createdAt).toLocaleString("ko-KR")}</span></li>)}</ul>}
               </section>
             </form>}
           </div>

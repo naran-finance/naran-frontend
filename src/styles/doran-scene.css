@@ -1,0 +1,308 @@
+/* 도란(청설모) 라인리스 인터랙티브 SVG 디오라마 — 라이트/다크 자동 대응 */
+
+.doran-scene-wrap {
+  width: 100%;
+  max-width: 470px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  user-select: none;
+  --ds-body: #556b6e;
+  --ds-dark: #334346;
+  --ds-ivory: #fbf8f1;
+  --ds-ink: #1e2829;
+  --ds-cheek: #eea09b;
+  --ds-acorn: #f08c1f;
+  --ds-acorn-hi: #ffa947;
+  --ds-cap: #804720;
+  --ds-cap-hi: #9b5a2d;
+  --ds-stage-top: #e2e7ec;
+  --ds-stage-side: #d3dbe3;
+  --ds-halo: rgba(255, 255, 255, 0.72);
+  --ds-book-a: #3d5a4f;
+  --ds-book-b: #f08c1f;
+  --ds-book-c: #fbf8f1;
+  --ds-card-bg: #ffffff;
+  --ds-card-bar-1: #ced6dc;
+  --ds-card-bar-2: #556b6e;
+  --ds-card-bar-3: #f08c1f;
+  --ds-leaf: #4d7867;
+  --ds-leaf-lt: #6b9a87;
+  --ds-shadow: rgba(25, 31, 40, 0.09);
+  --ds-scarf: #f08c1f;
+  --ds-scarf-dark: #d2720d;
+  --ds-sweat: #78c2f8;
+  --ds-blush-line: #d76a64;
+}
+
+:root[data-theme="dark"] .doran-scene-wrap {
+  --ds-body: #627d7b;
+  --ds-dark: #354748;
+  --ds-ivory: #eef0ec;
+  --ds-ink: #182022;
+  --ds-cheek: #e7958f;
+  --ds-acorn: #f59e3b;
+  --ds-acorn-hi: #ffba66;
+  --ds-cap: #96572b;
+  --ds-cap-hi: #b16c3c;
+  --ds-stage-top: #262d38;
+  --ds-stage-side: #171b22;
+  --ds-halo: rgba(255, 255, 255, 0.045);
+  --ds-book-a: #46665a;
+  --ds-book-b: #f59e3b;
+  --ds-book-c: #dce2df;
+  --ds-card-bg: #262d38;
+  --ds-card-bar-1: #3b4555;
+  --ds-card-bar-2: #627d7b;
+  --ds-card-bar-3: #f59e3b;
+  --ds-leaf: #598a77;
+  --ds-leaf-lt: #77ab97;
+  --ds-shadow: rgba(0, 0, 0, 0.36);
+  --ds-scarf: #f59e3b;
+  --ds-scarf-dark: #d67e1d;
+  --ds-sweat: #64b5f6;
+  --ds-blush-line: #cf6761;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .doran-scene-wrap {
+    --ds-body: #627d7b;
+    --ds-dark: #354748;
+    --ds-ivory: #eef0ec;
+    --ds-ink: #182022;
+    --ds-cheek: #e7958f;
+    --ds-acorn: #f59e3b;
+    --ds-acorn-hi: #ffba66;
+    --ds-cap: #96572b;
+    --ds-cap-hi: #b16c3c;
+    --ds-stage-top: #262d38;
+    --ds-stage-side: #171b22;
+    --ds-halo: rgba(255, 255, 255, 0.045);
+    --ds-book-a: #46665a;
+    --ds-book-b: #f59e3b;
+    --ds-book-c: #dce2df;
+    --ds-card-bg: #262d38;
+    --ds-card-bar-1: #3b4555;
+    --ds-card-bar-2: #627d7b;
+    --ds-card-bar-3: #f59e3b;
+    --ds-leaf: #598a77;
+    --ds-leaf-lt: #77ab97;
+    --ds-shadow: rgba(0, 0, 0, 0.36);
+    --ds-scarf: #f59e3b;
+    --ds-scarf-dark: #d67e1d;
+    --ds-sweat: #64b5f6;
+    --ds-blush-line: #cf6761;
+  }
+}
+
+.doran-scene-svg {
+  width: 100%;
+  max-height: 440px;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.ds-hit {
+  cursor: pointer;
+}
+
+.ds-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-faint);
+  letter-spacing: -0.01em;
+  min-height: 18px;
+  transition: color 180ms ease;
+}
+
+.doran-scene-wrap.is-surprised .ds-hint,
+.doran-scene-wrap.is-cheer .ds-hint {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* 기본 미세 애니메이션 */
+@keyframes dsTailWag {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(4.2deg); }
+}
+@keyframes dsTailFast {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(10deg); }
+}
+@keyframes dsBreathe {
+  0%, 100% { transform: scaleY(1) translateY(0px); }
+  50% { transform: scaleY(1.018) translateY(-2px); }
+}
+@keyframes dsBlink {
+  0%, 44%, 48%, 100% { transform: scaleY(1); }
+  46% { transform: scaleY(0.12); }
+}
+@keyframes dsFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes dsLeafSway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(5deg); }
+}
+@keyframes dsStartleJump {
+  0% { transform: translateY(0px) scale(1, 1); }
+  18% { transform: translateY(4px) scale(1.06, 0.92); }
+  42% { transform: translateY(-26px) scale(0.95, 1.08); }
+  66% { transform: translateY(0px) scale(1.04, 0.95); }
+  82% { transform: translateY(-7px) scale(0.98, 1.02); }
+  100% { transform: translateY(0px) scale(1, 1); }
+}
+@keyframes dsPopBurst {
+  0% { opacity: 0; transform: scale(0.4) translateY(12px); }
+  25% { opacity: 1; transform: scale(1.12) translateY(-4px); }
+  75% { opacity: 1; transform: scale(1) translateY(-8px); }
+  100% { opacity: 0; transform: scale(0.85) translateY(-16px); }
+}
+@keyframes dsEarPerk {
+  0%, 100% { transform: translateY(0px); }
+  35% { transform: translateY(-7px); }
+}
+@keyframes dsAcornHop {
+  0% { transform: translateY(0px) rotate(22deg); }
+  35% { transform: translateY(-42px) rotate(180deg); }
+  68% { transform: translateY(0px) rotate(360deg); }
+  84% { transform: translateY(-12px) rotate(390deg); }
+  100% { transform: translateY(0px) rotate(382deg); }
+}
+@keyframes dsBarRipple {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.24); }
+}
+@keyframes dsCheerBounce {
+  0%, 100% { transform: translateY(0px); }
+  25% { transform: translateY(-10px); }
+  50% { transform: translateY(0px); }
+  75% { transform: translateY(-7px); }
+}
+
+.ds-tail {
+  transform-origin: 312px 378px;
+  animation: dsTailWag 3.6s ease-in-out infinite;
+}
+.doran-scene-wrap.is-cheer .ds-tail {
+  animation: dsTailFast 0.42s ease-in-out infinite;
+}
+.doran-scene-wrap.is-surprised .ds-tail {
+  transform-origin: 312px 378px;
+  transform: rotate(-8deg);
+  transition: transform 160ms ease-out;
+}
+
+.ds-body {
+  transform-origin: 266px 418px;
+  animation: dsBreathe 3.8s ease-in-out infinite;
+}
+.doran-scene-wrap.is-surprised .ds-body {
+  animation: dsStartleJump 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+.doran-scene-wrap.is-cheer .ds-body {
+  animation: dsCheerBounce 0.72s ease-in-out 2;
+}
+
+.ds-head {
+  transform-origin: 266px 212px;
+  transform: rotate(-2deg);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.doran-scene-wrap.is-curious .ds-head {
+  transform: rotate(5deg) translateX(6px);
+}
+.doran-scene-wrap.is-shy .ds-head {
+  transform: rotate(0deg) translateY(5px);
+}
+.doran-scene-wrap.is-surprised .ds-head {
+  transform: rotate(-6deg) translateY(-4px);
+}
+
+.ds-ears {
+  transform-origin: 266px 128px;
+}
+.doran-scene-wrap.is-surprised .ds-ears {
+  animation: dsEarPerk 0.7s ease-out 1;
+}
+
+.ds-eyes {
+  transform-origin: 266px 214px;
+  animation: dsBlink 5.2s ease-in-out infinite;
+}
+.doran-scene-wrap.is-surprised .ds-eyes,
+.doran-scene-wrap.is-shy .ds-eyes,
+.doran-scene-wrap.is-cheer .ds-eyes {
+  animation: none;
+}
+
+.ds-float-a { animation: dsFloat 4.2s ease-in-out infinite; }
+.ds-float-b { animation: dsFloat 4.8s ease-in-out -1.6s infinite; }
+
+.ds-leaf {
+  transform-origin: 45px -7px;
+  animation: dsLeafSway 3.4s ease-in-out infinite;
+}
+
+.ds-pop {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+}
+.doran-scene-wrap.is-surprised .ds-pop {
+  animation: dsPopBurst 1.05s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+@keyframes dsSweatDrop {
+  0% { opacity: 0; transform: translateY(-6px) scale(0.65); }
+  20% { opacity: 1; transform: translateY(0px) scale(1); }
+  75% { opacity: 1; transform: translateY(15px) scale(1.04); }
+  100% { opacity: 0; transform: translateY(24px) scale(0.85); }
+}
+
+.ds-sweat {
+  opacity: 0;
+  transform-origin: 352px 176px;
+  pointer-events: none;
+}
+.doran-scene-wrap.is-surprised .ds-sweat {
+  animation: dsSweatDrop 1.08s ease-in-out 1;
+}
+
+.ds-mini-acorn {
+  transform-origin: 422px 402px;
+  transform: rotate(22deg);
+}
+.ds-mini-acorn.is-hopping {
+  animation: dsAcornHop 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+.ds-bar {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+.doran-scene-wrap.is-cheer .ds-bar-1 { animation: dsBarRipple 0.5s ease-in-out 0s 2; }
+.doran-scene-wrap.is-cheer .ds-bar-2 { animation: dsBarRipple 0.5s ease-in-out 0.08s 2; }
+.doran-scene-wrap.is-cheer .ds-bar-3 { animation: dsBarRipple 0.5s ease-in-out 0.16s 2; }
+.doran-scene-wrap.is-cheer .ds-bar-4 { animation: dsBarRipple 0.5s ease-in-out 0.24s 2; }
+
+.ds-shadow-floor {
+  transform-origin: 276px 420px;
+  transition: transform 240ms ease, opacity 240ms ease;
+}
+.doran-scene-wrap.is-surprised .ds-shadow-floor {
+  transform: scaleX(0.78);
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-tail, .ds-body, .ds-eyes, .ds-float-a, .ds-float-b, .ds-leaf, .ds-ears, .ds-pop, .ds-sweat, .ds-mini-acorn, .ds-bar {
+    animation: none !important;
+  }
+}

@@ -4,6 +4,7 @@ import Header from "../components/Header";
 import LoadError from "../components/LoadError";
 import SiteFooter from "../components/SiteFooter";
 import SubPageHeader from "../components/SubPageHeader";
+import { PageSkeleton } from "../components/Skeleton";
 import { api } from "../api/client";
 import type { CourseConceptStep, CourseStatus, CourseView } from "../api/types";
 import { useAuth } from "../context/AuthContext";
@@ -17,8 +18,8 @@ const STATUS_LABEL: Record<CourseStatus, string> = {
 };
 
 /**
- * 증권업 입문 과정(FR-27·29). 단계 순서대로 개념을 읽고 확인 문제로 통과 여부를 확인한다.
- * 로그인하면 확인 문제 기록으로 진척·다음 개념·다시 볼 개념을 보여 준다.
+ * 증권업 입문 과정(FR-27, 29). 단계 순서대로 개념을 읽고 확인 문제로 통과 여부를 확인한다.
+ * 로그인하면 확인 문제 기록으로 진척, 다음 개념, 다시 볼 개념을 보여 준다.
  */
 export default function CoursePage() {
   const { user } = useAuth();
@@ -44,7 +45,7 @@ export default function CoursePage() {
       <main className="practice-main course-main">
 
         {error && <LoadError message={error} onRetry={() => { setError(null); setReload(value => value + 1); }} />}
-        {!course && !error && <p className="subtle" role="status">불러오는 중…</p>}
+        {!course && !error && <PageSkeleton rows={5} variant="list" label="학습 과정을 불러오는 중" />}
 
         {course && (
           <>
@@ -60,7 +61,7 @@ export default function CoursePage() {
                 {course.progress.next ? (
                   <p>
                     다음 개념: <Link to={`/learn?concept=${encodeURIComponent(course.progress.next.slug)}`}>{course.progress.next.title}</Link>
-                    <span className="subtle"> · {course.progress.next.stageTitle}</span>
+                    <span className="subtle">, {course.progress.next.stageTitle}</span>
                   </p>
                 ) : (
                   <p>모든 개념을 통과했습니다. 차트 복기로 판단을 연습해 보세요. <Link to="/replay">차트 복기 →</Link></p>

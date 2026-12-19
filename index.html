@@ -3,11 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" href="/fonts/NoonnuBasicGothicRegular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f8f7f3" />
-    <meta name="description" content="증권업의 구조와 금융상품을 순서대로 배우고, 과거 차트로 판단을 연습하는 교육용 학습 서비스입니다. 매매를 권유하지 않습니다." />
-    <title>FinMATE</title>
+    <meta name="description" content="나란(naran), ETF의 보수, 규모, 구조를 나란히 비교하고 증권업과 금융상품을 순서대로 배우는 교육용 서비스입니다. 매매를 권유하지 않습니다." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="나란" />
+    <meta property="og:title" content="나란, ETF, 나란히 놓고 보세요" />
+    <meta property="og:description" content="보수, 규모, 구조 비교와 증권업 학습, 복기까지. 무엇을 사라고 말하지 않고, 확인할 숫자를 보여 드립니다." />
+    <title>나란 (naran)</title>
+    <script>
+      try { var t = localStorage.getItem("finmate.theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

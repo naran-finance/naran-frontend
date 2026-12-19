@@ -9,6 +9,11 @@ import "./styles/subpage.css";
 import "./styles/domain.css";
 import "./styles/investing-roadmap.css";
 import "./styles/trust.css";
+import "./styles/admin-dashboard.css";
+import "./styles/platform.css";
+import "./styles/academy.css";
+import "./styles/motion.css";
+import "./styles/theme.css";
 import App from "./App.tsx";
 import ErrorBoundary from "./components/ErrorBoundary";
 

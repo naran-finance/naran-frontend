@@ -1,7 +1,7 @@
 /**
  * 개념별 구조 그림.
  *
- * docs/10의 학습 5단계 중 2단계(구조 그림: 돈의 흐름·위험 발생 지점·현금화 경로)에 해당한다.
+ * docs/10의 학습 5단계 중 2단계(구조 그림: 돈의 흐름, 위험 발생 지점, 현금화 경로)에 해당한다.
  * 값을 예측하는 차트가 아니라 관계를 보여주는 도식이므로 SVG 대신 흐름 블록으로 표현한다.
  * diagramKey는 백엔드 콘텐츠가 정하고, 알 수 없는 키는 기본 위험-수익 축으로 떨어뜨린다.
  */
@@ -41,7 +41,7 @@ const diagrams: Record<string, Diagram> = {
     gradient: true,
   },
   FOUNDATION: {
-    nodes: flow("위험", "·", "기간", "·", "분산", "·", "비용", "·", "유동성"),
+    nodes: flow("위험", ", ", "기간", ", ", "분산", ", ", "비용", ", ", "유동성"),
     caption: "어떤 상품이든 이 다섯 축으로 옮겨 적으면 비교할 수 있습니다.",
   },
   RISK: {
@@ -70,7 +70,7 @@ const diagrams: Record<string, Diagram> = {
     caption: "복리는 수익에도 비용에도 똑같이 작동합니다.",
   },
   GOAL: {
-    nodes: flow("비상자금", "·", "3년 목적자금", "·", "노후자금"),
+    nodes: flow("비상자금", ", ", "3년 목적자금", ", ", "노후자금"),
     caption: "자금마다 시점이 다르면 위험 수준도 달라야 합니다.",
   },
   DIVERSIFICATION: {
@@ -82,7 +82,7 @@ const diagrams: Record<string, Diagram> = {
     caption: "ρ가 1에 가까울수록 나눠 담아도 효과가 없습니다.",
   },
   ALLOCATION: {
-    nodes: flow("주식", "·", "채권", "·", "현금"),
+    nodes: flow("주식", ", ", "채권", ", ", "현금"),
     caption: "비중 결정이 종목 선택보다 앞에 있는 결정입니다.",
   },
   REBALANCE: {
@@ -90,7 +90,7 @@ const diagrams: Record<string, Diagram> = {
     caption: "가만히 두면 포트폴리오는 저절로 공격적으로 변합니다.",
   },
   FEES: {
-    nodes: risky(flow("수익", "-", "보수·수수료·세금"), "수익이 0인 해에도 차감"),
+    nodes: risky(flow("수익", "-", "보수, 수수료, 세금"), "수익이 0인 해에도 차감"),
     caption: "비용은 확정적으로 발생하는 유일한 항목입니다.",
   },
   TAX: {
@@ -106,7 +106,7 @@ const diagrams: Record<string, Diagram> = {
     caption: "큰 주문은 스스로 불리한 가격을 만듭니다.",
   },
   LIQUIDITY: {
-    nodes: risky(flow("보유", "시장·환매 →", "현금"), "시간 · 거래량 · 수수료 · 가격충격"),
+    nodes: risky(flow("보유", "시장, 환매 →", "현금"), "시간, 거래량, 수수료, 가격충격"),
     caption: "팔 수 있는지와 원하는 가격에 팔 수 있는지는 다릅니다.",
   },
   REDEMPTION: {
@@ -114,7 +114,7 @@ const diagrams: Record<string, Diagram> = {
     caption: "신청과 입금 사이의 날짜가 곧 유동성 위험입니다.",
   },
   INSTRUMENTS: {
-    nodes: flow("빌려주기", "·", "소유하기", "·", "모아서 굴리기", "·", "계약하기"),
+    nodes: flow("빌려주기", ", ", "소유하기", ", ", "모아서 굴리기", ", ", "계약하기"),
     caption: "돈의 흐름 방식이 위험의 발생 지점을 정합니다.",
   },
   CASH: {
@@ -126,7 +126,7 @@ const diagrams: Record<string, Diagram> = {
     caption: "보호 여부는 판매 장소가 아니라 상품 종류로 정해집니다.",
   },
   BOND: {
-    nodes: risky(flow("투자자", "자금 →", "발행자", "이자·원금 →", "투자자"), "신용위험 · 금리위험 · 만기"),
+    nodes: risky(flow("투자자", "자금 →", "발행자", "이자, 원금 →", "투자자"), "신용위험, 금리위험, 만기"),
     caption: "빌려주는 구조에서는 못 갚을 위험과 금리 위험이 함께 옵니다.",
   },
   BOND_PRICE: {
@@ -154,11 +154,11 @@ const diagrams: Record<string, Diagram> = {
     caption: "배당은 새 수익이 아니라 자산의 위치 이동입니다.",
   },
   STYLE: {
-    nodes: flow("대형·유동적", "↔", "중소형·비유동적"),
+    nodes: flow("대형, 유동적", "↔", "중소형, 비유동적"),
     caption: "규모가 작을수록 팔기 어려운 구간이 생깁니다.",
   },
   FUND: {
-    nodes: risky(flow("여러 투자자", "자금 →", "펀드", "보유 →", "여러 자산"), "분산 가능성 · 보수 · 환매 위험"),
+    nodes: risky(flow("여러 투자자", "자금 →", "펀드", "보유 →", "여러 자산"), "분산 가능성, 보수, 환매 위험"),
     caption: "다른 투자자의 환매가 내 결과에 영향을 줍니다.",
   },
   NAV: {
@@ -178,7 +178,7 @@ const diagrams: Record<string, Diagram> = {
     caption: "괴리율은 매매 순간에 한 번 발생하는 비용입니다.",
   },
   TRACKING: {
-    nodes: risky(flow("지수", "-보수·복제오차", "NAV"), "대개 지수보다 낮은 쪽"),
+    nodes: risky(flow("지수", "-보수, 복제오차", "NAV"), "대개 지수보다 낮은 쪽"),
     caption: "추적오차는 NAV와 지수의 차이, 괴리율은 시장가와 NAV의 차이입니다.",
   },
   REIT: {
@@ -186,7 +186,7 @@ const diagrams: Record<string, Diagram> = {
     caption: "리츠는 부동산이면서 동시에 금리 상품입니다.",
   },
   COMMODITY: {
-    nodes: risky(flow("실물", "·", "ETF", "·", "선물"), "보관비 · 롤오버 · 환율"),
+    nodes: risky(flow("실물", ", ", "ETF", ", ", "선물"), "보관비, 롤오버, 환율"),
     caption: "같은 자산도 담는 방식에 따라 결과가 달라집니다.",
   },
   STRUCTURED: {
@@ -206,7 +206,7 @@ const diagrams: Record<string, Diagram> = {
     caption: "만기까지 기다리는 계약이 아니라 매일 현금이 오가는 계약입니다.",
   },
   MARGIN: {
-    nodes: risky(flow("예탁금", "-손실", "유지증거금 미달", "→", "추가 납입·반대매매"), "손실이 예탁금을 넘을 수 있음"),
+    nodes: risky(flow("예탁금", "-손실", "유지증거금 미달", "→", "추가 납입, 반대매매"), "손실이 예탁금을 넘을 수 있음"),
     caption: "증거금은 보증금이지 손실 한도가 아닙니다.",
   },
   ROLL: {
@@ -226,7 +226,7 @@ const diagrams: Record<string, Diagram> = {
     caption: "방향이 맞아도 시간과 변동성 때문에 손실이 날 수 있습니다.",
   },
   LEVERAGE: {
-    nodes: risky(flow("자기자본", "×배수 →", "노출 규모"), "손실·청산도 배수"),
+    nodes: risky(flow("자기자본", "×배수 →", "노출 규모"), "손실, 청산도 배수"),
     caption: "레버리지의 첫 계산은 수익이 아니라 생존 구간입니다.",
   },
   DECAY: {
@@ -242,11 +242,11 @@ const diagrams: Record<string, Diagram> = {
     caption: "진단은 권유 범위의 기준이지 투자 허가가 아닙니다.",
   },
   DISCLOSURE: {
-    nodes: flow("투자위험", "·", "보수·수수료", "·", "환매 조건", "·", "손실 조건"),
+    nodes: flow("투자위험", ", ", "보수, 수수료", ", ", "환매 조건", ", ", "손실 조건"),
     caption: "설명서는 처음부터 읽는 문서가 아니라 네 곳을 찾아 읽는 문서입니다.",
   },
   BIAS: {
-    nodes: risky(flow("손실 회피", "·", "확증 편향", "·", "군집 행동"), "규칙으로 관리할 대상"),
+    nodes: risky(flow("손실 회피", ", ", "확증 편향", ", ", "군집 행동"), "규칙으로 관리할 대상"),
     caption: "편향은 없앨 수 없으므로 미리 규칙을 적어 둡니다.",
   },
   RED_FLAG: {
@@ -258,12 +258,12 @@ const diagrams: Record<string, Diagram> = {
     caption: "증권은 돈을 댄 대가로 받은 권리를 남에게 넘길 수 있게 만든 증서입니다.",
   },
   INSTITUTIONS: {
-    nodes: flow("은행", "예금 → 대출", "증권회사", "주문 중개 · 발행 인수", "보호는 상품별"),
-    caption: "‘1·2금융권’은 관행 표현입니다. 보호 여부는 기관이 아니라 상품으로 정해집니다.",
+    nodes: flow("은행", "예금 → 대출", "증권회사", "주문 중개, 발행 인수", "보호는 상품별"),
+    caption: "‘1, 2금융권’은 관행 표현입니다. 보호 여부는 기관이 아니라 상품으로 정해집니다.",
   },
   BROKERAGE: {
     nodes: flow("투자자", "주문 →", "증권회사", "전달 →", "거래소"),
-    caption: "같은 증권회사도 거래마다 중개인·거래 상대방·인수인으로 역할이 다릅니다.",
+    caption: "같은 증권회사도 거래마다 중개인, 거래 상대방, 인수인으로 역할이 다릅니다.",
   },
   MARKETS: {
     nodes: flow("발행시장", "돈 → 기업", "상장", "주인만 바뀜 →", "유통시장"),

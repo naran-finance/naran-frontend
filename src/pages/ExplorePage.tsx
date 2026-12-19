@@ -81,7 +81,7 @@ export default function ExplorePage() {
                 }}
               >
                 <span style={{ width: 8, height: 8, borderRadius: "50%", background: GRADE_DOT_COLORS[rec.riskGrade] ?? "#999" }} />
-                {rec.categoryName} · {rec.riskGrade}등급
+                {rec.categoryName}, {rec.riskGrade}등급
               </button>
             );
           })}

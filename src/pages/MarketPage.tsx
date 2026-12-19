@@ -2,31 +2,39 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import type { MarketIndicator, MarketIndicatorsResponse } from "../api/types";
+import { useAuth } from "../context/AuthContext";
 import Header from "../components/Header";
 import LoadError from "../components/LoadError";
 import SiteFooter from "../components/SiteFooter";
 import SubPageHeader from "../components/SubPageHeader";
 import TradingViewChart from "../components/TradingViewChart";
 import KoreanStockChart from "../components/KoreanStockChart";
+import { PageSkeleton } from "../components/Skeleton";
+import "../styles/lab.css";
 
 const STATUS_LABEL: Record<MarketIndicator["status"], string> = {
-  AVAILABLE: "관측값 제공",
-  STALE: "이전 수신 자료",
-  UNAVAILABLE: "조회 불가",
+  AVAILABLE: "관측값",
+  STALE: "이전 자료",
+  UNAVAILABLE: "대기",
 };
 
 const STOCKS = [
-  { symbol: "NASDAQ:AAPL", label: "Apple · 미국 나스닥" },
-  { symbol: "NASDAQ:MSFT", label: "Microsoft · 미국 나스닥" },
-  { symbol: "NYSE:KO", label: "Coca-Cola · 미국 뉴욕증권거래소" },
-  { symbol: "AMEX:SPY", label: "SPDR S&P 500 ETF · 미국" },
+  { symbol: "NASDAQ:AAPL", label: "Apple (미국 나스닥)" },
+  { symbol: "NASDAQ:MSFT", label: "Microsoft (미국 나스닥)" },
+  { symbol: "NYSE:KO", label: "Coca-Cola (미국 NYSE)" },
+  { symbol: "AMEX:SPY", label: "SPDR S&P 500 ETF (미국)" },
 ];
 
-function number(value: number, id: string) {
-  return value.toLocaleString("ko-KR", { minimumFractionDigits: id === "DEXUSEU" ? 4 : 2, maximumFractionDigits: id === "DEXUSEU" ? 4 : 2 });
+function fmtNumber(value: number, id: string) {
+  return value.toLocaleString("ko-KR", {
+    minimumFractionDigits: id === "DEXUSEU" ? 4 : 2,
+    maximumFractionDigits: id === "DEXUSEU" ? 4 : 2,
+  });
 }
 
+/** 시장 관찰 (/market) — 평면 1px 헤어라인 거시 지표 스트립 + 국내/해외 차트. */
 export default function MarketPage() {
+  const { user } = useAuth();
   const [result, setResult] = useState<{ reload: number; data: MarketIndicatorsResponse | null; error: string | null } | null>(null);
   const [reload, setReload] = useState(0);
   const [symbol, setSymbol] = useState(STOCKS[0].symbol);
@@ -36,8 +44,9 @@ export default function MarketPage() {
 
   useEffect(() => {
     let current = true;
-    api.getMarketIndicators().then(value => { if (current) setResult({ reload, data: value, error: null }); })
-      .catch(() => { if (current) setResult({ reload, data: null, error: "금리·환율 자료를 불러오지 못했습니다." }); });
+    api.getMarketIndicators()
+      .then(value => { if (current) setResult({ reload, data: value, error: null }); })
+      .catch(() => { if (current) setResult({ reload, data: null, error: "금리, 환율 자료를 불러오지 못했습니다." }); });
     return () => { current = false; };
   }, [reload]);
 
@@ -45,59 +54,144 @@ export default function MarketPage() {
   const error = result?.reload === reload ? result.error : null;
 
   return (
-    <div className="app-page">
+    <div className="app-page lab-shell">
       <Header />
-      <SubPageHeader section="practice" current="/market" title="금리·환율·주식 차트" description="숫자의 기준 시각과 출처를 확인하며 시장을 읽어 보세요. 금리·환율 관측값과 국내·미국 주식 차트를 제공합니다." actions={<Link className="btn btn-secondary" to="/roadmap">학습 로드맵</Link>} />
-      <main className="practice-main market-main">
-        <section aria-label="금리와 환율">
-          <div className="market-section-head"><div><h2>금리와 환율</h2><p className="subtle">한국은행 기준금리와 미국 실효 연방기금금리를 구분해 제공합니다. 일별 관측값이며 실시간 시세가 아닙니다.</p></div><button type="button" className="btn btn-secondary" onClick={() => setReload(value => value + 1)}>지표 다시 조회</button></div>
-          {error && <LoadError message={error} onRetry={() => setReload(value => value + 1)} />}
-          {!data && !error && <p className="subtle" role="status">금리·환율 자료를 불러오는 중…</p>}
-          {data && <><div className="market-indicators">{data.indicators.map(indicator => <IndicatorCard key={indicator.id} indicator={indicator} />)}</div><p className="subtle market-notice">{data.notice}</p></>}
-          <div className="market-learning-links"><span>숫자를 이해하려면</span><Link to="/learn?concept=bond-price-yield">금리와 채권 가격</Link><Link to="/glossary/exchange-rate">환율의 의미</Link><Link to="/practice">가정값을 바꿔 실험하기</Link></div>
+      <SubPageHeader
+        section="practice"
+        current="/market"
+        title="시장 관찰"
+        description="금리와 환율 관측값, 국내외 주식 차트를 기준 시각과 출처와 함께 확인합니다."
+        actions={<button type="button" className="lab-btn" onClick={() => setReload(v => v + 1)}>지표 다시 조회</button>}
+        help={{
+          what: "실시간 시세판이 아니라, 한국은행/미국 연방기금금리/환율/주식 차트의 출처와 기준 시각을 읽는 기초 시장 관찰 화면입니다.",
+          steps: [
+            "상단 4칸 스트립에서 기준금리, 환율, 수신 상태(관측값/이전 자료/대기)를 확인합니다.",
+            "아래 국내 주식 일별 차트와 해외 TradingView 차트를 열어 추세를 확인합니다.",
+            "숫자가 의미하는 바가 궁금하면 Quant Lab(레짐/드리프트)이나 모의투자 가정 실험으로 이어갑니다.",
+          ],
+          note: "일별 관측값이며 실시간 체결 시세가 아닙니다. API 키가 미연결된 항목은 '대기' 또는 원문 링크로 정직하게 표시됩니다.",
+        }}
+      />
+
+      <main className="lab-body">
+        <div className="lab-auth-bar">
+          {user ? (
+            <>
+              <span><strong>{user.name} 님</strong> 현재 시장 지표와 내 보유 자산의 위험 비중을 함께 점검할 수 있습니다.</span>
+              <div className="lab-auth-actions">
+                <Link to="/wealth" className="lab-btn is-primary">내 자산 진단</Link>
+                <Link to="/quant" className="lab-btn">Quant Lab 레짐</Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <span>로그인하면 내 보유 자산을 등록해 현재 시장 레짐과 포트폴리오 집중도를 함께 진단할 수 있습니다.</span>
+              <div className="lab-auth-actions">
+                <Link to="/login" state={{ from: "/market" }} className="lab-btn is-primary">로그인 / 회원가입</Link>
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="lab-pane-head">
+          <h2>금리와 환율 (일별 관측)</h2>
+          <span className="lab-meta">{data?.notice ?? "한국은행 / FRED 기준"}</span>
+        </div>
+
+        {error && <div className="lab-pad"><LoadError message={error} onRetry={() => setReload(v => v + 1)} /></div>}
+        {!data && !error && <div className="lab-pad"><PageSkeleton rows={4} variant="cards" label="금리, 환율 자료를 불러오는 중" /></div>}
+        {data && (
+          <section className="lab-macro-strip" aria-label="금리와 환율 지표">
+            {data.indicators.map(indicator => (
+              <MacroCell key={indicator.id} indicator={indicator} />
+            ))}
+          </section>
+        )}
+
+        <div className="lab-foot-strip" style={{ borderBottom: "1px solid var(--border)", background: "var(--surface-paper)" }}>
+          <span>연계 학습: <Link to="/learn?concept=bond-price-yield">금리와 채권 가격</Link> / <Link to="/glossary/exchange-rate">환율의 의미</Link> / <Link to="/practice">가정값으로 실험하기</Link></span>
+          <span><Link to="/replay">차트 복기 연습 →</Link></span>
+        </div>
+
+        <section className="lab-pad" style={{ borderBottom: "1px solid var(--border)" }}>
+          <KoreanStockChart />
         </section>
 
-        <KoreanStockChart />
-
-        <section className="card stock-section" aria-label="주식 차트">
-          <h2>주식 차트</h2>
-          <p className="subtle">미국 주식·ETF의 가격 흐름을 TradingView 차트로 살펴봅니다. 종목은 차트 사용 예시이며 추천 순서가 아닙니다. 거래소별 지연·제공 범위가 다릅니다.</p>
-          <div className="stock-controls"><div><label className="field-label" htmlFor="stock-symbol">차트 종목</label><select id="stock-symbol" className="field-input" value={symbol} onChange={event => setSymbol(event.target.value)}>{STOCKS.map(stock => <option key={stock.symbol} value={stock.symbol}>{stock.label}</option>)}</select></div>
-            {!chartOpen ? <button type="button" className="btn btn-primary" onClick={() => setChartOpen(true)}>외부 차트 불러오기</button>
-              : <><button type="button" className="btn btn-secondary" onClick={() => setChartReload(value => value + 1)}>차트 다시 불러오기</button><button type="button" className="btn btn-secondary" onClick={() => setChartOpen(false)}>외부 차트 닫기</button></>}
+        <section aria-label="해외 주식 차트">
+          <div className="lab-pane-head">
+            <h2>해외 주식 차트 (TradingView 외부 연결)</h2>
+            <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="lab-meta" style={{ color: "var(--primary)" }}>
+              {symbol} 원문 보기 ↗
+            </a>
           </div>
-          {chartOpen ? <TradingViewChart key={`${symbol}-${chartReload}`} symbol={symbol} />
-            : <div className="stock-chart-placeholder"><strong>차트를 열면 TradingView에 직접 연결됩니다.</strong><p>차트의 시세·도구는 외부 공급자가 제공합니다. 차트 자료는 FinMATE 학습 기록이나 합성 복기 데이터로 저장되지 않습니다.</p></div>}
-          <p className="market-chart-source"><a href={sourceUrl} target="_blank" rel="noopener noreferrer">{symbol} · TradingView 원문에서 보기 ↗</a></p>
-          <p className="subtle">외부 차트가 차단되거나 종목이 제공되지 않으면 원문 링크를 이용해 주세요. 일·주·월 등 기간과 봉 모양은 차트 안에서 바꿀 수 있습니다.</p>
+          <div className="lab-chart-controls">
+            <select id="stock-symbol" className="lab-input" style={{ width: "240px" }} value={symbol} onChange={e => setSymbol(e.target.value)} aria-label="차트 종목">
+              {STOCKS.map(s => <option key={s.symbol} value={s.symbol}>{s.label}</option>)}
+            </select>
+            {!chartOpen ? (
+              <button type="button" className="lab-btn is-primary" onClick={() => setChartOpen(true)}>외부 차트 열기</button>
+            ) : (
+              <>
+                <button type="button" className="lab-btn" onClick={() => setChartReload(v => v + 1)}>다시 불러오기</button>
+                <button type="button" className="lab-btn" onClick={() => setChartOpen(false)}>차트 닫기</button>
+              </>
+            )}
+          </div>
+          {chartOpen ? (
+            <div className="lab-pad"><TradingViewChart key={`${symbol}-${chartReload}`} symbol={symbol} /></div>
+          ) : (
+            <div className="lab-chart-placeholder">
+              <strong style={{ color: "var(--text)" }}>'외부 차트 열기'를 누르면 TradingView 차트를 직접 불러옵니다.</strong>
+              <p style={{ margin: "4px 0 0" }}>외부 공급자 자료는 나란 학습 기록이나 합성 복기 데이터에 저장되지 않습니다.</p>
+            </div>
+          )}
         </section>
-        <aside className="replay-notice">판단을 기록하며 연습하려면 <Link to="/replay">합성 데이터 차트 복기</Link>를 이용하세요. 시장 관찰 화면과 별도의 학습 기능입니다.</aside>
       </main>
       <SiteFooter />
     </div>
   );
 }
 
-function IndicatorCard({ indicator }: { indicator: MarketIndicator }) {
-  const value = indicator.value;
-  return <article className={`card market-indicator status-${indicator.status.toLowerCase()}`} data-testid={`market-indicator-${indicator.id}`}>
-    <div className="market-indicator-head"><h3>{indicator.name}</h3><span className="course-chip">{STATUS_LABEL[indicator.status]}</span></div>
-    <p className="market-value">{value !== null ? number(value, indicator.id) : "—"}<span>{indicator.unit}</span></p>
-    <p className="market-change">{indicator.change !== null ? `이전 관측 대비 ${indicator.change > 0 ? "+" : ""}${number(indicator.change, indicator.id)} ${indicator.id === "DFF" || indicator.id === "BOK_BASE_RATE" ? "%p" : indicator.unit}` : "이전 관측값과 비교할 수 없습니다."}</p>
-    <p className="market-description">{indicator.description}</p>
-    {indicator.points.length > 1 && <IndicatorTrend indicator={indicator} />}
-    <dl className="market-metadata"><div><dt>마지막 관측일</dt><dd>{indicator.asOf ? <time dateTime={indicator.asOf}>{indicator.asOf}</time> : "자료 없음"}</dd></div><div><dt>성공 수신 시각</dt><dd>{indicator.fetchedAt ? <time dateTime={indicator.fetchedAt}>{new Date(indicator.fetchedAt).toLocaleString("ko-KR")}</time> : "수신 기록 없음"}</dd></div><div><dt>출처</dt><dd><a href={indicator.sourceUrl} target="_blank" rel="noopener noreferrer">{indicator.sourceName} · {indicator.id} ↗</a></dd></div></dl>
-    <p className="market-indicator-message" role={indicator.status === "UNAVAILABLE" ? "status" : undefined}>{indicator.message}</p>
-    {indicator.points.length > 0 && <details className="market-data-table"><summary>관측값 표 보기</summary><div className="market-table-scroll" tabIndex={0} role="region" aria-label={`${indicator.name} 관측값 표`}><table><caption>{indicator.name} · {indicator.unit} · 날짜 오름차순</caption><thead><tr><th scope="col">관측일</th><th scope="col">관측값</th></tr></thead><tbody>{indicator.points.map(point => <tr key={point.date}><th scope="row">{point.date}</th><td>{number(point.value, indicator.id)}</td></tr>)}</tbody></table></div></details>}
-  </article>;
+function MacroCell({ indicator }: { indicator: MarketIndicator }) {
+  const cls = indicator.status === "AVAILABLE" ? "is-good" : indicator.status === "STALE" ? "is-warn" : "";
+  return (
+    <article className="lab-macro-cell" data-testid={`market-indicator-${indicator.id}`}>
+      <div className="lab-macro-head">
+        <h3>{indicator.name}</h3>
+        <span className={`lab-tag ${cls}`}>{STATUS_LABEL[indicator.status]}</span>
+      </div>
+      <p className="lab-macro-val">
+        {indicator.value !== null ? fmtNumber(indicator.value, indicator.id) : "-"}
+        <span>{indicator.unit}</span>
+      </p>
+      <p className="lab-macro-desc">
+        {indicator.change !== null
+          ? `이전 대비 ${indicator.change > 0 ? "+" : ""}${fmtNumber(indicator.change, indicator.id)} ${indicator.id === "DFF" || indicator.id === "BOK_BASE_RATE" ? "%p" : indicator.unit}`
+          : indicator.message}
+      </p>
+      {indicator.points.length > 1 && <MacroTrend indicator={indicator} />}
+      <div className="lab-macro-meta">
+        <div>기준일: {indicator.asOf ?? "자료 없음"}</div>
+        <div><a href={indicator.sourceUrl} target="_blank" rel="noopener noreferrer">{indicator.sourceName} ↗</a></div>
+      </div>
+    </article>
+  );
 }
 
-function IndicatorTrend({ indicator }: { indicator: MarketIndicator }) {
-  const values = indicator.points.map(point => point.value);
+function MacroTrend({ indicator }: { indicator: MarketIndicator }) {
+  const values = indicator.points.map(p => p.value);
   const low = Math.min(...values);
   const high = Math.max(...values);
   const start = Date.parse(`${indicator.points[0].date}T00:00:00Z`);
   const end = Date.parse(`${indicator.points[indicator.points.length - 1].date}T00:00:00Z`);
-  const line = indicator.points.map(point => `${8 + (Date.parse(`${point.date}T00:00:00Z`) - start) / Math.max(1, end - start) * 264},${high === low ? 44 : 76 - (point.value - low) / (high - low) * 64}`).join(" ");
-  return <figure className="market-trend"><svg viewBox="0 0 280 88" role="img" aria-label={`${indicator.name} 관측 추이. 최소 ${number(low, indicator.id)}, 최대 ${number(high, indicator.id)} ${indicator.unit}. 정확한 값은 관측값 표에서 확인하세요.`}><line x1="8" y1="78" x2="272" y2="78" className="market-trend-baseline" /><polyline points={line} fill="none" /></svg><figcaption>{indicator.points[0].date} — {indicator.asOf} · 세로축 {number(low, indicator.id)} ~ {number(high, indicator.id)}</figcaption></figure>;
+  const line = indicator.points.map(p => {
+    const x = 4 + (Date.parse(`${p.date}T00:00:00Z`) - start) / Math.max(1, end - start) * 232;
+    const y = high === low ? 30 : 52 - (p.value - low) / (high - low) * 44;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  return (
+    <svg viewBox="0 0 240 60" className="lab-macro-svg" role="img" aria-label={`${indicator.name} 추이`}>
+      <polyline points={line} fill="none" />
+    </svg>
+  );
 }

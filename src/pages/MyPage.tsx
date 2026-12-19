@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
+import { PageSkeleton } from "../components/Skeleton";
 import { api, ApiError } from "../api/client";
 import type { CourseView, LearningPathResponse, LearningPathStep, QuizAttemptSummary, ReplaySessionSummary, ReviewScheduleSummary, WrongAnswerSummary } from "../api/types";
 
@@ -8,7 +9,7 @@ type Tab = "review" | "wrong" | "history";
 
 const REASON_LABEL: Record<string, string> = {
   DUE_REVIEW: "복습",
-  NARRATIVE_MISMATCH: "서술·설문 차이",
+  NARRATIVE_MISMATCH: "서술, 설문 차이",
   PROFILE: "현재 성향",
   STARTER: "처음 시작",
   SHORT_HORIZON: "짧은 투자 기간",
@@ -43,7 +44,7 @@ export default function MyPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
-  // 입문 과정·차트 복기는 보조 정보라 실패해도 나머지 화면은 그대로 보여 준다.
+  // 입문 과정, 차트 복기는 보조 정보라 실패해도 나머지 화면은 그대로 보여 준다.
   const [course, setCourse] = useState<CourseView | null>(null);
   const [replays, setReplays] = useState<ReplaySessionSummary[] | null>(null);
 
@@ -82,7 +83,7 @@ export default function MyPage() {
         <p className="intro-copy">진단 결과와 직접 쓴 생각, 틀린 문제를 합쳐 다음에 볼 것을 정리했습니다. 모든 항목에 왜 추천했는지 사유가 붙어 있습니다.</p>
         <p className="replay-notice"><Link to="/roadmap">성향별 교과서 목차와 진척 보기 →</Link> 공통 기초부터 단계별로 학습하고 확인 문제를 풀 수 있습니다.</p>
         {error && <div className="card glossary-message" role="alert">{error} <button className="btn btn-secondary" onClick={() => setRetry(value => value + 1)}>다시 시도</button></div>}
-        {loading ? <p role="status" className="subtle">학습 기록을 불러오는 중…</p> : !error && <>
+        {loading ? <PageSkeleton rows={4} variant="cards" label="학습 기록을 불러오는 중" /> : !error && <>
           <div className="my-tracks">
             {course?.progress && <CourseCard course={course} />}
             {replays && <ReplayCard sessions={replays} />}
@@ -103,13 +104,13 @@ export default function MyPage() {
           </div>
           {tab === "review" && <div className="my-list">
             {schedule.length === 0 ? <Empty title="아직 복습 일정이 없습니다." /> : schedule.map(item => <article key={`${item.target}-${item.slug}`} className="card my-item">
-              <div><span className={`badge ${item.dueNow ? "badge-warn" : "badge-muted"}`}>{item.dueNow ? "복습할 때" : "예정"}</span> <span className="badge badge-muted">{item.target === "TERM" ? "용어" : "개념"}</span><h2>{item.title}</h2><p>{item.incorrectCount}개 오답 · {item.questionCount}개 문항 · 다음 복습 {date(item.dueAt)}</p></div>
+              <div><span className={`badge ${item.dueNow ? "badge-warn" : "badge-muted"}`}>{item.dueNow ? "복습할 때" : "예정"}</span> <span className="badge badge-muted">{item.target === "TERM" ? "용어" : "개념"}</span><h2>{item.title}</h2><p>{item.incorrectCount}개 오답, {item.questionCount}개 문항, 다음 복습 {date(item.dueAt)}</p></div>
               <Link className="btn btn-secondary" to={linkFor(item.target, item.slug)}>{item.target === "TERM" ? "용어 보기" : "개념 보기"}</Link>
             </article>)}
           </div>}
           {tab === "wrong" && <div className="my-list">
             {wrong.length === 0 ? <Empty title="기록된 오답이 없습니다." /> : wrong.map(item => <article key={`${item.slug}-${item.questionId}`} className="card my-item my-wrong">
-              <div><span className="eyebrow">{item.title} · {date(item.lastAttemptedAt)}</span><h2>{item.prompt}</h2><p>{item.takeaway}</p><div className="my-answer-note"><span>선택한 답: {item.selectedRationale}</span><span>확인할 답: {item.correctRationale}</span></div></div>
+              <div><span className="eyebrow">{item.title}, {date(item.lastAttemptedAt)}</span><h2>{item.prompt}</h2><p>{item.takeaway}</p><div className="my-answer-note"><span>선택한 답: {item.selectedRationale}</span><span>확인할 답: {item.correctRationale}</span></div></div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-end" }}>
                 <span className="badge badge-muted">연속 정답 {item.streak}회</span>
                 <Link className="btn btn-secondary btn-small" to={linkFor(item.target, item.slug)}>다시 공부하기</Link>
@@ -118,7 +119,7 @@ export default function MyPage() {
           </div>}
           {tab === "history" && <div className="my-list">
             {attempts.length === 0 ? <Empty title="아직 푼 확인 문제가 없습니다." /> : attempts.map(item => <article key={item.id} className="card my-item">
-              <div><span className="eyebrow">{date(item.attemptedAt)}</span><h2>{item.title ?? (item.slug === "glossary" ? "주식 용어 확인 문제" : item.slug)}</h2><p>{item.answered}개 응답 · {item.correctCount} / {item.total}개 정답</p></div>
+              <div><span className="eyebrow">{date(item.attemptedAt)}</span><h2>{item.title ?? (item.slug === "glossary" ? "주식 용어 확인 문제" : item.slug)}</h2><p>{item.answered}개 응답, {item.correctCount} / {item.total}개 정답</p></div>
               <strong>{item.scorePercent}점</strong>
             </article>)}
           </div>}
@@ -168,8 +169,8 @@ function ReplayCard({ sessions }: { sessions: ReplaySessionSummary[] }) {
             <li key={session.id}>
               <Link to={`/replay/${session.id}`}>{session.scenarioTitle}</Link>
               <span className="subtle">
-                {REPLAY_STATUS[session.status]}{session.status === "IN_PROGRESS" ? ` · 판단 ${session.step}/${session.totalSteps}` : ""}
-                {session.practice ? " · 연습" : ""}
+                {REPLAY_STATUS[session.status]}{session.status === "IN_PROGRESS" ? `, 판단 ${session.step}/${session.totalSteps}` : ""}
+                {session.practice ? ", 연습" : ""}
               </span>
             </li>
           ))}
@@ -188,7 +189,7 @@ function LearningPath({ path }: { path: LearningPathResponse }) {
       <h2 id="path-title">지금 보면 좋은 것</h2>
       <div className="card path-basis">
         {basis ? <>
-          <span>최근 진단 <strong>{basis.profileLabel ?? "결과 없음"}</strong>{basis.assessedAt && ` · ${date(basis.assessedAt)}`}</span>
+          <span>최근 진단 <strong>{basis.profileLabel ?? "결과 없음"}</strong>{basis.assessedAt && `, ${date(basis.assessedAt)}`}</span>
           {basis.narrativeTags.length > 0 && <span className="tag-row">{basis.narrativeTags.map(tag => <span key={tag.code} className="tag-chip">{tag.label}</span>)}</span>}
           {basis.narrativeMismatch && <span className="badge badge-warn">서술과 설문이 다른 방향</span>}
           <Link to={`/result/${basis.assessmentId}`}>진단 결과 보기 →</Link>
@@ -202,7 +203,7 @@ function LearningPath({ path }: { path: LearningPathResponse }) {
         <PathColumn title="다음 학습 개념" steps={path.concepts} empty="추천할 개념이 없습니다. 모두 확인했어요!" />
         <PathColumn title="함께 볼 용어" steps={path.terms} empty="추천할 용어가 없습니다." />
       </div>
-      <p className="subtle" style={{ marginTop: 10 }}>{path.notice} · 규칙 {path.rulesVersion}</p>
+      <p className="subtle" style={{ marginTop: 10 }}>{path.notice}, 규칙 {path.rulesVersion}</p>
     </section>
   );
 }

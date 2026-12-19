@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Brand from "../components/Brand";
+import DoranCampusScene from "../components/DoranCampusScene";
 import Icon from "../components/Icon";
 import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../api/client";
@@ -9,7 +10,7 @@ import "../styles/login-refinement.css";
 
 /**
  * 간편 로그인은 아직 목업이다. 실제 OAuth를 붙이기 전까지 누르기 전부터 "준비 중"임을 보여 주고(aria-disabled),
- * 누르면 이메일로 이용하라는 안내만 띄운다. 제공자 브랜드 로고·색은 정식 연동 전까지 쓰지 않는다(출시 점검 P0-5).
+ * 누르면 이메일로 이용하라는 안내만 띄운다. 제공자 브랜드 로고, 색은 정식 연동 전까지 쓰지 않는다(출시 점검 P0-5).
  */
 const socialProviders: { id: string; label: string }[] = [
   { id: "kakao", label: "카카오" },
@@ -33,6 +34,7 @@ export default function LoginPage() {
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [focusField, setFocusField] = useState<"idle" | "curious" | "shy">("idle");
   const [socialNotice, setSocialNotice] = useState("");
   const [consent, setConsent] = useState<Record<ConsentKey, boolean>>(NO_CONSENT);
   const allAgreed = CONSENT_KEYS.every(key => consent[key]);
@@ -63,7 +65,7 @@ export default function LoginPage() {
       if (tab === "login") {
         await login(email, password);
       } else {
-        // 서버가 동의 항목을 약관·처리방침 버전, 동의 시각과 함께 기록한다(user_consents). 하나라도 빠지면 400이다.
+        // 서버가 동의 항목을 약관, 처리방침 버전, 동의 시각과 함께 기록한다(user_consents). 하나라도 빠지면 400이다.
         await signup(email, password, name, {
           terms: consent.terms,
           privacy: consent.privacy,
@@ -82,7 +84,7 @@ export default function LoginPage() {
 
   return (
     <div className="login-shell">
-      <aside className="login-aside" aria-label="FinMATE 금융 학습">
+      <aside className="login-aside" aria-label="나란 금융 학습">
         <div className="login-aside-top"><Brand /></div>
         <div className="login-aside-copy">
           <span className="login-room-label">나의 금융 공부방</span>
@@ -90,13 +92,7 @@ export default function LoginPage() {
           <p>주식과 채권의 기초부터 낯선 금융 용어까지.<br />오늘도 내 속도로, 한 페이지부터 시작해요.</p>
         </div>
         <div className="login-campus-wrap">
-          <img
-            className="login-campus"
-            src="/images/finance-campus.webp"
-            alt="책과 금융 차트가 있는 캠퍼스에서 함께 배우는 사람들의 일러스트"
-            width={1536}
-            height={1024}
-          />
+          <DoranCampusScene mood={error ? "error" : focusField} />
         </div>
         <div className="login-aside-note"><Icon name="check" size={14} />기초 개념<span />용어 노트<span />나의 학습 기록</div>
       </aside>
@@ -109,7 +105,7 @@ export default function LoginPage() {
         <form className={`login-form${tab === "signup" ? " is-signup" : ""}`} onSubmit={submit} aria-busy={loading}>
           <div className="login-form-heading">
             <span className="login-form-emblem"><Icon name="stock" size={26} /></span>
-            <h1>{tab === "login" ? "반가워요, 메이트!" : "첫 공부를 함께해요"}</h1>
+            <h1>{tab === "login" ? "다시 만나 반가워요" : "첫 공부를 함께해요"}</h1>
             <p>{tab === "login" ? "배우던 내용을 이어서 살펴봐요." : "계정을 만들고 나만의 학습 기록을 남겨요."}</p>
           </div>
 
@@ -127,6 +123,8 @@ export default function LoginPage() {
                   className="field-input"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  onFocus={() => setFocusField("curious")}
+                  onBlur={() => setFocusField("idle")}
                   placeholder="홍길동"
                   autoComplete="name"
                   required
@@ -141,6 +139,8 @@ export default function LoginPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                onFocus={() => setFocusField("curious")}
+                onBlur={() => setFocusField("idle")}
                 placeholder="you@example.com"
                 autoComplete="username"
                 required
@@ -154,6 +154,8 @@ export default function LoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                onFocus={() => setFocusField("shy")}
+                onBlur={() => setFocusField("idle")}
                 placeholder="8자 이상"
                 autoComplete={tab === "login" ? "current-password" : "new-password"}
                 minLength={8}
@@ -180,11 +182,11 @@ export default function LoginPage() {
                 <li>
                   <label>
                     <input type="checkbox" checked={consent.privacy} onChange={(e) => toggleConsent("privacy", e.target.checked)} aria-describedby="consent-privacy-desc" required />
-                    <span><em>필수</em>개인정보 수집·이용 동의</span>
+                    <span><em>필수</em>개인정보 수집, 이용 동의</span>
                   </label>
                   <Link to="/privacy" target="_blank" rel="noopener" aria-label="개인정보 처리방침 보기(새 창)">보기</Link>
                   <p id="consent-privacy-desc" className="consent-desc">
-                    {SIGNUP_PRIVACY_SUMMARY.items} · {SIGNUP_PRIVACY_SUMMARY.purpose} · {SIGNUP_PRIVACY_SUMMARY.retention}
+                    {SIGNUP_PRIVACY_SUMMARY.items}, {SIGNUP_PRIVACY_SUMMARY.purpose}, {SIGNUP_PRIVACY_SUMMARY.retention}
                   </p>
                 </li>
                 <li>

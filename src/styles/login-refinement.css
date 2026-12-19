@@ -2,17 +2,17 @@
 .login-shell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100dvh; background: var(--bg); }
 .login-mobile-brand { display: none; }
 
-.login-aside { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; align-items: flex-start; overflow: hidden; padding: clamp(28px, 4vh, 44px) clamp(32px, 4.4vw, 72px) 28px; background: #e9efe4; }
+.login-aside { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; align-items: flex-start; overflow: hidden; padding: clamp(28px, 4vh, 44px) clamp(32px, 4.4vw, 72px) 28px; background: var(--sage); }
 .login-aside .brand-caption { display: none; }
 .login-aside-top { position: relative; z-index: 1; }
 .login-aside-copy { position: relative; z-index: 1; margin-top: clamp(32px, 6vh, 64px); }
-.login-room-label { display: block; color: #4f6347; font-size: var(--fs-small); font-weight: 700; letter-spacing: -.01em; }
+.login-room-label { display: block; color: var(--text-muted); font-size: var(--fs-small); font-weight: 700; letter-spacing: -.01em; }
 .login-aside-copy h2 { margin: 18px 0 14px; color: var(--text); font-size: clamp(32px, 3vw, 44px); font-weight: 720; line-height: 1.28; letter-spacing: -.01em; }
 .login-aside-copy > p { margin: 0; color: var(--text-muted); font-size: var(--fs-body); line-height: 1.75; }
-.login-campus-wrap { position: relative; flex: 1; min-height: 0; align-self: center; display: flex; align-items: center; justify-content: center; width: min(130%, 690px); margin: 8px -15% 0; }
+.login-campus-wrap { position: relative; flex: 1; min-height: 0; align-self: center; display: flex; align-items: center; justify-content: center; width: min(100%, 500px); margin: 8px auto 0; }
 .login-campus { width: 100%; max-width: 100%; height: 100%; margin: 0; object-fit: contain; }
-.login-aside-note { display: flex; align-items: center; justify-content: center; align-self: center; flex-shrink: 0; gap: 10px; margin: 8px 0 0; color: #4f6347; font-size: var(--fs-small); font-weight: 500; line-height: 1.5; }
-.login-aside-note > span { width: 4px; height: 4px; margin: 0 2px; border-radius: 50%; background: #9fac94; }
+.login-aside-note { display: flex; align-items: center; justify-content: center; align-self: center; flex-shrink: 0; gap: 10px; margin: 8px 0 0; color: var(--text-muted); font-size: var(--fs-small); font-weight: 500; line-height: 1.5; }
+.login-aside-note > span { width: 4px; height: 4px; margin: 0 2px; border-radius: 50%; background: var(--border-strong); }
 
 .login-main { position: relative; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: 28px clamp(28px, 4.2vw, 72px) 36px; }
 .login-main-top { width: 100%; min-height: 40px; display: flex; align-items: center; justify-content: flex-end; }
@@ -32,13 +32,13 @@
 
 .login-fields { display: grid; gap: 16px; }
 .login-form .field-label { margin-bottom: 8px; color: var(--text); font-size: var(--fs-small); font-weight: 600; }
-.login-form .field-input { min-height: 50px; padding: 13px 14px; border: 1px solid var(--border-strong); border-radius: 0; background: #fff; font-size: var(--fs-body); line-height: 1.4; transition: border-color .15s, box-shadow .15s; }
-.login-form .field-input:hover { border-color: #b8ab90; }
+.login-form .field-input { min-height: 50px; padding: 13px 14px; border: 1px solid var(--border-strong); border-radius: 0; background: var(--surface); font-size: var(--fs-body); line-height: 1.4; transition: border-color .15s, box-shadow .15s; }
+.login-form .field-input:hover { border-color: var(--text-faint); }
 .login-form .field-input:focus { border-color: var(--forest-strong); outline: 2px solid var(--primary); outline-offset: 0; }
 .login-form > .btn { min-height: 52px; padding: 12px 20px; border-radius: 0; font-size: var(--fs-body); }
 .login-switch { margin: -4px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.6; text-align: center; }
 .login-switch > a { padding: 4px 0; color: var(--primary); font-size: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.login-form .error-text { margin: 0; padding: 11px 14px; border: 1px solid var(--danger-border); border-radius: 0; background: var(--danger-bg); color: #b23434; font-size: var(--fs-small); line-height: 1.55; }
+.login-form .error-text { margin: 0; padding: 11px 14px; border: 1px solid var(--danger-border); border-radius: 0; background: var(--danger-bg); color: var(--danger-text); font-size: var(--fs-small); line-height: 1.55; }
 
 /* 가입 동의: 전체 동의 한 줄 + 필수 항목 목록. 요약 문장은 작게, 링크는 오른쪽 끝에 둔다. */
 .signup-consent { display: grid; gap: 8px; min-width: 0; margin: -4px 0 0; padding: 0; border: 0; }

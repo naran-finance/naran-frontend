@@ -737,7 +737,7 @@ export interface ReplayReview {
   notice: string;
 }
 
-// backend com.finmate.learning.CourseDtos와 맞춘 타입. 비로그인 응답은 status·progress가 null이다.
+// backend com.finmate.learning.CourseDtos와 맞춘 타입. 비로그인 응답은 status, progress가 null이다.
 export type CourseStatus = "NOT_STARTED" | "IN_PROGRESS" | "PASSED";
 
 export interface CourseSummary {

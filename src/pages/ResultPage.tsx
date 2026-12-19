@@ -125,7 +125,7 @@ export default function ResultPage() {
           {data.evidence.reviewFlags.length > 0 && <div className="policy-card"><strong>상품을 살펴보기 전에 확인해 주세요</strong>{data.evidence.reviewFlags.map(flag => <p key={flag.code}>{flag.message}</p>)}</div>}
         </section> : <p className="subtle">이전 버전의 진단은 답변 근거 기록을 제공하지 않습니다.</p>}
         {data.evidence?.narrative ? <NarrativeSignalCard signal={data.evidence.narrative} /> : <section className="card result-style-card">
-          <span className="eyebrow">선택 · 자유 서술</span>
+          <span className="eyebrow">선택, 자유 서술</span>
           <h2>내가 쓴 말도 결과와 비교해 볼까요?</h2>
           <p className="subtle">진단할 때 서술을 건너뛰었습니다. 지금 적어 보면 모델이 설문과 다른 신호가 있는지 표시합니다. 이 비교는 저장되지 않고 위의 진단 등급도 바뀌지 않습니다.</p>
           <form onSubmit={checkWrittenStyle}>
@@ -135,7 +135,7 @@ export default function ResultPage() {
           </form>
           {styleError && <p className="error-text" role="alert">{styleError}</p>}
           {styleResult && <div className="model-result" role="status">
-            {styleResult.status === "INSUFFICIENT" ? <p>판단하기에 표현이 부족합니다. 손실 수용 정도와 투자 기간을 좀 더 적어 주세요.</p> : <><strong>{styleResult.mismatch ? "설문과 다른 신호가 있습니다" : "설문과 큰 차이가 감지되지 않았습니다"}</strong><p>문장 기준 추정: {styleResult.estimatedProfileLabel ?? "추정 불가"} · {styleResult.estimatedGrade ?? "–"}등급</p></>}
+            {styleResult.status === "INSUFFICIENT" ? <p>판단하기에 표현이 부족합니다. 손실 수용 정도와 투자 기간을 좀 더 적어 주세요.</p> : <><strong>{styleResult.mismatch ? "설문과 다른 신호가 있습니다" : "설문과 큰 차이가 감지되지 않았습니다"}</strong><p>문장 기준 추정: {styleResult.estimatedProfileLabel ?? "추정 불가"}, {styleResult.estimatedGrade ?? "–"}등급</p></>}
             {styleResult.tags.length > 0 && <div className="tag-row">{styleResult.tags.map(tag => <span key={tag.code} className="tag-chip">{tag.label}</span>)}</div>}
             {styleResult.learningLinks.slice(0, 2).map(link => <p key={link.code} className="subtle">{link.message}</p>)}
             <small>{styleResult.notice}</small>
@@ -150,7 +150,7 @@ export default function ResultPage() {
           <Icon name="next" size={18} />
         </button>
         <div style={{ fontSize: 13, color: "var(--text-faint)", textAlign: "center" }}>
-          본 결과는 학습용 진단이며 투자 권유·자문이 아닙니다.
+          본 결과는 학습용 진단이며 투자 권유, 자문이 아닙니다.
         </div>
       </div>
     </Shell>
@@ -161,13 +161,13 @@ export default function ResultPage() {
 function NarrativeSignalCard({ signal }: { signal: NarrativeSignal }) {
   if (signal.status === "INSUFFICIENT") {
     return <section className="card signal-card">
-      <span className="eyebrow">자유 서술 신호 · 모델 {signal.modelVersion}</span>
+      <span className="eyebrow">자유 서술 신호, 모델 {signal.modelVersion}</span>
       <h2>서술만으로는 판단을 보류했습니다</h2>
       <p>문장에 손실을 견딜 수 있는 정도나 자금이 필요한 시점이 충분히 드러나지 않아 모델이 성향을 추정하지 않았습니다. 진단 결과에는 영향이 없습니다.</p>
     </section>;
   }
   return <section className={`card signal-card${signal.mismatch ? " is-mismatch" : ""}`}>
-    <span className="eyebrow">자유 서술 신호 · 모델 {signal.modelVersion}</span>
+    <span className="eyebrow">자유 서술 신호, 모델 {signal.modelVersion}</span>
     <h2>{signal.mismatch ? "직접 쓴 생각과 설문 답변이 다른 방향을 가리킵니다" : "직접 쓴 생각도 설문 결과와 비슷한 방향입니다"}</h2>
     <p>문장 기준 추정은 <strong>{signal.profileLabel}</strong>(확신도 {Math.round(signal.confidence * 100)}%)입니다.
       {signal.mismatch ? " 설문과 2단계 이상 차이가 있어 위의 '확인해 주세요' 항목에 표시했습니다." : ""} 성향 등급은 설문 답변으로만 정해집니다.</p>

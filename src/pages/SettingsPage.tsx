@@ -18,7 +18,7 @@ export default function SettingsPage() {
           <div>
             <span className="eyebrow">계정 설정</span>
             <h1>내 계정</h1>
-            {user && <p className="intro-copy">{user.name} · {user.email}</p>}
+            {user && <p className="intro-copy">{user.name}, {user.email}</p>}
           </div>
         </div>
         <PasswordForm />

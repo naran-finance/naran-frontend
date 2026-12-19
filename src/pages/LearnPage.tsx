@@ -8,6 +8,7 @@ import ConceptTree from "../components/ConceptTree";
 import ConceptDiagram from "../components/ConceptDiagram";
 import QuizPanel from "../components/QuizPanel";
 import SimulatorPanel from "../components/SimulatorPanel";
+import { PageSkeleton } from "../components/Skeleton";
 import { api } from "../api/client";
 import type { LearningAiExplainResponse, LearningConceptDetail, LearningTreeNode, LearningTreeResponse } from "../api/types";
 
@@ -28,7 +29,7 @@ const DEEP_KEY = "finmate.learn.showDeep";
 export default function LearnPage() {
   const [tree, setTree] = useState<LearningTreeResponse | null>(null);
   const [treeError, setTreeError] = useState(false);
-  // 용어 사전·내 학습에서 /learn?concept=slug로 들어오면 그 개념을 바로 연다.
+  // 용어 사전, 내 학습에서 /learn?concept=slug로 들어오면 그 개념을 바로 연다.
   const [searchParams] = useSearchParams();
   const requestedSlug = searchParams.get("concept");
   const [slug, setSlug] = useState(requestedSlug ?? START_SLUG);
@@ -148,8 +149,8 @@ export default function LearnPage() {
         section="learning"
         current="/learn"
         title="개념 학습"
-        description="개념을 고르면 구조·확인 포인트·확인 문제·모의투자가 함께 열립니다. 왼쪽 목록에서 하위 개념을 펼쳐 원하는 깊이까지 내려갈 수 있습니다. 진단 등급을 바꾸거나 가입을 권유하지 않습니다."
-        meta={tree ? `개념 ${tree.conceptCount}개 · 콘텐츠 버전 ${tree.contentVersion}` : undefined}
+        description="개념을 고르면 구조, 확인 포인트, 확인 문제, 모의투자가 함께 열립니다. 왼쪽 목록에서 하위 개념을 펼쳐 원하는 깊이까지 내려갈 수 있습니다. 진단 등급을 바꾸거나 가입을 권유하지 않습니다."
+        meta={tree ? `개념 ${tree.conceptCount}개, 콘텐츠 버전 ${tree.contentVersion}` : undefined}
       />
       <main className="learn-main">
 
@@ -192,7 +193,7 @@ export default function LearnPage() {
                 </button>
               </div>
             ) : !tree ? (
-              <p role="status">개념 목록을 불러오는 중…</p>
+              <PageSkeleton rows={6} variant="list" label="개념 목록을 불러오는 중" />
             ) : (
               <ConceptTree
                 roots={tree.roots}
@@ -219,7 +220,7 @@ export default function LearnPage() {
                 </button>
               </div>
             )}
-            {!detail && !detailError && <p role="status">개념을 불러오는 중…</p>}
+            {!detail && !detailError && <PageSkeleton variant="article" label="개념을 불러오는 중" />}
 
             {detail && (
               <>
@@ -338,13 +339,13 @@ export default function LearnPage() {
                       {aiAnswer && (
                         <div className="ai-answer" role="status">
                           <p>{aiAnswer.answer}</p>
-                          <span className="subtle">근거: {aiAnswer.sourceName} · 콘텐츠 {aiAnswer.contentVersion} · {aiAnswer.source === "CLAUDE" ? "AI 생성" : "기본 설명"}</span>
+                          <span className="subtle">근거: {aiAnswer.sourceName}, 콘텐츠 {aiAnswer.contentVersion}, {aiAnswer.source === "CLAUDE" ? "AI 생성" : "기본 설명"}</span>
                         </div>
                       )}
                     </section>
 
                     <a className="lesson-source" href={detail.sourceUrl} target="_blank" rel="noreferrer">
-                      원문 출처 열기 · {detail.sourceName} ↗
+                      원문 출처 열기, {detail.sourceName} ↗
                     </a>
                     <p className="notice-line">{detail.notice}</p>
                   </article>

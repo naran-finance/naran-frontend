@@ -1,0 +1,622 @@
+/* 실습 워크스페이스 (모의투자 / 차트 복기 / 시장 관찰) — 평면 1px 헤어라인 통일 */
+
+.lab-shell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.lab-body {
+  flex: 1;
+  width: min(100% - 64px, 1200px);
+  margin: 20px auto 56px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+/* 서브헤더 내 도움말 토글 영역 */
+.subpage-help-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.subpage-help-toggle:hover,
+.subpage-help-toggle[aria-expanded="true"] {
+  background: var(--primary-tint);
+  border-color: var(--soft-accent-border);
+  color: var(--primary);
+}
+
+.subpage-help-drawer {
+  width: min(100% - 64px, 1200px);
+  margin: 0 auto 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-paper);
+}
+
+.subpage-help-inner {
+  width: 100%;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 0.9fr);
+  gap: 18px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.subpage-help-col h3 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.subpage-help-col p,
+.subpage-help-col ol {
+  margin: 0;
+}
+
+.subpage-help-col ol {
+  padding-left: 16px;
+}
+
+/* 로그인/자산연결 얇은 상단 안내 바 */
+.lab-auth-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-paper);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.lab-auth-bar strong {
+  color: var(--text);
+}
+
+.lab-auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 공용 평면 컨트롤 */
+.lab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.lab-btn:hover:not(:disabled) {
+  background: var(--surface-soft);
+}
+
+.lab-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.lab-btn.is-primary {
+  background: var(--primary);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .lab-btn.is-primary {
+  color: #14171d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .lab-btn.is-primary {
+    color: #14171d;
+  }
+}
+
+.lab-btn.is-primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+.lab-btn.is-danger {
+  color: var(--danger-text);
+  background: transparent;
+  border-color: transparent;
+  padding: 0 6px;
+  height: 24px;
+}
+
+.lab-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.lab-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.lab-tag.is-good { background: var(--good-bg); color: var(--good-text); }
+.lab-tag.is-warn { background: var(--primary-tint); color: var(--warn-text); }
+.lab-tag.is-danger { background: var(--danger-bg); color: var(--danger-text); }
+
+.lab-meta {
+  font-size: 12px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-pane-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-paper);
+}
+
+.lab-pane-head h2 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.lab-msg {
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.lab-msg.is-err { background: var(--danger-bg); color: var(--danger-text); }
+.lab-msg.is-good { background: var(--good-bg); color: var(--good-text); }
+
+/* /practice 2분할 워크벤치 */
+.lab-practice-grid {
+  display: grid;
+  grid-template-columns: 276px minmax(0, 1fr);
+  flex: 1;
+}
+
+.lab-practice-rail {
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+}
+
+.lab-rail-pad {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lab-field-lbl {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.lab-sum-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-sum-line strong { color: var(--text); }
+
+.lab-prod-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.lab-prod-row:hover {
+  background: var(--surface-soft);
+}
+
+.lab-prod-row small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+.lab-prod-plus {
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.lab-practice-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lab-table-wrap {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.lab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-table th,
+.lab-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.lab-table thead th {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-faint);
+  background: var(--surface-paper);
+  white-space: nowrap;
+}
+
+.lab-table th.is-num,
+.lab-table td.is-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.lab-table tbody tr:hover td,
+.lab-table tbody tr:hover th {
+  background: var(--surface-soft);
+}
+
+.lab-shock-bar {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lab-shock-grid {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px 12px;
+}
+
+.lab-shock-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.lab-run-row {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 수평 지표 스트립 (공용) */
+.lab-metric-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.lab-metric {
+  padding: 14px 20px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lab-metric:last-child { border-right: 0; }
+.lab-metric span { font-size: 11.5px; font-weight: 600; color: var(--text-faint); }
+.lab-metric strong { font-size: 19px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.lab-metric small { font-size: 11.5px; color: var(--text-muted); }
+
+.lab-result-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.lab-result-split > div:first-child {
+  border-right: 1px solid var(--border);
+}
+
+.lab-pad {
+  padding: 14px 20px;
+}
+
+.lab-alloc-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  padding: 5px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-alloc-track {
+  height: 6px;
+  background: var(--surface-soft);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.lab-alloc-track i {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}
+
+.lab-detail-row {
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  font-size: 12.5px;
+}
+
+.lab-detail-row summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.lab-effect-line {
+  display: grid;
+  grid-template-columns: 110px 110px minmax(0, 1fr);
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* /market 지표 스트립 & 차트 영역 */
+.lab-macro-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border);
+}
+
+.lab-macro-cell {
+  padding: 16px 20px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lab-macro-cell:last-child { border-right: 0; }
+
+.lab-macro-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.lab-macro-head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.lab-macro-val {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.lab-macro-val span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-faint);
+  margin-left: 4px;
+}
+
+.lab-macro-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.lab-macro-meta {
+  font-size: 11.5px;
+  color: var(--text-faint);
+  line-height: 1.55;
+  margin-top: auto;
+}
+
+.lab-macro-meta a {
+  color: var(--primary);
+}
+
+.lab-macro-svg {
+  width: 100%;
+  height: 60px;
+  display: block;
+}
+
+.lab-macro-svg polyline {
+  stroke: var(--primary);
+  stroke-width: 1.8;
+}
+
+.lab-chart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.lab-chart-placeholder {
+  padding: 28px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-paper);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.lab-foot-strip {
+  padding: 10px 24px;
+  font-size: 12px;
+  color: var(--text-faint);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lab-foot-strip a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+@media (max-width: 1020px) {
+  .lab-body,
+  .subpage-help-inner {
+    width: calc(100% - 48px);
+  }
+  .subpage-help-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .lab-practice-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-practice-rail {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .lab-metric-strip,
+  .lab-macro-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab-metric,
+  .lab-macro-cell {
+    border-bottom: 1px solid var(--border);
+  }
+  .lab-metric:nth-child(2n),
+  .lab-macro-cell:nth-child(2n) {
+    border-right: 0;
+  }
+  .lab-result-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-result-split > div:first-child {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 600px) {
+  .lab-body,
+  .subpage-help-inner {
+    width: calc(100% - 40px);
+  }
+  .lab-body {
+    margin: 14px auto 40px;
+  }
+  .lab-metric-strip,
+  .lab-macro-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-metric,
+  .lab-macro-cell {
+    border-right: 0;
+  }
+  .lab-effect-line {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}

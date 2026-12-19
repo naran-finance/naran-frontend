@@ -1,36 +1,29 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import Brand from "./Brand";
 
 const PUBLIC_LINKS = [
-  { to: "/roadmap", label: "학습 로드맵" },
-  { to: "/investing-roadmap", label: "투자 로드맵" },
-  { to: "/course", label: "입문 과정" },
-  { to: "/learn", label: "개념 학습" },
+  { to: "/market", label: "증권/시장" },
+  { to: "/academy", label: "증권 아카데미" },
+  { to: "/quant", label: "퀀트 랩" },
+  { to: "/wealth", label: "자산/RA" },
   { to: "/glossary", label: "용어 사전" },
-  { to: "/practice", label: "모의투자" },
-  { to: "/replay", label: "차트 복기" },
-  { to: "/market", label: "시장 관찰" },
-  { to: "/models", label: "모델 실험실" },
+  { to: "/etf", label: "ETF/펀드" },
+  { to: "/pricing", label: "멤버십" },
 ];
 
 /**
- * 상단 메뉴. 위쪽 줄은 계정·안내 같은 보조 링크, 아래쪽 줄은 학습 메뉴다.
- * 학습 메뉴는 누구에게나 보이고, 진단은 로그인 후, 콘텐츠 관리는 관리자에게만 보인다.
- * 좁은 화면에서는 두 줄을 하나로 접어 두고 버튼으로 펼친다.
+ * 상단 메뉴: 핵심 7개 메뉴로 압축해 시각 밀도를 낮추고, 전역 라이트/다크 토글을 제공한다.
  */
 export default function Header() {
   const { user, logout } = useAuth();
+  const { resolved, toggle } = useTheme();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
-  const links = [
-    ...PUBLIC_LINKS,
-    ...(user ? [{ to: "/start", label: "성향 진단" }] : []),
-    // /admin은 용어 탭으로 보내고, 용어·학습 개념 탭 어디에 있든 메뉴가 활성으로 보이게 한다.
-    ...(user?.role === "ADMIN" ? [{ to: "/admin", label: "콘텐츠 관리" }] : []),
-  ];
+  const links = PUBLIC_LINKS;
 
   const signOut = async () => {
     setOpen(false);
@@ -38,8 +31,34 @@ export default function Header() {
     navigate("/");
   };
 
+  const themeButton = (
+    <button
+      type="button"
+      className="theme-toggle-btn"
+      onClick={toggle}
+      aria-label={resolved === "dark" ? "라이트 모드로 전환" : "다크 모드로 전환"}
+      title={resolved === "dark" ? "라이트 모드" : "다크 모드"}
+    >
+      {resolved === "dark" ? (
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" fill="currentColor" />
+          <g stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+          </g>
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor" />
+        </svg>
+      )}
+      <span>{resolved === "dark" ? "라이트" : "다크"}</span>
+    </button>
+  );
+
   const utility = user ? (
     <>
+      {themeButton}
+      <NavLink to="/start" className="nav-primary-action" onClick={() => setOpen(false)}>성향 진단</NavLink>
       <NavLink to="/settings" className="header-account-link" aria-label={`${user.name} 님 계정 설정`} onClick={() => setOpen(false)}>
         <span className="avatar" aria-hidden="true">{user.name.charAt(0)}</span>
         <span className="header-name">{user.name} 님</span>
@@ -49,7 +68,8 @@ export default function Header() {
     </>
   ) : (
     <>
-      <button type="button" onClick={() => { setOpen(false); navigate("/login"); }}>로그인</button>
+      {themeButton}
+      <button type="button" className="nav-primary-action" onClick={() => { setOpen(false); navigate("/login"); }}>로그인</button>
       <button type="button" onClick={() => { setOpen(false); navigate("/login", { state: { tab: "signup" } }); }}>회원가입</button>
     </>
   );
@@ -59,7 +79,7 @@ export default function Header() {
       <div className="site-utility">
         <nav className="site-utility-inner" aria-label="계정과 이용 안내">
           {utility}
-          <Link to="/models">콘텐츠·모델 안내</Link>
+          <Link to="/guide">가이드</Link>
         </nav>
       </div>
       <div className="site-header-inner">
@@ -73,7 +93,7 @@ export default function Header() {
           onClick={() => setOpen(value => !value)}
         >
           <span className={`menu-lines${open ? " is-open" : ""}`} aria-hidden="true"><i /><i /></span>
-          {open ? "메뉴 닫기" : "전체 메뉴"}
+          {open ? "메뉴 닫기" : "메뉴"}
         </button>
 
         <nav id="site-nav" className={`site-nav${open ? " is-open" : ""}`} aria-label="주요 메뉴">

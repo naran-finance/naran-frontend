@@ -1,7 +1,7 @@
 /* 하위 화면 머리: 현재 위치, 화면 제목·설명, 같은 묶음의 화면으로 가는 탭. 머리 아래 본문은 각 화면 규칙이 맡는다. */
-.subpage-head { border-bottom: 1px solid var(--border); background: var(--sage-strong); }
+.subpage-head { border-bottom: 1px solid var(--border); background: var(--bg); }
 .subpage-inner { width: min(100% - 64px, 1200px); margin: 0 auto; }
-.subpage-head > .subpage-inner { padding: 22px 0 30px; }
+.subpage-head > .subpage-inner { padding: 22px 0 24px; }
 .breadcrumb-trail ol { display: flex; align-items: center; flex-wrap: wrap; gap: 0; margin: 0; padding: 0; list-style: none; color: var(--text-muted); font-size: var(--fs-caption); }
 .breadcrumb-trail li { display: inline-flex; align-items: center; }
 .breadcrumb-trail li + li::before { content: ''; width: 6px; height: 6px; margin: 0 10px; border-top: 1.5px solid var(--text-faint); border-right: 1.5px solid var(--text-faint); transform: rotate(45deg); }
@@ -13,29 +13,32 @@
 .subpage-description { max-width: 760px; margin: 10px 0 0; color: var(--text-muted); font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; }
 .subpage-meta { margin: 8px 0 0; color: var(--text-faint); font-size: var(--fs-caption); }
 .subpage-actions { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
-.subpage-actions .btn { background: #fff; }
-.subpage-tabs { border-top: 1px solid #d8ceb8; background: #fff; }
-.subpage-tabs .subpage-inner { display: flex; gap: 4px; overflow-x: auto; }
-.subpage-tabs a { position: relative; display: inline-flex; align-items: center; flex-shrink: 0; min-height: 54px; padding: 0 20px; color: var(--text-muted); font-size: var(--fs-body); font-weight: 600; transition: color .15s; }
-.subpage-tabs a:first-child { padding-left: 4px; }
-.subpage-tabs a::after { content: ''; position: absolute; right: 20px; bottom: 0; left: 20px; height: 3px; background: transparent; }
-.subpage-tabs a:first-child::after { left: 4px; }
+.subpage-actions .btn { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+.subpage-tabs { width: min(100% - 64px, 1200px); margin: 0 auto; border-top: 1px solid var(--border); background: transparent; }
+.subpage-tabs .subpage-inner { width: 100%; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.subpage-tabs .subpage-inner::-webkit-scrollbar { display: none; }
+.subpage-tabs a { position: relative; display: inline-flex; align-items: center; flex-shrink: 0; min-height: 48px; padding: 0 20px; color: var(--text-muted); font-size: var(--fs-body); font-weight: 600; transition: color .15s; }
+.subpage-tabs a:first-child { padding-left: 0; }
+.subpage-tabs a::after { content: ''; position: absolute; right: 20px; bottom: 0; left: 20px; height: 2px; background: transparent; }
+.subpage-tabs a:first-child::after { left: 0; }
 .subpage-tabs a:hover { color: var(--text); }
 .subpage-tabs a.is-active { color: var(--text); font-weight: 700; }
-.subpage-tabs a.is-active::after { background: var(--forest-strong); }
+.subpage-tabs a.is-active::after { background: var(--primary); }
 
-/* 머리 바로 아래 본문은 위 여백을 줄이고, 모의투자·차트 복기도 머리와 같은 1200px 너비를 쓴다. */
-.subpage-head + main { padding-top: 40px !important; }
+/* 머리 바로 아래 본문은 위 여백을 줄이고, 모의투자/차트 복기도 머리와 같은 1200px 너비를 쓴다. */
+.subpage-head + main:not(.lab-body) { padding-top: 40px !important; }
 .subpage-head + main.practice-main { width: min(100% - 64px, 1200px); padding-bottom: 0; }
 
 @media (max-width: 1000px) {
-  .subpage-inner { width: calc(100% - 48px); }
+  .subpage-inner,
+  .subpage-tabs { width: calc(100% - 48px); }
 }
 @media (max-width: 740px) {
-  .subpage-inner { width: calc(100% - 40px); }
-  .subpage-head > .subpage-inner { padding: 18px 0 24px; }
+  .subpage-inner,
+  .subpage-tabs { width: calc(100% - 40px); }
+  .subpage-head > .subpage-inner { padding: 18px 0 20px; }
   .subpage-title { flex-direction: column; align-items: flex-start; gap: 16px; margin-top: 14px; }
-  .subpage-tabs a { min-height: 50px; padding: 0 14px; font-size: 15px; }
+  .subpage-tabs a { min-height: 46px; padding: 0 14px; font-size: 15px; }
   .subpage-tabs a::after { right: 14px; left: 14px; }
-  .subpage-head + main { padding-top: 28px !important; }
+  .subpage-head + main:not(.lab-body) { padding-top: 28px !important; }
 }

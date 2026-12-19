@@ -30,7 +30,7 @@ function errorText(reason: unknown, fallback: string) {
 
 /**
  * 콘텐츠 운영 콘솔. 공개 중인 용어는 초안 → 검증 게시로만 바뀌고, 새 용어는 비공개로 만들어진다.
- * 게시·공개 내리기는 모두 감사 기록으로 남고 검색 인덱스에 즉시 반영된다.
+ * 게시, 공개 내리기는 모두 감사 기록으로 남고 검색 인덱스에 즉시 반영된다.
  */
 export default function AdminGlossaryPage() {
   const [terms, setTerms] = useState<AdminGlossaryTerm[]>([]);
@@ -170,7 +170,7 @@ export default function AdminGlossaryPage() {
           <div className="card"><strong>{overview.users}</strong><span>가입자 (관리자 {overview.admins})</span></div>
           <div className="card"><strong>{overview.completedAssessments}</strong><span>완료된 진단</span></div>
           <div className="card"><strong>{overview.quizAttempts}</strong><span>확인 문제 시도</span></div>
-          <div className="card"><strong>v{overview.styleModelVersion}</strong><span>성향 신호 모델 · 검색 v{overview.termModelVersion}</span></div>
+          <div className="card"><strong>v{overview.styleModelVersion}</strong><span>성향 신호 모델, 검색 v{overview.termModelVersion}</span></div>
         </div>}
         {loading ? <p role="status" className="subtle">관리자 자료를 불러오는 중…</p> : error && terms.length === 0 ? <div role="alert" className="card glossary-message">{error} <button className="btn btn-secondary" onClick={() => setRetry(value => value + 1)}>다시 시도</button></div> : (
           <div className="admin-layout">
@@ -187,18 +187,18 @@ export default function AdminGlossaryPage() {
               <div className="admin-list-items">
                 {visible.map(item => <button key={item.slug} type="button" className={item.slug === selectedSlug ? "is-selected" : ""} onClick={() => select(item)}>
                   <strong>{item.term}</strong>
-                  <small><span className={`status-pill ${item.status === "PUBLISHED" ? "is-published" : "is-draft"}`}>{item.status === "PUBLISHED" ? "공개" : "비공개"}</span> {item.categoryId}{item.hasDraft ? " · 초안 있음" : ""}</small>
+                  <small><span className={`status-pill ${item.status === "PUBLISHED" ? "is-published" : "is-draft"}`}>{item.status === "PUBLISHED" ? "공개" : "비공개"}</span> {item.categoryId}{item.hasDraft ? ", 초안 있음" : ""}</small>
                 </button>)}
               </div>
             </aside>
             {draft && (creating || selected) && <form className="card admin-editor" onSubmit={save}>
               <div className="admin-editor-head">
                 {creating ? <div><span className="eyebrow">NEW TERM</span><h2>새 용어 만들기</h2><small>저장하면 비공개 상태로 만들어집니다.</small></div>
-                  : selected && <div><span className="eyebrow">{selected.slug}</span><h2>{selected.term}</h2><small><span className={`status-pill ${selected.status === "PUBLISHED" ? "is-published" : "is-draft"}`}>{selected.status === "PUBLISHED" ? "공개" : "비공개"}</span> 버전 {selected.contentVersion}{selected.hasDraft ? " · 미게시 초안 편집 중" : ""}</small></div>}
+                  : selected && <div><span className="eyebrow">{selected.slug}</span><h2>{selected.term}</h2><small><span className={`status-pill ${selected.status === "PUBLISHED" ? "is-published" : "is-draft"}`}>{selected.status === "PUBLISHED" ? "공개" : "비공개"}</span> 버전 {selected.contentVersion}{selected.hasDraft ? ", 미게시 초안 편집 중" : ""}</small></div>}
                 {selected?.status === "PUBLISHED" && <Link to={`/glossary/${selected.slug}`}>게시된 내용 보기 ↗</Link>}
               </div>
               <div className="admin-fields">
-                {creating && <label>slug (영문 소문자·숫자·하이픈)<input className="field-input" value={newSlug} onChange={event => setNewSlug(event.target.value.toLowerCase())} pattern="[a-z0-9]+(-[a-z0-9]+)*" required placeholder="예: earnings-yield" /></label>}
+                {creating && <label>slug (영문 소문자, 숫자, 하이픈)<input className="field-input" value={newSlug} onChange={event => setNewSlug(event.target.value.toLowerCase())} pattern="[a-z0-9]+(-[a-z0-9]+)*" required placeholder="예: earnings-yield" /></label>}
                 <label>용어<input className="field-input" value={draft.term} onChange={event => update("term", event.target.value)} required /></label>
                 <label>분류<select className="field-input" value={draft.categoryId} onChange={event => update("categoryId", event.target.value)} required>
                   {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
@@ -206,13 +206,13 @@ export default function AdminGlossaryPage() {
                 <label>영문 이름<input className="field-input" value={draft.english ?? ""} onChange={event => update("english", event.target.value)} required /></label>
                 <label>전체 이름<input className="field-input" value={draft.fullName ?? ""} onChange={event => update("fullName", event.target.value || null)} /></label>
                 <label>난이도<select className="field-input" value={draft.level} onChange={event => update("level", event.target.value as AdminGlossaryDraft["level"])}><option value="BASIC">기초</option><option value="INTERMEDIATE">중급</option><option value="ADVANCED">심화</option></select></label>
-                <label>별칭 · 쉼표로 구분<input className="field-input" value={draft.aliases.join(", ")} onChange={event => update("aliases", event.target.value.split(",").map(value => value.trim()).filter(Boolean))} /></label>
+                <label>별칭, 쉼표로 구분<input className="field-input" value={draft.aliases.join(", ")} onChange={event => update("aliases", event.target.value.split(",").map(value => value.trim()).filter(Boolean))} /></label>
                 <label className="admin-wide">한 줄 정의<textarea className="field-input" value={draft.definition} maxLength={500} onChange={event => update("definition", event.target.value)} required /></label>
                 <label className="admin-wide">자세한 설명<textarea className="field-input" value={draft.explanation} maxLength={4000} onChange={event => update("explanation", event.target.value)} required /></label>
                 <label className="admin-wide">계산식<textarea className="field-input" value={draft.formula ?? ""} onChange={event => update("formula", event.target.value || null)} /></label>
                 <label className="admin-wide">예시<textarea className="field-input" value={draft.example ?? ""} onChange={event => update("example", event.target.value || null)} /></label>
                 <label className="admin-wide">주의할 점<textarea className="field-input" value={draft.caution ?? ""} onChange={event => update("caution", event.target.value || null)} /></label>
-                <label>관련 용어 slug · 쉼표로 구분<input className="field-input" value={draft.related.join(", ")} onChange={event => update("related", event.target.value.split(",").map(value => value.trim()).filter(Boolean))} /></label>
+                <label>관련 용어 slug, 쉼표로 구분<input className="field-input" value={draft.related.join(", ")} onChange={event => update("related", event.target.value.split(",").map(value => value.trim()).filter(Boolean))} /></label>
                 <label>연결 개념 slug<input className="field-input" value={draft.conceptSlug ?? ""} onChange={event => update("conceptSlug", event.target.value)} required /></label>
                 <label>출처 이름<input className="field-input" value={draft.sourceName} onChange={event => update("sourceName", event.target.value)} required /></label>
                 <label>출처 URL<input className="field-input" type="url" value={draft.sourceUrl} onChange={event => update("sourceUrl", event.target.value)} required /></label>
@@ -232,7 +232,7 @@ export default function AdminGlossaryPage() {
               {selected && <section aria-label="게시 이력" style={{ marginTop: 18 }}>
                 <h3 style={{ fontSize: 14, margin: "0 0 8px" }}>게시 이력</h3>
                 {revisions.length === 0 ? <p className="subtle" style={{ margin: 0 }}>관리자 화면에서 바뀐 기록이 없습니다. 시드 콘텐츠 그대로입니다.</p>
-                  : <ul className="revision-list">{revisions.map(revision => <li key={revision.id}><span><b>{ACTION_LABEL[revision.action]}</b> · {revision.editorEmail}</span><span>{new Date(revision.createdAt).toLocaleString("ko-KR")}</span></li>)}</ul>}
+                  : <ul className="revision-list">{revisions.map(revision => <li key={revision.id}><span><b>{ACTION_LABEL[revision.action]}</b>, {revision.editorEmail}</span><span>{new Date(revision.createdAt).toLocaleString("ko-KR")}</span></li>)}</ul>}
               </section>}
             </form>}
           </div>

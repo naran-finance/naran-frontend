@@ -94,7 +94,7 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
   return (await res.json()) as T;
 }
 
-/** 가입 필수 동의. 서버가 약관·처리방침 버전과 동의 시각을 함께 기록한다. */
+/** 가입 필수 동의. 서버가 약관, 처리방침 버전과 동의 시각을 함께 기록한다. */
 export interface SignupAgreements {
   terms: boolean;
   privacy: boolean;
@@ -245,6 +245,28 @@ export const api = {
   getAdminGlossaryRevisions: (slug: string) =>
     request<{ slug: string; items: AdminRevision[] }>(`/admin/glossary/terms/${encodeURIComponent(slug)}/revisions`),
   getAdminOverview: () => request<AdminOverview>("/admin/overview"),
+  checkReadiness: async (): Promise<{ ok: boolean; status: string; latencyMs: number; checkedAt: string }> => {
+    const start = performance.now();
+    const checkedAt = new Date().toISOString();
+    try {
+      const res = await fetch(`${BASE_URL}/actuator/health/readiness`, { cache: "no-store" });
+      const latencyMs = Math.round(performance.now() - start);
+      const body = (await res.json().catch(() => null)) as { status?: string } | null;
+      return {
+        ok: res.ok && body?.status === "UP",
+        status: body?.status ?? (res.ok ? "UP" : `HTTP ${res.status}`),
+        latencyMs,
+        checkedAt,
+      };
+    } catch {
+      return {
+        ok: false,
+        status: "UNREACHABLE",
+        latencyMs: Math.round(performance.now() - start),
+        checkedAt,
+      };
+    }
+  },
   getAdminConcepts: () =>
     request<{ learningContentVersion: string; items: AdminConceptSummary[] }>("/admin/learning/concepts"),
   getAdminConcept: (slug: string) => request<AdminConcept>(`/admin/learning/concepts/${encodeURIComponent(slug)}`),
@@ -294,4 +316,140 @@ export const api = {
       method: "PUT",
       body: JSON.stringify({ reflection, note }),
     }),
+  submitInquiry: (payload: {
+    kind: "INQUIRY" | "SUGGESTION" | "AD" | "BUG";
+    senderName: string;
+    senderEmail: string;
+    subject: string;
+    message: string;
+  }) =>
+    request<{ id: string; status: string; createdAt: string }>("/inquiries", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getQuantOverview: () => request<QuantOverviewResponse>("/quant/overview"),
+  getWealthEntitlement: () => request<WealthEntitlementResponse>("/wealth/entitlement"),
+  getWealthHoldings: () => request<{ items: WealthHoldingDto[] }>("/wealth/holdings"),
+  saveWealthHoldings: (items: WealthHoldingInput[]) =>
+    request<{ items: WealthHoldingDto[] }>("/wealth/holdings", {
+      method: "PUT",
+      body: JSON.stringify({ items }),
+    }),
+  diagnoseWealthPortfolio: () =>
+    request<WealthDiagnosisResponse>("/wealth/portfolio/diagnose", { method: "POST" }),
 };
+
+export interface QuantFactorDto {
+  tradeDate: string;
+  ticker: string;
+  dataSource: string;
+  logRet20d: number | null;
+  yzVol20d: number | null;
+  amihudIlliq20d: number | null;
+  frgnNetMcap20d: number | null;
+  instNetMcap20d: number | null;
+  epTtmRank: number | null;
+  bpRatioRank: number | null;
+  gpAtRank: number | null;
+  accrualsRank: number | null;
+  newsCntZ1d: number | null;
+  polarityEma3d: number | null;
+  dartDilutive30d: number;
+  dartBuyback30d: number;
+}
+
+export interface QuantRegimeDto {
+  tradeDate: string;
+  dataSource: string;
+  detectorEngine: string;
+  regimeLevel: string;
+  anomalyScore: number;
+  marketVolPct: number | null;
+  creditSpreadZ: number | null;
+  kospiBreadth: number | null;
+  reasonSummary: string;
+}
+
+export interface QuantDriftDto {
+  runId: string;
+  featureName: string;
+  dataSource: string;
+  refStartDate: string;
+  refEndDate: string;
+  curStartDate: string;
+  curEndDate: string;
+  psi: number;
+  ksStat: number;
+  ksPvalue: number;
+  status: string;
+}
+
+export interface QuantOverviewResponse {
+  hasData: boolean;
+  dataSource: string;
+  latestTradeDate: string | null;
+  detectorEngine: string;
+  notice: string;
+  latestRegime: QuantRegimeDto | null;
+  regimeHistory: QuantRegimeDto[];
+  driftReports: QuantDriftDto[];
+  factorScores: QuantFactorDto[];
+}
+
+export type AssetClass = "KR_EQUITY" | "US_EQUITY" | "BOND" | "CASH" | "GOLD" | "ALTERNATIVE";
+
+export interface WealthEntitlementResponse {
+  planTier: "FREE" | "PRO_QA_SANDBOX";
+  isPro: boolean;
+  maxHoldings: number;
+  raMode: string;
+  regulatoryNotice: string;
+  assetLinkProviders: { code: string; label: string; status: string; description: string }[];
+}
+
+export interface WealthHoldingInput {
+  ticker: string;
+  assetName: string;
+  assetClass: AssetClass;
+  amountKrw: number;
+  annualFeePct: number;
+  linkSource: "MANUAL" | "CSV";
+}
+
+export interface WealthHoldingDto extends WealthHoldingInput {
+  id: string;
+  assetClassLabel: string;
+  updatedAt: string;
+}
+
+export interface WealthAllocationRow {
+  assetClass: AssetClass;
+  label: string;
+  currentAmountKrw: number;
+  currentWeightPct: number;
+  targetWeightPct: number | null;
+  deltaKrw: number | null;
+}
+
+export interface WealthDiagnosisResponse {
+  planTier: "FREE" | "PRO_QA_SANDBOX";
+  isPro: boolean;
+  totalAmountKrw: number;
+  holdingCount: number;
+  hhiConcentration: number;
+  hhiLabel: string;
+  weightedAnnualFeePct: number;
+  estimatedAnnualFeeKrw: number;
+  currentRegimeLevel: string;
+  regimeSource: string;
+  regulatoryNotice: string;
+  currentBreakdown: WealthAllocationRow[];
+  raModels: {
+    code: string;
+    name: string;
+    summary: string;
+    estimatedVolPct: number;
+    proLocked: boolean;
+    allocations: WealthAllocationRow[];
+  }[];
+}
