@@ -7,6 +7,8 @@ const TITLES: [string, string][] = [
   ["/etf", "ETF/펀드, 나란히 놓고 보세요"],
   ["/academy", "증권 아카데미"],
   ["/quant", "Quant Lab"],
+  ["/studio", "전략 스튜디오"],
+  ["/community", "커뮤니티 라운지"],
   ["/wealth", "자산/RA 샌드박스"],
   ["/pricing", "Free/Pro 멤버십"],
   ["/funds/:code", "상품 상세"],

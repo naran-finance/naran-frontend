@@ -1,0 +1,157 @@
+/* 도란 커스텀 이모티콘/스티커 — 평면 헤어라인 컨트롤 + 라이트/다크 자동 대응 */
+
+.doran-emo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  line-height: 0;
+  vertical-align: middle;
+  transition: transform 160ms ease;
+}
+
+.doran-emo.is-sticker {
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-paper);
+}
+
+.doran-emo.is-sticker:hover {
+  transform: translateY(-2px) scale(1.06);
+}
+
+.de-sweat {
+  transform-origin: 51px 19px;
+  animation: deSweatDrop 1.8s ease-in-out infinite;
+}
+
+@keyframes deSweatDrop {
+  0%, 100% { transform: translateY(0); opacity: 0.85; }
+  50% { transform: translateY(2.5px); opacity: 1; }
+}
+
+.de-spark {
+  transform-origin: 52px 17px;
+  animation: deSparkPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes deSparkPulse {
+  0%, 100% { opacity: 0.72; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+.de-zzz {
+  animation: deZzzFloat 2.4s ease-in-out infinite;
+}
+
+@keyframes deZzzFloat {
+  0%, 100% { transform: translateY(0); opacity: 0.65; }
+  50% { transform: translateY(-2px); opacity: 1; }
+}
+
+.de-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.de-picker.is-compact {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.de-pick-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.de-picker.is-compact .de-pick-btn {
+  padding: 4px 2px;
+}
+
+.de-pick-btn:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.de-pick-btn.is-active {
+  background: var(--primary-tint);
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+.de-pick-label {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.de-react-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.de-react-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+
+.de-react-btn:hover:not(:disabled) {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.de-react-btn:hover:not(:disabled) .doran-emo {
+  transform: scale(1.18) rotate(-4deg);
+}
+
+.de-react-btn.has-count {
+  color: var(--text);
+  background: var(--surface-paper);
+}
+
+.de-react-btn.is-mine {
+  background: var(--primary-tint);
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+.de-react-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.de-react-cnt {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .de-picker.is-compact {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

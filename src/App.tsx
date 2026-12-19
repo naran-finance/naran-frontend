@@ -40,6 +40,8 @@ import { AboutPage, GuideArticlePage, GuideListPage } from "./pages/platform/Gui
 import AcademyPage from "./pages/AcademyPage";
 import PricingPage from "./pages/PricingPage";
 import QuantLabPage from "./pages/QuantLabPage";
+import StrategyStudioPage from "./pages/StrategyStudioPage";
+import CommunityPage from "./pages/CommunityPage";
 import WealthPage from "./pages/WealthPage";
 import { PRIVACY_POLICY, TERMS_OF_SERVICE } from "./content/legal";
 
@@ -65,6 +67,8 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/academy" element={<AcademyPage />} />
         <Route path="/quant" element={<QuantLabPage />} />
+        <Route path="/studio" element={<StrategyStudioPage />} />
+        <Route path="/community" element={<CommunityPage />} />
         <Route path="/wealth" element={<WealthPage />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/etf" element={<PlatformHomePage />} />

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import SiteFooter from "../components/SiteFooter";
 import { Skeleton } from "../components/Skeleton";
 import Mascot from "../components/platform/Mascot";
 import { api, ApiError, type QuantFactorDto, type QuantOverviewResponse } from "../api/client";
 import "../styles/quant.css";
+import "../styles/studio.css";
 
 type ViewMode = "ALL" | "REGIME" | "DRIFT" | "FACTORS";
 
@@ -97,6 +99,10 @@ export default function QuantLabPage() {
     <div className="app-page qt-shell">
       <Header />
       <main className="qt-body">
+        <nav className="qt-subnav" aria-label="퀀트 랩 하위 이동">
+          <Link to="/quant" className="qt-subnav-link is-active">레짐 및 드리프트 모니터</Link>
+          <Link to="/studio" className="qt-subnav-link">전략 스튜디오 및 예측 랩</Link>
+        </nav>
         <div className="qt-hero-strip">
           <div className="qt-hero-copy">
             <div className="qt-hero-title-row">

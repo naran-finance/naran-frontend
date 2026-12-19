@@ -9,6 +9,7 @@ const PUBLIC_LINKS = [
   { to: "/academy", label: "증권 아카데미" },
   { to: "/quant", label: "퀀트 랩" },
   { to: "/wealth", label: "자산/RA" },
+  { to: "/community", label: "커뮤니티" },
   { to: "/glossary", label: "용어 사전" },
   { to: "/etf", label: "ETF/펀드" },
   { to: "/pricing", label: "멤버십" },

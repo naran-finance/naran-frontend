@@ -337,6 +337,81 @@ export const api = {
     }),
   diagnoseWealthPortfolio: () =>
     request<WealthDiagnosisResponse>("/wealth/portfolio/diagnose", { method: "POST" }),
+
+  // 커뮤니티 라운지 (게시판 + 폴링 대화방 + 도란 이모티콘 반응)
+  getCommunityPosts: (params: { category?: string; q?: string; sort?: "latest" | "reactions" } = {}) => {
+    const sp = new URLSearchParams();
+    if (params.category && params.category !== "ALL") sp.set("category", params.category);
+    if (params.q?.trim()) sp.set("q", params.q.trim());
+    if (params.sort) sp.set("sort", params.sort);
+    const qs = sp.toString();
+    return request<{ items: CommunityPostSummary[]; total: number }>(`/community/posts${qs ? `?${qs}` : ""}`);
+  },
+  getCommunityPost: (id: string) =>
+    request<CommunityPostDetail>(`/community/posts/${encodeURIComponent(id)}`),
+  createCommunityPost: (payload: {
+    category: PostCategory;
+    title: string;
+    body: string;
+    stickerCode?: string | null;
+    strategyRunId?: string | null;
+  }) =>
+    request<CommunityPostDetail>("/community/posts", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteCommunityPost: (id: string) =>
+    request<void>(`/community/posts/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  reportCommunityPost: (id: string) =>
+    request<{ id: string; reportCount: number; message: string }>(
+      `/community/posts/${encodeURIComponent(id)}/report`,
+      { method: "POST" },
+    ),
+  createCommunityComment: (postId: string, payload: { body: string; stickerCode?: string | null }) =>
+    request<CommunityCommentDto>(`/community/posts/${encodeURIComponent(postId)}/comments`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteCommunityComment: (commentId: string) =>
+    request<void>(`/community/comments/${encodeURIComponent(commentId)}`, { method: "DELETE" }),
+  getCommunityChat: (channel: ChatChannel) =>
+    request<{ channel: ChatChannel; channelLabel: string; pollIntervalMs: number; items: CommunityChatDto[] }>(
+      `/community/chat?channel=${encodeURIComponent(channel)}`,
+    ),
+  postCommunityChat: (payload: { channel: ChatChannel; body: string; stickerCode?: string | null }) =>
+    request<CommunityChatDto>("/community/chat", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteCommunityChat: (id: string) =>
+    request<void>(`/community/chat/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  toggleCommunityReaction: (payload: {
+    targetType: "POST" | "COMMENT" | "CHAT";
+    targetId: string;
+    emoticonCode: string;
+  }) =>
+    request<{ targetType: string; targetId: string; emoticonCode: string; added: boolean; reactions: CommunityReactionItem[] }>(
+      "/community/reactions/toggle",
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
+
+  // 전략 스튜디오 (매매봇 빌더 + 차트 예측 시뮬레이터)
+  getStudioSymbols: () => request<{ items: StudioSymbolDto[] }>("/studio/symbols"),
+  simulateStrategy: (payload: StudioSimulateRequest) =>
+    request<StudioSimulationResult>("/studio/simulate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getStudioRuns: () => request<{ items: StudioSavedRunDto[] }>("/studio/runs"),
+  saveStudioRun: (name: string, simulation: StudioSimulateRequest) =>
+    request<StudioSavedRunDto>("/studio/runs", {
+      method: "POST",
+      body: JSON.stringify({ name, simulation }),
+    }),
+  deleteStudioRun: (id: string) =>
+    request<void>(`/studio/runs/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  getStudioRunPublic: (id: string) =>
+    request<StudioSavedRunDto>(`/studio/runs/${encodeURIComponent(id)}/public`),
 };
 
 export interface QuantFactorDto {
@@ -452,4 +527,198 @@ export interface WealthDiagnosisResponse {
     proLocked: boolean;
     allocations: WealthAllocationRow[];
   }[];
+}
+
+export type PostCategory = "FREE" | "MARKET" | "QUANT" | "STUDY";
+export type ChatChannel = "LOUNGE" | "MARKET" | "QUANT";
+
+export interface CommunityReactionItem {
+  code: string;
+  count: number;
+  mine: boolean;
+}
+
+export interface AttachedStrategySummary {
+  id: string;
+  name: string;
+  symbol: string;
+  symbolName: string;
+  dataSource: string;
+  strategyLabel: string;
+  forecastLabel: string;
+  metricsJson: string;
+}
+
+export interface CommunityPostSummary {
+  id: string;
+  category: PostCategory;
+  categoryLabel: string;
+  title: string;
+  excerpt: string;
+  authorId: string;
+  authorName: string;
+  isDemo: boolean;
+  isMine: boolean;
+  stickerCode: string | null;
+  strategyRunId: string | null;
+  commentCount: number;
+  totalReactions: number;
+  reactions: CommunityReactionItem[];
+  createdAt: string;
+}
+
+export interface CommunityCommentDto {
+  id: string;
+  postId: string;
+  authorId: string;
+  authorName: string;
+  isMine: boolean;
+  body: string;
+  stickerCode: string | null;
+  reactions: CommunityReactionItem[];
+  createdAt: string;
+}
+
+export interface CommunityPostDetail {
+  id: string;
+  category: PostCategory;
+  categoryLabel: string;
+  title: string;
+  body: string;
+  authorId: string;
+  authorName: string;
+  isDemo: boolean;
+  isMine: boolean;
+  stickerCode: string | null;
+  attachedStrategy: AttachedStrategySummary | null;
+  reportCount: number;
+  reactions: CommunityReactionItem[];
+  comments: CommunityCommentDto[];
+  createdAt: string;
+}
+
+export interface CommunityChatDto {
+  id: string;
+  channel: ChatChannel;
+  authorId: string;
+  authorName: string;
+  isDemo: boolean;
+  isMine: boolean;
+  body: string;
+  stickerCode: string | null;
+  reactions: CommunityReactionItem[];
+  createdAt: string;
+}
+
+export type StrategyType = "MA_CROSS" | "RSI_MEAN_REV" | "VOL_BREAKOUT" | "DUAL_MOMENTUM";
+export type ForecastModel = "NAIVE_DRIFT" | "RIDGE_AR" | "EXPONENTIAL_SMOOTH" | "ENSEMBLE_EQUAL";
+
+export interface StudioSymbolDto {
+  code: string;
+  name: string;
+  category: string;
+  dataSource: string;
+  barCount: number;
+}
+
+export interface StudioSimulateRequest {
+  symbol: string;
+  strategyType: StrategyType;
+  forecastModel: ForecastModel;
+  fastWindow: number;
+  slowWindow: number;
+  rsiPeriod: number;
+  rsiOversold: number;
+  rsiOverbought: number;
+  breakoutK: number;
+  momentumLookback: number;
+  stopLossPct: number;
+  takeProfitPct: number;
+  feeBps: number;
+  positionPct: number;
+  trainRatioPct: number;
+  horizonDays: number;
+}
+
+export interface StudioEquityPoint {
+  date: string;
+  strategyEquity: number;
+  benchmarkEquity: number;
+  close: number;
+  fastMa: number | null;
+  slowMa: number | null;
+  inOos: boolean;
+}
+
+export interface StudioTradeMarker {
+  date: string;
+  side: "BUY" | "SELL";
+  price: number;
+  reason: string;
+  returnPct: number | null;
+}
+
+export interface StudioForecastPoint {
+  step: number;
+  approxDate: string;
+  median: number;
+  low68: number;
+  high68: number;
+  low95: number;
+  high95: number;
+}
+
+export interface StudioSimulationResult {
+  symbol: string;
+  symbolName: string;
+  dataSource: string;
+  totalBars: number;
+  splitIndex: number;
+  splitDate: string;
+  config: StudioSimulateRequest;
+  metrics: {
+    totalReturnPct: number;
+    benchmarkReturnPct: number;
+    excessReturnPct: number;
+    cagrPct: number;
+    mddPct: number;
+    sharpe: number;
+    winRatePct: number;
+    tradeCount: number;
+    inSampleReturnPct: number;
+    oosReturnPct: number;
+    overfitWarning: boolean;
+    overfitReason: string;
+  };
+  forecastMetrics: {
+    model: string;
+    modelLabel: string;
+    horizonDays: number;
+    oosRmsePct: number;
+    oosMaePct: number;
+    hitRatePct: number;
+    alwaysUpBaselinePct: number;
+    residualSigmaPct: number;
+    honestyNote: string;
+  };
+  series: StudioEquityPoint[];
+  trades: StudioTradeMarker[];
+  forecast: StudioForecastPoint[];
+  ridgeWeights: number[];
+  disclaimer: string;
+}
+
+export interface StudioSavedRunDto {
+  id: string;
+  name: string;
+  symbol: string;
+  symbolName: string;
+  dataSource: string;
+  strategyType: StrategyType;
+  strategyLabel: string;
+  forecastModel: ForecastModel;
+  forecastLabel: string;
+  configJson: string;
+  metricsJson: string;
+  createdAt: string;
 }
