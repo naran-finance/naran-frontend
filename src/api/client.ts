@@ -412,6 +412,41 @@ export const api = {
     request<void>(`/studio/runs/${encodeURIComponent(id)}`, { method: "DELETE" }),
   getStudioRunPublic: (id: string) =>
     request<StudioSavedRunDto>(`/studio/runs/${encodeURIComponent(id)}/public`),
+
+  // 커스텀 차트 작도 전략 검증기 (회원 전용, 무료 3회 / Pro 무제한)
+  getChartLabStatus: () => request<ChartLabQuotaDto>("/chart-lab/status"),
+  getChartLabSymbols: () =>
+    request<{ items: { code: string; name: string; dataSource: string }[] }>("/chart-lab/symbols"),
+  getChartLabBars: (symbol: string, timeframe: ChartTimeframe) =>
+    request<ChartLabBarsResponse>(
+      `/chart-lab/bars?symbol=${encodeURIComponent(symbol)}&timeframe=${encodeURIComponent(timeframe)}`,
+    ),
+  analyzeChartDrawings: (payload: {
+    symbol: string;
+    timeframe: ChartTimeframe;
+    drawings: ChartDrawingItem[];
+    feeBps: number;
+    horizonBars: number;
+  }) =>
+    request<{ quota: ChartLabQuotaDto; analysis: ChartLabAnalysisResult }>("/chart-lab/analyze", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getChartLabSaved: () => request<{ items: ChartLabSavedDto[] }>("/chart-lab/saved"),
+  saveChartLabDrawing: (payload: {
+    name: string;
+    symbol: string;
+    timeframe: ChartTimeframe;
+    drawings: ChartDrawingItem[];
+    feeBps: number;
+    horizonBars: number;
+  }) =>
+    request<ChartLabSavedDto>("/chart-lab/saved", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteChartLabSaved: (id: string) =>
+    request<void>(`/chart-lab/saved/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };
 
 export interface QuantFactorDto {
@@ -720,5 +755,111 @@ export interface StudioSavedRunDto {
   forecastLabel: string;
   configJson: string;
   metricsJson: string;
+  createdAt: string;
+}
+
+export type ChartTimeframe = "1D" | "1H" | "15M" | "5M";
+export type ChartDrawingType = "TRENDLINE" | "HORIZONTAL" | "FIBONACCI" | "ENTRY_LONG" | "TAKE_PROFIT" | "STOP_LOSS";
+
+export interface ChartLabQuotaDto {
+  planTier: "FREE" | "PRO_QA_SANDBOX";
+  isPro: boolean;
+  freeLimit: number;
+  usedCount: number;
+  remainingCount: number | null;
+  canAnalyze: boolean;
+}
+
+export interface ChartOhlcBar {
+  index: number;
+  label: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+}
+
+export interface ChartDrawingItem {
+  id: string;
+  type: ChartDrawingType;
+  index1?: number | null;
+  price1?: number | null;
+  index2?: number | null;
+  price2?: number | null;
+  label?: string | null;
+}
+
+export interface ChartLabBarsResponse {
+  symbol: string;
+  symbolName: string;
+  timeframe: ChartTimeframe;
+  timeframeLabel: string;
+  barSource: string;
+  notice: string;
+  bars: ChartOhlcBar[];
+  autoLines: ChartDrawingItem[];
+}
+
+export interface ChartLabAnalysisResult {
+  symbol: string;
+  symbolName: string;
+  timeframe: string;
+  barSource: string;
+  barCount: number;
+  currentPrice: number;
+  gapReports: {
+    drawingId: string;
+    type: string;
+    label: string;
+    expectedPriceNow: number;
+    currentPrice: number;
+    gapAmount: number;
+    gapPct: number;
+    state: string;
+    touchOrCrossCount: number;
+    avgFwd5ReturnPct: number | null;
+  }[];
+  backtest: {
+    ruleBasis: string;
+    tradeCount: number;
+    winRatePct: number;
+    totalReturnPct: number;
+    avgReturnPct: number;
+    mddPct: number;
+    riskRewardRatio: number | null;
+    honestyNote: string;
+  };
+  similarMatches: {
+    startLabel: string;
+    endLabel: string;
+    similarityPct: number;
+    fwd5Pct: number;
+    fwd10Pct: number;
+    fwd20Pct: number;
+  }[];
+  forecast: {
+    step: number;
+    label: string;
+    userLinePrice: number | null;
+    statMedian: number;
+    low68: number;
+    high68: number;
+    low95: number;
+    high95: number;
+    similarAvgPrice: number | null;
+  }[];
+  scenarioSummary: string;
+  disclaimer: string;
+}
+
+export interface ChartLabSavedDto {
+  id: string;
+  name: string;
+  symbol: string;
+  symbolName: string;
+  timeframe: ChartTimeframe;
+  dataSource: string;
+  drawingsJson: string;
+  summaryJson: string;
   createdAt: string;
 }
