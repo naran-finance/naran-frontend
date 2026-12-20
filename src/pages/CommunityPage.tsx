@@ -60,6 +60,8 @@ export default function CommunityPage() {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const shareRunParam = searchParams.get("shareRun");
+  const prefillTitle = searchParams.get("prefillTitle");
+  const prefillBody = searchParams.get("prefillBody");
 
   const [mobilePane, setMobilePane] = useState<"board" | "chat">("board");
   const [category, setCategory] = useState<"ALL" | PostCategory>("ALL");
@@ -147,8 +149,13 @@ export default function CommunityPage() {
       setShowCompose(true);
       setNewCat("QUANT");
       setNewRunId(shareRunParam);
+    } else if (prefillTitle || prefillBody) {
+      setShowCompose(true);
+      setNewCat("QUANT");
+      if (prefillTitle) setNewTitle(prefillTitle);
+      if (prefillBody) setNewBody(prefillBody);
     }
-  }, [shareRunParam]);
+  }, [shareRunParam, prefillTitle, prefillBody]);
 
   useEffect(() => {
     loadChat();

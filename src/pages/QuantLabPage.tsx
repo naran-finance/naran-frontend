@@ -103,6 +103,7 @@ export default function QuantLabPage() {
           <Link to="/quant" className="qt-subnav-link is-active">레짐 및 드리프트 모니터</Link>
           <Link to="/studio" className="qt-subnav-link">전략 스튜디오 및 예측 랩</Link>
           <Link to="/chart-lab" className="qt-subnav-link">차트 작도 랩</Link>
+          <Link to="/predict" className="qt-subnav-link">오를까요? 예측 챌린지</Link>
         </nav>
         <div className="qt-hero-strip">
           <div className="qt-hero-copy">
