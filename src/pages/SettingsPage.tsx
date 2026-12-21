@@ -110,7 +110,7 @@ function WithdrawForm() {
     <form className="card settings-card settings-danger" onSubmit={submit} noValidate>
       <h2>탈퇴</h2>
       <p>
-        탈퇴하면 진단 결과, 확인 문제 기록과 복습 일정, 저장한 용어, 차트 복기 기록이 모두 지워지고 되돌릴 수 없습니다.
+        탈퇴하면 가입 동의 기록, 진단 결과, 확인 문제 기록과 복습 일정, 저장한 용어, 차트 복기 기록, 보유 자산 정보, 플랜 등급, 전략 실행 및 차트 작도 기록과 사용량, 커뮤니티에 쓴 글/댓글/대화방 메시지와 남긴 반응이 모두 지워지고 되돌릴 수 없습니다.
         같은 이메일로는 다시 가입할 수 있습니다.
       </p>
       {isAdmin ? (

@@ -144,7 +144,7 @@ export default function Shell({ children, rail = true }: { children: ReactNode; 
             <p className="footer-meta">
               데이터 출처와 기준일은 각 화면에 표시합니다, <Link to="/guide">가이드</Link>,{" "}
               <Link to="/about">서비스 소개</Link>, <Link to="/terms">이용약관</Link>,{" "}
-              <Link to="/privacy">개인정보처리방침</Link>
+              <Link to="/privacy">개인정보 처리방침</Link>
             </p>
             <p className="footer-meta">© 나란</p>
           </div>
