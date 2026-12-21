@@ -30,6 +30,55 @@ const ETF_TABS: { key: SortKey; dir: "asc" | "desc"; label: string }[] = [
   { key: "fee", dir: "asc", label: "보수 낮은 순" },
 ];
 
+interface LabWorkflowStep {
+  step: string;
+  to: string;
+  title: string;
+  badge: string;
+  summary: string;
+  detail: string;
+  cta: string;
+}
+
+const LAB_WORKFLOW_STEPS: LabWorkflowStep[] = [
+  {
+    step: "01",
+    to: "/predict",
+    title: "편향 실험",
+    badge: "무료 체험",
+    summary: "내 방향 감각과 레버리지 착시 검증",
+    detail: "상승, 횡보, 하락 예측과 일간 복리 잠식 구조를 직접 확인합니다.",
+    cta: "예측 챌린지 →",
+  },
+  {
+    step: "02",
+    to: "/chart-lab",
+    title: "차트 작도 검증",
+    badge: "무료 3회",
+    summary: "추세선, 피보나치, 과거 유사패턴 점검",
+    detail: "내가 그린 지지선과 저항선의 과거 승률 및 비용 후 손익을 점검합니다.",
+    cta: "작도 검증하기 →",
+  },
+  {
+    step: "03",
+    to: "/studio",
+    title: "전략 백테스트",
+    badge: "과적합 방어",
+    summary: "규칙 매매, 수수료, Strict OOS 과적합 점검",
+    detail: "학습 구간과 검증 구간(OOS)을 분리해 전략의 재현성을 점검합니다.",
+    cta: "스튜디오 열기 →",
+  },
+  {
+    step: "04",
+    to: "/wealth",
+    title: "비용 및 배분 점검",
+    badge: "Zero-Upload",
+    summary: "보유 자산 집중도(HHI)와 연 보수 누수 계산",
+    detail: "서버 전송 없이 브라우저 로컬에서 자산 집중도와 연 보수를 계산합니다.",
+    cta: "자산/배분 점검 →",
+  },
+];
+
 type SpotlightMode = "tradeValue" | "popular" | "watch";
 
 const SPOTLIGHT_STORAGE_KEY = "naran.spotlight.v1";
@@ -64,7 +113,7 @@ const OVERSEAS_STOCKS = [
   { symbol: "AMEX:SPY", name: "SPDR S&P 500", market: "AMEX" },
 ];
 
-/** 토스증권 / 키움 영웅문 WTS 스타일의 나란 메인 학습 대시보드 (증권/주식 기본). */
+/** 토스증권 / 키움 영웅문 WTS 스타일의 나란 메인 워크스페이스 (증권 기본기 +@ 투자 실험실). */
 export default function HomePage() {
   const notice = (useLocation().state as { notice?: string } | null)?.notice;
   return (
@@ -76,6 +125,7 @@ export default function HomePage() {
         <HomeTopBar />
         <div className="wts-workspace">
           <div className="wts-col-main">
+            <InvestmentLabWorkflowPanel />
             <SecuritiesPrimaryBoard />
             <AcademyTrackPanel />
             <CourseCompactPanel />
@@ -318,7 +368,7 @@ function MarketTickerStrip() {
   );
 }
 
-/** 상단 커맨드 헤더 + 통합 용어/개념 검색. */
+/** 상단 커맨드 헤더: 서비스 정체성 포지셔닝 + 빠른 진입 액션 + 통합 용어/개념 검색. */
 function HomeTopBar() {
   const navigate = useNavigate();
   const [value, setValue] = useState("");
@@ -332,8 +382,20 @@ function HomeTopBar() {
   return (
     <section className="wts-top" aria-label="서비스 소개와 검색">
       <div className="wts-headline">
-        <h1>증권과 주식 구조부터 파생 원리까지, 한 화면에서</h1>
-        <p>국내외 주식과 시장 지표를 먼저 살피고, 퀴즈와 ETF/펀드 비교로 투자 구조를 익힙니다.</p>
+        <div className="wts-kicker-row">
+          <span className="wts-kicker-base">기본 증권 시세 및 비교</span>
+          <span className="wts-kicker-plus">+@</span>
+          <span className="wts-kicker-lab">투자 실험실</span>
+        </div>
+        <h1>감으로 매매하기 전에, 숫자로 먼저 검증하는 나란</h1>
+        <p className="wts-positioning">
+          증권 기본기 +@ 투자 실험실 — 매매 전에 가설, 편향, 비용, 구조를 먼저 검증합니다.
+        </p>
+        <div className="wts-hero-actions">
+          <Link to="/predict" className="btn btn-primary btn-small">1단계 편향 실험 시작 →</Link>
+          <Link to="/quant" className="btn btn-secondary btn-small">5개 투자 실험실 허브</Link>
+          <a href="#wts-etf-title" className="wts-inline-jump">ETF/펀드 비교 보드 ↓</a>
+        </div>
       </div>
       <div className="wts-search-wrap">
         <form className="wts-search-form" role="search" onSubmit={submit}>
@@ -344,11 +406,12 @@ function HomeTopBar() {
             type="search"
             value={value}
             onChange={event => setValue(event.target.value)}
-            placeholder="용어, 개념 검색 (예: PER, 공매도)"
+            placeholder="용어, 개념 검색 (예: PER, 공매도, HHI)"
           />
           <button type="submit" className="wts-search-submit">검색</button>
         </form>
-        <div className="wts-search-chips" aria-label="추천 용어">
+        <div className="wts-search-chips" aria-label="추천 용어 빠른 진입">
+          <span className="wts-chips-label">자주 찾는 용어</span>
           {SUGGESTED_TERMS.map(term => (
             <Link key={term.slug} to={`/glossary/${term.slug}`} className="wts-chip">{term.label}</Link>
           ))}
@@ -358,7 +421,47 @@ function HomeTopBar() {
   );
 }
 
-/** 좌측 최상단 기본 보드: 국내/해외 증권(KRX/TradingView)을 맨 앞에 배치하고, 아래에서 ETF/펀드 비교 보드를 제공한다. */
+/** 좌측 최상단 차별화 허브: 매매 전 4단계 투자 실험실 워크플로우 + 5단계 레짐 모니터 연결. */
+function InvestmentLabWorkflowPanel() {
+  return (
+    <section className="wts-panel wts-lab-panel" aria-labelledby="wts-lab-title">
+      <div className="wts-panel-head">
+        <div>
+          <div className="wts-panel-title-row">
+            <span className="wts-section-tag is-lab">+@ 투자 실험실</span>
+            <h2 id="wts-lab-title">매매 전 4단계 검증 워크플로우</h2>
+          </div>
+          <p className="wts-panel-sub">
+            시세를 본 뒤 주문하기 전에 방향 편향, 차트 작도, 전략 과적합, 포트폴리오 비용을 순서대로 점검합니다.
+          </p>
+        </div>
+        <Link to="/quant" className="wts-more-link">5개 실험실 허브 →</Link>
+      </div>
+
+      <div className="wts-lab-grid" role="list" aria-label="매매 전 4단계 실험실 목록">
+        {LAB_WORKFLOW_STEPS.map(item => (
+          <Link key={item.step} to={item.to} className="wts-lab-step" role="listitem">
+            <div className="wts-lab-step-top">
+              <span className="wts-lab-num">STEP {item.step}</span>
+              <span className="wts-lab-badge">{item.badge}</span>
+            </div>
+            <strong className="wts-lab-title">{item.title}</strong>
+            <p className="wts-lab-desc">{item.summary}</p>
+            <p className="wts-lab-note">{item.detail}</p>
+            <span className="wts-lab-cta">{item.cta}</span>
+          </Link>
+        ))}
+      </div>
+
+      <div className="wts-table-foot">
+        <span>과거 데이터 또는 예시 시뮬레이션 기반의 교육 및 검증 도구이며, 투자 권유나 수익을 보장하지 않습니다.</span>
+        <Link to="/quant" className="wts-more-link">5단계 레짐 및 드리프트 모니터 →</Link>
+      </div>
+    </section>
+  );
+}
+
+/** 좌측 기본 보드: 국내/해외 증권(KRX/TradingView)을 배치하고, 아래에서 ETF/펀드 비교 보드를 제공한다. */
 function SecuritiesPrimaryBoard() {
   const [stocks, setStocks] = useState<KoreanStock[] | null>(null);
   const [histories, setHistories] = useState<Record<string, KoreanStockHistory>>({});
@@ -387,7 +490,10 @@ function SecuritiesPrimaryBoard() {
       <section className="wts-panel" aria-labelledby="wts-stock-title">
         <div className="wts-panel-head">
           <div>
-            <h2 id="wts-stock-title">국내 주요 증권 (KRX)</h2>
+            <div className="wts-panel-title-row">
+              <span className="wts-section-tag">기본 증권</span>
+              <h2 id="wts-stock-title">국내 주요 증권 (KRX)</h2>
+            </div>
             <p className="wts-panel-sub">금융위원회/KRX 일별 시세 연동 슬롯 (실시간 재배포 라이선스 보호)</p>
           </div>
           <Link to="/market" className="wts-more-link">일봉/시장 지표 →</Link>
@@ -526,7 +632,10 @@ function LiveEtfBoard() {
     <section className="wts-panel" aria-labelledby="wts-etf-title">
       <div className="wts-panel-head">
         <div>
-          <h2 id="wts-etf-title">ETF/펀드 한눈에 비교</h2>
+          <div className="wts-panel-title-row">
+            <span className="wts-section-tag">기본 증권</span>
+            <h2 id="wts-etf-title">ETF/펀드 한눈에 비교</h2>
+          </div>
           <p className="wts-panel-sub">
             {meta ? `기준일 ${date(meta.asOf)}, ETF ${meta.etfCount}개${meta.fundCount > 0 ? `, 펀드 ${meta.fundCount}개` : ""}${meta.sample ? " (예시 데이터)" : ""}` : "거래대금, 기준일 종가, 보수, 순자산 비교"}
           </p>
@@ -638,7 +747,7 @@ function LiveEtfBoard() {
 
       <div className="wts-table-foot">
         <span>실시간 시세 재배포가 아닌 기준일 데이터이며 투자 권유가 아닙니다.</span>
-        <div style={{ display: "flex", gap: "14px" }}>
+        <div className="wts-foot-links">
           <Link to="/compare" className="wts-more-link">비교함{basket.length > 0 ? ` (${basket.length})` : ""} →</Link>
           <Link to="/funds" className="wts-more-link">전체 보기 →</Link>
         </div>
@@ -782,7 +891,7 @@ function SpotlightFocusCard() {
       {!loading && current && (
         <>
           <div className="wts-spot-title-row">
-            <div>
+            <div className="wts-spot-heading">
               <Link to={`/funds/${current.code}`} className="wts-spot-name">{current.name}</Link>
               <div className="wts-spot-meta">
                 <span className={`type-pill is-${(current.type ?? "ETF").toLowerCase()}`}>{current.type === "FUND" ? "펀드" : "ETF"}</span>
@@ -855,7 +964,7 @@ function SpotlightFocusCard() {
                 <li key={item.code}>
                   <Link to={`/funds/${item.code}`}>
                     <span className="wts-spot-mini-rank">{idx + 1}</span>
-                    <span>{item.name}</span>
+                    <span className="wts-spot-mini-name">{item.name}</span>
                     <span className="wts-spot-mini-val">{bigWon(item.tradeValue)}</span>
                   </Link>
                 </li>
@@ -868,7 +977,66 @@ function SpotlightFocusCard() {
   );
 }
 
-/** 좌측 중단: 입문 과정 단계별 목차 (라운딩 필 탭 + 헤어라인 표). */
+/** 좌측 하단: 증권 아카데미 5단계 요약 (W1-W5 진행 현황과 단계별 진입). */
+function AcademyTrackPanel() {
+  const { hasProAccess, isQuizCorrect } = useMembership();
+  const totalQuizzes = ACADEMY_WORLDS.reduce((sum, w) => sum + w.quizzes.length, 0);
+  const totalCleared = ACADEMY_WORLDS.reduce(
+    (sum, w) => sum + w.quizzes.filter(q => isQuizCorrect(q.id) === true).length,
+    0,
+  );
+  const progressPct = totalQuizzes > 0 ? Math.round((totalCleared / totalQuizzes) * 100) : 0;
+
+  return (
+    <section className="wts-panel" aria-labelledby="wts-academy-title">
+      <div className="wts-panel-head">
+        <div>
+          <div className="wts-panel-title-row">
+            <span className="wts-section-tag">학습 트랙</span>
+            <h2 id="wts-academy-title">증권 아카데미</h2>
+          </div>
+          <p className="wts-panel-sub">금투협, 금감원, KRX 기준 퀴즈와 파생 손익 시뮬레이션</p>
+        </div>
+        <Link to="/academy" className="wts-more-link">아카데미 전체 보기 →</Link>
+      </div>
+
+      <div className="wts-academy-summary">
+        <div className="wts-academy-summary-top">
+          <span>전체 확인 퀴즈 달성 현황</span>
+          <strong>{totalCleared} / {totalQuizzes} 문항 ({progressPct}%)</strong>
+        </div>
+        <div className="wts-meter-track" aria-hidden="true">
+          <i style={{ width: `${progressPct}%` }} />
+        </div>
+      </div>
+
+      <div className="wts-world-list">
+        {ACADEMY_WORLDS.map(world => {
+          const cleared = world.quizzes.filter(q => isQuizCorrect(q.id) === true).length;
+          const locked = world.tier === "PRO" && !hasProAccess;
+          return (
+            <Link key={world.id} to="/academy" className="wts-world-item">
+              <span className="wts-world-code">{world.code}</span>
+              <div className="wts-world-info">
+                <strong>{world.title}</strong>
+                <span>{world.subtitle}</span>
+              </div>
+              <div className="wts-world-meta">
+                <span className="wts-world-progress">{cleared}/{world.quizzes.length}</span>
+                <span className={`academy-badge ${world.tier === "PRO" ? "is-pro" : "is-free"}`}>
+                  {locked ? "PRO 잠금" : world.tier}
+                </span>
+                <span className="wts-world-arrow" aria-hidden="true">→</span>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/** 좌측 하단: 입문 과정 단계별 목차 (라운딩 필 탭 + 목표 박스 + 헤어라인 표). */
 function CourseCompactPanel() {
   const [course, setCourse] = useState<CourseView | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -888,7 +1056,10 @@ function CourseCompactPanel() {
     <section className="wts-panel" aria-labelledby="wts-course-title">
       <div className="wts-panel-head">
         <div>
-          <h2 id="wts-course-title">입문 과정 단계별 목차</h2>
+          <div className="wts-panel-title-row">
+            <span className="wts-section-tag">기초 커리큘럼</span>
+            <h2 id="wts-course-title">입문 과정 단계별 목차</h2>
+          </div>
           <p className="wts-panel-sub">
             {course ? `${course.stages.length}단계, ${course.stages.reduce((sum, s) => sum + s.concepts.length, 0)}개 개념` : "증권업 구조부터 파생상품까지"}
           </p>
@@ -913,7 +1084,10 @@ function CourseCompactPanel() {
               </button>
             ))}
           </div>
-          <p className="wts-panel-sub" style={{ marginBottom: "10px" }}>{stage.goal}</p>
+          <div className="wts-stage-goal">
+            <span className="wts-goal-badge">학습 목표</span>
+            <p className="wts-goal-text">{stage.goal}</p>
+          </div>
           <div className="wts-table-scroll">
             <table className="wts-table">
               <thead>
@@ -933,7 +1107,7 @@ function CourseCompactPanel() {
                       <span className="wts-fund-meta">{concept.summary}</span>
                     </td>
                     <td className="wts-hide-sm">{concept.quizCount}문항</td>
-                    <td><Link to={`/learn?concept=${encodeURIComponent(concept.slug)}`} className="wts-more-link">학습 →</Link></td>
+                    <td><Link to={`/learn?concept=${encodeURIComponent(concept.slug)}`} className="wts-course-go">학습 →</Link></td>
                   </tr>
                 ))}
               </tbody>
@@ -941,40 +1115,6 @@ function CourseCompactPanel() {
           </div>
         </>
       )}
-    </section>
-  );
-}
-
-/** 좌측 하단: 증권 아카데미 5단계 요약 (W1-W5만 노출). */
-function AcademyTrackPanel() {
-  const { hasProAccess, isQuizCorrect } = useMembership();
-  return (
-    <section className="wts-panel" aria-labelledby="wts-academy-title">
-      <div className="wts-panel-head">
-        <div>
-          <h2 id="wts-academy-title">증권 아카데미</h2>
-          <p className="wts-panel-sub">금투협, 금감원, KRX 기준 퀴즈와 파생 손익 시뮬레이션</p>
-        </div>
-        <Link to="/academy" className="wts-more-link">게임 전체 보기 →</Link>
-      </div>
-      <div className="wts-world-list">
-        {ACADEMY_WORLDS.map(world => {
-          const cleared = world.quizzes.filter(q => isQuizCorrect(q.id) === true).length;
-          const locked = world.tier === "PRO" && !hasProAccess;
-          return (
-            <Link key={world.id} to="/academy" className="wts-world-item">
-              <span className="wts-world-code">{world.code}</span>
-              <div>
-                <strong>{world.title}</strong>
-                <span>{world.subtitle} ({cleared}/{world.quizzes.length})</span>
-              </div>
-              <span className={`academy-badge ${world.tier === "PRO" ? "is-pro" : "is-free"}`}>
-                {locked ? "PRO 잠금" : world.tier}
-              </span>
-            </Link>
-          );
-        })}
-      </div>
     </section>
   );
 }
@@ -1043,7 +1183,7 @@ function AccountToolsCard() {
 
   return (
     <section className="wts-panel" aria-labelledby="wts-tools-title">
-      <div className="wts-panel-head" style={{ marginBottom: "10px" }}>
+      <div className="wts-panel-head is-compact">
         <h2 id="wts-tools-title">{user ? `${user.name} 님의 학습` : "내 학습"}</h2>
         {user && <Link to="/me" className="wts-more-link">기록 →</Link>}
       </div>
@@ -1068,19 +1208,31 @@ function AccountToolsCard() {
 
       <div className="wts-quick-grid">
         <Link to="/market" className="wts-quick-item">
-          <strong>증권/시장</strong>
+          <div className="wts-quick-top">
+            <strong>증권/시장</strong>
+            <span aria-hidden="true">→</span>
+          </div>
           <span>국내외 주식, 금리, 환율</span>
         </Link>
         <Link to="/etf" className="wts-quick-item">
-          <strong>ETF/펀드</strong>
+          <div className="wts-quick-top">
+            <strong>ETF/펀드</strong>
+            <span aria-hidden="true">→</span>
+          </div>
           <span>보수, 수익률, 비교함</span>
         </Link>
         <Link to="/practice" className="wts-quick-item">
-          <strong>모의투자 실험</strong>
+          <div className="wts-quick-top">
+            <strong>모의투자 실험</strong>
+            <span aria-hidden="true">→</span>
+          </div>
           <span>금리, 비중, 수수료</span>
         </Link>
         <Link to="/replay" className="wts-quick-item">
-          <strong>차트 복기</strong>
+          <div className="wts-quick-top">
+            <strong>차트 복기</strong>
+            <span aria-hidden="true">→</span>
+          </div>
           <span>구간별 판단 연습</span>
         </Link>
       </div>
@@ -1109,7 +1261,7 @@ function TermNoteCard() {
 
   return (
     <section className="wts-panel" aria-labelledby="wts-term-title">
-      <div className="wts-panel-head" style={{ marginBottom: "10px" }}>
+      <div className="wts-panel-head is-compact">
         <h2 id="wts-term-title">추천 용어 노트</h2>
         <div className="wts-term-pager">
           <button type="button" onClick={() => move(-1)} aria-label="이전 용어"><Icon name="prev" size={13} /></button>
@@ -1151,7 +1303,7 @@ function CategoryPillsCard() {
 
   return (
     <section className="wts-panel" aria-labelledby="wts-cat-title">
-      <div className="wts-panel-head" style={{ marginBottom: "10px" }}>
+      <div className="wts-panel-head is-compact">
         <h2 id="wts-cat-title">분야별 금융 용어</h2>
         <Link to="/glossary" className="wts-more-link">사전 →</Link>
       </div>
