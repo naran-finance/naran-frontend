@@ -359,9 +359,7 @@ function HomeTopBar() {
     <section className="wts-top" aria-label="서비스 소개와 검색">
       <div className="wts-headline">
         <div className="wts-kicker-row">
-          <span className="wts-kicker-base">기본 증권</span>
-          <span className="wts-kicker-plus">&amp;</span>
-          <span className="wts-kicker-lab">투자 실험실</span>
+          <span className="wts-kicker-base">기본 증권 시세 및 비교</span>
         </div>
         <h1>감으로 매매하기 전에, 숫자로 먼저 검증</h1>
         <p className="wts-positioning">
@@ -403,7 +401,6 @@ function InvestmentLabWorkflowPanel() {
       <div className="wts-panel-head">
         <div>
           <div className="wts-panel-title-row">
-            <span className="wts-section-tag is-lab">투자 실험실</span>
             <h2 id="wts-lab-title">매매 전 4단계 검증</h2>
           </div>
           <p className="wts-panel-sub">주문 전 편향, 차트, 전략, 비용을 순서대로 점검합니다.</p>
