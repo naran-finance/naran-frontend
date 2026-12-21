@@ -73,7 +73,7 @@ export default function MarketPage() {
         }}
       />
 
-      <main className="lab-body">
+      <main className="lab-body" style={{ wordBreak: "keep-all", overflowWrap: "break-word" }}>
         <div className="lab-auth-bar">
           {user ? (
             <>
@@ -140,9 +140,9 @@ export default function MarketPage() {
           {chartOpen ? (
             <div className="lab-pad"><TradingViewChart key={`${symbol}-${chartReload}`} symbol={symbol} /></div>
           ) : (
-            <div className="lab-chart-placeholder">
+            <div className="lab-chart-placeholder" style={{ lineHeight: 1.65 }}>
               <strong style={{ color: "var(--text)" }}>'외부 차트 열기'를 누르면 TradingView 차트를 직접 불러옵니다.</strong>
-              <p style={{ margin: "4px 0 0" }}>외부 공급자 자료는 나란 학습 기록이나 합성 복기 데이터에 저장되지 않습니다.</p>
+              <p style={{ margin: "6px 0 0" }}>외부 공급자 자료는 나란 학습 기록이나 합성 복기 데이터에 저장되지 않습니다.</p>
             </div>
           )}
         </section>
@@ -164,7 +164,7 @@ function MacroCell({ indicator }: { indicator: MarketIndicator }) {
         {indicator.value !== null ? fmtNumber(indicator.value, indicator.id) : "-"}
         <span>{indicator.unit}</span>
       </p>
-      <p className="lab-macro-desc">
+      <p className="lab-macro-desc" style={{ lineHeight: 1.6 }}>
         {indicator.change !== null
           ? `이전 대비 ${indicator.change > 0 ? "+" : ""}${fmtNumber(indicator.change, indicator.id)} ${indicator.id === "DFF" || indicator.id === "BOK_BASE_RATE" ? "%p" : indicator.unit}`
           : indicator.message}

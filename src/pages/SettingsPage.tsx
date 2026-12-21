@@ -13,7 +13,7 @@ export default function SettingsPage() {
   return (
     <div className="app-page">
       <Header />
-      <main className="practice-main settings-main">
+      <main className="practice-main settings-main" style={{ wordBreak: "keep-all", overflowWrap: "break-word" }}>
         <div className="practice-head">
           <div>
             <span className="eyebrow">계정 설정</span>
@@ -109,12 +109,23 @@ function WithdrawForm() {
   return (
     <form className="card settings-card settings-danger" onSubmit={submit} noValidate>
       <h2>탈퇴</h2>
-      <p>
-        탈퇴하면 가입 동의 기록, 진단 결과, 확인 문제 기록과 복습 일정, 저장한 용어, 차트 복기 기록, 보유 자산 정보, 플랜 등급, 전략 실행 및 차트 작도 기록과 사용량, 커뮤니티에 쓴 글/댓글/대화방 메시지와 남긴 반응이 모두 지워지고 되돌릴 수 없습니다.
-        같은 이메일로는 다시 가입할 수 있습니다.
-      </p>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10, fontSize: 14, lineHeight: 1.65 }}>
+        <p style={{ margin: 0 }}>탈퇴하면 아래 기록이 모두 지워지며 되돌릴 수 없습니다.</p>
+        <ul style={{ margin: 0, paddingLeft: 20, display: "flex", flexDirection: "column", gap: 4, color: "var(--text-muted)" }}>
+          <li>가입 동의 기록, 진단 결과</li>
+          <li>확인 문제 기록과 복습 일정, 저장한 용어</li>
+          <li>차트 복기 기록, 보유 자산 정보, 플랜 등급</li>
+          <li>전략 실행 및 차트 작도 기록과 사용량</li>
+          <li>커뮤니티에 쓴 글/댓글/대화방 메시지와 남긴 반응</li>
+        </ul>
+        <p style={{ margin: 0 }}>같은 이메일로는 다시 가입할 수 있습니다.</p>
+      </div>
       {isAdmin ? (
-        <p className="subtle">관리자 계정은 콘텐츠 편집 이력을 남겨야 하므로 여기서 탈퇴할 수 없습니다. 운영자에게 요청하세요.</p>
+        <p className="subtle">
+          관리자 계정은 콘텐츠 편집 이력을 남겨야 하므로 여기서 탈퇴할 수 없습니다.
+          <br />
+          운영자에게 요청하세요.
+        </p>
       ) : (
         <>
           <label className="field-label">

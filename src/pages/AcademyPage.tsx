@@ -66,15 +66,16 @@ function FuturesSim() {
         <div className="academy-result-box">
           <span className="admin-kpi-label">평가 손익 (수수료 제외, 교육용 계산)</span>
           <div className={`academy-result-main ${pnl >= 0 ? "is-pos" : "is-neg"}`}>{krw(pnl)}</div>
-          <p style={{ margin: 0, fontSize: "14px", color: "var(--text-muted)" }}>
+          <p>
             1pt당 변동: <strong>{(multiplier * contracts).toLocaleString("ko-KR")}원</strong>, 명목 금액: <strong>{Math.round(notional).toLocaleString("ko-KR")}원</strong>
           </p>
-          <p style={{ margin: 0, fontSize: "14px", color: "var(--text-muted)" }}>
+          <p>
             개인 기본예탁금(1,000만 원) 대비 손익률: <strong>{pnlPctOnDeposit >= 0 ? "+" : ""}{pnlPctOnDeposit.toFixed(2)}%</strong>
           </p>
           {pnlPctOnDeposit <= -30 && (
             <div className="academy-warn">
-              ⚠️ 기본예탁금 1,000만 원 대비 손실 폭이 큽니다. 실제 선물에서는 유지증거금 미달 시 마진콜(추가증거금) 및 반대매매가 발생할 수 있습니다.
+              <p><strong>⚠️ 기본예탁금 1,000만 원 대비 손실 폭이 큽니다.</strong></p>
+              <p>실제 선물에서는 유지증거금 미달 시 마진콜(추가증거금) 및 반대매매가 발생할 수 있습니다.</p>
             </div>
           )}
         </div>
@@ -211,7 +212,8 @@ function LeverageDragGame() {
       <div className="academy-panel-head">
         <div>
           <h2>레버리지 2배 복리 녹음(Volatility Drag) 10일 게임</h2>
-          <p>+5%와 -5%를 번갈아 10번 눌러 보세요. 지수는 제자리 근처인데 2배 ETF는 왜 깎이는지 바로 보입니다.</p>
+          <p>+5%와 -5%를 번갈아 10번 눌러 보세요.</p>
+          <p>지수는 제자리 근처인데 2배 ETF는 왜 깎이는지 바로 보입니다.</p>
         </div>
         <button type="button" className="btn btn-secondary btn-small" onClick={reset}>초기화</button>
       </div>
@@ -282,7 +284,7 @@ function RegulationGame() {
                   </span>
                 )}
               </div>
-              <p style={{ margin: 0, fontSize: "15px", lineHeight: 1.55, color: "var(--text)" }}>{card.scenario}</p>
+              <p>{card.scenario}</p>
               <div className="academy-reg-actions">
                 <button
                   type="button"
@@ -301,7 +303,8 @@ function RegulationGame() {
               </div>
               {answered && (
                 <div className="academy-feedback">
-                  <strong>{card.verdict}</strong> — {card.reason}
+                  <strong>{card.verdict}</strong>
+                  <p>{card.reason}</p>
                 </div>
               )}
             </div>
@@ -323,8 +326,10 @@ function WorldPanel({ world }: { world: AcademyWorld }) {
         <div className="academy-lock-box">
           <h3>{world.code}. {world.title} (PRO 심화 트랙)</h3>
           <p>
-            현재 XP: <strong>{xp} / {PRO_UNLOCK_XP} XP</strong>. 무료 퀴즈, 규제 판정 게임으로 {Math.max(0, PRO_UNLOCK_XP - xp)} XP만 더 모으거나,
-            멤버십 페이지의 무료 Pro 체험 토글로 바로 열 수 있습니다.
+            현재 XP: <strong>{xp} / {PRO_UNLOCK_XP} XP</strong>
+          </p>
+          <p>
+            무료 퀴즈, 규제 판정 게임으로 {Math.max(0, PRO_UNLOCK_XP - xp)} XP만 더 모으거나 멤버십 페이지의 무료 Pro 체험 토글로 바로 열 수 있습니다.
           </p>
           <div style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}>
             <Link to="/pricing" className="btn btn-primary">멤버십 안내 / 무료 Pro 체험</Link>
@@ -404,7 +409,8 @@ function WorldPanel({ world }: { world: AcademyWorld }) {
               </div>
               {revealed && (
                 <div className="academy-feedback">
-                  <strong>{chosen === q.correctIndex || savedCorrect ? "정답입니다!" : "해설을 확인하세요."}</strong> {q.explanation}
+                  <strong>{chosen === q.correctIndex || savedCorrect ? "정답입니다!" : "해설을 확인하세요."}</strong>
+                  <p>{q.explanation}</p>
                   <small>참고: {q.sourceLabel}</small>
                 </div>
               )}
@@ -436,6 +442,8 @@ export default function AcademyPage() {
             <h1>증권 아카데미 — 게임으로 배우는 증권, ETF, 파생</h1>
             <p>
               ETF, 레버리지, KOSPI 200, 선물, 콜/풋 옵션, 거래소, 결제, 금감원 승인 경계까지 퀴즈와 미니게임으로 익힙니다.
+            </p>
+            <p>
               종목 추천, 매매 자문이 아닌 <strong>교육용 시뮬레이션</strong>이며, 무료 퀴즈로 <strong>{PRO_UNLOCK_XP} XP</strong>를 모으면 Pro 심화 탭도 자동 해금됩니다.
             </p>
           </div>
