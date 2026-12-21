@@ -9,9 +9,9 @@
 .breadcrumb-trail a:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
 .breadcrumb-trail [aria-current='page'] { color: var(--text); font-weight: 700; }
 .subpage-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-top: 18px; }
-.subpage-title h1 { margin: 0; color: var(--text); font-size: clamp(30px, 3.2vw, 38px); font-weight: 800; line-height: 1.3; letter-spacing: -.01em; word-break: keep-all; }
-.subpage-description { max-width: 760px; margin: 10px 0 0; color: var(--text-muted); font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; }
-.subpage-meta { margin: 8px 0 0; color: var(--text-faint); font-size: var(--fs-caption); }
+.subpage-title h1 { margin: 0; color: var(--text); font-size: clamp(30px, 3.2vw, 38px); font-weight: 800; line-height: 1.3; letter-spacing: -.01em; word-break: keep-all; overflow-wrap: break-word; text-wrap: balance; }
+.subpage-description { max-width: 700px; margin: 10px 0 0; color: var(--text-muted); font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; overflow-wrap: break-word; }
+.subpage-meta { margin: 8px 0 0; color: var(--text-faint); font-size: var(--fs-caption); line-height: 1.6; word-break: keep-all; overflow-wrap: break-word; }
 .subpage-actions { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
 .subpage-actions .btn { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
 .subpage-tabs { width: min(100% - 64px, 1200px); margin: 0 auto; border-top: 1px solid var(--border); background: transparent; }
