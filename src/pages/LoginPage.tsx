@@ -5,6 +5,7 @@ import DoranCampusScene from "../components/DoranCampusScene";
 import Icon from "../components/Icon";
 import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../api/client";
+import { getSafeRedirectPath } from "../lib/safeRedirect";
 import { SIGNUP_PRIVACY_SUMMARY, SIGNUP_TRANSFER_SUMMARY } from "../content/legal";
 import "../styles/login-refinement.css";
 
@@ -26,7 +27,7 @@ const NO_CONSENT: Record<ConsentKey, boolean> = { terms: false, privacy: false, 
 
 export default function LoginPage() {
   const location = useLocation();
-  const state = location.state as { from?: string; tab?: string } | null;
+  const state = location.state as { from?: string; tab?: string; sessionExpired?: boolean } | null;
   // 상단의 회원가입 버튼으로 들어오면 가입 탭부터 연다.
   const [tab, setTab] = useState<"login" | "signup">(state?.tab === "signup" ? "signup" : "login");
   const [email, setEmail] = useState("");
@@ -40,9 +41,8 @@ export default function LoginPage() {
   const allAgreed = CONSENT_KEYS.every(key => consent[key]);
   const { login, signup } = useAuth();
   const navigate = useNavigate();
-  // 보호된 화면에서 넘어왔다면 로그인 후 그 화면으로 돌려보낸다. 외부 주소로는 보내지 않는다.
-  const from = state?.from;
-  const next = from && from.startsWith("/") && !from.startsWith("//") ? from : "/start";
+  // 보호된 화면이나 401에서 넘어왔다면 로그인 후 그 화면으로 돌려보낸다. 외부 주소나 /login 재귀 이동은 차단한다.
+  const next = getSafeRedirectPath(state?.from, "/start");
 
   const selectTab = (value: "login" | "signup") => {
     setTab(value);
@@ -206,6 +206,10 @@ export default function LoginPage() {
               </ul>
               {!allAgreed && <p id="consent-hint" className="consent-hint">필수 항목에 모두 동의하면 가입할 수 있어요.</p>}
             </fieldset>
+          )}
+
+          {state?.sessionExpired && !error && tab === "login" && (
+            <div className="login-session-notice" role="status">로그인 세션이 만료되었어요. 다시 로그인해 주세요.</div>
           )}
 
           {error && <div className="error-text" role="alert">{error}</div>}
