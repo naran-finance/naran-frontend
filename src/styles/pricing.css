@@ -1,4 +1,4 @@
-/* 멤버십 (/pricing) — 둥근 Basic/Pro SaaS 카드 제거, Linear/Stripe식 평면 1px 헤어라인 매트릭스 */
+/* 멤버십 (/pricing) — 토스증권 스타일 3단 상업화 가치 사다리 카드 + 1px 헤어라인 비교 매트릭스 */
 
 .pr-shell {
   min-height: 100%;
@@ -14,21 +14,25 @@
 .pr-body {
   flex: 1;
   width: min(100% - 64px, 1200px);
-  margin: 20px auto 56px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  margin: 22px auto 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
   min-width: 0;
 }
 
-/* 상단 헤더 스트립 */
+/* 상단 히어로 + 베타 XP 상태 패널 */
 .pr-top {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
-  border-bottom: 1px solid var(--border);
+  grid-template-columns: minmax(0, 1.38fr) minmax(290px, 0.85fr);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
 }
 
 .pr-intro {
-  padding: 30px 32px;
+  padding: 28px 32px;
   border-right: 1px solid var(--border);
   display: flex;
   align-items: flex-start;
@@ -40,7 +44,8 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: 56ch;
+  max-width: 58ch;
+  min-width: 0;
 }
 
 .pr-kicker {
@@ -53,9 +58,9 @@
 
 .pr-intro h1 {
   margin: 0 0 4px;
-  font-size: clamp(22px, 2.4vw, 28px);
+  font-size: clamp(22px, 2.5vw, 30px);
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   line-height: 1.32;
   color: var(--text);
   word-break: keep-all;
@@ -63,9 +68,9 @@
 
 .pr-intro p {
   margin: 0;
-  max-width: 56ch;
+  max-width: 58ch;
   font-size: 14px;
-  line-height: 1.72;
+  line-height: 1.7;
   color: var(--text-muted);
   word-break: keep-all;
   overflow-wrap: break-word;
@@ -85,17 +90,23 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pr-xp-row strong {
+  color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 
 .pr-tag {
   display: inline-flex;
   align-items: center;
-  padding: 2px 7px;
-  border-radius: 2px;
-  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 11.5px;
   font-weight: 700;
   background: var(--surface-soft);
   color: var(--text-muted);
@@ -104,25 +115,28 @@
 
 .pr-tag.is-good {
   background: var(--good-bg);
+  border-color: var(--good-border);
   color: var(--good-text);
 }
 
 .pr-tag.is-accent {
   background: var(--primary-tint);
+  border-color: var(--soft-accent-border);
   color: var(--primary);
 }
 
 .pr-track {
   width: 100%;
-  height: 6px;
+  height: 7px;
   background: var(--surface-soft);
-  border-radius: 2px;
+  border-radius: 999px;
   overflow: hidden;
 }
 
 .pr-track > i {
   display: block;
   height: 100%;
+  border-radius: 999px;
   background: var(--primary);
   transition: width 240ms ease;
 }
@@ -131,24 +145,25 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .pr-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 32px;
-  padding: 0 13px;
-  border-radius: 3px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
   border: 1px solid var(--btn-secondary-border);
   background: var(--btn-secondary-bg);
   color: var(--btn-secondary-text);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .pr-btn:hover {
@@ -167,82 +182,326 @@
   color: var(--on-primary);
 }
 
-/* 통합 플랫 헤어라인 비교 매트릭스 (Basic / Pro 카드 제거) */
+.pr-btn-block {
+  width: 100%;
+  min-height: 42px;
+  font-size: 13.5px;
+}
+
+/* 3단계 상업화 사다리 카드 그리드 */
+.pr-cards-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pr-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.pr-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.pr-card.is-recommended {
+  border: 1px solid var(--primary);
+  background: var(--primary-tint);
+}
+
+.pr-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pr-card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pr-card-title-row h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.pr-card-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pr-card-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+
+.pr-card-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+.pr-card-price {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pr-card-price-unit {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-faint);
+}
+
+.pr-pg-note {
+  padding: 10px 12px;
+  border: 1px solid var(--soft-accent-border);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+
+.pr-pg-note strong {
+  color: var(--text);
+}
+
+.pr-feature-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.pr-feature-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.pr-feat-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+}
+
+.pr-card.is-recommended .pr-feat-icon {
+  background: var(--surface);
+  color: var(--primary);
+}
+
+.pr-card-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pr-card.is-recommended .pr-card-foot {
+  border-top-color: var(--soft-accent-border);
+}
+
+.pr-card-foot-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-faint);
+  text-align: center;
+}
+
+/* 규제 안전선 안내 바 */
+.pr-boundary-strip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.pr-boundary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 14px;
+  border-right: 1px solid var(--border);
+}
+
+.pr-boundary-item:last-child {
+  padding-right: 0;
+  border-right: 0;
+}
+
+.pr-boundary-item strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.pr-boundary-item p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+
+/* 3열 기능 비교 매트릭스 */
+.pr-matrix-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.pr-matrix-head-bar {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 16px;
+}
+
+.pr-matrix-head-bar h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.pr-matrix-head-bar p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+
 .pr-matrix-wrap {
   overflow-x: auto;
-  border-bottom: 1px solid var(--border);
 }
 
 .pr-matrix {
   width: 100%;
-  min-width: 680px;
+  min-width: 780px;
   border-collapse: collapse;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
 .pr-matrix thead th {
-  padding: 20px 24px;
+  padding: 18px 20px;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
   text-align: left;
   background: var(--surface);
 }
 
-.pr-matrix thead th.pr-col-basic {
-  width: 24%;
+.pr-matrix thead th.pr-col-free {
+  width: 18%;
   border-left: 1px solid var(--border);
 }
 
 .pr-matrix thead th.pr-col-pro {
-  width: 26%;
+  width: 21%;
   border-left: 1px solid var(--border);
-  background: var(--surface-paper);
+  background: var(--primary-tint);
+}
+
+.pr-matrix thead th.pr-col-edu {
+  width: 18%;
+  border-left: 1px solid var(--border);
 }
 
 .pr-plan-head {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .pr-plan-title {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 15px;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 14.5px;
   font-weight: 800;
   color: var(--text);
 }
 
 .pr-plan-price {
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 800;
   color: var(--text);
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .pr-plan-price small {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   color: var(--text-faint);
 }
 
 .pr-plan-desc {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--text-muted);
-  line-height: 1.6;
+  line-height: 1.55;
   word-break: keep-all;
   overflow-wrap: break-word;
 }
 
 .pr-matrix tbody tr.pr-group-row th {
-  padding: 10px 24px;
+  padding: 10px 20px;
   font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   color: var(--text-faint);
   background: var(--surface-paper);
   border-bottom: 1px solid var(--border);
@@ -252,7 +511,7 @@
 
 .pr-matrix tbody td,
 .pr-matrix tbody th.pr-feat {
-  padding: 14px 24px;
+  padding: 13px 20px;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
   line-height: 1.55;
@@ -273,9 +532,14 @@
 }
 
 .pr-matrix tbody td.is-pro-col {
-  background: var(--surface-paper);
+  background: var(--primary-tint);
   color: var(--text);
   font-weight: 600;
+}
+
+.pr-matrix tbody tr:last-child th.pr-feat,
+.pr-matrix tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .pr-matrix tbody tr:hover th.pr-feat,
@@ -288,26 +552,38 @@
   font-weight: 700;
 }
 
+.pr-accent {
+  color: var(--primary);
+  font-weight: 700;
+}
+
 .pr-dash {
   color: var(--text-faint);
 }
 
-/* 하단 2분할 FAQ & 문의 안내 */
+/* 하단 2분할 FAQ & 전환 안내 */
 .pr-bottom {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
+  grid-template-columns: minmax(0, 1.38fr) minmax(290px, 0.85fr);
+  gap: 16px;
+}
+
+.pr-faq-pane,
+.pr-contact-pane {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
 }
 
 .pr-faq-pane {
-  padding: 28px 32px 34px;
-  border-right: 1px solid var(--border);
+  padding: 26px 30px 30px;
 }
 
 .pr-faq-pane h2,
 .pr-contact-pane h2 {
   margin: 0 0 14px;
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 800;
   color: var(--text);
 }
 
@@ -368,8 +644,7 @@
 }
 
 .pr-contact-pane {
-  padding: 28px 28px 34px;
-  background: var(--surface-paper);
+  padding: 26px 26px 30px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -388,7 +663,7 @@
 .pr-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-top: 4px;
 }
 
@@ -398,23 +673,40 @@
     margin: 16px auto 44px;
   }
   .pr-top,
+  .pr-cards-grid,
+  .pr-boundary-strip,
   .pr-bottom {
     grid-template-columns: minmax(0, 1fr);
   }
-  .pr-intro,
-  .pr-faq-pane {
+  .pr-intro {
     border-right: 0;
     border-bottom: 1px solid var(--border);
     padding: 22px 20px;
   }
-  .pr-xp-pane,
-  .pr-contact-pane {
+  .pr-xp-pane {
     padding: 20px;
+  }
+  .pr-boundary-item {
+    padding-right: 0;
+    padding-bottom: 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pr-boundary-item:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .pr-faq-pane,
+  .pr-contact-pane {
+    padding: 22px 20px;
   }
 }
 
 @media (max-width: 600px) {
   .pr-body {
     width: calc(100% - 40px);
+  }
+  .pr-card {
+    padding: 20px 18px;
   }
 }

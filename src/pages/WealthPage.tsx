@@ -277,6 +277,30 @@ export default function WealthPage() {
   const diagnosis = storageMode === "LOCAL" ? localDiagnosis : serverDiagnosis;
   const noticeText = entitlement?.regulatoryNotice || DEFAULT_REGULATORY_NOTICE;
 
+  const lowFeeBenchmarkPct = 0.05;
+  const tenYearCurrentFeeKrw = diagnosis ? diagnosis.estimatedAnnualFeeKrw * 10 : 0;
+  const benchmarkAnnualFeeKrw = diagnosis ? Math.round(diagnosis.totalAmountKrw * (lowFeeBenchmarkPct / 100)) : 0;
+  const tenYearBenchmarkFeeKrw = benchmarkAnnualFeeKrw * 10;
+  const tenYearFeeDiffKrw = Math.max(0, tenYearCurrentFeeKrw - tenYearBenchmarkFeeKrw);
+  const feeChartMaxKrw = Math.max(tenYearCurrentFeeKrw, tenYearBenchmarkFeeKrw, 1);
+
+  const topFeeHoldings = rows
+    .map((r, idx) => {
+      const amt = Number.isFinite(r.amountKrw) ? Math.max(0, r.amountKrw) : 0;
+      const feePct = Number.isFinite(r.annualFeePct) ? Math.max(0, Math.min(10, r.annualFeePct)) : 0;
+      const annualCost = Math.round(amt * (feePct / 100));
+      return {
+        key: `${idx}-${r.ticker}-${r.assetName}`,
+        label: r.assetName.trim() || r.ticker.trim() || "미입력 자산",
+        ticker: r.ticker.trim(),
+        annualFeePct: feePct,
+        tenYearCost: annualCost * 10,
+      };
+    })
+    .filter(item => item.tenYearCost > 0)
+    .sort((a, b) => b.tenYearCost - a.tenYearCost)
+    .slice(0, 4);
+
   useEffect(() => {
     if (!user) {
       setEntitlement(null);
@@ -738,6 +762,191 @@ export default function WealthPage() {
                   {storageMode === "LOCAL" ? "서버 미전송 (로컬 계산)" : `출처: ${diagnosis.regimeSource}`}
                 </div>
               </article>
+            </section>
+
+            <section
+              className="wts-panel"
+              aria-label="연 보수 잠식 시각화 및 10년 단순 누적 비교"
+              style={{
+                padding: "22px 24px",
+                border: "1px solid var(--border)",
+                borderRadius: "14px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "18px",
+              }}
+            >
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "4px", maxWidth: "66ch" }}>
+                  <h2 style={{ margin: 0, fontSize: "17px", fontWeight: 800, color: "var(--text)" }}>
+                    연 보수 잠식 시각화 및 10년 단순 누적 비교
+                  </h2>
+                  <p style={{ margin: 0, fontSize: "13px", lineHeight: 1.65, color: "var(--text-muted)" }}>
+                    현재 가중 평균 연 보수({diagnosis.weightedAnnualFeePct.toFixed(2)}%)와 저보수 기준 예시(연 {lowFeeBenchmarkPct.toFixed(2)}%)를 같은 평가금액 기준으로 나란히 비교합니다.
+                  </p>
+                </div>
+                <Link to="/compare" className="btn btn-primary">
+                  더 낮은 보수 ETF 찾기 →
+                </Link>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "14px" }}>
+                <article
+                  style={{
+                    padding: "16px 18px",
+                    border: "1px solid var(--border)",
+                    borderRadius: "12px",
+                    background: "var(--surface-paper)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "6px",
+                  }}
+                >
+                  <span style={{ fontSize: "12px", color: "var(--text-faint)", fontWeight: 600 }}>
+                    현재 구성 10년 단순 누적 추정 비용
+                  </span>
+                  <strong style={{ fontSize: "22px", fontVariantNumeric: "tabular-nums", color: "var(--text)" }}>
+                    {diagnosis.totalAmountKrw > 0 ? krw(tenYearCurrentFeeKrw) : "-"}
+                  </strong>
+                  <span style={{ fontSize: "12.5px", color: "var(--text-muted)", fontVariantNumeric: "tabular-nums", lineHeight: 1.55 }}>
+                    연 추정 비용 {krw(diagnosis.estimatedAnnualFeeKrw)} (가중 연 보수 {diagnosis.weightedAnnualFeePct.toFixed(2)}%)
+                  </span>
+                </article>
+
+                <article
+                  style={{
+                    padding: "16px 18px",
+                    border: "1px solid var(--soft-accent-border)",
+                    borderRadius: "12px",
+                    background: "var(--primary-tint)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "6px",
+                  }}
+                >
+                  <span style={{ fontSize: "12px", color: "var(--primary)", fontWeight: 700 }}>
+                    10년 단순 누적 추정 비용 차이(수익률 미가정 산술 계산)
+                  </span>
+                  <strong style={{ fontSize: "22px", fontVariantNumeric: "tabular-nums", color: "var(--text)" }}>
+                    {diagnosis.totalAmountKrw > 0 ? krw(tenYearFeeDiffKrw) : "-"}
+                  </strong>
+                  <span style={{ fontSize: "12.5px", color: "var(--text-muted)", fontVariantNumeric: "tabular-nums", lineHeight: 1.55 }}>
+                    {diagnosis.totalAmountKrw <= 0
+                      ? "평가금액 입력 시 산술 차이가 자동 계산됩니다."
+                      : diagnosis.weightedAnnualFeePct > lowFeeBenchmarkPct
+                        ? `저보수 기준(연 ${lowFeeBenchmarkPct.toFixed(2)}%, 10년 ${krw(tenYearBenchmarkFeeKrw)}) 대비 추가 부담`
+                        : `현재 가중 평균 보수가 저보수 기준(연 ${lowFeeBenchmarkPct.toFixed(2)}%) 이하입니다.`}
+                  </span>
+                </article>
+              </div>
+
+              {diagnosis.totalAmountKrw > 0 && (
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "18px", alignItems: "start" }}>
+                  <div
+                    style={{
+                      padding: "16px 18px",
+                      border: "1px solid var(--border)",
+                      borderRadius: "12px",
+                      background: "var(--surface-paper)",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "12px",
+                    }}
+                  >
+                    <strong style={{ fontSize: "13px", color: "var(--text)" }}>10년 단순 누적 보수 비교 막대</strong>
+
+                    <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: "8px", fontSize: "12.5px", fontVariantNumeric: "tabular-nums" }}>
+                        <span style={{ color: "var(--text)" }}>현재 포트폴리오 (연 {diagnosis.weightedAnnualFeePct.toFixed(2)}%)</span>
+                        <strong style={{ color: "var(--text)" }}>{krw(tenYearCurrentFeeKrw)}</strong>
+                      </div>
+                      <div style={{ width: "100%", height: "10px", borderRadius: "999px", background: "var(--surface-soft)", overflow: "hidden" }}>
+                        <div
+                          style={{
+                            width: `${tenYearCurrentFeeKrw > 0 ? Math.max(4, Math.round((tenYearCurrentFeeKrw / feeChartMaxKrw) * 100)) : 0}%`,
+                            height: "100%",
+                            borderRadius: "999px",
+                            background: "var(--primary)",
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: "8px", fontSize: "12.5px", fontVariantNumeric: "tabular-nums" }}>
+                        <span style={{ color: "var(--text-muted)" }}>저보수 기준 예시 (연 {lowFeeBenchmarkPct.toFixed(2)}%)</span>
+                        <strong style={{ color: "var(--good-text)" }}>{krw(tenYearBenchmarkFeeKrw)}</strong>
+                      </div>
+                      <div style={{ width: "100%", height: "10px", borderRadius: "999px", background: "var(--surface-soft)", overflow: "hidden" }}>
+                        <div
+                          style={{
+                            width: `${tenYearBenchmarkFeeKrw > 0 ? Math.max(4, Math.round((tenYearBenchmarkFeeKrw / feeChartMaxKrw) * 100)) : 0}%`,
+                            height: "100%",
+                            borderRadius: "999px",
+                            background: "var(--good)",
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      padding: "16px 18px",
+                      border: "1px solid var(--border)",
+                      borderRadius: "12px",
+                      background: "var(--surface-paper)",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "10px",
+                    }}
+                  >
+                    <strong style={{ fontSize: "13px", color: "var(--text)" }}>항목별 10년 단순 보수 부담 상위</strong>
+                    {topFeeHoldings.length === 0 ? (
+                      <p style={{ margin: 0, fontSize: "12.5px", color: "var(--text-muted)", lineHeight: 1.6 }}>
+                        보수가 입력된 항목이 없습니다. 연 보수(%)를 입력하면 항목별 10년 누적 부담 비중이 표시됩니다.
+                      </p>
+                    ) : (
+                      topFeeHoldings.map(item => {
+                        const pctWidth = tenYearCurrentFeeKrw > 0
+                          ? Math.max(4, Math.min(100, Math.round((item.tenYearCost / tenYearCurrentFeeKrw) * 100)))
+                          : 0;
+                        return (
+                          <div key={item.key} style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px", fontSize: "12.5px", fontVariantNumeric: "tabular-nums" }}>
+                              <span style={{ color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                {item.label}{item.ticker ? ` (${item.ticker})` : ""}
+                              </span>
+                              <span style={{ color: "var(--text-muted)", flexShrink: 0 }}>
+                                연 {item.annualFeePct.toFixed(2)}% / {krw(item.tenYearCost)}
+                              </span>
+                            </div>
+                            <div style={{ width: "100%", height: "7px", borderRadius: "999px", background: "var(--surface-soft)", overflow: "hidden" }}>
+                              <div
+                                style={{
+                                  width: `${pctWidth}%`,
+                                  height: "100%",
+                                  borderRadius: "999px",
+                                  background: "var(--accent)",
+                                }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "10px", paddingTop: "8px", borderTop: "1px solid var(--border)" }}>
+                <p style={{ margin: 0, fontSize: "12px", lineHeight: 1.6, color: "var(--text-faint)", maxWidth: "68ch" }}>
+                  산술 계산 안내: 현재 평가금액이 10년간 변하지 않는다고 가정한 단순 누적 계산(평가금액 × 연 보수율 × 10년)이며, 미래 수익률, 복리 효과, 매매 수수료, 세금은 가정하지 않았습니다.
+                </p>
+                <Link to="/compare" className="btn btn-secondary btn-small">
+                  더 낮은 보수 ETF 찾기 →
+                </Link>
+              </div>
             </section>
 
             <section style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
