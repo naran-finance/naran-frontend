@@ -22,7 +22,7 @@
   --accent: #f08c1f;
   --soft-accent-border: #fbd8b0;
 
-  /* 버튼·배지 대비 보장 토큰 */
+  /* 버튼 및 배지 대비 보장 토큰 */
   --on-primary: #ffffff;
   --on-danger: #ffffff;
   --on-forest: #ffffff;
@@ -79,7 +79,7 @@
   --radius-lg: 18px;
   --radius-xl: 22px;
 
-  /* 도란 마스코트 컬러 — 깔끔한 캔버스 위 따뜻한 숲·아이보리·오렌지 포인트 */
+  /* 도란 마스코트 컬러 — 깔끔한 캔버스 위 따뜻한 숲, 아이보리, 오렌지 포인트 */
   --doran-body: #3d5a4f;
   --doran-dark: #233830;
   --doran-ivory: #fbf8f1;
@@ -797,106 +797,7 @@ body {
   gap: 24px;
 }
 
-/* 상단 커맨드 헤더 + 통합 검색 */
-.wts-top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 18px 28px;
-}
-
-.wts-headline h1 {
-  margin: 0 0 6px;
-  font-size: clamp(26px, 2.8vw, 34px);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.25;
-  color: var(--text);
-}
-
-.wts-headline p {
-  margin: 0;
-  font-size: 15px;
-  color: var(--text-muted);
-}
-
-.wts-search-wrap {
-  width: min(100%, 480px);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.wts-search-form {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 48px;
-  padding: 0 8px 0 16px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 14px;
-  transition: border-color 140ms ease, box-shadow 140ms ease;
-}
-
-.wts-search-form:focus-within {
-  border-color: var(--text);
-  box-shadow: 0 0 0 3px var(--surface-soft);
-}
-
-.wts-search-form svg { color: var(--text-faint); flex: none; }
-
-.wts-search-form input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font-size: 15px;
-  outline: none;
-}
-
-.wts-search-form input::placeholder { color: var(--text-faint); }
-
-.wts-search-submit {
-  height: 34px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--forest-panel);
-  color: var(--forest-panel-ink);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.wts-search-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-}
-
-.wts-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-  font-size: 12.5px;
-  font-weight: 600;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.wts-chip:hover {
-  background: var(--surface-soft);
-  color: var(--text);
-}
-
-/* 비대칭 2단 워크스페이스 (좌: ETF 랭킹 + 과정 / 우: 퀴즈 + 내 학습 + 용어) */
+/* 비대칭 2단 워크스페이스 (좌: 투자 실험실 + 시세/ETF + 아카데미 / 우: 주목종목 + 퀴즈 + 내 학습 + 용어) */
 .wts-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1.62fr) minmax(300px, 1fr);
@@ -929,6 +830,10 @@ body {
   margin-bottom: 14px;
 }
 
+.wts-panel-head.is-compact {
+  margin-bottom: 10px;
+}
+
 .wts-panel-head h2 {
   margin: 0;
   font-size: 18px;
@@ -938,9 +843,17 @@ body {
 }
 
 .wts-panel-sub {
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   font-size: 13px;
+  line-height: 1.5;
   color: var(--text-faint);
+  word-break: keep-all;
+}
+
+.wts-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
 }
 
 .wts-more-link {
@@ -1098,62 +1011,13 @@ body {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 8px 16px;
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--border);
   font-size: 12.5px;
   color: var(--text-faint);
-}
-
-/* 오른쪽 레일: 오늘의 퀴즈 + 도란 */
-.wts-quiz-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.wts-quiz-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--primary-tint);
-  color: var(--primary-dark);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.wts-xp-pill {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.wts-quiz-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 82px;
-  gap: 12px;
-  align-items: center;
-  margin-bottom: 14px;
-}
-
-.wts-quiz-q {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.5;
-  color: var(--text);
-}
-
-.wts-quiz-opts {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 7px;
+  word-break: keep-all;
 }
 
 .wts-quiz-opts .academy-opt {
@@ -1162,268 +1026,10 @@ body {
   font-size: 13.5px;
 }
 
-.wts-quiz-explain {
-  margin: 12px 0 0;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--surface-soft);
-  font-size: 13px;
-  line-height: 1.68;
-  color: var(--text-muted);
-  word-break: keep-all;
-  overflow-wrap: break-word;
-}
-
-.wts-quiz-explain strong { color: var(--text); }
-.wts-quiz-explain a { color: var(--primary); font-weight: 700; }
-
-/* 오른쪽 레일: 내 학습 요약 & 2x2 빠른 도구 */
-.wts-quick-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.wts-quick-item {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 13px 14px;
-  border-radius: 12px;
-  background: var(--surface-paper);
-  border: 1px solid var(--border);
-  color: var(--text);
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-
-.wts-quick-item:hover {
-  background: var(--surface-soft);
-  border-color: var(--border-strong);
-}
-
-.wts-quick-item strong {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.wts-quick-item span {
-  font-size: 12px;
-  color: var(--text-faint);
-}
-
-.wts-account-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--surface-paper);
-}
-
-.wts-account-row p {
-  margin: 0;
-  font-size: 13.5px;
-  color: var(--text-muted);
-  line-height: 1.65;
-  word-break: keep-all;
-  overflow-wrap: break-word;
-}
-
-.wts-account-row strong {
-  color: var(--text);
-}
-
-/* 아카데미 5단계 컴팩트 리스트 */
-.wts-world-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.wts-world-item {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center;
-  padding: 13px 10px;
-  border-radius: 10px;
-  color: var(--text);
-  transition: background-color 120ms ease;
-}
-
-.wts-world-item + .wts-world-item {
-  border-top: 1px solid var(--border);
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-}
-
-.wts-world-item:hover {
-  background: var(--surface-paper);
-}
-
-.wts-world-code {
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--primary);
-  font-variant-numeric: tabular-nums;
-}
-
-.wts-world-item strong {
-  display: block;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.wts-world-item span {
-  display: block;
-  font-size: 12.5px;
-  color: var(--text-faint);
-}
-
-/* 용어 노트 컴팩트 */
-.wts-term-pager {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12.5px;
-  color: var(--text-faint);
-  font-variant-numeric: tabular-nums;
-}
-
-.wts-term-pager button {
-  width: 26px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.wts-term-body h3 {
-  margin: 0 0 8px;
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--text);
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.wts-term-body h3 small {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--text-faint);
-}
-
-.wts-term-body p {
-  margin: 0 0 10px;
-  font-size: 13.5px;
-  line-height: 1.65;
-  color: var(--text-muted);
-  word-break: keep-all;
-  overflow-wrap: break-word;
-}
-
-.wts-term-formula {
-  padding: 9px 12px;
-  border-radius: 9px;
-  background: var(--surface-soft);
-  color: var(--text) !important;
-  font-size: 12.5px !important;
-  font-variant-numeric: tabular-nums;
-}
-
-.wts-term-foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  font-size: 12px;
-  color: var(--text-faint);
-}
-
-.wts-term-foot a {
-  font-weight: 700;
-  color: var(--text);
-}
-
-.wts-term-foot a:hover { color: var(--primary); }
-
-/* 입문 과정 컴팩트 탭 */
-.wts-stage-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 14px;
-}
-
-.wts-stage-chip {
-  padding: 7px 12px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.wts-stage-chip.is-active {
-  background: var(--forest-panel);
-  border-color: var(--forest-panel);
-  color: var(--forest-panel-ink);
-}
-
-.wts-cat-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.wts-cat-pills a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 13px;
-  border-radius: 999px;
-  background: var(--surface-paper);
-  border: 1px solid var(--border);
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--text);
-  transition: background-color 120ms ease, border-color 120ms ease;
-}
-
-.wts-cat-pills a:hover {
-  background: var(--surface-soft);
-  border-color: var(--border-strong);
-}
-
-.wts-cat-pills span {
-  font-size: 12px;
-  color: var(--text-faint);
-  font-variant-numeric: tabular-nums;
-}
-
 /* 반응형 */
 @media (max-width: 1024px) {
   .wts-workspace {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .wts-search-wrap {
-    width: 100%;
   }
 }
 
@@ -1729,6 +1335,11 @@ body {
   gap: 10px;
 }
 
+.wts-spot-heading {
+  min-width: 0;
+  flex: 1;
+}
+
 .wts-spot-name {
   display: block;
   font-size: 18px;
@@ -1823,6 +1434,13 @@ body {
   font-size: 13px;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+}
+
+.wts-spot-mini-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .wts-spot-mini li a:hover {
@@ -2233,7 +1851,7 @@ body {
   overflow: hidden;
 }
 
-/* 난이도 표시: 둥근 알약·사각 박스 배지 대신 무배경 3단 신호 막대 + 조용한 텍스트 */
+/* 난이도 표시: 둥근 알약과 사각 박스 배지 대신 무배경 3단 신호 막대와 조용한 텍스트 */
 .dict-lv {
   flex: none;
   display: inline-flex;
