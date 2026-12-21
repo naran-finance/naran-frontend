@@ -223,8 +223,8 @@ const StagePanel = forwardRef<HTMLDivElement, PanelProps>(function StagePanel({ 
               <ul>{stage[block.key].map(text => <li key={text}>{text}</li>)}</ul>
             </section>
           ))}
-          <section className="ir-block ir-block-practice" aria-label="FinMATE에서 연습하는 곳">
-            <h4><Icon name="compass" size={18} />FinMATE에서 연습하는 곳</h4>
+          <section className="ir-block ir-block-practice" aria-label="나란(naran)에서 연습하는 곳">
+            <h4><Icon name="compass" size={18} />나란(naran)에서 연습하는 곳</h4>
             <ul>
               {stage.practice.map(link => (
                 <li key={link.to}>
