@@ -167,8 +167,8 @@ function OptionPayoffSim() {
               <svg className="payoff-svg" viewBox={`0 0 ${w} ${h}`} role="img" aria-label="옵션 만기 손익 그래프">
                 <line x1={pad} y1={h / 2} x2={w - pad} y2={h / 2} stroke="var(--border-strong)" strokeWidth="1.5" strokeDasharray="4 4" />
                 <line x1={toX(strike)} y1={pad} x2={toX(strike)} y2={h - pad} stroke="var(--text-faint)" strokeWidth="1" strokeDasharray="3 3" />
-                <path d={line} fill="none" stroke={currentPnl >= 0 ? "#c22c3c" : "#1f5ec7"} strokeWidth="3" />
-                <circle cx={toX(spotClamped)} cy={toY(currentPnl)} r="6" fill="var(--primary)" stroke="#fff" strokeWidth="2" />
+                <path d={line} fill="none" stroke={currentPnl >= 0 ? "var(--up-text)" : "var(--down-text)"} strokeWidth="3" />
+                <circle cx={toX(spotClamped)} cy={toY(currentPnl)} r="6" fill="var(--primary)" stroke="var(--surface)" strokeWidth="2" />
                 <text x={toX(strike)} y={18} textAnchor="middle" fontSize="11" fill="var(--text-muted)">행사가 {strike}</text>
                 <text x={pad} y={h - 8} fontSize="11" fill="var(--text-faint)">{xs[0]}</text>
                 <text x={w - pad} y={h - 8} textAnchor="end" fontSize="11" fill="var(--text-faint)">{xs[xs.length - 1]}</text>
@@ -485,7 +485,7 @@ export default function AcademyPage() {
             <button type="button" role="tab" aria-selected={mode === "REG"} className={`academy-mode-btn${mode === "REG" ? " is-active" : ""}`} onClick={() => setMode("REG")}>금감원 규제 판정 게임</button>
           </div>
           <Link to="/predict" className="academy-mode-btn" style={{ textDecoration: "none" }}>오를까요? 차트 예측 챌린지 →</Link>
-          <button type="button" className="btn btn-secondary btn-small" style={{ marginLeft: "auto" }} onClick={resetProgress}>진행 초기화</button>
+          <button type="button" className="btn btn-secondary btn-small academy-reset-btn" onClick={resetProgress}>진행 초기화</button>
         </div>
 
         {mode === "WORLDS" && (
@@ -537,8 +537,42 @@ export default function AcademyPage() {
             <RegulationGame />
           </div>
         )}
+
+        <AcademyNextBridge mode={mode} />
       </main>
       <SiteFooter />
     </div>
+  );
+}
+
+function AcademyNextBridge({ mode }: { mode: Mode }) {
+  const headline = mode === "SIM"
+    ? "파생과 레버리지 구조를 익혔다면, 다음 실험으로 검증해 보세요"
+    : "아카데미에서 배운 구조를 실전 실험실에 바로 적용해 보세요";
+  return (
+    <section className="academy-bridge" aria-labelledby="academy-bridge-title">
+      <div className="academy-bridge-head">
+        <span className="eyebrow">NEXT EXPERIMENT</span>
+        <h2 id="academy-bridge-title">{headline}</h2>
+      </div>
+      <div className="academy-bridge-grid">
+        <Link to="/predict" className="academy-bridge-card">
+          <div className="academy-world-top">
+            <span className="academy-badge is-free">방향 편향 점검</span>
+            <span className="academy-world-code">PREDICT ARENA</span>
+          </div>
+          <strong>배운 구조로 방향 편향 테스트 →</strong>
+          <p>현물 1x, 레버리지 2x, 인버스, 콜/풋 옵션을 선택해 실제 차트 구간의 손익과 판단 편향을 비교합니다.</p>
+        </Link>
+        <Link to="/chart-lab" className="academy-bridge-card">
+          <div className="academy-world-top">
+            <span className="academy-badge is-pro">작도 백테스트</span>
+            <span className="academy-world-code">CHART LAB</span>
+          </div>
+          <strong>차트 작도 검증 →</strong>
+          <p>추세선, 수평 지지와 저항, 목표가와 손절가를 직접 그려 과거 구간 승률과 손익비를 검증합니다.</p>
+        </Link>
+      </div>
+    </section>
   );
 }

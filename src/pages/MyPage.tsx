@@ -2,10 +2,36 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import { PageSkeleton } from "../components/Skeleton";
-import { api, ApiError } from "../api/client";
-import type { CourseView, LearningPathResponse, LearningPathStep, QuizAttemptSummary, ReplaySessionSummary, ReviewScheduleSummary, WrongAnswerSummary } from "../api/types";
+import {
+  api,
+  ApiError,
+  type ChartLabQuotaDto,
+  type ChartLabSavedDto,
+  type StudioSavedRunDto,
+  type WealthHoldingDto,
+} from "../api/client";
+import type {
+  CourseView,
+  LearningPathResponse,
+  LearningPathStep,
+  QuizAttemptSummary,
+  ReplaySessionSummary,
+  ReviewScheduleSummary,
+  WrongAnswerSummary,
+} from "../api/types";
+import { useAuth } from "../context/AuthContext";
+import { useMembership } from "../context/MembershipContext";
 
 type Tab = "review" | "wrong" | "history";
+
+interface PredictStats {
+  played: number;
+  wins: number;
+  streak: number;
+}
+
+const PREDICT_SCORE_KEY = "naran.predict.stats.v1";
+const WEALTH_LOCAL_KEY = "naran.wealth.localHoldings.v1";
 
 const REASON_LABEL: Record<string, string> = {
   DUE_REVIEW: "복습",
@@ -35,7 +61,35 @@ function linkFor(target: "CONCEPT" | "TERM", slug: string) {
   return target === "TERM" ? `/glossary/${encodeURIComponent(slug)}` : `/learn?concept=${encodeURIComponent(slug)}`;
 }
 
+function readPredictStats(): PredictStats {
+  try {
+    const raw = localStorage.getItem(PREDICT_SCORE_KEY);
+    if (!raw) return { played: 0, wins: 0, streak: 0 };
+    const parsed = JSON.parse(raw) as { played?: unknown; wins?: unknown; streak?: unknown };
+    const played = typeof parsed.played === "number" && Number.isFinite(parsed.played) && parsed.played >= 0 ? Math.floor(parsed.played) : 0;
+    const rawWins = typeof parsed.wins === "number" && Number.isFinite(parsed.wins) && parsed.wins >= 0 ? Math.floor(parsed.wins) : 0;
+    const wins = Math.min(rawWins, played);
+    const rawStreak = typeof parsed.streak === "number" && Number.isFinite(parsed.streak) && parsed.streak >= 0 ? Math.floor(parsed.streak) : 0;
+    return { played, wins, streak: Math.min(rawStreak, wins) };
+  } catch {
+    return { played: 0, wins: 0, streak: 0 };
+  }
+}
+
+function readLocalWealthCount(): number {
+  try {
+    const raw = localStorage.getItem(WEALTH_LOCAL_KEY);
+    if (!raw) return 0;
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? parsed.length : 0;
+  } catch {
+    return 0;
+  }
+}
+
 export default function MyPage() {
+  const { user } = useAuth();
+  const { xp, level, hasProAccess } = useMembership();
   const [tab, setTab] = useState<Tab>("review");
   const [path, setPath] = useState<LearningPathResponse | null>(null);
   const [attempts, setAttempts] = useState<QuizAttemptSummary[]>([]);
@@ -44,13 +98,25 @@ export default function MyPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
-  // 입문 과정, 차트 복기는 보조 정보라 실패해도 나머지 화면은 그대로 보여 준다.
+  // 입문 과정, 차트 복기, 실험실 요약은 보조 정보라 실패해도 나머지 화면은 그대로 보여 준다.
   const [course, setCourse] = useState<CourseView | null>(null);
   const [replays, setReplays] = useState<ReplaySessionSummary[] | null>(null);
+  const [studioRuns, setStudioRuns] = useState<StudioSavedRunDto[] | null>(null);
+  const [chartQuota, setChartQuota] = useState<ChartLabQuotaDto | null>(null);
+  const [chartSaved, setChartSaved] = useState<ChartLabSavedDto[] | null>(null);
+  const [wealthHoldings, setWealthHoldings] = useState<WealthHoldingDto[] | null>(null);
+  const [predictStats] = useState<PredictStats>(readPredictStats);
+  const [localWealthCount] = useState<number>(readLocalWealthCount);
 
   useEffect(() => {
-    api.getCourseProgress("securities-intro").then(setCourse).catch(() => setCourse(null));
-    api.getReplaySessions().then(setReplays).catch(() => setReplays(null));
+    let current = true;
+    api.getCourseProgress("securities-intro").then(d => { if (current) setCourse(d); }).catch(() => { if (current) setCourse(null); });
+    api.getReplaySessions().then(d => { if (current) setReplays(d); }).catch(() => { if (current) setReplays(null); });
+    api.getStudioRuns().then(d => { if (current) setStudioRuns(d.items); }).catch(() => { if (current) setStudioRuns(null); });
+    api.getChartLabStatus().then(d => { if (current) setChartQuota(d); }).catch(() => { if (current) setChartQuota(null); });
+    api.getChartLabSaved().then(d => { if (current) setChartSaved(d.items); }).catch(() => { if (current) setChartSaved(null); });
+    api.getWealthHoldings().then(d => { if (current) setWealthHoldings(d.items); }).catch(() => { if (current) setWealthHoldings(null); });
+    return () => { current = false; };
   }, [retry]);
 
   useEffect(() => {
@@ -74,15 +140,127 @@ export default function MyPage() {
 
   const dueCount = schedule.filter(item => item.dueNow).length;
 
+  const studioStatus = studioRuns === null
+    ? "규칙 백테스트"
+    : `저장 전략 ${studioRuns.length}건`;
+  const studioDetail = studioRuns && studioRuns.length > 0
+    ? `최근 저장: ${studioRuns[0].name} (${studioRuns[0].symbolName})`
+    : "이동평균, RSI, 모멘텀 전략과 예측 모델을 시뮬레이션합니다.";
+
+  const chartRemaining = chartQuota
+    ? chartQuota.remainingCount ?? Math.max(0, chartQuota.freeLimit - chartQuota.usedCount)
+    : null;
+  const chartStatus = chartQuota === null
+    ? "작도 백테스트"
+    : chartQuota.isPro
+      ? "Pro 무제한"
+      : `무료 잔여 ${chartRemaining}/${chartQuota.freeLimit}회`;
+  const chartDetail = chartSaved && chartSaved.length > 0
+    ? `저장된 작도 ${chartSaved.length}건 (최근 ${chartSaved[0].symbolName})`
+    : "추세선, 피보나치, 목표가와 손절가를 그려 손익비를 검증합니다.";
+
+  const predictStatus = predictStats.played > 0
+    ? `참여 ${predictStats.played}회 (연속 ${predictStats.streak})`
+    : "미참여";
+  const predictDetail = predictStats.played > 0
+    ? `누적 적중 ${predictStats.wins}회, 현물과 레버리지 2배, 옵션 손익 차이를 점검합니다.`
+    : "차트를 보고 방향과 상품 구조(현물, 2x, 옵션)를 골라 편향을 점검합니다.";
+
+  const wealthStatus = wealthHoldings && wealthHoldings.length > 0
+    ? `서버 저장 ${wealthHoldings.length}종목`
+    : localWealthCount > 0
+      ? `브라우저 저장 ${localWealthCount}종목`
+      : "비중, 보수 진단";
+  const wealthDetail = "보유 비중, HHI 집중도, 연간 총보수 잠식과 균등 배분 모델을 비교합니다.";
+
   return (
     <div className="app-page">
       <Header />
       <main className="my-main">
-        <span className="eyebrow">MY LEARNING</span>
-        <h1>한 번 맞히는 것보다, 다시 설명할 수 있게.</h1>
-        <p className="intro-copy">진단 결과와 직접 쓴 생각, 틀린 문제를 합쳐 다음에 볼 것을 정리했습니다. 모든 항목에 왜 추천했는지 사유가 붙어 있습니다.</p>
+        <div className="my-hub-head">
+          <div>
+            <span className="eyebrow">MY LEARNING &amp; LAB HUB</span>
+            <h1>한 번 맞히는 것보다, 다시 설명할 수 있게.</h1>
+            <p className="intro-copy">진단 결과와 학습 기록, 실험실 도구를 한곳에서 이어갑니다. 모든 추천 항목에는 사유가 함께 표시됩니다.</p>
+          </div>
+          <div className="card my-account-strip" aria-label="내 계정 및 학습 등급">
+            <div className="my-account-meta">
+              <strong>{user ? `${user.name} 님` : "내 학습 계정"}</strong>
+              <div className="my-account-badges">
+                <span className={`badge ${hasProAccess ? "badge-primary" : "badge-muted"}`}>
+                  {hasProAccess ? "PRO (베타/XP 해금)" : "FREE"}
+                </span>
+                <span className="badge badge-muted">Lv.{level} ({xp} XP)</span>
+              </div>
+            </div>
+            <div className="my-account-actions">
+              <Link className="btn btn-secondary btn-small" to="/start">성향 진단</Link>
+              <Link className="btn btn-secondary btn-small" to="/settings">계정 설정</Link>
+            </div>
+          </div>
+        </div>
+
         <p className="replay-notice"><Link to="/roadmap">성향별 교과서 목차와 진척 보기 →</Link> 공통 기초부터 단계별로 학습하고 확인 문제를 풀 수 있습니다.</p>
-        {error && <div className="card glossary-message" role="alert">{error} <button className="btn btn-secondary" onClick={() => setRetry(value => value + 1)}>다시 시도</button></div>}
+
+        <section className="my-hub-section" aria-labelledby="my-lab-hub-title">
+          <div className="my-hub-section-head">
+            <div>
+              <span className="eyebrow">INVESTMENT LAB HUB</span>
+              <h2 id="my-lab-hub-title">내 투자 실험실 바로가기</h2>
+            </div>
+            <Link to="/academy" className="my-hub-more">증권 아카데미 Lv.{level} →</Link>
+          </div>
+          <div className="my-hub-grid">
+            <Link to="/studio" className="card my-hub-card">
+              <div className="my-hub-card-top">
+                <span className="my-hub-kicker">BACKTEST</span>
+                <span className="badge badge-muted">{studioStatus}</span>
+              </div>
+              <h3>전략 스튜디오</h3>
+              <p>{studioDetail}</p>
+              <span className="my-hub-link">스튜디오 열기 →</span>
+            </Link>
+            <Link to="/chart-lab" className="card my-hub-card">
+              <div className="my-hub-card-top">
+                <span className="my-hub-kicker">DRAWING</span>
+                <span className="badge badge-muted">{chartStatus}</span>
+              </div>
+              <h3>차트 작도 랩</h3>
+              <p>{chartDetail}</p>
+              <span className="my-hub-link">작도 랩 열기 →</span>
+            </Link>
+            <Link to="/predict" className="card my-hub-card">
+              <div className="my-hub-card-top">
+                <span className="my-hub-kicker">BEHAVIORAL</span>
+                <span className="badge badge-muted">{predictStatus}</span>
+              </div>
+              <h3>예측 편향 실험</h3>
+              <p>{predictDetail}</p>
+              <span className="my-hub-link">편향 실험 열기 →</span>
+            </Link>
+            <Link to="/wealth" className="card my-hub-card">
+              <div className="my-hub-card-top">
+                <span className="my-hub-kicker">ALLOCATION</span>
+                <span className="badge badge-muted">{wealthStatus}</span>
+              </div>
+              <h3>자산 계산기</h3>
+              <p>{wealthDetail}</p>
+              <span className="my-hub-link">자산 계산기 열기 →</span>
+            </Link>
+          </div>
+          <div className="card my-hub-foot-bar">
+            <div>
+              <strong>계정 보안과 이용 내역 관리</strong>
+              <p>비밀번호 변경, 로그아웃 및 탈퇴는 계정 설정에서 바로 진행할 수 있습니다.</p>
+            </div>
+            <div className="my-hub-foot-actions">
+              <Link className="btn btn-secondary btn-small" to="/history">진단 이력</Link>
+              <Link className="btn btn-secondary btn-small" to="/settings">계정 설정 →</Link>
+            </div>
+          </div>
+        </section>
+
+        {error && <div className="card glossary-message" role="alert">{error} <button type="button" className="btn btn-secondary" onClick={() => setRetry(value => value + 1)}>다시 시도</button></div>}
         {loading ? <PageSkeleton rows={4} variant="cards" label="학습 기록을 불러오는 중" /> : !error && <>
           <div className="my-tracks">
             {course?.progress && <CourseCard course={course} />}
@@ -111,7 +289,7 @@ export default function MyPage() {
           {tab === "wrong" && <div className="my-list">
             {wrong.length === 0 ? <Empty title="기록된 오답이 없습니다." /> : wrong.map(item => <article key={`${item.slug}-${item.questionId}`} className="card my-item my-wrong">
               <div><span className="eyebrow">{item.title}, {date(item.lastAttemptedAt)}</span><h2>{item.prompt}</h2><p>{item.takeaway}</p><div className="my-answer-note"><span>선택한 답: {item.selectedRationale}</span><span>확인할 답: {item.correctRationale}</span></div></div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-end" }}>
+              <div className="my-wrong-actions">
                 <span className="badge badge-muted">연속 정답 {item.streak}회</span>
                 <Link className="btn btn-secondary btn-small" to={linkFor(item.target, item.slug)}>다시 공부하기</Link>
               </div>

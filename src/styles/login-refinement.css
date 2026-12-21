@@ -5,10 +5,14 @@
 .login-aside { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; align-items: flex-start; overflow: hidden; padding: clamp(28px, 4vh, 44px) clamp(32px, 4.4vw, 72px) 28px; background: var(--sage); }
 .login-aside .brand-caption { display: none; }
 .login-aside-top { position: relative; z-index: 1; }
-.login-aside-copy { position: relative; z-index: 1; margin-top: clamp(32px, 6vh, 64px); }
+.login-aside-copy { position: relative; z-index: 1; margin-top: clamp(24px, 4.5vh, 52px); }
 .login-room-label { display: block; color: var(--text-muted); font-size: var(--fs-small); font-weight: 700; letter-spacing: -.01em; }
-.login-aside-copy h2 { margin: 18px 0 14px; color: var(--text); font-size: clamp(32px, 3vw, 44px); font-weight: 720; line-height: 1.28; letter-spacing: -.01em; word-break: keep-all; overflow-wrap: break-word; }
+.login-aside-copy h2 { margin: 14px 0 12px; color: var(--text); font-size: clamp(32px, 3vw, 44px); font-weight: 720; line-height: 1.28; letter-spacing: -.01em; word-break: keep-all; overflow-wrap: break-word; }
 .login-aside-copy > p { margin: 0; max-width: 44ch; color: var(--text-muted); font-size: var(--fs-body); line-height: 1.75; word-break: keep-all; overflow-wrap: break-word; }
+.login-trust-card { margin-top: 18px; max-width: 42ch; padding: 13px 15px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.login-trust-card p { margin: 0; color: var(--text-muted); font-size: var(--fs-caption); line-height: 1.6; word-break: keep-all; overflow-wrap: break-word; }
+.login-trust-badge { display: inline-flex; align-items: center; padding: 3px 9px; border: 1px solid var(--soft-accent-border); border-radius: 999px; background: var(--primary-tint); color: var(--primary-dark); font-size: 12px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.login-mobile-trust { display: none; }
 .login-campus-wrap { position: relative; flex: 1; min-height: 0; align-self: center; display: flex; align-items: center; justify-content: center; width: min(100%, 500px); margin: 8px auto 0; }
 .login-campus { width: 100%; max-width: 100%; height: 100%; margin: 0; object-fit: contain; }
 .login-aside-note { display: flex; align-items: center; justify-content: center; align-self: center; flex-shrink: 0; gap: 10px; margin: 8px 0 0; color: var(--text-muted); font-size: var(--fs-small); font-weight: 500; line-height: 1.5; }
@@ -19,41 +23,41 @@
 .login-back { display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px 0 12px; color: var(--text-muted); font-size: 15px; font-weight: 500; }
 .login-back:hover { color: var(--text); }
 
-.login-form { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 22px; margin: clamp(28px, 6vh, 72px) auto 0; padding: 36px 36px 30px; border: 1px solid var(--border); border-radius: 0; background: var(--surface); box-shadow: none; }
+.login-form { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 22px; margin: clamp(28px, 6vh, 72px) auto 0; padding: 36px 36px 30px; border: 1px solid var(--border); border-radius: var(--radius-lg, 18px); background: var(--surface); box-shadow: none; }
 .login-form-heading { position: relative; padding-right: 52px; }
 .login-form-emblem { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 40px; height: 40px; color: var(--primary); }
 .login-form-heading h1 { margin: 0 0 8px; color: var(--text); font-size: 30px; font-weight: 720; line-height: 1.3; letter-spacing: -.01em; word-break: keep-all; overflow-wrap: break-word; }
 .login-form-heading > p { margin: 0; color: var(--text-muted); font-size: var(--fs-body); line-height: 1.65; word-break: keep-all; overflow-wrap: break-word; }
 
-.login-tabs { display: flex; border-bottom: 1px solid var(--border); }
-.login-tabs button { flex: 1; min-height: 48px; margin-bottom: -1px; padding: 9px 12px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--text-muted); font-size: var(--fs-body); font-weight: 600; line-height: 1.3; transition: border-color .15s, color .15s; }
+.login-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); }
+.login-tabs button { min-height: 42px; padding: 8px 12px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; line-height: 1.3; transition: background-color .15s, border-color .15s, color .15s; }
 .login-tabs button:hover { color: var(--text); }
-.login-tabs button[aria-pressed='true'] { border-bottom-color: var(--primary); color: var(--primary); }
+.login-tabs button[aria-pressed='true'] { border-color: var(--border-strong); background: var(--surface); color: var(--text); font-weight: 700; }
 
 .login-fields { display: grid; gap: 16px; }
 .login-form .field-label { margin-bottom: 8px; color: var(--text); font-size: var(--fs-small); font-weight: 600; }
-.login-form .field-input { min-height: 50px; padding: 13px 14px; border: 1px solid var(--border-strong); border-radius: 0; background: var(--surface); font-size: var(--fs-body); line-height: 1.4; transition: border-color .15s, box-shadow .15s; }
+.login-form .field-input { min-height: 50px; padding: 13px 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); font-size: var(--fs-body); line-height: 1.4; transition: border-color .15s, box-shadow .15s; }
 .login-form .field-input:hover { border-color: var(--text-faint); }
 .login-form .field-input:focus { border-color: var(--forest-strong); outline: 2px solid var(--primary); outline-offset: 0; }
-.login-form > .btn { min-height: 52px; padding: 12px 20px; border-radius: 0; font-size: var(--fs-body); }
+.login-form > .btn { min-height: 52px; padding: 12px 20px; border-radius: 10px; font-size: var(--fs-body); }
 .login-switch { margin: -4px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.6; text-align: center; word-break: keep-all; overflow-wrap: break-word; }
 .login-switch > a { padding: 4px 0; color: var(--primary); font-size: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.login-form .error-text { margin: 0; padding: 11px 14px; border: 1px solid var(--danger-border); border-radius: 0; background: var(--danger-bg); color: var(--danger-text); font-size: var(--fs-small); line-height: 1.62; word-break: keep-all; overflow-wrap: break-word; }
-.login-form .login-session-notice { margin: 0; padding: 11px 14px; border: 1px solid var(--border-strong); border-radius: 0; background: var(--surface-soft); color: var(--warn-text); font-size: var(--fs-small); line-height: 1.62; word-break: keep-all; overflow-wrap: break-word; }
+.login-form .error-text { margin: 0; padding: 11px 14px; border: 1px solid var(--danger-border); border-radius: 10px; background: var(--danger-bg); color: var(--danger-text); font-size: var(--fs-small); line-height: 1.62; word-break: keep-all; overflow-wrap: break-word; }
+.login-form .login-session-notice { margin: 0; padding: 11px 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-soft); color: var(--warn-text); font-size: var(--fs-small); line-height: 1.62; word-break: keep-all; overflow-wrap: break-word; }
 
 /* 가입 동의: 전체 동의 한 줄 + 필수 항목 목록. 요약 문장은 작게, 링크는 오른쪽 끝에 둔다. */
 .signup-consent { display: grid; gap: 8px; min-width: 0; margin: -4px 0 0; padding: 0; border: 0; }
 .signup-consent label { display: flex; align-items: flex-start; gap: 9px; min-width: 0; color: var(--text); font-size: var(--fs-small); line-height: 1.55; word-break: keep-all; overflow-wrap: break-word; cursor: pointer; }
 .signup-consent input[type='checkbox'] { flex-shrink: 0; width: 18px; height: 18px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 .signup-consent input[type='checkbox']:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.consent-all { padding: 9px 12px; border: 1px solid var(--border-strong); background: var(--surface-paper); font-weight: 700; }
+.consent-all { padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-paper); font-weight: 700; }
 .consent-all input[type='checkbox'] { margin-top: 0; }
 .consent-list { display: grid; gap: 8px; margin: 0; padding: 0 2px; list-style: none; }
 .consent-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: start; }
 .consent-list li > a { color: var(--text-muted); font-size: var(--fs-caption); line-height: 1.45; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .consent-list li > a:hover { color: var(--primary); }
 .consent-list em { margin-right: 6px; color: var(--primary); font-size: var(--fs-caption); font-style: normal; font-weight: 700; }
-.consent-desc { grid-column: 1 / -1; margin: 2px 0 0 27px; color: var(--text-faint); font-size: var(--fs-caption); line-height: 1.55; word-break: keep-all; overflow-wrap: break-word; }
+.consent-desc { grid-column: 1 / -1; margin: 2px 0 0 27px; color: var(--text-muted); font-size: var(--fs-caption); line-height: 1.55; word-break: keep-all; overflow-wrap: break-word; }
 .consent-hint { margin: 2px 0 0; color: var(--text-muted); font-size: var(--fs-caption); line-height: 1.6; word-break: keep-all; overflow-wrap: break-word; }
 
 /* 가입 탭: 동의 항목만큼 늘어난 높이를 간격으로 줄여 일반 데스크톱(1440×900)에서 한 화면에 담는다. 작은 화면은 자연스럽게 스크롤한다. */
@@ -71,10 +75,10 @@
 /* 간편 로그인(목업): 누르기 전부터 준비 중임을 보이도록 배지를 붙이고, 브랜드 색 없이 흐린 버튼 한 줄로 둔다. */
 .login-social { padding-top: 16px; border-top: 1px solid var(--border); }
 .login-social-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 10px; color: var(--text); font-size: var(--fs-small); font-weight: 600; }
-.soon-badge { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border: 1px solid var(--border-strong); background: var(--surface-soft); color: var(--warn-text); font-size: var(--fs-caption); font-weight: 700; line-height: 1; }
-.login-social-caption { color: var(--text-faint); font-size: var(--fs-caption); font-weight: 500; }
+.soon-badge { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface-soft); color: var(--warn-text); font-size: var(--fs-caption); font-weight: 700; line-height: 1; }
+.login-social-caption { color: var(--text-muted); font-size: var(--fs-caption); font-weight: 500; word-break: keep-all; }
 .login-social-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.login-social-list button { min-width: 0; min-height: 40px; padding: 0 6px; border: 1px dashed var(--border-strong); border-radius: 0; background: var(--surface-soft); color: var(--text-faint); font-size: var(--fs-caption); font-weight: 600; cursor: not-allowed; }
+.login-social-list button { min-width: 0; min-height: 40px; padding: 0 6px; border: 1px dashed var(--border-strong); border-radius: 10px; background: var(--surface-soft); color: var(--text-muted); font-size: var(--fs-caption); font-weight: 600; cursor: not-allowed; }
 .login-social-list button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 .login-social-status { margin: 10px 0 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.62; word-break: keep-all; overflow-wrap: break-word; }
 .login-social-status:empty { display: none; }
@@ -117,8 +121,9 @@
   .login-mobile-brand { display: block; }
   .login-mobile-brand .brand-name { font-size: 25px; }
   .login-mobile-brand .brand-symbol { width: 28px; height: 28px; }
-  .login-form { max-width: 440px; margin-top: clamp(24px, 5vh, 44px); gap: 20px; padding: 28px 22px 24px; border-radius: 0; }
+  .login-form { max-width: 440px; margin-top: clamp(24px, 5vh, 44px); gap: 20px; padding: 28px 22px 24px; border-radius: var(--radius-lg, 18px); }
   .login-form-heading h1 { font-size: 27px; }
+  .login-mobile-trust { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-paper); color: var(--text-muted); font-size: var(--fs-caption); line-height: 1.5; word-break: keep-all; overflow-wrap: break-word; }
 }
 @media (max-width: 380px) {
   .login-main { padding: 16px 16px 24px; }

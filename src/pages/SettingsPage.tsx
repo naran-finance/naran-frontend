@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import { ApiError, api } from "../api/client";
 import { useAuth } from "../context/AuthContext";
@@ -13,13 +13,18 @@ export default function SettingsPage() {
   return (
     <div className="app-page">
       <Header />
-      <main className="practice-main settings-main" style={{ wordBreak: "keep-all", overflowWrap: "break-word" }}>
+      <main className="practice-main settings-main">
         <div className="practice-head">
           <div>
             <span className="eyebrow">계정 설정</span>
             <h1>내 계정</h1>
-            {user && <p className="intro-copy">{user.name}, {user.email}</p>}
+            {user && (
+              <p className="intro-copy">
+                {user.name}, <span className="break-anywhere">{user.email}</span>
+              </p>
+            )}
           </div>
+          <Link className="btn btn-secondary btn-small" to="/me">내 학습 허브 →</Link>
         </div>
         <PasswordForm />
         <WithdrawForm />
@@ -109,16 +114,16 @@ function WithdrawForm() {
   return (
     <form className="card settings-card settings-danger" onSubmit={submit} noValidate>
       <h2>탈퇴</h2>
-      <div style={{ display: "flex", flexDirection: "column", gap: 10, fontSize: 14, lineHeight: 1.65 }}>
-        <p style={{ margin: 0 }}>탈퇴하면 아래 기록이 모두 지워지며 되돌릴 수 없습니다.</p>
-        <ul style={{ margin: 0, paddingLeft: 20, display: "flex", flexDirection: "column", gap: 4, color: "var(--text-muted)" }}>
+      <div className="settings-withdraw-box">
+        <p>탈퇴하면 아래 기록이 모두 지워지며 되돌릴 수 없습니다.</p>
+        <ul className="settings-withdraw-list">
           <li>가입 동의 기록, 진단 결과</li>
           <li>확인 문제 기록과 복습 일정, 저장한 용어</li>
           <li>차트 복기 기록, 보유 자산 정보, 플랜 등급</li>
           <li>전략 실행 및 차트 작도 기록과 사용량</li>
           <li>커뮤니티에 쓴 글/댓글/대화방 메시지와 남긴 반응</li>
         </ul>
-        <p style={{ margin: 0 }}>같은 이메일로는 다시 가입할 수 있습니다.</p>
+        <p>같은 이메일로는 다시 가입할 수 있습니다.</p>
       </div>
       {isAdmin ? (
         <p className="subtle">
