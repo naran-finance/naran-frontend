@@ -44,6 +44,13 @@ function fmtNum(v: number | null | undefined, digits = 2): string {
   return v.toFixed(digits);
 }
 
+function splitSentences(text: string): string[] {
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
 /** Quant Lab (/quant) — 평면 1px 헤어라인 기반 터미널 워크벤치 (카드 박스 스택 배제). */
 export default function QuantLabPage() {
   const [data, setData] = useState<QuantOverviewResponse | null>(null);
@@ -119,9 +126,17 @@ export default function QuantLabPage() {
               )}
               <span className="qt-meta">기준일 {data?.latestTradeDate ?? "-"}</span>
             </div>
-            <p className="qt-hero-desc">
-              {data?.notice ?? "Python 배치(omf-quant-batch) Point-in-Time 산출물을 읽기 전용으로 조회합니다. 매수/매도 신호가 아닌 리스크 분포와 드리프트 점검 화면입니다."}
-            </p>
+            <div className="qt-hero-desc-group">
+              {(data?.notice
+                ? splitSentences(data.notice)
+                : [
+                    "Python 배치(omf-quant-batch) Point-in-Time 산출물을 읽기 전용으로 조회합니다.",
+                    "매수/매도 신호가 아닌 리스크 분포와 드리프트 점검 화면입니다.",
+                  ]
+              ).map(line => (
+                <p key={line}>{line}</p>
+              ))}
+            </div>
           </div>
           <div className="qt-hero-mascot">
             <Mascot pose="quant" width={116} />
@@ -167,7 +182,10 @@ export default function QuantLabPage() {
 
         {data && !data.hasData && (
           <div className="qt-empty">
-            적재된 배치 데이터가 없습니다. <code>omf-quant-batch</code> 실행 후 백엔드를 다시 기동하거나 로컬 운영 콘솔에서 재적재해 주세요.
+            <div className="qt-empty-group">
+              <p>적재된 배치 데이터가 없습니다.</p>
+              <p><code>omf-quant-batch</code> 실행 후 백엔드를 다시 기동하거나 로컬 운영 콘솔에서 재적재해 주세요.</p>
+            </div>
           </div>
         )}
 
@@ -228,10 +246,10 @@ export default function QuantLabPage() {
                       <span><i className="qt-swatch" style={{ background: "var(--border-strong)" }} />NORMAL</span>
                       <span><i className="qt-swatch" style={{ background: "var(--primary)" }} />CAUTION</span>
                       <span><i className="qt-swatch" style={{ background: "var(--danger)" }} />HIGH_RISK</span>
-                      <span style={{ marginLeft: "auto", color: "var(--text-muted)" }}>
-                        {activeRegime?.reasonSummary ?? ""}
-                      </span>
                     </div>
+                    {activeRegime?.reasonSummary && (
+                      <div className="qt-chart-note">{activeRegime.reasonSummary}</div>
+                    )}
                   </div>
                 )}
 
@@ -366,7 +384,7 @@ export default function QuantLabPage() {
                         <span className="qt-tag">{selectedFactor.tradeDate}</span>
                       </div>
 
-                      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                      <div className="qt-rank-list">
                         <RankRow label="E/P Rank" value={selectedFactor.epTtmRank} />
                         <RankRow label="B/P Rank" value={selectedFactor.bpRatioRank} />
                         <RankRow label="GP/AT Rank" value={selectedFactor.gpAtRank} />

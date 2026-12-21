@@ -42,6 +42,13 @@ function fmtSigned(v: number, digits = 2): string {
   return `${v > 0 ? "+" : ""}${v.toFixed(digits)}%`;
 }
 
+function splitSentences(text: string): string[] {
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
 function formatSourceTag(source: string): string {
   if (!source) return "예시 시세";
   const upper = source.toUpperCase();
@@ -379,10 +386,14 @@ export default function PredictArenaPage() {
               <span className="pd-tag is-warn">{formatSourceTag(dataSource)}</span>
               <span className="pd-tag">블라인드 시뮬레이션</span>
             </div>
-            <p className="pd-hero-desc">
-              종목과 날짜를 가린 예시 시세(시뮬레이션용 샘플) 차트를 보고 방향과 상품 구조(현물 1x, 레버리지 2x, 인버스 -1x, 옵션 체험)를 고른 뒤 결과를 공개합니다.
-              단순 객관식이 아니라 직접 슬라이더를 움직여 파생상품 원리를 검증하는 사전교육 시뮬레이션 퀴즈도 함께 제공합니다.
-            </p>
+            <div className="pd-hero-desc-group">
+              <p>
+                종목과 날짜를 가린 예시 시세(시뮬레이션용 샘플) 차트를 보고 방향과 상품 구조(현물 1x, 레버리지 2x, 인버스 -1x, 옵션 체험)를 고른 뒤 결과를 공개합니다.
+              </p>
+              <p>
+                단순 객관식이 아니라 직접 슬라이더를 움직여 파생상품 원리를 검증하는 사전교육 시뮬레이션 퀴즈도 함께 제공합니다.
+              </p>
+            </div>
           </div>
           <Mascot pose="thinking" width={92} />
         </section>
@@ -425,7 +436,7 @@ export default function PredictArenaPage() {
               </div>
               <div className="pd-svg-box">
                 {loading ? (
-                  <div style={{ padding: 80, textAlign: "center", fontSize: 13, color: "var(--text-faint)" }}>예시 차트를 불러오는 중입니다.</div>
+                  <div className="pd-empty">예시 차트를 불러오는 중입니다.</div>
                 ) : loadError ? (
                   <div className="pd-result-box is-lose" role="alert" style={{ margin: "24px 8px", textAlign: "center", alignItems: "center" }}>
                     <strong style={{ fontSize: 13.5 }}>{loadError}</strong>
@@ -437,7 +448,7 @@ export default function PredictArenaPage() {
                     </button>
                   </div>
                 ) : !arenaSvg ? (
-                  <div style={{ padding: 80, textAlign: "center", fontSize: 13, color: "var(--text-faint)" }}>표시할 예시 차트 데이터가 없습니다.</div>
+                  <div className="pd-empty">표시할 예시 차트 데이터가 없습니다.</div>
                 ) : arenaSvg}
               </div>
 
@@ -466,8 +477,9 @@ export default function PredictArenaPage() {
                       );
                     })}
                   </div>
-                  <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                    일일 재조정 레버리지(2x)와 인버스(-1x)는 단순 배수와 다를 수 있으며, 옵션 매수 체험은 방향이 맞아도 프리미엄 비용을 넘어야 수익이 납니다.
+                  <div className="pd-result-note">
+                    <p>일일 재조정 레버리지(2x)와 인버스(-1x)는 단순 배수와 다를 수 있습니다.</p>
+                    <p>옵션 매수 체험은 방향이 맞아도 프리미엄 비용을 넘어야 수익이 납니다.</p>
                   </div>
                 </div>
               )}
@@ -488,9 +500,9 @@ export default function PredictArenaPage() {
                 <select className="pd-select" aria-label="보유 상품 구조 선택" value={product} disabled={revealed} onChange={e => setProduct(e.target.value as ProductChoice)}>
                   {PRODUCTS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
                 </select>
-                <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                <p className="pd-note">
                   {PRODUCTS.find(p => p.key === product)?.desc}
-                </span>
+                </p>
               </div>
 
               <div className="pd-block">
@@ -514,9 +526,10 @@ export default function PredictArenaPage() {
                     다음 미스터리 차트 도전
                   </button>
                 )}
-                <span style={{ fontSize: 11.5, color: "var(--text-faint)", lineHeight: 1.45 }}>
-                  예시 시세(시뮬레이션 샘플) 기반 학습용 챌린지입니다. 실제 시장 성과와 다를 수 있으며 투자 권유나 수익 보장이 아닙니다.
-                </span>
+                <div className="pd-disclaimer-group">
+                  <p>예시 시세(시뮬레이션 샘플) 기반 학습용 챌린지입니다.</p>
+                  <p>실제 시장 성과와 다를 수 있으며 투자 권유나 수익 보장이 아닙니다.</p>
+                </div>
               </div>
             </aside>
           </div>
@@ -540,15 +553,15 @@ export default function PredictArenaPage() {
             <section className="pd-quiz-stage">
               <div>
                 <span className="pd-tag is-warn">{curMission.subtitle}</span>
-                <h2 style={{ marginTop: 8 }}>{curMission.title}</h2>
-                <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "var(--text)", margin: "6px 0 0" }}>{curMission.question}</p>
+                <h2 style={{ marginTop: 10 }}>{curMission.title}</h2>
+                <p className="pd-quiz-question">{curMission.question}</p>
               </div>
 
               {(curMission.id === "lev-drag" || curMission.id === "inv-sideways") && (
                 <>
-                  <label style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
+                  <label className="pd-sim-control">
                     실험: 하루 등락폭 <strong>+{simSwing}%</strong> 상승 후 다음 날 <strong>{dnPct.toFixed(2)}%</strong> 하락 (1x 원금 복귀)
-                    <input type="range" aria-label="하루 등락폭 조절" min={3} max={25} value={simSwing} onChange={e => setSimSwing(Number(e.target.value))} style={{ width: "100%", marginTop: 6 }} />
+                    <input type="range" aria-label="하루 등락폭 조절" min={3} max={25} value={simSwing} onChange={e => setSimSwing(Number(e.target.value))} style={{ width: "100%", marginTop: 8 }} />
                   </label>
                   <div className="pd-sim-metrics">
                     <div><span>현물 1x 누적</span><strong>0.00%</strong></div>
@@ -560,9 +573,9 @@ export default function PredictArenaPage() {
 
               {curMission.id === "futures-mult" && (
                 <>
-                  <label style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
+                  <label className="pd-sim-control">
                     실험: KOSPI 200 지수 변동 <strong>{simMovePt > 0 ? "+" : ""}{simMovePt}pt</strong>
-                    <input type="range" aria-label="KOSPI 200 지수 변동 조절" min={-30} max={30} value={simMovePt} onChange={e => setSimMovePt(Number(e.target.value))} style={{ width: "100%", marginTop: 6 }} />
+                    <input type="range" aria-label="KOSPI 200 지수 변동 조절" min={-30} max={30} value={simMovePt} onChange={e => setSimMovePt(Number(e.target.value))} style={{ width: "100%", marginTop: 8 }} />
                   </label>
                   <div className="pd-sim-metrics">
                     <div><span>일반 선물 (25만/pt)</span><strong style={{ color: simMovePt >= 0 ? "var(--up-text)" : "var(--down-text)" }}>{(simMovePt * 25).toLocaleString()}만 원</strong></div>
@@ -574,9 +587,9 @@ export default function PredictArenaPage() {
 
               {curMission.id === "opt-breakeven" && (
                 <>
-                  <label style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
+                  <label className="pd-sim-control">
                     실험: 만기 지수 <strong>{simExpiry}pt</strong> (행사가 400pt, 프리미엄 10pt)
-                    <input type="range" aria-label="만기 지수 조절" min={380} max={435} value={simExpiry} onChange={e => setSimExpiry(Number(e.target.value))} style={{ width: "100%", marginTop: 6 }} />
+                    <input type="range" aria-label="만기 지수 조절" min={380} max={435} value={simExpiry} onChange={e => setSimExpiry(Number(e.target.value))} style={{ width: "100%", marginTop: 8 }} />
                   </label>
                   <div className="pd-sim-metrics">
                     <div><span>내재가치</span><strong>{Math.max(0, simExpiry - 400)} pt</strong></div>
@@ -606,7 +619,11 @@ export default function PredictArenaPage() {
               {quizPick !== null && (
                 <div className={`pd-result-box ${quizPick === curMission.answerIdx ? "is-win" : "is-lose"}`} role="status" aria-live="polite">
                   <strong>{quizPick === curMission.answerIdx ? "정답입니다" : "아쉽습니다. 다시 확인해 보세요"}</strong>
-                  <span style={{ fontSize: 13, lineHeight: 1.55 }}>{curMission.explain}</span>
+                  <div className="pd-result-note">
+                    {splitSentences(curMission.explain).map(line => (
+                      <p key={line}>{line}</p>
+                    ))}
+                  </div>
                 </div>
               )}
             </section>

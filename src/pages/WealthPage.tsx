@@ -32,6 +32,13 @@ function krw(n: number | null | undefined): string {
   return `${Math.round(n).toLocaleString("ko-KR")}원`;
 }
 
+function splitSentences(text: string): string[] {
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
 /** 자산 관리 연동 + 포트폴리오 진단 + 교육/QA용 RA 샌드박스 (/wealth). */
 export default function WealthPage() {
   const { user } = useAuth();
@@ -131,10 +138,10 @@ export default function WealthPage() {
   return (
     <div className="app-page wts-page">
       <Header />
-      <main className="academy-wrap" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-        <section className="wts-panel" style={{ padding: "26px 28px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: "16px" }}>
-          <div style={{ maxWidth: "760px" }}>
-            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
+      <main className="academy-wrap" style={{ display: "flex", flexDirection: "column", gap: "24px", wordBreak: "keep-all", overflowWrap: "break-word" }}>
+        <section className="wts-panel" style={{ padding: "28px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: "20px" }}>
+          <div style={{ maxWidth: "66ch", display: "flex", flexDirection: "column", gap: "10px" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}>
               <span className="editorial-kicker" style={{ margin: 0 }}>자산 연동 / 포트폴리오 / RA 샌드박스</span>
               {entitlement && (
                 <span className="academy-badge" style={{
@@ -145,12 +152,22 @@ export default function WealthPage() {
                 </span>
               )}
             </div>
-            <h1 style={{ margin: "0 0 8px", fontSize: "clamp(24px, 2.8vw, 32px)", color: "var(--text)" }}>
+            <h1 style={{ margin: 0, fontSize: "clamp(24px, 2.8vw, 32px)", lineHeight: 1.32, color: "var(--text)", wordBreak: "keep-all" }}>
               내 자산 배분 진단 및 RA 모델 샌드박스
             </h1>
-            <p style={{ margin: 0, fontSize: "14px", lineHeight: 1.65, color: "var(--text-muted)" }}>
-              {entitlement?.regulatoryNotice ?? "금융위 마이데이터 허가, 투자자문업/일임업 등록, 코스콤 로보어드바이저 테스트베드 통과 전 단계로 교육 및 QA 목적의 배분 비교만 제공합니다."}
-            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+              {(entitlement?.regulatoryNotice
+                ? splitSentences(entitlement.regulatoryNotice)
+                : [
+                    "금융위 마이데이터 허가, 투자자문업/일임업 등록, 코스콤 로보어드바이저 테스트베드 통과 전 단계입니다.",
+                    "현재는 교육 및 QA 목적의 배분 비교만 제공합니다.",
+                  ]
+              ).map(line => (
+                <p key={line} style={{ margin: 0, fontSize: "14px", lineHeight: 1.7, color: "var(--text-muted)", wordBreak: "keep-all", overflowWrap: "break-word" }}>
+                  {line}
+                </p>
+              ))}
+            </div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
             <Mascot pose="portfolio" width={92} />
@@ -159,57 +176,71 @@ export default function WealthPage() {
         </section>
 
         {!user && (
-          <section className="wts-panel" style={{ padding: "32px 28px", textAlign: "center", display: "flex", flexDirection: "column", gap: "12px", alignItems: "center" }}>
-            <h2 style={{ margin: 0, color: "var(--text)" }}>로그인 후 내 자산을 저장하고 진단할 수 있습니다</h2>
-            <p style={{ margin: 0, color: "var(--text-muted)", fontSize: "14.5px" }}>
-              현재 무료(FREE) / PRO QA 티어별 권한 분리를 테스트할 수 있습니다. (실결제 없음)
-            </p>
-            <Link to="/login" className="btn btn-primary">로그인 / 회원가입</Link>
+          <section className="wts-panel" style={{ padding: "36px 28px", textAlign: "center", display: "flex", flexDirection: "column", gap: "14px", alignItems: "center" }}>
+            <h2 style={{ margin: 0, lineHeight: 1.35, color: "var(--text)", wordBreak: "keep-all" }}>
+              로그인 후 내 자산을 저장하고 진단할 수 있습니다
+            </h2>
+            <div style={{ display: "flex", flexDirection: "column", gap: "4px", maxWidth: "52ch" }}>
+              <p style={{ margin: 0, color: "var(--text-muted)", fontSize: "14.5px", lineHeight: 1.7 }}>
+                현재 무료(FREE) / PRO QA 티어별 권한 분리를 테스트할 수 있습니다.
+              </p>
+              <p style={{ margin: 0, color: "var(--text-faint)", fontSize: "13px", lineHeight: 1.65 }}>
+                실결제는 진행되지 않습니다.
+              </p>
+            </div>
+            <Link to="/login" className="btn btn-primary" style={{ marginTop: "4px" }}>로그인 / 회원가입</Link>
           </section>
         )}
 
         {user && (
           <>
-            <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "12px" }}>
+            <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px" }}>
               {(entitlement?.assetLinkProviders ?? []).map(p => {
                 const active = p.status === "ACTIVE";
                 return (
-                  <article key={p.code} className="wts-panel" style={{ padding: "16px 18px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
-                      <strong style={{ fontSize: "14px", color: "var(--text)" }}>{p.label}</strong>
+                  <article key={p.code} className="wts-panel" style={{ padding: "18px 20px", border: "1px solid var(--border)", borderRadius: "10px", display: "flex", flexDirection: "column", gap: "8px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+                      <strong style={{ fontSize: "14px", lineHeight: 1.4, color: "var(--text)" }}>{p.label}</strong>
                       <span style={{
                         fontSize: "11px",
                         fontWeight: 700,
                         padding: "2px 8px",
                         borderRadius: "999px",
+                        whiteSpace: "nowrap",
                         background: active ? "var(--good-bg)" : "var(--surface-soft)",
                         color: active ? "var(--good-text)" : "var(--text-faint)",
                       }}>
                         {active ? "사용 가능" : p.status === "REGULATED_LOCKED" ? "인가 필요" : "로컬 전용"}
                       </span>
                     </div>
-                    <p style={{ margin: 0, fontSize: "12.5px", color: "var(--text-muted)", lineHeight: 1.55 }}>{p.description}</p>
+                    <p style={{ margin: 0, fontSize: "13px", color: "var(--text-muted)", lineHeight: 1.65, wordBreak: "keep-all", overflowWrap: "break-word" }}>{p.description}</p>
                   </article>
                 );
               })}
             </section>
 
-            <section className="wts-panel" style={{ padding: "22px 24px", display: "flex", flexDirection: "column", gap: "14px" }}>
+            <section className="wts-panel" style={{ padding: "24px", display: "flex", flexDirection: "column", gap: "18px" }}>
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "10px" }}>
-                <h2 style={{ margin: 0, fontSize: "16.5px", color: "var(--text)" }}>1. 보유 자산 입력 / CSV 가져오기</h2>
-                <div style={{ display: "flex", gap: "8px" }}>
+                <h2 style={{ margin: 0, fontSize: "16.5px", lineHeight: 1.4, color: "var(--text)" }}>1. 보유 자산 입력 / CSV 가져오기</h2>
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                   <button type="button" className="btn btn-secondary" onClick={() => setCsvText(SAMPLE_CSV)}>예시 CSV 채우기</button>
                   <button type="button" className="btn btn-secondary" onClick={addRow}>행 추가</button>
                 </div>
               </div>
 
-              <div style={{ display: "grid", gap: "8px" }}>
+              <div style={{ display: "grid", gap: "10px" }}>
+                <p style={{ margin: 0, maxWidth: "68ch", fontSize: "12.5px", lineHeight: 1.65, color: "var(--text-muted)", wordBreak: "keep-all" }}>
+                  형식: <code>코드, 자산명, 자산군, 평가금액, 연보수%</code>
+                  <br />
+                  허용 자산군: KR_EQUITY / US_EQUITY / BOND / CASH / GOLD / ALTERNATIVE
+                </p>
                 <textarea
                   className="field-input"
-                  rows={3}
+                  rows={4}
                   value={csvText}
                   onChange={e => setCsvText(e.target.value)}
-                  placeholder="코드,자산명,자산군(KR_EQUITY/US_EQUITY/BOND/CASH/GOLD/ALTERNATIVE),평가금액,연보수%"
+                  placeholder="예) 069500,KODEX 200,KR_EQUITY,15000000,0.15"
+                  aria-label="보유 자산 CSV 입력"
                 />
                 <div>
                   <button type="button" className="btn btn-secondary" onClick={applyCsv}>CSV 붙여넣기 적용</button>
@@ -231,7 +262,13 @@ export default function WealthPage() {
                   </thead>
                   <tbody>
                     {rows.length === 0 ? (
-                      <tr><td colSpan={7} style={{ textAlign: "center", color: "var(--text-faint)" }}>등록된 자산이 없습니다. '예시 CSV 채우기' 또는 '행 추가'를 눌러 주세요.</td></tr>
+                      <tr>
+                        <td colSpan={7} style={{ textAlign: "center", color: "var(--text-faint)", padding: "24px 14px", lineHeight: 1.65 }}>
+                          등록된 자산이 없습니다.
+                          <br />
+                          &lsquo;예시 CSV 채우기&rsquo; 또는 &lsquo;행 추가&rsquo;를 눌러 시작해 주세요.
+                        </td>
+                      </tr>
                     ) : rows.map((r, idx) => (
                       <tr key={`${idx}-${r.ticker}`}>
                         <td style={{ textAlign: "left" }}>
@@ -273,36 +310,36 @@ export default function WealthPage() {
 
             {diagnosis && (
               <>
-                <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "12px" }}>
-                  <article className="wts-panel" style={{ padding: "16px 18px" }}>
+                <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "16px" }}>
+                  <article className="wts-panel" style={{ padding: "18px 20px", border: "1px solid var(--border)", borderRadius: "10px", display: "flex", flexDirection: "column", gap: "6px" }}>
                     <div style={{ fontSize: "12px", color: "var(--text-faint)", fontWeight: 600 }}>총 평가금액</div>
-                    <strong style={{ display: "block", marginTop: "6px", fontSize: "20px", fontVariantNumeric: "tabular-nums", color: "var(--text)" }}>{krw(diagnosis.totalAmountKrw)}</strong>
-                    <div style={{ fontSize: "12px", color: "var(--text-faint)" }}>{diagnosis.holdingCount}개 항목</div>
+                    <strong style={{ fontSize: "20px", fontVariantNumeric: "tabular-nums", color: "var(--text)" }}>{krw(diagnosis.totalAmountKrw)}</strong>
+                    <div style={{ fontSize: "12px", lineHeight: 1.45, color: "var(--text-faint)" }}>{diagnosis.holdingCount}개 항목</div>
                   </article>
-                  <article className="wts-panel" style={{ padding: "16px 18px" }}>
+                  <article className="wts-panel" style={{ padding: "18px 20px", border: "1px solid var(--border)", borderRadius: "10px", display: "flex", flexDirection: "column", gap: "6px" }}>
                     <div style={{ fontSize: "12px", color: "var(--text-faint)", fontWeight: 600 }}>집중도 지수 (HHI)</div>
-                    <strong style={{ display: "block", marginTop: "6px", fontSize: "20px", fontVariantNumeric: "tabular-nums", color: "var(--text)" }}>{diagnosis.hhiConcentration.toLocaleString("ko-KR")}</strong>
-                    <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>{diagnosis.hhiLabel} (1,500 미만 분산 양호)</div>
+                    <strong style={{ fontSize: "20px", fontVariantNumeric: "tabular-nums", color: "var(--text)" }}>{diagnosis.hhiConcentration.toLocaleString("ko-KR")}</strong>
+                    <div style={{ fontSize: "12px", lineHeight: 1.45, color: "var(--text-muted)" }}>{diagnosis.hhiLabel} (1,500 미만 분산 양호)</div>
                   </article>
-                  <article className="wts-panel" style={{ padding: "16px 18px" }}>
+                  <article className="wts-panel" style={{ padding: "18px 20px", border: "1px solid var(--border)", borderRadius: "10px", display: "flex", flexDirection: "column", gap: "6px" }}>
                     <div style={{ fontSize: "12px", color: "var(--text-faint)", fontWeight: 600 }}>가중 평균 연 보수</div>
-                    <strong style={{ display: "block", marginTop: "6px", fontSize: "20px", fontVariantNumeric: "tabular-nums", color: "var(--text)" }}>{diagnosis.weightedAnnualFeePct.toFixed(2)}%</strong>
-                    <div style={{ fontSize: "12px", color: "var(--text-faint)" }}>연간 추정 비용 {krw(diagnosis.estimatedAnnualFeeKrw)}</div>
+                    <strong style={{ fontSize: "20px", fontVariantNumeric: "tabular-nums", color: "var(--text)" }}>{diagnosis.weightedAnnualFeePct.toFixed(2)}%</strong>
+                    <div style={{ fontSize: "12px", lineHeight: 1.45, color: "var(--text-faint)" }}>연간 추정 비용 {krw(diagnosis.estimatedAnnualFeeKrw)}</div>
                   </article>
-                  <article className="wts-panel" style={{ padding: "16px 18px" }}>
+                  <article className="wts-panel" style={{ padding: "18px 20px", border: "1px solid var(--border)", borderRadius: "10px", display: "flex", flexDirection: "column", gap: "6px" }}>
                     <div style={{ fontSize: "12px", color: "var(--text-faint)", fontWeight: 600 }}>연계 시장 레짐</div>
-                    <strong style={{ display: "block", marginTop: "6px", fontSize: "20px", color: "var(--text)" }}>{diagnosis.currentRegimeLevel}</strong>
-                    <div style={{ fontSize: "12px", color: "var(--text-faint)" }}>출처: {diagnosis.regimeSource}</div>
+                    <strong style={{ fontSize: "20px", color: "var(--text)" }}>{diagnosis.currentRegimeLevel}</strong>
+                    <div style={{ fontSize: "12px", lineHeight: 1.45, color: "var(--text-faint)" }}>출처: {diagnosis.regimeSource}</div>
                   </article>
                 </section>
 
-                <section style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+                <section style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
                   {diagnosis.raModels.map(model => (
-                    <article key={model.code} className="wts-panel" style={{ padding: "20px 22px" }}>
-                      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
-                        <div>
-                          <h3 style={{ margin: "0 0 4px", fontSize: "16px", color: "var(--text)" }}>{model.name}</h3>
-                          <p style={{ margin: 0, fontSize: "13px", color: "var(--text-muted)" }}>{model.summary}</p>
+                    <article key={model.code} className="wts-panel" style={{ padding: "22px 24px", border: "1px solid var(--border)", borderRadius: "10px", display: "flex", flexDirection: "column", gap: "14px" }}>
+                      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}>
+                        <div style={{ maxWidth: "64ch" }}>
+                          <h3 style={{ margin: "0 0 6px", fontSize: "16px", lineHeight: 1.4, color: "var(--text)" }}>{model.name}</h3>
+                          <p style={{ margin: 0, fontSize: "13.5px", lineHeight: 1.65, color: "var(--text-muted)", wordBreak: "keep-all" }}>{model.summary}</p>
                         </div>
                         <div style={{ textAlign: "right" }}>
                           <span style={{ fontSize: "12px", color: "var(--text-faint)" }}>단순 추정 변동성</span>
@@ -311,8 +348,13 @@ export default function WealthPage() {
                       </div>
 
                       {model.proLocked ? (
-                        <div style={{ padding: "14px 16px", borderRadius: "10px", background: "var(--surface-soft)", color: "var(--text-muted)", fontSize: "13px" }}>
-                          <strong>PRO 기능 잠금:</strong> 자산군별 목표 비중과 리밸런싱 조정액 편차표는 <code>PRO_QA_SANDBOX</code> 티어에서 열립니다. (실결제 없음, 로컬 운영 콘솔 <code>127.0.0.1:5174</code> 가입자 관리 탭에서 즉시 전환해 QA할 수 있습니다.)
+                        <div style={{ padding: "16px 18px", border: "1px solid var(--border)", borderRadius: "10px", background: "var(--surface-soft)", color: "var(--text-muted)", fontSize: "13px", lineHeight: 1.68, display: "flex", flexDirection: "column", gap: "4px" }}>
+                          <p style={{ margin: 0 }}>
+                            <strong>PRO 기능 잠금:</strong> 자산군별 목표 비중과 리밸런싱 조정액 편차표는 <code>PRO_QA_SANDBOX</code> 티어에서 열립니다.
+                          </p>
+                          <p style={{ margin: 0, fontSize: "12.5px" }}>
+                            실결제는 없으며, 로컬 운영 콘솔 <code>127.0.0.1:5174</code> 가입자 관리 탭에서 즉시 전환해 QA할 수 있습니다.
+                          </p>
                         </div>
                       ) : (
                         <div style={{ overflowX: "auto" }}>

@@ -41,22 +41,33 @@ const MATRIX_GROUPS: MatrixGroup[] = [
   },
 ];
 
-const FAQS = [
+const FAQS: { q: string; a: string[] }[] = [
   {
     q: "유료 결제가 바로 진행되나요?",
-    a: "아닙니다. 현재는 베타 운영 기간으로 실결제를 받지 않으며, 무료 학습으로 300 XP를 모으거나 로컬 QA 환경에서 티어를 전환해 심화 기능을 확인할 수 있습니다.",
+    a: [
+      "아닙니다. 현재는 베타 운영 기간으로 실결제를 받지 않습니다.",
+      "무료 학습으로 300 XP를 모으거나 로컬 QA 환경에서 티어를 전환해 심화 기능을 확인할 수 있습니다.",
+    ],
   },
   {
     q: "Pro 멤버십에서 종목 추천이나 매매 신호를 제공하나요?",
-    a: "제공하지 않습니다. 나란은 금융 교육과 정보 비교 서비스로, 모든 기능은 구조 이해, 시뮬레이션, 리스크 및 비용 분석에만 집중합니다.",
+    a: [
+      "제공하지 않습니다.",
+      "나란은 금융 교육과 정보 비교 서비스로, 모든 기능은 구조 이해, 시뮬레이션, 리스크 및 비용 분석에만 집중합니다.",
+    ],
   },
   {
     q: "마이데이터 계좌 연동과 로보어드바이저(RA)는 실제 연동인가요?",
-    a: "현재는 교육/QA 샌드박스 단계로 수동 입력 및 CSV만 지원합니다. 실제 계좌 연동과 자문형 RA는 본인신용정보관리업(마이데이터), 투자자문업 등록, 코스콤 테스트베드 통과 후 진행됩니다.",
+    a: [
+      "현재는 교육/QA 샌드박스 단계로 수동 입력 및 CSV만 지원합니다.",
+      "실제 계좌 연동과 자문형 RA는 본인신용정보관리업(마이데이터), 투자자문업 등록, 코스콤 테스트베드 통과 후 진행됩니다.",
+    ],
   },
   {
     q: "학교, 동아리, 기업 교육 도입이나 제휴 문의는 어디로 하나요?",
-    a: "서비스 소개 하단 문의/건의 양식으로 남겨 주시면 확인 후 답변드리겠습니다.",
+    a: [
+      "서비스 소개 하단 문의/건의 양식으로 남겨 주시면 확인 후 답변드리겠습니다.",
+    ],
   },
 ];
 
@@ -71,11 +82,11 @@ export default function PricingPage() {
       <main className="pr-body">
         <section className="pr-top">
           <div className="pr-intro">
-            <div>
+            <div className="pr-intro-copy">
               <p className="pr-kicker">MEMBERSHIP</p>
               <h1>기초는 무료로, 심화 검증은 단계별로</h1>
+              <p>증권 구조 학습과 ETF/펀드 비교는 누구나 무료로 이용할 수 있습니다.</p>
               <p>
-                증권 구조 학습과 ETF/펀드 비교는 누구나 무료로 이용할 수 있습니다.
                 베타 기간에는 학습 마일스톤(<strong>{PRO_UNLOCK_XP} XP</strong>)을 달성하거나 미리보기를 켜 심화 트랙을 바로 열어 볼 수 있습니다.
               </p>
             </div>
@@ -159,7 +170,11 @@ export default function PricingPage() {
             {FAQS.map((item, idx) => (
               <details key={item.q} className="pr-faq-item" open={idx === 0}>
                 <summary>{item.q}</summary>
-                <p>{item.a}</p>
+                <div className="pr-faq-body">
+                  {item.a.map(line => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </div>
               </details>
             ))}
           </div>
