@@ -1,228 +1,43 @@
-/* WTS 아카데미, 입문 과정, 우측 학습 패널 및 하위 페이지 학습 섹션 스타일. */
+/* WTS 하단 학습 스트립, 우측 퀴즈 패널, 에러 행 및 HomeLearning 하위 호환 스타일. */
 
-/* 아카데미 5단계 요약 + 달성 현황 */
-.wts-academy-summary {
-  margin-bottom: 14px;
-  padding: 13px 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface-paper);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.wts-academy-summary-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  font-size: 13px;
-}
-
-.wts-academy-summary-top span {
-  color: var(--text-muted);
-  font-weight: 600;
-}
-
-.wts-academy-summary-top strong {
-  color: var(--text);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.wts-meter-track {
-  height: 7px;
-  border-radius: 999px;
-  background: var(--surface-soft);
-  overflow: hidden;
-}
-
-.wts-meter-track > i {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--primary);
-  transition: width 220ms ease;
-}
-
-.wts-world-list {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  overflow: hidden;
-  background: var(--surface-paper);
-}
-
-.wts-world-item {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center;
-  padding: 13px 15px;
-  color: var(--text);
-  text-decoration: none;
-  transition: background-color 120ms ease;
-}
-
-.wts-world-item + .wts-world-item {
-  border-top: 1px solid var(--border);
-}
-
-.wts-world-item:hover {
-  background: var(--surface-soft);
-  color: var(--text);
-}
-
-.wts-world-code {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 38px;
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  font-size: 12.5px;
-  font-weight: 800;
-  color: var(--primary-dark);
-  font-variant-numeric: tabular-nums;
-}
-
-.wts-world-info {
-  min-width: 0;
-}
-
-.wts-world-info strong {
-  display: block;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.4;
-  word-break: keep-all;
-}
-
-.wts-world-info span {
-  display: block;
-  margin-top: 2px;
-  font-size: 12.5px;
-  color: var(--text-faint);
-  line-height: 1.45;
-  word-break: keep-all;
-}
-
-.wts-world-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.wts-world-progress {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.wts-world-arrow {
-  font-size: 13px;
-  color: var(--text-faint);
-  transition: transform 120ms ease, color 120ms ease;
-}
-
-.wts-world-item:hover .wts-world-arrow {
-  color: var(--primary);
-  transform: translateX(2px);
-}
-
-/* 입문 과정 컴팩트 탭 + 목표 박스 */
-.wts-stage-chips {
+/* 좌측 하단 1줄 학습 바로가기 스트립 */
+.wts-learn-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-.wts-stage-chip {
-  padding: 7px 13px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface-paper);
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-}
-
-.wts-stage-chip:hover {
-  background: var(--surface-soft);
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
-.wts-stage-chip.is-active {
-  background: var(--forest-panel);
-  border-color: var(--forest-panel);
-  color: var(--forest-panel-ink);
-  font-weight: 700;
-}
-
-.wts-stage-goal {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 14px;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface-paper);
-}
-
-.wts-goal-badge {
-  flex: none;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--surface-soft);
-  color: var(--text-muted);
-  font-size: 11.5px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.wts-goal-text {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: var(--text);
-  word-break: keep-all;
-  overflow-wrap: break-word;
-}
-
-.wts-course-go {
-  display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: var(--surface-paper);
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 13px 18px;
   border: 1px solid var(--border);
-  font-size: 12px;
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.wts-learn-strip-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-faint);
+}
+
+.wts-learn-strip-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.wts-learn-strip-links a {
+  font-size: 13px;
   font-weight: 700;
   color: var(--text-muted);
   white-space: nowrap;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 
-.wts-course-go:hover {
-  background: var(--primary-tint);
-  border-color: var(--soft-accent-border);
-  color: var(--primary-dark);
+.wts-learn-strip-links a:hover {
+  color: var(--primary);
 }
 
-/* 오른쪽 레일: 오늘의 퀴즈 + 도란 */
+/* 오른쪽 레일: 오늘의 퀴즈 + 도란 + 초간결 내 학습 링크 */
 .wts-quiz-head {
   display: flex;
   justify-content: space-between;
@@ -285,7 +100,7 @@
   border-radius: 10px;
   background: var(--surface-paper);
   font-size: 13px;
-  line-height: 1.68;
+  line-height: 1.65;
   color: var(--text-muted);
   word-break: keep-all;
   overflow-wrap: break-word;
@@ -294,61 +109,40 @@
 .wts-quiz-explain strong { color: var(--text); }
 .wts-quiz-explain a { color: var(--primary); font-weight: 700; }
 
-/* 오른쪽 레일: 내 학습 요약 & 2x2 빠른 도구 */
-.wts-quick-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.wts-quick-item {
+.wts-quiz-account {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 13px 14px;
-  border-radius: 12px;
-  background: var(--surface-paper);
-  border: 1px solid var(--border);
-  color: var(--text);
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-
-.wts-quick-item:hover {
-  background: var(--surface-soft);
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
-.wts-quick-top {
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-}
-
-.wts-quick-top strong {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.wts-quick-top span {
+  gap: 8px 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
   font-size: 12.5px;
-  color: var(--text-faint);
 }
 
-.wts-quick-item:hover .wts-quick-top span {
+.wts-quiz-account > span {
+  color: var(--text-faint);
+  font-weight: 600;
+}
+
+.wts-quiz-account a {
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.wts-quiz-account a:hover {
   color: var(--primary);
 }
 
-.wts-quick-item > span {
-  font-size: 12px;
-  color: var(--text-faint);
-  line-height: 1.45;
-  word-break: keep-all;
+.wts-quiz-account-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
 }
 
+/* 에러 폴백 행 (SecuritiesPrimaryBoard / LiveEtfBoard 공용) */
 .wts-account-row {
   display: flex;
   align-items: center;
@@ -364,14 +158,9 @@
   margin: 0;
   font-size: 13.5px;
   color: var(--text-muted);
-  line-height: 1.65;
+  line-height: 1.6;
   word-break: keep-all;
   overflow-wrap: break-word;
-}
-
-.wts-account-row strong {
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
 }
 
 .wts-account-row .btn {
@@ -379,124 +168,7 @@
   white-space: nowrap;
 }
 
-/* 용어 노트 컴팩트 */
-.wts-term-pager {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12.5px;
-  color: var(--text-faint);
-  font-variant-numeric: tabular-nums;
-}
-
-.wts-term-pager button {
-  width: 26px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.wts-term-pager button:hover {
-  background: var(--surface-soft);
-  border-color: var(--border-strong);
-}
-
-.wts-term-body h3 {
-  margin: 0 0 8px;
-  font-size: 19px;
-  font-weight: 800;
-  color: var(--text);
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.wts-term-body h3 small {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--text-faint);
-}
-
-.wts-term-body p {
-  margin: 0 0 10px;
-  font-size: 13.5px;
-  line-height: 1.65;
-  color: var(--text-muted);
-  word-break: keep-all;
-  overflow-wrap: break-word;
-}
-
-.wts-term-formula {
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface-paper);
-  color: var(--text) !important;
-  font-size: 12.5px !important;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-.wts-term-foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  font-size: 12px;
-  color: var(--text-faint);
-}
-
-.wts-term-foot a {
-  font-weight: 700;
-  color: var(--text);
-}
-
-.wts-term-foot a:hover { color: var(--primary); }
-
-/* 분야별 금융 용어 필 */
-.wts-cat-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.wts-cat-pills a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: var(--surface-paper);
-  border: 1px solid var(--border);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
-  transition: background-color 120ms ease, border-color 120ms ease;
-}
-
-.wts-cat-pills a:hover {
-  background: var(--surface-soft);
-  border-color: var(--border-strong);
-}
-
-.wts-cat-pills span {
-  font-size: 12px;
-  color: var(--text-faint);
-  font-variant-numeric: tabular-nums;
-}
-
-/* 메인 현황판(내 학습, 바로가기, 용어 노트)과 과정 목차, 분야별 용어 구역 (하위 페이지 호환) */
+/* HomeLearning 컴포넌트 호환 스타일 */
 .home-dashboard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr) minmax(0, 1fr); gap: 24px; margin-top: 56px; align-items: stretch; }
 .home-dashboard a:focus-visible, .home-dashboard button:focus-visible, .home-section a:focus-visible, .home-section button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .home-box { min-width: 0; padding: 26px 26px 24px; border: 1px solid var(--border); border-radius: var(--radius-lg, 18px); background: var(--surface); box-shadow: none; }
@@ -624,10 +296,7 @@
   .home-stage-goal { flex-direction: column; gap: 4px; padding: 14px 16px; font-size: var(--fs-small); }
   .home-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-quick-grid a { min-height: 100px; padding: 14px 12px; }
-  .wts-world-item { grid-template-columns: auto minmax(0, 1fr); }
-  .wts-world-meta { grid-column: 2; justify-content: flex-start; }
-  .wts-stage-goal { flex-direction: column; gap: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-dashboard *, .home-section *, .wts-meter-track > i, .wts-world-arrow { transition: none; }
+  .home-dashboard *, .home-section * { transition: none; }
 }
