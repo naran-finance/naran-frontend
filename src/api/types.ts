@@ -737,7 +737,7 @@ export interface ReplayReview {
   notice: string;
 }
 
-// backend com.finmate.learning.CourseDtos와 맞춘 타입. 비로그인 응답은 status·progress가 null이다.
+// backend com.finmate.learning.CourseDtos와 맞춘 타입. 비로그인 응답은 status, progress가 null이다.
 export type CourseStatus = "NOT_STARTED" | "IN_PROGRESS" | "PASSED";
 
 export interface CourseSummary {
@@ -855,4 +855,44 @@ export interface KoreanStockHistory {
   bars: KoreanStockBar[];
   message: string;
   notice: string;
+}
+
+// ---------------------------------------------------------------- 실험실 익명 인사이트 (wp39)
+// backend com.finmate.lab.LabInsightDtos와 1:1로 맞춘 타입.
+
+export type LabExperimentType =
+  | "PREDICT_CHALLENGE"
+  | "CHART_LAB"
+  | "STRATEGY_STUDIO"
+  | "WEALTH_CALC";
+
+export interface LabInsightEventPayload {
+  experimentType: LabExperimentType;
+  categoryKey: string;
+  subKey?: string;
+  success?: boolean;
+  warningFlag?: boolean;
+}
+
+export interface LabInsightPattern {
+  key: string;
+  count: number;
+  successRatePct: number | null;
+}
+
+export interface LabInsightTypeSummary {
+  experimentType: LabExperimentType | string;
+  label: string;
+  totalCount: number;
+  successRatePct: number | null;
+  warningRatePct: number | null;
+  topPatterns: LabInsightPattern[];
+}
+
+export interface LabInsightSummaryResponse {
+  totalExperiments: number;
+  minSampleThreshold: number;
+  sampleSufficient: boolean;
+  notice: string;
+  byType: LabInsightTypeSummary[];
 }

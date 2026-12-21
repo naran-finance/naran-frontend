@@ -1,15 +1,17 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Brand from "../components/Brand";
+import DoranCampusScene from "../components/DoranCampusScene";
 import Icon from "../components/Icon";
 import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../api/client";
+import { getSafeRedirectPath } from "../lib/safeRedirect";
 import { SIGNUP_PRIVACY_SUMMARY, SIGNUP_TRANSFER_SUMMARY } from "../content/legal";
 import "../styles/login-refinement.css";
 
 /**
  * 간편 로그인은 아직 목업이다. 실제 OAuth를 붙이기 전까지 누르기 전부터 "준비 중"임을 보여 주고(aria-disabled),
- * 누르면 이메일로 이용하라는 안내만 띄운다. 제공자 브랜드 로고·색은 정식 연동 전까지 쓰지 않는다(출시 점검 P0-5).
+ * 누르면 이메일로 이용하라는 안내만 띄운다. 제공자 브랜드 로고, 색은 정식 연동 전까지 쓰지 않는다(출시 점검 P0-5).
  */
 const socialProviders: { id: string; label: string }[] = [
   { id: "kakao", label: "카카오" },
@@ -25,7 +27,7 @@ const NO_CONSENT: Record<ConsentKey, boolean> = { terms: false, privacy: false, 
 
 export default function LoginPage() {
   const location = useLocation();
-  const state = location.state as { from?: string; tab?: string } | null;
+  const state = location.state as { from?: string; tab?: string; sessionExpired?: boolean } | null;
   // 상단의 회원가입 버튼으로 들어오면 가입 탭부터 연다.
   const [tab, setTab] = useState<"login" | "signup">(state?.tab === "signup" ? "signup" : "login");
   const [email, setEmail] = useState("");
@@ -33,14 +35,14 @@ export default function LoginPage() {
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [focusField, setFocusField] = useState<"idle" | "curious" | "shy">("idle");
   const [socialNotice, setSocialNotice] = useState("");
   const [consent, setConsent] = useState<Record<ConsentKey, boolean>>(NO_CONSENT);
   const allAgreed = CONSENT_KEYS.every(key => consent[key]);
   const { login, signup } = useAuth();
   const navigate = useNavigate();
-  // 보호된 화면에서 넘어왔다면 로그인 후 그 화면으로 돌려보낸다. 외부 주소로는 보내지 않는다.
-  const from = state?.from;
-  const next = from && from.startsWith("/") && !from.startsWith("//") ? from : "/start";
+  // 보호된 화면이나 401에서 넘어왔다면 로그인 후 그 화면으로 돌려보낸다. 외부 주소나 /login 재귀 이동은 차단한다.
+  const next = getSafeRedirectPath(state?.from, "/start");
 
   const selectTab = (value: "login" | "signup") => {
     setTab(value);
@@ -63,7 +65,7 @@ export default function LoginPage() {
       if (tab === "login") {
         await login(email, password);
       } else {
-        // 서버가 동의 항목을 약관·처리방침 버전, 동의 시각과 함께 기록한다(user_consents). 하나라도 빠지면 400이다.
+        // 서버가 동의 항목을 약관, 처리방침 버전, 동의 시각과 함께 기록한다(user_consents). 하나라도 빠지면 400이다.
         await signup(email, password, name, {
           terms: consent.terms,
           privacy: consent.privacy,
@@ -82,21 +84,19 @@ export default function LoginPage() {
 
   return (
     <div className="login-shell">
-      <aside className="login-aside" aria-label="FinMATE 금융 학습">
+      <aside className="login-aside" aria-label="나란 금융 학습">
         <div className="login-aside-top"><Brand /></div>
         <div className="login-aside-copy">
           <span className="login-room-label">나의 금융 공부방</span>
           <h2>함께 읽고,<br />하나씩 알아가요.</h2>
           <p>주식과 채권의 기초부터 낯선 금융 용어까지.<br />오늘도 내 속도로, 한 페이지부터 시작해요.</p>
+          <div className="login-trust-card">
+            <span className="login-trust-badge">최소 정보 원칙</span>
+            <p>실명 인증, 전화번호, 주소, 계좌번호, 마케팅 수신을 요구하지 않습니다.</p>
+          </div>
         </div>
         <div className="login-campus-wrap">
-          <img
-            className="login-campus"
-            src="/images/finance-campus.webp"
-            alt="책과 금융 차트가 있는 캠퍼스에서 함께 배우는 사람들의 일러스트"
-            width={1536}
-            height={1024}
-          />
+          <DoranCampusScene mood={error ? "error" : focusField} />
         </div>
         <div className="login-aside-note"><Icon name="check" size={14} />기초 개념<span />용어 노트<span />나의 학습 기록</div>
       </aside>
@@ -109,13 +109,18 @@ export default function LoginPage() {
         <form className={`login-form${tab === "signup" ? " is-signup" : ""}`} onSubmit={submit} aria-busy={loading}>
           <div className="login-form-heading">
             <span className="login-form-emblem"><Icon name="stock" size={26} /></span>
-            <h1>{tab === "login" ? "반가워요, 메이트!" : "첫 공부를 함께해요"}</h1>
+            <h1>{tab === "login" ? "다시 만나 반가워요" : "첫 공부를 함께해요"}</h1>
             <p>{tab === "login" ? "배우던 내용을 이어서 살펴봐요." : "계정을 만들고 나만의 학습 기록을 남겨요."}</p>
           </div>
 
           <div className="login-tabs" aria-label="계정 접속 방법">
             <button type="button" aria-pressed={tab === "login"} onClick={() => selectTab("login")}>로그인</button>
             <button type="button" aria-pressed={tab === "signup"} onClick={() => selectTab("signup")}>회원가입</button>
+          </div>
+
+          <div className="login-mobile-trust">
+            <span className="login-trust-badge">최소 정보 원칙</span>
+            <span>실명 인증, 전화번호, 주소, 계좌번호, 마케팅 수신 미요구</span>
           </div>
 
           <div className="login-fields">
@@ -127,7 +132,9 @@ export default function LoginPage() {
                   className="field-input"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="홍길동"
+                  onFocus={() => setFocusField("curious")}
+                  onBlur={() => setFocusField("idle")}
+                  placeholder="부를 이름 또는 별명"
                   autoComplete="name"
                   required
                 />
@@ -141,6 +148,8 @@ export default function LoginPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                onFocus={() => setFocusField("curious")}
+                onBlur={() => setFocusField("idle")}
                 placeholder="you@example.com"
                 autoComplete="username"
                 required
@@ -154,6 +163,8 @@ export default function LoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                onFocus={() => setFocusField("shy")}
+                onBlur={() => setFocusField("idle")}
                 placeholder="8자 이상"
                 autoComplete={tab === "login" ? "current-password" : "new-password"}
                 minLength={8}
@@ -180,11 +191,11 @@ export default function LoginPage() {
                 <li>
                   <label>
                     <input type="checkbox" checked={consent.privacy} onChange={(e) => toggleConsent("privacy", e.target.checked)} aria-describedby="consent-privacy-desc" required />
-                    <span><em>필수</em>개인정보 수집·이용 동의</span>
+                    <span><em>필수</em>개인정보 수집, 이용 동의</span>
                   </label>
                   <Link to="/privacy" target="_blank" rel="noopener" aria-label="개인정보 처리방침 보기(새 창)">보기</Link>
                   <p id="consent-privacy-desc" className="consent-desc">
-                    {SIGNUP_PRIVACY_SUMMARY.items} · {SIGNUP_PRIVACY_SUMMARY.purpose} · {SIGNUP_PRIVACY_SUMMARY.retention}
+                    {SIGNUP_PRIVACY_SUMMARY.items}, {SIGNUP_PRIVACY_SUMMARY.purpose}, {SIGNUP_PRIVACY_SUMMARY.retention}
                   </p>
                 </li>
                 <li>
@@ -206,6 +217,10 @@ export default function LoginPage() {
             </fieldset>
           )}
 
+          {state?.sessionExpired && !error && tab === "login" && (
+            <div className="login-session-notice" role="status">로그인 세션이 만료되었어요. 다시 로그인해 주세요.</div>
+          )}
+
           {error && <div className="error-text" role="alert">{error}</div>}
 
           <button className="btn btn-primary btn-block" type="submit" disabled={loading || (tab === "signup" && !allAgreed)}>
@@ -221,7 +236,7 @@ export default function LoginPage() {
           {tab === "login" && <section className="login-social" aria-labelledby="login-social-title">
             <p className="login-social-title" id="login-social-title">
               간편 로그인<span className="soon-badge">준비 중</span>
-              <span className="login-social-caption">아직 사용할 수 없어요</span>
+              <span className="login-social-caption">향후 최소 권한(식별자/별명만) 연동 예정</span>
             </p>
             <div className="login-social-list">
               {socialProviders.map((provider) => (
@@ -230,8 +245,8 @@ export default function LoginPage() {
                   type="button"
                   data-provider={provider.id}
                   aria-disabled="true"
-                  aria-label={`${provider.label} 로그인 (준비 중, 사용할 수 없음)`}
-                  onClick={() => setSocialNotice(`${provider.label} 로그인은 준비 중이에요. 지금은 이메일로 로그인하거나 가입해 주세요.`)}
+                  aria-label={`${provider.label} 로그인 (준비 중, 향후 최소 권한 연동 예정)`}
+                  onClick={() => setSocialNotice(`${provider.label} 간편 로그인은 향후 최소 권한(식별자/별명만)으로 연동될 예정입니다. 지금은 이메일로 로그인하거나 가입해 주세요.`)}
                 >
                   {provider.label}
                 </button>

@@ -47,54 +47,174 @@ import type {
   MarketIndicatorsResponse,
   KoreanStockCatalog,
   KoreanStockHistory,
+  LabExperimentType,
+  LabInsightEventPayload,
+  LabInsightPattern,
+  LabInsightTypeSummary,
+  LabInsightSummaryResponse,
 } from "./types";
+
+export type {
+  LabExperimentType,
+  LabInsightEventPayload,
+  LabInsightPattern,
+  LabInsightTypeSummary,
+  LabInsightSummaryResponse,
+};
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080/api";
 const TOKEN_KEY = "finmate.accessToken";
+export const DEFAULT_TIMEOUT_MS = 15_000;
+const READINESS_TIMEOUT_MS = 5_000;
+const AUTH_PUBLIC_PATHS = new Set(["/auth/login", "/auth/signup"]);
+
+type UnauthorizedHandler = () => void;
+
+export interface RequestOptions extends RequestInit {
+  /** 요청 제한 시간(ms). 0 이하이면 타임아웃을 적용하지 않는다. */
+  timeoutMs?: number;
+  /** true이면 401 응답 시 전역 세션 만료 처리를 건너뛴다. */
+  skipAuthHandler?: boolean;
+}
+
+let memoryToken: string | null = null;
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+
+export function setUnauthorizedHandler(handler: UnauthorizedHandler | null) {
+  unauthorizedHandler = handler;
+}
+
+function isAuthPublicEndpoint(path: string): boolean {
+  const pathname = path.split(/[?#]/, 1)[0];
+  return AUTH_PUBLIC_PATHS.has(pathname);
+}
+
+function timeoutError(): ApiError {
+  return new ApiError(0, {
+    code: "TIMEOUT",
+    message: "요청 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.",
+  });
+}
 
 export class ApiError extends Error {
   code: string;
   status: number;
   constructor(status: number, body: ApiErrorBody) {
     super(body.message);
+    this.name = "ApiError";
     this.code = body.code;
     this.status = status;
   }
 }
 
 export function getToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
+  if (memoryToken !== null) return memoryToken;
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return memoryToken;
+  }
 }
 
 export function setToken(token: string | null) {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  else localStorage.removeItem(TOKEN_KEY);
-}
-
-export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const token = getToken();
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...(options.headers as Record<string, string> | undefined),
-  };
-  if (token) headers.Authorization = `Bearer ${token}`;
-
-  const res = await fetch(`${BASE_URL}${path}`, { ...options, headers });
-
-  if (!res.ok) {
-    let body: ApiErrorBody;
+  if (!token) {
+    memoryToken = null;
     try {
-      body = await res.json();
+      localStorage.removeItem(TOKEN_KEY);
     } catch {
-      body = { code: "UNKNOWN", message: "요청을 처리하지 못했습니다." };
+      /* 저장소를 쓸 수 없는 환경에서는 메모리 상태만 비운다. */
     }
-    throw new ApiError(res.status, body);
+    return;
   }
-  if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
+  try {
+    localStorage.setItem(TOKEN_KEY, token);
+    memoryToken = null;
+  } catch {
+    /* 프라이빗 모드나 용량 초과 등 저장소 예외 시 현재 탭 메모리로 유지한다. */
+    memoryToken = token;
+  }
 }
 
-/** 가입 필수 동의. 서버가 약관·처리방침 버전과 동의 시각을 함께 기록한다. */
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const {
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    skipAuthHandler = false,
+    signal: externalSignal,
+    headers: rawHeaders,
+    ...fetchOptions
+  } = options;
+
+  const token = getToken();
+  const headers = new Headers(rawHeaders);
+  if (!headers.has("Content-Type") && !(fetchOptions.body instanceof FormData)) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const controller = new AbortController();
+  let timedOut = false;
+  let timerId: ReturnType<typeof setTimeout> | undefined;
+
+  const onExternalAbort = () => {
+    controller.abort(externalSignal?.reason);
+  };
+
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort(externalSignal.reason);
+    } else {
+      externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+    }
+  }
+
+  if (timeoutMs > 0 && !controller.signal.aborted) {
+    timerId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
+  }
+
+  try {
+    const res = await fetch(`${BASE_URL}${path}`, {
+      ...fetchOptions,
+      headers,
+      signal: controller.signal,
+    });
+
+    if (!res.ok) {
+      let body: ApiErrorBody;
+      try {
+        body = await res.json();
+      } catch {
+        if (timedOut) throw timeoutError();
+        body = { code: "UNKNOWN", message: "요청을 처리하지 못했습니다." };
+      }
+      if (
+        res.status === 401
+        && !skipAuthHandler
+        && !isAuthPublicEndpoint(path)
+        && token
+        && getToken() === token
+      ) {
+        setToken(null);
+        unauthorizedHandler?.();
+      }
+      throw new ApiError(res.status, body);
+    }
+    if (res.status === 204) return undefined as T;
+    return (await res.json()) as T;
+  } catch (err) {
+    if (timedOut) throw timeoutError();
+    throw err;
+  } finally {
+    if (timerId !== undefined) clearTimeout(timerId);
+    if (externalSignal) externalSignal.removeEventListener("abort", onExternalAbort);
+  }
+}
+
+/** 가입 필수 동의. 서버가 약관, 처리방침 버전과 동의 시각을 함께 기록한다. */
 export interface SignupAgreements {
   terms: boolean;
   privacy: boolean;
@@ -107,16 +227,18 @@ export const api = {
     request<UserResponse>("/auth/signup", {
       method: "POST",
       body: JSON.stringify({ email, password, name, agreements }),
+      skipAuthHandler: true,
     }),
 
   login: (email: string, password: string) =>
     request<LoginResponse>("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
+      skipAuthHandler: true,
     }),
 
-  getMe: () => request<UserResponse>("/auth/me"),
-  logout: () => request<void>("/auth/logout", { method: "POST" }),
+  getMe: (options?: RequestOptions) => request<UserResponse>("/auth/me", options),
+  logout: () => request<void>("/auth/logout", { method: "POST", skipAuthHandler: true }),
   changePassword: (currentPassword: string, newPassword: string) =>
     request<void>("/auth/password", { method: "PUT", body: JSON.stringify({ currentPassword, newPassword }) }),
   // 본문(비밀번호)이 있어 DELETE 대신 POST를 쓴다.
@@ -245,6 +367,39 @@ export const api = {
   getAdminGlossaryRevisions: (slug: string) =>
     request<{ slug: string; items: AdminRevision[] }>(`/admin/glossary/terms/${encodeURIComponent(slug)}/revisions`),
   getAdminOverview: () => request<AdminOverview>("/admin/overview"),
+  checkReadiness: async (): Promise<{ ok: boolean; status: string; latencyMs: number; checkedAt: string }> => {
+    const start = performance.now();
+    const checkedAt = new Date().toISOString();
+    const controller = new AbortController();
+    let timedOut = false;
+    const timerId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, READINESS_TIMEOUT_MS);
+    try {
+      const res = await fetch(`${BASE_URL}/actuator/health/readiness`, {
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      const latencyMs = Math.round(performance.now() - start);
+      const body = (await res.json().catch(() => null)) as { status?: string } | null;
+      return {
+        ok: res.ok && body?.status === "UP",
+        status: body?.status ?? (res.ok ? "UP" : `HTTP ${res.status}`),
+        latencyMs,
+        checkedAt,
+      };
+    } catch {
+      return {
+        ok: false,
+        status: timedOut ? "TIMEOUT" : "UNREACHABLE",
+        latencyMs: Math.round(performance.now() - start),
+        checkedAt,
+      };
+    } finally {
+      clearTimeout(timerId);
+    }
+  },
   getAdminConcepts: () =>
     request<{ learningContentVersion: string; items: AdminConceptSummary[] }>("/admin/learning/concepts"),
   getAdminConcept: (slug: string) => request<AdminConcept>(`/admin/learning/concepts/${encodeURIComponent(slug)}`),
@@ -294,4 +449,569 @@ export const api = {
       method: "PUT",
       body: JSON.stringify({ reflection, note }),
     }),
+  submitInquiry: (payload: {
+    kind: "INQUIRY" | "SUGGESTION" | "AD" | "BUG";
+    senderName: string;
+    senderEmail: string;
+    subject: string;
+    message: string;
+  }) =>
+    request<{ id: string; status: string; createdAt: string }>("/inquiries", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getQuantOverview: () => request<QuantOverviewResponse>("/quant/overview"),
+  getWealthEntitlement: () => request<WealthEntitlementResponse>("/wealth/entitlement"),
+  getWealthHoldings: () => request<{ items: WealthHoldingDto[] }>("/wealth/holdings"),
+  saveWealthHoldings: (items: WealthHoldingInput[]) =>
+    request<{ items: WealthHoldingDto[] }>("/wealth/holdings", {
+      method: "PUT",
+      body: JSON.stringify({ items }),
+    }),
+  diagnoseWealthPortfolio: () =>
+    request<WealthDiagnosisResponse>("/wealth/portfolio/diagnose", { method: "POST" }),
+
+  // 커뮤니티 라운지 (게시판 + 폴링 대화방 + 도란 이모티콘 반응)
+  getCommunityPosts: (params: { category?: string; q?: string; sort?: "latest" | "reactions" } = {}) => {
+    const sp = new URLSearchParams();
+    if (params.category && params.category !== "ALL") sp.set("category", params.category);
+    if (params.q?.trim()) sp.set("q", params.q.trim());
+    if (params.sort) sp.set("sort", params.sort);
+    const qs = sp.toString();
+    return request<{ items: CommunityPostSummary[]; total: number }>(`/community/posts${qs ? `?${qs}` : ""}`);
+  },
+  getCommunityPost: (id: string) =>
+    request<CommunityPostDetail>(`/community/posts/${encodeURIComponent(id)}`),
+  createCommunityPost: (payload: {
+    category: PostCategory;
+    title: string;
+    body: string;
+    stickerCode?: string | null;
+    strategyRunId?: string | null;
+  }) =>
+    request<CommunityPostDetail>("/community/posts", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteCommunityPost: (id: string) =>
+    request<void>(`/community/posts/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  reportCommunityPost: (id: string) =>
+    request<{ id: string; reportCount: number; message: string }>(
+      `/community/posts/${encodeURIComponent(id)}/report`,
+      { method: "POST" },
+    ),
+  createCommunityComment: (postId: string, payload: { body: string; stickerCode?: string | null }) =>
+    request<CommunityCommentDto>(`/community/posts/${encodeURIComponent(postId)}/comments`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteCommunityComment: (commentId: string) =>
+    request<void>(`/community/comments/${encodeURIComponent(commentId)}`, { method: "DELETE" }),
+  getCommunityChat: (channel: ChatChannel) =>
+    request<{ channel: ChatChannel; channelLabel: string; pollIntervalMs: number; items: CommunityChatDto[] }>(
+      `/community/chat?channel=${encodeURIComponent(channel)}`,
+    ),
+  postCommunityChat: (payload: { channel: ChatChannel; body: string; stickerCode?: string | null }) =>
+    request<CommunityChatDto>("/community/chat", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteCommunityChat: (id: string) =>
+    request<void>(`/community/chat/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  toggleCommunityReaction: (payload: {
+    targetType: "POST" | "COMMENT" | "CHAT";
+    targetId: string;
+    emoticonCode: string;
+  }) =>
+    request<{ targetType: string; targetId: string; emoticonCode: string; added: boolean; reactions: CommunityReactionItem[] }>(
+      "/community/reactions/toggle",
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
+
+  // 전략 스튜디오 (매매봇 빌더 + 차트 예측 시뮬레이터)
+  getStudioSymbols: () => request<{ items: StudioSymbolDto[] }>("/studio/symbols"),
+  simulateStrategy: (payload: StudioSimulateRequest) =>
+    request<StudioSimulationResult>("/studio/simulate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getStudioRuns: () => request<{ items: StudioSavedRunDto[] }>("/studio/runs"),
+  saveStudioRun: (name: string, simulation: StudioSimulateRequest) =>
+    request<StudioSavedRunDto>("/studio/runs", {
+      method: "POST",
+      body: JSON.stringify({ name, simulation }),
+    }),
+  deleteStudioRun: (id: string) =>
+    request<void>(`/studio/runs/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  getStudioRunPublic: (id: string) =>
+    request<StudioSavedRunDto>(`/studio/runs/${encodeURIComponent(id)}/public`),
+
+  // 커스텀 차트 작도 전략 검증기 (회원 전용, 무료 3회 / Pro 무제한)
+  getChartLabStatus: () => request<ChartLabQuotaDto>("/chart-lab/status"),
+  getChartLabSymbols: () =>
+    request<{ items: { code: string; name: string; dataSource: string }[] }>("/chart-lab/symbols"),
+  getChartLabBars: (symbol: string, timeframe: ChartTimeframe) =>
+    request<ChartLabBarsResponse>(
+      `/chart-lab/bars?symbol=${encodeURIComponent(symbol)}&timeframe=${encodeURIComponent(timeframe)}`,
+    ),
+  analyzeChartDrawings: (payload: {
+    symbol: string;
+    timeframe: ChartTimeframe;
+    drawings: ChartDrawingItem[];
+    feeBps: number;
+    horizonBars: number;
+  }) =>
+    request<{ quota: ChartLabQuotaDto; analysis: ChartLabAnalysisResult }>("/chart-lab/analyze", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getChartLabSaved: () => request<{ items: ChartLabSavedDto[] }>("/chart-lab/saved"),
+  saveChartLabDrawing: (payload: {
+    name: string;
+    symbol: string;
+    timeframe: ChartTimeframe;
+    drawings: ChartDrawingItem[];
+    feeBps: number;
+    horizonBars: number;
+  }) =>
+    request<ChartLabSavedDto>("/chart-lab/saved", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteChartLabSaved: (id: string) =>
+    request<void>(`/chart-lab/saved/${encodeURIComponent(id)}`, { method: "DELETE" }),
+
+  // 투자 실험실 익명 인사이트 (wp39: 암묵지→형식지)
+  postInsightEvent: async (payload: LabInsightEventPayload): Promise<void> => {
+    try {
+      await request<unknown>("/lab/insights/events", {
+        method: "POST",
+        body: JSON.stringify(payload),
+        timeoutMs: 5_000,
+        skipAuthHandler: true,
+      });
+    } catch {
+      /* 익명 인사이트 전송 실패가 실험 흐름을 중단시키지 않도록 조용히 무시한다. */
+    }
+  },
+  getInsightSummary: () =>
+    request<LabInsightSummaryResponse>("/lab/insights/summary", {
+      timeoutMs: 8_000,
+      skipAuthHandler: true,
+    }),
 };
+
+export interface QuantFactorDto {
+  tradeDate: string;
+  ticker: string;
+  dataSource: string;
+  logRet20d: number | null;
+  yzVol20d: number | null;
+  amihudIlliq20d: number | null;
+  frgnNetMcap20d: number | null;
+  instNetMcap20d: number | null;
+  epTtmRank: number | null;
+  bpRatioRank: number | null;
+  gpAtRank: number | null;
+  accrualsRank: number | null;
+  newsCntZ1d: number | null;
+  polarityEma3d: number | null;
+  dartDilutive30d: number;
+  dartBuyback30d: number;
+}
+
+export interface QuantRegimeDto {
+  tradeDate: string;
+  dataSource: string;
+  detectorEngine: string;
+  regimeLevel: string;
+  anomalyScore: number;
+  marketVolPct: number | null;
+  creditSpreadZ: number | null;
+  kospiBreadth: number | null;
+  reasonSummary: string;
+}
+
+export interface QuantDriftDto {
+  runId: string;
+  featureName: string;
+  dataSource: string;
+  refStartDate: string;
+  refEndDate: string;
+  curStartDate: string;
+  curEndDate: string;
+  psi: number;
+  ksStat: number;
+  ksPvalue: number;
+  status: string;
+}
+
+export interface QuantOverviewResponse {
+  hasData: boolean;
+  dataSource: string;
+  latestTradeDate: string | null;
+  detectorEngine: string;
+  notice: string;
+  latestRegime: QuantRegimeDto | null;
+  regimeHistory: QuantRegimeDto[];
+  driftReports: QuantDriftDto[];
+  factorScores: QuantFactorDto[];
+}
+
+export type AssetClass = "KR_EQUITY" | "US_EQUITY" | "BOND" | "CASH" | "GOLD" | "ALTERNATIVE";
+
+export interface WealthEntitlementResponse {
+  planTier: "FREE" | "PRO_QA_SANDBOX";
+  isPro: boolean;
+  maxHoldings: number;
+  raMode: string;
+  regulatoryNotice: string;
+  assetLinkProviders: { code: string; label: string; status: string; description: string }[];
+}
+
+export interface WealthHoldingInput {
+  ticker: string;
+  assetName: string;
+  assetClass: AssetClass;
+  amountKrw: number;
+  annualFeePct: number;
+  linkSource: "MANUAL" | "CSV";
+}
+
+export interface WealthHoldingDto extends WealthHoldingInput {
+  id: string;
+  assetClassLabel: string;
+  updatedAt: string;
+}
+
+export interface WealthAllocationRow {
+  assetClass: AssetClass;
+  label: string;
+  currentAmountKrw: number;
+  currentWeightPct: number;
+  targetWeightPct: number | null;
+  deltaKrw: number | null;
+}
+
+export interface WealthDiagnosisResponse {
+  planTier: "FREE" | "PRO_QA_SANDBOX";
+  isPro: boolean;
+  totalAmountKrw: number;
+  holdingCount: number;
+  hhiConcentration: number;
+  hhiLabel: string;
+  weightedAnnualFeePct: number;
+  estimatedAnnualFeeKrw: number;
+  currentRegimeLevel: string;
+  regimeSource: string;
+  regulatoryNotice: string;
+  currentBreakdown: WealthAllocationRow[];
+  raModels: {
+    code: string;
+    name: string;
+    summary: string;
+    estimatedVolPct: number;
+    proLocked: boolean;
+    allocations: WealthAllocationRow[];
+  }[];
+}
+
+export type PostCategory = "FREE" | "MARKET" | "QUANT" | "STUDY";
+export type ChatChannel = "LOUNGE" | "MARKET" | "QUANT";
+
+export interface CommunityReactionItem {
+  code: string;
+  count: number;
+  mine: boolean;
+}
+
+export interface AttachedStrategySummary {
+  id: string;
+  name: string;
+  symbol: string;
+  symbolName: string;
+  dataSource: string;
+  strategyLabel: string;
+  forecastLabel: string;
+  metricsJson: string;
+}
+
+export interface CommunityPostSummary {
+  id: string;
+  category: PostCategory;
+  categoryLabel: string;
+  title: string;
+  excerpt: string;
+  authorId: string;
+  authorName: string;
+  isDemo: boolean;
+  isMine: boolean;
+  stickerCode: string | null;
+  strategyRunId: string | null;
+  commentCount: number;
+  totalReactions: number;
+  reactions: CommunityReactionItem[];
+  createdAt: string;
+}
+
+export interface CommunityCommentDto {
+  id: string;
+  postId: string;
+  authorId: string;
+  authorName: string;
+  isMine: boolean;
+  body: string;
+  stickerCode: string | null;
+  reactions: CommunityReactionItem[];
+  createdAt: string;
+}
+
+export interface CommunityPostDetail {
+  id: string;
+  category: PostCategory;
+  categoryLabel: string;
+  title: string;
+  body: string;
+  authorId: string;
+  authorName: string;
+  isDemo: boolean;
+  isMine: boolean;
+  stickerCode: string | null;
+  attachedStrategy: AttachedStrategySummary | null;
+  reportCount: number;
+  reactions: CommunityReactionItem[];
+  comments: CommunityCommentDto[];
+  createdAt: string;
+}
+
+export interface CommunityChatDto {
+  id: string;
+  channel: ChatChannel;
+  authorId: string;
+  authorName: string;
+  isDemo: boolean;
+  isMine: boolean;
+  body: string;
+  stickerCode: string | null;
+  reactions: CommunityReactionItem[];
+  createdAt: string;
+}
+
+export type StrategyType = "MA_CROSS" | "RSI_MEAN_REV" | "VOL_BREAKOUT" | "DUAL_MOMENTUM";
+export type ForecastModel = "NAIVE_DRIFT" | "RIDGE_AR" | "EXPONENTIAL_SMOOTH" | "ENSEMBLE_EQUAL";
+
+export interface StudioSymbolDto {
+  code: string;
+  name: string;
+  category: string;
+  dataSource: string;
+  barCount: number;
+}
+
+export interface StudioSimulateRequest {
+  symbol: string;
+  strategyType: StrategyType;
+  forecastModel: ForecastModel;
+  fastWindow: number;
+  slowWindow: number;
+  rsiPeriod: number;
+  rsiOversold: number;
+  rsiOverbought: number;
+  breakoutK: number;
+  momentumLookback: number;
+  stopLossPct: number;
+  takeProfitPct: number;
+  feeBps: number;
+  positionPct: number;
+  trainRatioPct: number;
+  horizonDays: number;
+}
+
+export interface StudioEquityPoint {
+  date: string;
+  strategyEquity: number;
+  benchmarkEquity: number;
+  close: number;
+  fastMa: number | null;
+  slowMa: number | null;
+  inOos: boolean;
+}
+
+export interface StudioTradeMarker {
+  date: string;
+  side: "BUY" | "SELL";
+  price: number;
+  reason: string;
+  returnPct: number | null;
+}
+
+export interface StudioForecastPoint {
+  step: number;
+  approxDate: string;
+  median: number;
+  low68: number;
+  high68: number;
+  low95: number;
+  high95: number;
+}
+
+export interface StudioSimulationResult {
+  symbol: string;
+  symbolName: string;
+  dataSource: string;
+  totalBars: number;
+  splitIndex: number;
+  splitDate: string;
+  config: StudioSimulateRequest;
+  metrics: {
+    totalReturnPct: number;
+    benchmarkReturnPct: number;
+    excessReturnPct: number;
+    cagrPct: number;
+    mddPct: number;
+    sharpe: number;
+    winRatePct: number;
+    tradeCount: number;
+    inSampleReturnPct: number;
+    oosReturnPct: number;
+    overfitWarning: boolean;
+    overfitReason: string;
+  };
+  forecastMetrics: {
+    model: string;
+    modelLabel: string;
+    horizonDays: number;
+    oosRmsePct: number;
+    oosMaePct: number;
+    hitRatePct: number;
+    alwaysUpBaselinePct: number;
+    residualSigmaPct: number;
+    honestyNote: string;
+  };
+  series: StudioEquityPoint[];
+  trades: StudioTradeMarker[];
+  forecast: StudioForecastPoint[];
+  ridgeWeights: number[];
+  disclaimer: string;
+}
+
+export interface StudioSavedRunDto {
+  id: string;
+  name: string;
+  symbol: string;
+  symbolName: string;
+  dataSource: string;
+  strategyType: StrategyType;
+  strategyLabel: string;
+  forecastModel: ForecastModel;
+  forecastLabel: string;
+  configJson: string;
+  metricsJson: string;
+  createdAt: string;
+}
+
+export type ChartTimeframe = "1D" | "1H" | "15M" | "5M";
+export type ChartDrawingType = "TRENDLINE" | "HORIZONTAL" | "FIBONACCI" | "ENTRY_LONG" | "TAKE_PROFIT" | "STOP_LOSS";
+
+export interface ChartLabQuotaDto {
+  planTier: "FREE" | "PRO_QA_SANDBOX";
+  isPro: boolean;
+  freeLimit: number;
+  usedCount: number;
+  remainingCount: number | null;
+  canAnalyze: boolean;
+}
+
+export interface ChartOhlcBar {
+  index: number;
+  label: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+}
+
+export interface ChartDrawingItem {
+  id: string;
+  type: ChartDrawingType;
+  index1?: number | null;
+  price1?: number | null;
+  index2?: number | null;
+  price2?: number | null;
+  label?: string | null;
+}
+
+export interface ChartLabBarsResponse {
+  symbol: string;
+  symbolName: string;
+  timeframe: ChartTimeframe;
+  timeframeLabel: string;
+  barSource: string;
+  notice: string;
+  bars: ChartOhlcBar[];
+  autoLines: ChartDrawingItem[];
+}
+
+export interface ChartLabAnalysisResult {
+  symbol: string;
+  symbolName: string;
+  timeframe: string;
+  barSource: string;
+  barCount: number;
+  currentPrice: number;
+  gapReports: {
+    drawingId: string;
+    type: string;
+    label: string;
+    expectedPriceNow: number;
+    currentPrice: number;
+    gapAmount: number;
+    gapPct: number;
+    state: string;
+    touchOrCrossCount: number;
+    avgFwd5ReturnPct: number | null;
+  }[];
+  backtest: {
+    ruleBasis: string;
+    tradeCount: number;
+    winRatePct: number;
+    totalReturnPct: number;
+    avgReturnPct: number;
+    mddPct: number;
+    riskRewardRatio: number | null;
+    honestyNote: string;
+  };
+  similarMatches: {
+    startLabel: string;
+    endLabel: string;
+    similarityPct: number;
+    fwd5Pct: number;
+    fwd10Pct: number;
+    fwd20Pct: number;
+  }[];
+  forecast: {
+    step: number;
+    label: string;
+    userLinePrice: number | null;
+    statMedian: number;
+    low68: number;
+    high68: number;
+    low95: number;
+    high95: number;
+    similarAvgPrice: number | null;
+  }[];
+  scenarioSummary: string;
+  disclaimer: string;
+}
+
+export interface ChartLabSavedDto {
+  id: string;
+  name: string;
+  symbol: string;
+  symbolName: string;
+  timeframe: ChartTimeframe;
+  dataSource: string;
+  drawingsJson: string;
+  summaryJson: string;
+  createdAt: string;
+}

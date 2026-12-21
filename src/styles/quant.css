@@ -1,0 +1,657 @@
+/* Quant Lab — 평면 헤어라인 터미널 스타일 (AI Slop 둥근 카드/박스 스택 배제) */
+
+.qt-shell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.qt-body {
+  flex: 1;
+  width: min(100% - 64px, 1200px);
+  margin: 20px auto 56px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* 상단 인트로 + 3배 확대 도란(노트북 열중 분석) + 유틸리티 바 */
+.qt-hero-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.qt-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.qt-hero-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.qt-hero-title-row h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.qt-hero-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.qt-hero-mascot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+
+.qt-utilbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  min-height: 44px;
+  padding: 8px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-paper);
+}
+
+.qt-util-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.qt-util-left h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.qt-util-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.qt-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.qt-tag.is-warn {
+  background: var(--primary-tint);
+  color: var(--warn-text);
+}
+
+.qt-tag.is-good {
+  background: var(--good-bg);
+  color: var(--good-text);
+}
+
+.qt-tag.is-danger {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+.qt-tab-group {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.qt-tab-btn {
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.qt-tab-btn:last-child { border-right: 0; }
+.qt-tab-btn:hover { background: var(--surface-soft); color: var(--text); }
+.qt-tab-btn.is-active { background: var(--primary-tint); color: var(--primary); font-weight: 700; }
+
+.qt-meta {
+  font-size: 12px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.qt-notice {
+  padding: 8px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-paper);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 단일 수평 5칸 지표 스트립 (둥근 카드 4개 병렬 금지) */
+.qt-metric-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.qt-metric {
+  padding: 14px 20px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.qt-metric:last-child { border-right: 0; }
+
+.qt-metric span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-faint);
+}
+
+.qt-metric strong {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.qt-metric small {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 플랫 1px 분할 패널 */
+.qt-split-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.qt-split-2 > .qt-pane:first-child {
+  border-right: 1px solid var(--border);
+}
+
+.qt-factor-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+}
+
+.qt-factor-split > .qt-pane:first-child {
+  border-right: 1px solid var(--border);
+}
+
+.qt-pane {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.qt-pane-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-paper);
+}
+
+.qt-pane-head h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.qt-chart-pad {
+  padding: 16px 20px 12px;
+}
+
+.qt-chart-svg {
+  width: 100%;
+  height: 196px;
+  display: block;
+}
+
+.qt-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 20px 12px;
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+.qt-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+
+/* 고밀도 플랫 데이터 테이블 */
+.qt-table-wrap {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.qt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qt-table th,
+.qt-table td {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.qt-table thead th {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-faint);
+  background: var(--surface-paper);
+  position: sticky;
+  top: 0;
+}
+
+.qt-table th.is-left,
+.qt-table td.is-left {
+  text-align: left;
+}
+
+.qt-table tbody tr {
+  cursor: default;
+}
+
+.qt-table tbody tr.is-selectable {
+  cursor: pointer;
+}
+
+.qt-table tbody tr:hover td,
+.qt-table tbody tr:hover th {
+  background: var(--surface-soft);
+}
+
+.qt-table tbody tr.is-selected td,
+.qt-table tbody tr.is-selected th {
+  background: var(--primary-tint);
+}
+
+.qt-psi-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.qt-psi-track {
+  width: 56px;
+  height: 5px;
+  background: var(--surface-soft);
+  overflow: hidden;
+  border-radius: 1px;
+}
+
+.qt-psi-track i {
+  display: block;
+  height: 100%;
+}
+
+/* 우측 종목 인스펙터 */
+.qt-inspector {
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface);
+}
+
+.qt-inspector-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.qt-inspector-title strong {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.qt-kv {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qt-kv th,
+.qt-kv td {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.qt-kv th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.qt-kv td {
+  text-align: right;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.qt-rank-bar {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qt-rank-track {
+  height: 6px;
+  background: var(--surface-soft);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.qt-rank-track i {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}
+
+.qt-empty {
+  padding: 28px 24px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.qt-err {
+  padding: 16px 24px;
+  font-size: 13px;
+  color: var(--danger-text);
+  background: var(--danger-bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.qt-search {
+  height: 28px;
+  width: 160px;
+  padding: 0 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.qt-search:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+/* 나란 실험실 누적 검증 현황 (암묵지 -> 형식지 요약) */
+.qt-insights-pane {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.qt-insights-head-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.qt-meta-link {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.qt-meta-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.qt-insights-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.qt-insights-cell {
+  padding: 16px 20px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.qt-insights-cell:last-child {
+  border-right: 0;
+}
+
+.qt-insights-cell span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-faint);
+}
+
+.qt-insights-cell strong {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.qt-insights-cell small {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+
+.qt-insights-breakdown {
+  display: flex;
+  flex-direction: column;
+}
+
+.qt-insights-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 11px 20px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qt-insights-row:last-child {
+  border-bottom: 0;
+}
+
+.qt-insights-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.qt-insights-row-head strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.qt-insights-patterns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.qt-insights-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-paper);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.qt-insights-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 20px;
+  background: var(--surface-paper);
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.qt-insights-foot p {
+  margin: 0;
+  max-width: 72ch;
+}
+
+@media (max-width: 1120px) {
+  .qt-body {
+    width: calc(100% - 48px);
+  }
+  .qt-metric-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .qt-metric {
+    border-bottom: 1px solid var(--border);
+  }
+  .qt-metric:nth-child(3n) {
+    border-right: 0;
+  }
+  .qt-insights-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .qt-insights-cell {
+    border-bottom: 1px solid var(--border);
+  }
+  .qt-insights-cell:nth-child(2n) {
+    border-right: 0;
+  }
+  .qt-split-2,
+  .qt-factor-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qt-split-2 > .qt-pane:first-child,
+  .qt-factor-split > .qt-pane:first-child {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 680px) {
+  .qt-body {
+    width: calc(100% - 40px);
+    margin: 14px auto 40px;
+  }
+  .qt-utilbar,
+  .qt-notice {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .qt-metric-strip,
+  .qt-insights-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .qt-metric:nth-child(3n) {
+    border-right: 1px solid var(--border);
+  }
+  .qt-metric:nth-child(2n) {
+    border-right: 0;
+  }
+}

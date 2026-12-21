@@ -100,14 +100,14 @@ export default function ReplayChart({
   );
 }
 
-/** 차트와 같은 범위·정밀도의 표. 최근 거래일이 위에 온다. */
+/** 차트와 같은 범위, 정밀도의 표. 최근 거래일이 위에 온다. */
 export function ReplayTable({ bars, decisions }: { bars: ReplayBar[]; decisions: ReplayDecisionResult[] }) {
   const decisionDays = new Set(decisions.map(decision => decision.decisionDay));
   const rows = [...bars].reverse();
   return (
     <div className="table-scroll replay-table-scroll" tabIndex={0} role="region" aria-label="공개된 거래일 시세 표">
       <table className="sim-table">
-        <caption className="sr-only">거래일별 시가·고가·저가·종가·거래량·20거래일 이동평균(원, 주)</caption>
+        <caption className="sr-only">거래일별 시가, 고가, 저가, 종가, 거래량, 20거래일 이동평균(원, 주)</caption>
         <thead>
           <tr>
             <th scope="col">거래일</th>
@@ -124,7 +124,7 @@ export function ReplayTable({ bars, decisions }: { bars: ReplayBar[]; decisions:
             <tr key={bar.day} className={decisionDays.has(bar.day) ? "replay-row-decision" : undefined}>
               <th scope="row">
                 {bar.day}
-                {decisionDays.has(bar.day) && <span className="replay-row-mark"> · 판단</span>}
+                {decisionDays.has(bar.day) && <span className="replay-row-mark">, 판단</span>}
               </th>
               <td>{bar.open.toLocaleString("ko-KR")}</td>
               <td>{bar.high.toLocaleString("ko-KR")}</td>

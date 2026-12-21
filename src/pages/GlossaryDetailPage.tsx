@@ -3,11 +3,11 @@ import { Link, useParams } from "react-router-dom";
 import Header from "../components/Header";
 import SiteFooter from "../components/SiteFooter";
 import SubPageHeader from "../components/SubPageHeader";
+import GlossaryLevel from "../components/GlossaryLevel";
 import { useAuth } from "../context/AuthContext";
 import { api, ApiError } from "../api/client";
 import type { GlossaryTerm } from "../api/types";
 
-const levelName: Record<string, string> = { BASIC: "기초", INTERMEDIATE: "중급", ADVANCED: "심화" };
 
 export default function GlossaryDetailPage() {
   const { slug = "" } = useParams();
@@ -78,9 +78,9 @@ export default function GlossaryDetailPage() {
           <>
             <div className="glossary-detail-head">
               <div>
-                <div className="glossary-detail-meta"><span className="badge badge-primary">{levelName[term.level] ?? term.level}</span><Link to={`/glossary?category=${encodeURIComponent(term.categoryId)}`}>{categoryName ?? term.categoryId}</Link><span>버전 {term.contentVersion}</span></div>
+                <div className="glossary-detail-meta"><GlossaryLevel level={term.level} /><Link to={`/glossary?category=${encodeURIComponent(term.categoryId)}`}>{categoryName ?? term.categoryId}</Link><span>버전 {term.contentVersion}</span></div>
                 <h1>{term.term}</h1>
-                {term.english && <p className="glossary-english">{term.english}{term.fullName && term.fullName !== term.english ? ` · ${term.fullName}` : ""}</p>}
+                {term.english && <p className="glossary-english">{term.english}{term.fullName && term.fullName !== term.english ? `, ${term.fullName}` : ""}</p>}
               </div>
               {isAuthenticated ? <button className="btn btn-secondary" onClick={toggleBookmark} disabled={saving} aria-pressed={bookmarked}>{bookmarked ? "★ 저장됨" : "☆ 저장하기"}</button> : <Link className="btn btn-secondary" to="/login">로그인하고 저장하기</Link>}
             </div>

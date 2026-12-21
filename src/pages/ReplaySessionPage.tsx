@@ -8,10 +8,10 @@ import { ApiError, api } from "../api/client";
 import type { ReplayDecisionResult, ReplayReview, ReplayReviewDecision, ReplaySessionView } from "../api/types";
 
 /**
- * 차트 복기 진행·회고 화면(FR-31~34).
+ * 차트 복기 진행, 회고 화면(FR-31~34).
  *
- * 화면은 서버가 보낸 공개 구간만 가진다. 다음 구간은 판단을 확정한 응답으로만 받으므로 새로고침·개발자 도구로도
- * 미리 볼 수 없다. 모든 과업(판단·다음 구간·회고)은 차트 없이 표와 기본 폼 컨트롤만으로 키보드로 끝낼 수 있다.
+ * 화면은 서버가 보낸 공개 구간만 가진다. 다음 구간은 판단을 확정한 응답으로만 받으므로 새로고침, 개발자 도구로도
+ * 미리 볼 수 없다. 모든 과업(판단, 다음 구간, 회고)은 차트 없이 표와 기본 폼 컨트롤만으로 키보드로 끝낼 수 있다.
  */
 export default function ReplaySessionPage() {
   const { sessionId = "" } = useParams();
@@ -72,15 +72,15 @@ export default function ReplaySessionPage() {
         <div className="practice-head">
           <div>
             <span className="eyebrow">
-              차트 복기 · 합성 데이터 · {view.scenario.instrument}
-              {view.practice ? " · 연습(평가에 넣지 않음)" : ""}
+              차트 복기, 합성 데이터, {view.scenario.instrument}
+              {view.practice ? ", 연습(평가에 넣지 않음)" : ""}
             </span>
             <h1>{view.scenario.title}</h1>
             <p className="intro-copy">{view.scenario.summary}</p>
           </div>
           <Link className="btn btn-secondary" to="/replay">목록으로</Link>
         </div>
-        <EducationNotice>실제 종목·시세가 아닌 합성 데이터이며, 결과는 미래 수익을 예측하거나 보장하지 않습니다.</EducationNotice>
+        <EducationNotice>실제 종목, 시세가 아닌 합성 데이터이며, 결과는 미래 수익을 예측하거나 보장하지 않습니다.</EducationNotice>
         <p className="replay-notice" role="note">{view.notice} {view.scenario.dataNotice}</p>
 
         <div className="replay-status" aria-live="polite">
@@ -88,7 +88,7 @@ export default function ReplaySessionPage() {
             {completed ? "모든 판단을 마쳤습니다" : `판단 ${view.step + 1} / ${view.totalSteps}`}
           </strong>
           <span>
-            지금 {view.visibleUntilDay}거래일 · 전체 {view.scenario.totalDays}거래일
+            지금 {view.visibleUntilDay}거래일, 전체 {view.scenario.totalDays}거래일
           </span>
           <span className="sr-only">{announcement}</span>
         </div>
@@ -121,7 +121,7 @@ export default function ReplaySessionPage() {
                     <li key={event.id}>
                       <strong>{event.title}</strong>
                       <span className="subtle">
-                        공개 {event.publishedDay}거래일(장 마감 뒤){event.occurredDay !== event.publishedDay ? ` · 발생 ${event.occurredDay}거래일` : ""}
+                        공개 {event.publishedDay}거래일(장 마감 뒤){event.occurredDay !== event.publishedDay ? `, 발생 ${event.occurredDay}거래일` : ""}
                       </span>
                       <p>{event.detail}</p>
                     </li>
@@ -160,7 +160,7 @@ function Portfolio({ view }: { view: ReplaySessionView }) {
         )}
       </dl>
       <p className="subtle">
-        시작 {view.costModel.initialCapital.toLocaleString("ko-KR")}원 · 비용 가정 {view.costModel.version}
+        시작 {view.costModel.initialCapital.toLocaleString("ko-KR")}원, 비용 가정 {view.costModel.version}
       </p>
     </div>
   );
@@ -173,10 +173,10 @@ function DecisionHistory({ decisions }: { decisions: ReplayDecisionResult[] }) {
       <ol className="replay-decisions">
         {decisions.map(decision => (
           <li key={decision.step}>
-            <strong>{decision.decisionDay}거래일 · {decision.positionLabel}</strong>
+            <strong>{decision.decisionDay}거래일, {decision.positionLabel}</strong>
             <span className="subtle">
-              {decision.revealedUntilDay}거래일까지: 주가 {signed(decision.stockReturnPct)} · 내 평가액 {signed(decision.portfolioReturnPct)}
-              {decision.cost > 0 ? ` · 비용 ${decision.cost.toLocaleString("ko-KR")}원` : ""}
+              {decision.revealedUntilDay}거래일까지: 주가 {signed(decision.stockReturnPct)}, 내 평가액 {signed(decision.portfolioReturnPct)}
+              {decision.cost > 0 ? `, 비용 ${decision.cost.toLocaleString("ko-KR")}원` : ""}
             </span>
           </li>
         ))}
@@ -266,7 +266,7 @@ function DecisionForm({
           maxLength={1000}
           value={rationale}
           onChange={e => setRationale(e.target.value)}
-          placeholder="지금 보이는 가격·공시 중 무엇을 근거로, 어떤 위험을 감수하는지 적어 보세요."
+          placeholder="지금 보이는 가격, 공시 중 무엇을 근거로, 어떤 위험을 감수하는지 적어 보세요."
         />
       </label>
       <label className="field-label">
@@ -307,8 +307,8 @@ function ReviewSection({ review, onChange }: { review: ReplayReview; onChange: (
       <details className="card replay-reproduction">
         <summary>재현 정보</summary>
         <p>
-          데이터 {review.reproduction.dataVersion} · 생성기 {review.reproduction.generatorVersion} · seed {review.reproduction.seed} · 비용{" "}
-          {review.reproduction.costModelVersion} · 판단 거래일 {review.reproduction.decisionDays.join(", ")}
+          데이터 {review.reproduction.dataVersion}, 생성기 {review.reproduction.generatorVersion}, seed {review.reproduction.seed}, 비용{" "}
+          {review.reproduction.costModelVersion}, 판단 거래일 {review.reproduction.decisionDays.join(", ")}
         </p>
         <p className="subtle">같은 값과 같은 판단이면 같은 공개 순서와 결과가 다시 나옵니다.</p>
       </details>
@@ -354,14 +354,14 @@ function ReflectionCard({
   return (
     <form className={`card replay-reflection quadrant-${item.quadrant.toLowerCase()}`} onSubmit={save}>
       <h3>
-        판단 {d.step + 1} · {d.decisionDay}거래일 · {d.positionLabel}
+        판단 {d.step + 1}, {d.decisionDay}거래일, {d.positionLabel}
       </h3>
       <p className="replay-rationale">“{d.rationale}”</p>
       <p className="subtle">
-        근거: {d.tags.map(tag => tag.label).join(", ")} · 확신 {d.confidence}/5
+        근거: {d.tags.map(tag => tag.label).join(", ")}, 확신 {d.confidence}/5
       </p>
       <p>
-        {d.revealedUntilDay}거래일까지 주가 {signed(d.stockReturnPct)}, 내 평가액 {signed(d.portfolioReturnPct)} ·{" "}
+        {d.revealedUntilDay}거래일까지 주가 {signed(d.stockReturnPct)}, 내 평가액 {signed(d.portfolioReturnPct)} , {" "}
         {d.favorable ? "결과는 유리했습니다" : "결과는 불리했습니다"}
       </p>
       <fieldset>

@@ -16,19 +16,19 @@ const TERM_CHOICES = [
 const QUICK_LINKS: { to: string; icon: IconName; label: string; description: string; login?: { description: string } }[] = [
   { to: "/course", icon: "book", label: "입문 과정", description: "단계별 기초" },
   { to: "/learn", icon: "compass", label: "개념 학습", description: "구조와 확인 문제" },
-  { to: "/glossary", icon: "list", label: "용어 사전", description: "정의·계산식·예시" },
-  { to: "/practice", icon: "chart", label: "모의투자", description: "금리·비중 실험" },
+  { to: "/glossary", icon: "list", label: "용어 사전", description: "정의, 계산식, 예시" },
+  { to: "/practice", icon: "chart", label: "모의투자", description: "금리, 비중 실험" },
   { to: "/replay", icon: "replay", label: "차트 복기", description: "판단 연습" },
   { to: "/start", icon: "user", label: "성향 진단", description: "로그인 후 이용", login: { description: "투자 성향 확인" } },
 ];
 
-/** 메인 현황판(내 학습·바로가기·용어 노트)과 실제 과정 목차·분야별 용어. */
+/** 메인 현황판(내 학습, 바로가기, 용어 노트)과 실제 과정 목차, 분야별 용어. */
 export default function HomeLearning() {
   return (
     <>
       <section className="home-domain-links" aria-label="로드맵과 시장 관찰">
-        <Link to="/roadmap"><strong>내 성향에 맞는 교과서</strong><span>공통 기초부터 성향별 집중 학습·확인 문제까지</span><span aria-hidden="true">→</span></Link>
-        <Link to="/market"><strong>금리·환율·주식 차트</strong><span>실제 시장 자료의 출처와 기준일을 함께 확인</span><span aria-hidden="true">→</span></Link>
+        <Link to="/roadmap"><strong>내 성향에 맞는 교과서</strong><span>공통 기초부터 성향별 집중 학습, 확인 문제까지</span><span aria-hidden="true">→</span></Link>
+        <Link to="/market"><strong>금리, 환율, 주식 차트</strong><span>실제 시장 자료의 출처와 기준일을 함께 확인</span><span aria-hidden="true">→</span></Link>
       </section>
       <section className="home-dashboard" aria-label="학습 현황과 바로가기">
         <AccountBox />
@@ -79,7 +79,7 @@ function AccountBox() {
           <p><strong>{progress.passed}</strong> / {progress.total} 개념 통과</p>
           <div className="bar-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent} aria-label="입문 과정 진척"><i style={{ width: `${progress.percent}%` }} /></div>
           {progress.next
-            ? <Link to={`/learn?concept=${encodeURIComponent(progress.next.slug)}`}>다음 개념 · {progress.next.title} <Icon name="next" size={14} /></Link>
+            ? <Link to={`/learn?concept=${encodeURIComponent(progress.next.slug)}`}>다음 개념, {progress.next.title} <Icon name="next" size={14} /></Link>
             : <span>입문 과정의 모든 개념을 통과했어요.</span>}
         </div>
       ) : <p className="home-account-empty">입문 과정 진척을 불러오는 중…</p>}
@@ -149,12 +149,12 @@ function TermExcerpt({ slug }: { slug: string }) {
       <h3>{term.term}{term.fullName && term.fullName !== term.term && <small>{term.fullName}</small>}</h3>
       <p>{term.definition}</p>
       {term.formula && <p className="home-term-formula">{term.formula}</p>}
-      <div className="home-term-foot"><span>출처 · {term.sourceName}</span><Link to={`/glossary/${term.slug}`}>자세히 보기 <Icon name="plus" size={13} /></Link></div>
+      <div className="home-term-foot"><span>출처, {term.sourceName}</span><Link to={`/glossary/${term.slug}`}>자세히 보기 <Icon name="plus" size={13} /></Link></div>
     </div>
   );
 }
 
-/** 공개 입문 과정의 실제 단계·개념 목차. 단계 선택은 진척률이 아니라 과정의 순서다. */
+/** 공개 입문 과정의 실제 단계, 개념 목차. 단계 선택은 진척률이 아니라 과정의 순서다. */
 function CourseSection() {
   const [course, setCourse] = useState<CourseView | null>(null);
   const [error, setError] = useState(false);
@@ -176,7 +176,7 @@ function CourseSection() {
       <div className="home-section-head">
         <div>
           <h2 id="home-course-title"><em>입문 과정</em> 단계별 목차</h2>
-          <p>{course ? `${course.title} · ${course.stages.length}단계 ${conceptCount}개 개념` : "증권업 입문 과정"}</p>
+          <p>{course ? `${course.title}, ${course.stages.length}단계 ${conceptCount}개 개념` : "증권업 입문 과정"}</p>
         </div>
         <Link to="/course">전체 과정 <Icon name="plus" size={14} /></Link>
       </div>
@@ -238,7 +238,7 @@ function CategorySection() {
       <div className="home-section-head">
         <div>
           <h2 id="home-category-title"><em>분야별</em> 금융 용어</h2>
-          <p>{categories ? `${categories.length}개 분야 · ${total}개 용어` : "용어 분야를 불러오는 중…"}</p>
+          <p>{categories ? `${categories.length}개 분야, ${total}개 용어` : "용어 분야를 불러오는 중…"}</p>
         </div>
         <Link to="/glossary">용어 사전 <Icon name="plus" size={14} /></Link>
       </div>

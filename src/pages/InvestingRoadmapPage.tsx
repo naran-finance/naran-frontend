@@ -14,11 +14,11 @@ function readStage(value: string | null): number {
   return Number.isInteger(parsed) && parsed >= 0 && parsed <= LAST ? parsed : 0;
 }
 
-const stageLabel = (stages: number[]) => `${stages.join("·")}단계`;
+const stageLabel = (stages: number[]) => `${stages.join(", ")}단계`;
 
 /**
- * 투자 로드맵: 금융 기초부터 파생·헤지까지 공부 순서와 단계별 점검 기준을 보여 주는 정적 교육 화면.
- * 단계 탭은 WAI-ARIA 탭 패턴(화살표·Home·End)을 따르고, 선택한 단계는 주소(?stage=)에 남겨 공유·새로고침해도 유지한다.
+ * 투자 로드맵: 금융 기초부터 파생, 헤지까지 공부 순서와 단계별 점검 기준을 보여 주는 정적 교육 화면.
+ * 단계 탭은 WAI-ARIA 탭 패턴(화살표, Home, End)을 따르고, 선택한 단계는 주소(?stage=)에 남겨 공유, 새로고침해도 유지한다.
  */
 export default function InvestingRoadmapPage() {
   const [params, setParams] = useSearchParams();
@@ -28,7 +28,7 @@ export default function InvestingRoadmapPage() {
   const stage = ROADMAP_STAGES[active];
   /**
    * 단계를 바꾼 뒤 옮겨 갈 곳. 새 패널이 그려진 뒤에 스크롤해야 내용 높이 변화(스크롤 고정)로 스크롤이 끊기지 않는다.
-   * tab: 기법 비교의 단계 버튼 → 그 단계 탭, panel: 패널 아래 이전·다음 버튼 → 새 패널의 처음.
+   * tab: 기법 비교의 단계 버튼 → 그 단계 탭, panel: 패널 아래 이전, 다음 버튼 → 새 패널의 처음.
    */
   const pendingMove = useRef<{ index: number; target: "tab" | "panel" } | null>(null);
 
@@ -185,7 +185,7 @@ export default function InvestingRoadmapPage() {
 
         <nav className="domain-next-links" aria-label="다음 학습">
           <Link to="/course">증권업 입문 과정 →</Link>
-          <Link to="/learn">개념 학습·확인 문제 →</Link>
+          <Link to="/learn">개념 학습, 확인 문제 →</Link>
           <Link to="/replay">합성 차트로 판단 복기하기 →</Link>
         </nav>
       </main>
@@ -223,8 +223,8 @@ const StagePanel = forwardRef<HTMLDivElement, PanelProps>(function StagePanel({ 
               <ul>{stage[block.key].map(text => <li key={text}>{text}</li>)}</ul>
             </section>
           ))}
-          <section className="ir-block ir-block-practice" aria-label="FinMATE에서 연습하는 곳">
-            <h4><Icon name="compass" size={18} />FinMATE에서 연습하는 곳</h4>
+          <section className="ir-block ir-block-practice" aria-label="나란(naran)에서 연습하는 곳">
+            <h4><Icon name="compass" size={18} />나란(naran)에서 연습하는 곳</h4>
             <ul>
               {stage.practice.map(link => (
                 <li key={link.to}>

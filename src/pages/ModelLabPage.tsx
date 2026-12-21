@@ -45,7 +45,7 @@ function metric(key: string, value: number) {
 }
 
 /**
- * 모델 실험실. 두 보조 모델을 직접 써 보고, 학습 데이터·평가 지표·한계를 모델 카드로 확인한다.
+ * 모델 실험실. 두 보조 모델을 직접 써 보고, 학습 데이터, 평가 지표, 한계를 모델 카드로 확인한다.
  * 화면의 숫자는 모두 /ml/models가 돌려주는 model-card.json에서 온다.
  */
 export default function ModelLabPage() {
@@ -104,10 +104,10 @@ export default function ModelLabPage() {
       <Header />
       <main className="model-main">
         <div className="model-hero">
-          <span className="eyebrow">FINMATE MODEL LAB</span>
+          <span className="eyebrow">NARAN MODEL LAB</span>
           <h1>학습한 모델을 직접 써 보고, 한계까지 확인하세요</h1>
           <p className="intro-copy">
-            FinMATE의 두 모델은 Python으로 학습해 서버에 내장했습니다. 직접 쓴 투자 생각에서 설문과 다른 신호와 관심사를 읽고,
+            나란(naran)의 두 모델은 Python으로 학습해 서버에 내장했습니다. 직접 쓴 투자 생각에서 설문과 다른 신호와 관심사를 읽고,
             용어 이름을 몰라도 질문으로 용어를 찾습니다. 모델은 성향 등급이나 상품 안내 범위를 바꾸지 않습니다.
           </p>
         </div>
@@ -124,7 +124,7 @@ export default function ModelLabPage() {
             <form onSubmit={checkStyle} className="model-form">
               <label className="field-label" htmlFor="questionnaire-grade">설문에서 받은 등급</label>
               <select id="questionnaire-grade" className="field-input" value={grade} onChange={event => setGrade(Number(event.target.value))}>
-                {Object.values(PROFILE_LABELS).map((label, index) => <option key={label} value={index + 1}>{index + 1}등급 · {label}</option>)}
+                {Object.values(PROFILE_LABELS).map((label, index) => <option key={label} value={index + 1}>{index + 1}등급, {label}</option>)}
               </select>
               <label className="field-label" htmlFor="investment-thoughts">투자에 대한 생각</label>
               <textarea
@@ -144,12 +144,12 @@ export default function ModelLabPage() {
             {styleError && <p className="error-text" role="alert">{styleError}</p>}
             {styleResult && (
               <div className="model-result" role="status">
-                <span className="model-result-label">분석 결과 · 모델 {styleResult.modelVersion}</span>
+                <span className="model-result-label">분석 결과, 모델 {styleResult.modelVersion}</span>
                 {styleResult.status === "INSUFFICIENT" ? (
                   <p>판단을 보류했습니다. 위험을 받아들이는 정도나 돈이 필요한 시점을 조금 더 적어 주세요.</p>
                 ) : (
                   <>
-                    <strong>{styleResult.estimatedProfileLabel} · {styleResult.estimatedGrade}등급 (확신도 {Math.round((styleResult.confidence ?? 0) * 100)}%)</strong>
+                    <strong>{styleResult.estimatedProfileLabel}, {styleResult.estimatedGrade}등급 (확신도 {Math.round((styleResult.confidence ?? 0) * 100)}%)</strong>
                     <p>{styleResult.mismatch ? "설문 등급과 2단계 이상 차이가 있습니다. 실제 진단이었다면 답변을 다시 확인하라는 표시가 붙습니다." : "설문 등급과 큰 차이가 감지되지 않았습니다."}</p>
                   </>
                 )}
@@ -173,8 +173,8 @@ export default function ModelLabPage() {
                   <div key={link.code} className="model-learning-link">
                     <p>{link.message}</p>
                     <div className="tag-row">
-                      {link.concepts.slice(0, 2).map(item => <Link key={item.slug} className="btn btn-secondary btn-small" to={`/learn?concept=${item.slug}`}>개념 · {item.title}</Link>)}
-                      {link.terms.slice(0, 2).map(item => <Link key={item.slug} className="btn btn-secondary btn-small" to={`/glossary/${item.slug}`}>용어 · {item.title}</Link>)}
+                      {link.concepts.slice(0, 2).map(item => <Link key={item.slug} className="btn btn-secondary btn-small" to={`/learn?concept=${item.slug}`}>개념, {item.title}</Link>)}
+                      {link.terms.slice(0, 2).map(item => <Link key={item.slug} className="btn btn-secondary btn-small" to={`/glossary/${item.slug}`}>용어, {item.title}</Link>)}
                     </div>
                   </div>
                 ))}
@@ -210,12 +210,12 @@ export default function ModelLabPage() {
             {searchError && <p className="error-text" role="alert">{searchError}</p>}
             {terms && (
               <div className="model-result" role="status">
-                <span className="model-result-label">검색 결과 · 모델 {terms.modelVersion} · 공개 용어 {terms.indexedTerms}개</span>
+                <span className="model-result-label">검색 결과, 모델 {terms.modelVersion}, 공개 용어 {terms.indexedTerms}개</span>
                 {terms.results.length === 0 ? (
                   <p>관련 용어를 찾지 못했습니다. 다른 표현으로 질문해 보세요.</p>
                 ) : terms.results.map((hit, index) => (
                   <Link key={hit.slug} to={`/glossary/${hit.slug}`} className="search-hit">
-                    <header><strong>{index + 1}. {hit.term}</strong><span className="subtle">점수 {hit.score.toFixed(2)}{hit.nameMatched ? " · 이름 일치" : ""}</span></header>
+                    <header><strong>{index + 1}. {hit.term}</strong><span className="subtle">점수 {hit.score.toFixed(2)}{hit.nameMatched ? ", 이름 일치" : ""}</span></header>
                     <p>{hit.definition}</p>
                   </Link>
                 ))}
@@ -241,7 +241,7 @@ export default function ModelLabPage() {
 function ModelCardView({ card }: { card: ModelCard }) {
   return (
     <article className="card model-card">
-      <span className="eyebrow">{card.id} · v{card.version}</span>
+      <span className="eyebrow">{card.id}, v{card.version}</span>
       <h2>{card.name}</h2>
       <p className="subtle" style={{ margin: 0 }}>{card.task}</p>
       <div className="metric-chips">
@@ -253,7 +253,7 @@ function ModelCardView({ card }: { card: ModelCard }) {
         <dt>알고리즘</dt><dd>{card.algorithm}</dd>
         <dt>학습 데이터</dt><dd>{card.trainingData}</dd>
         <dt>평가 데이터</dt><dd>{card.evaluationData}</dd>
-        <dt>비교 기준</dt><dd>{Object.entries(card.baselines).map(([key, value]) => `${BASELINE_LABELS[key] ?? key} ${metric(key, value)}`).join(" · ")}</dd>
+        <dt>비교 기준</dt><dd>{Object.entries(card.baselines).map(([key, value]) => `${BASELINE_LABELS[key] ?? key} ${metric(key, value)}`).join(", ")}</dd>
         <dt>쓰는 곳</dt><dd>{card.intendedUse}</dd>
         <dt>쓰지 않는 곳</dt><dd>{card.notIntendedUse}</dd>
       </dl>
