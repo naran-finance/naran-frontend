@@ -1,5 +1,5 @@
 import { type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import SiteFooter from "../components/SiteFooter";
 import Mascot from "../components/platform/Mascot";
@@ -53,6 +53,7 @@ function projectY(d: ChartDrawingItem, idx: number): number | null {
 /** 커스텀 차트 작도 전략 검증기 (/chart-lab) — 회원 전용(비회원 차단), 무료 3회 영구 제한 / Pro 무제한. */
 export default function ChartLabPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   const [quota, setQuota] = useState<ChartLabQuotaDto | null>(null);
@@ -66,6 +67,10 @@ export default function ChartLabPage() {
   const [hoverPt, setHoverPt] = useState<{ index: number; price: number } | null>(null);
   const [feeBps, setFeeBps] = useState(15);
   const [horizonBars, setHorizonBars] = useState(15);
+  const [showSma20, setShowSma20] = useState(true);
+  const [showBb, setShowBb] = useState(false);
+  const [showMtfa, setShowMtfa] = useState(true);
+  const [dailyLevels, setDailyLevels] = useState<{ high20: number; low20: number } | null>(null);
   const [analysis, setAnalysis] = useState<ChartLabAnalysisResult | null>(null);
   const [savedList, setSavedList] = useState<ChartLabSavedDto[]>([]);
   const [saveName, setSaveName] = useState("");
@@ -107,6 +112,8 @@ export default function ChartLabPage() {
     let alive = true;
     setAnalysis(null);
     setPendingPt(null);
+    setError(null);
+    setDailyLevels(null);
     api.getChartLabBars(symbol, timeframe)
       .then(res => {
         if (!alive) return;
@@ -115,6 +122,25 @@ export default function ChartLabPage() {
       .catch(e => {
         if (alive) setError(e instanceof ApiError ? e.message : "시세 바 데이터를 불러오지 못했습니다.");
       });
+    // MTFA: 상위 일봉 최근 20일 고점/저점 컨플루언스 라인 (분/시간봉에서만 별도 조회)
+    if (timeframe !== "1D") {
+      api.getChartLabBars(symbol, "1D")
+        .then(res => {
+          if (!alive) return;
+          const tail = res.bars.slice(-20);
+          const highs = tail.map(b => b.high).filter(Number.isFinite);
+          const lows = tail.map(b => b.low).filter(Number.isFinite);
+          if (highs.length === 0 || lows.length === 0) {
+            setDailyLevels(null);
+            return;
+          }
+          setDailyLevels({
+            high20: Math.max(...highs),
+            low20: Math.min(...lows),
+          });
+        })
+        .catch(() => { if (alive) setDailyLevels(null); });
+    }
     return () => { alive = false; };
   }, [user, symbol, timeframe]);
 
@@ -127,9 +153,58 @@ export default function ChartLabPage() {
     const endIdx = visBars[visBars.length - 1].index;
     const totalSlots = visBars.length + horizonBars;
 
+    // SMA20 + Bollinger Bands (20, 2σ) — 전체 히스토리로 웜업 후 가시 구간 매핑
+    const sma20Pts: { index: number; val: number }[] = [];
+    const bbUpperPts: { index: number; val: number }[] = [];
+    const bbLowerPts: { index: number; val: number }[] = [];
+    let latestSma: number | null = null;
+    let latestBbPos: string | null = null;
+    let latestVolPct: number | null = null;
+    for (let i = 19; i < all.length; i++) {
+      let sum = 0;
+      for (let k = i - 19; k <= i; k++) sum += all[k].close;
+      const mean = sum / 20;
+      let vSum = 0;
+      for (let k = i - 19; k <= i; k++) vSum += (all[k].close - mean) ** 2;
+      const std = Math.sqrt(vSum / 20);
+      const b = all[i];
+      if (b.index >= startIdx) {
+        sma20Pts.push({ index: b.index, val: mean });
+        bbUpperPts.push({ index: b.index, val: mean + 2 * std });
+        bbLowerPts.push({ index: b.index, val: Math.max(0.1, mean - 2 * std) });
+      }
+      if (i === all.length - 1) {
+        latestSma = mean;
+        latestVolPct = mean > 0 ? (std / mean) * 100 : 0;
+        if (b.close >= mean + 2 * std) latestBbPos = "볼린저 상단 돌파";
+        else if (b.close <= mean - 2 * std) latestBbPos = "볼린저 하단 이탈";
+        else if (b.close >= mean) latestBbPos = "볼린저 중상단";
+        else latestBbPos = "볼린저 중하단";
+      }
+    }
+    const lastClose = visBars[visBars.length - 1].close;
+    const signals: { label: string; cls: string }[] = [];
+    if (latestSma != null) {
+      const above = lastClose >= latestSma;
+      signals.push({ label: above ? "SMA20 상회" : "SMA20 하회", cls: above ? "is-good" : "is-warn" });
+    }
+    if (latestBbPos) signals.push({ label: latestBbPos, cls: latestBbPos.includes("돌파") || latestBbPos.includes("이탈") ? "is-danger" : "" });
+    if (latestVolPct != null) signals.push({ label: `20봉 변동폭 ${latestVolPct.toFixed(2)}%`, cls: "" });
+    if (dailyLevels && timeframe !== "1D") {
+      if (lastClose >= dailyLevels.high20 * 0.99) signals.push({ label: "일봉 20일 고점 근접(MTFA)", cls: "is-warn" });
+      else if (lastClose <= dailyLevels.low20 * 1.01) signals.push({ label: "일봉 20일 저점 근접(MTFA)", cls: "is-good" });
+    }
+
     const prices: number[] = [];
     for (const b of visBars) {
       prices.push(b.high, b.low);
+    }
+    if (showBb) {
+      for (const p of bbUpperPts) prices.push(p.val);
+      for (const p of bbLowerPts) prices.push(p.val);
+    }
+    if (showMtfa && dailyLevels && timeframe !== "1D") {
+      prices.push(dailyLevels.high20, dailyLevels.low20);
     }
     for (const d of drawings) {
       if (d.price1 != null) prices.push(d.price1);
@@ -163,8 +238,11 @@ export default function ChartLabPage() {
       return Math.max(1, Math.round(raw * 100) / 100);
     };
 
-    return { visBars, startIdx, endIdx, totalSlots, minP, maxP, spanP, plotW, plotH, xOf, yOf, idxFromX, priceFromY };
-  }, [barsData, drawings, analysis, horizonBars]);
+    return {
+      visBars, startIdx, endIdx, totalSlots, minP, maxP, spanP, plotW, plotH, xOf, yOf, idxFromX, priceFromY,
+      sma20Pts, bbUpperPts, bbLowerPts, signals,
+    };
+  }, [barsData, drawings, analysis, horizonBars, showBb, showMtfa, dailyLevels, timeframe]);
 
   const pointFromEvent = (e: MouseEvent<SVGSVGElement>) => {
     if (!svgRef.current || !view) return null;
@@ -287,6 +365,7 @@ export default function ChartLabPage() {
           <Link to="/quant" className="qt-subnav-link">레짐 및 드리프트 모니터</Link>
           <Link to="/studio" className="qt-subnav-link">전략 스튜디오 및 예측 랩</Link>
           <Link to="/chart-lab" className="qt-subnav-link is-active">차트 작도 랩</Link>
+          <Link to="/predict" className="qt-subnav-link">오를까요? 예측 챌린지</Link>
         </nav>
 
         <section className="cl-hero">
@@ -381,6 +460,25 @@ export default function ChartLabPage() {
                 <button type="button" className="cl-btn" onClick={() => { setDrawings([]); setPendingPt(null); setAnalysis(null); }} disabled={drawings.length === 0}>
                   초기화
                 </button>
+              </div>
+
+              <div className="cl-tool-group" style={{ width: "100%", paddingTop: 6, borderTop: "1px solid var(--border)", justifyContent: "space-between" }}>
+                <div className="cl-tool-group">
+                  <button type="button" aria-pressed={showSma20} className={`cl-btn${showSma20 ? " is-active" : ""}`} onClick={() => setShowSma20(v => !v)}>
+                    SMA 20
+                  </button>
+                  <button type="button" aria-pressed={showBb} className={`cl-btn${showBb ? " is-active" : ""}`} onClick={() => setShowBb(v => !v)}>
+                    볼린저 밴드
+                  </button>
+                  <button type="button" aria-pressed={showMtfa} className={`cl-btn${showMtfa ? " is-active" : ""}`} onClick={() => setShowMtfa(v => !v)}>
+                    일봉 주요선 (MTFA)
+                  </button>
+                </div>
+                <div className="cl-tool-group">
+                  {view?.signals.map((sig, i) => (
+                    <span key={i} className={`cl-tag ${sig.cls}`}>{sig.label}</span>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -484,6 +582,43 @@ export default function ChartLabPage() {
                         </g>
                       );
                     })()}
+
+                    {/* MTFA: 일봉 20일 고점/저점 오버레이 (분/시간봉 전용) */}
+                    {showMtfa && dailyLevels && timeframe !== "1D" && (
+                      <g>
+                        <line x1={PAD.l} y1={view.yOf(dailyLevels.high20)} x2={SVG_W - PAD.r} y2={view.yOf(dailyLevels.high20)} stroke="var(--danger-text)" strokeWidth="1.2" strokeDasharray="6 4" opacity="0.8" />
+                        <text x={PAD.l + 6} y={view.yOf(dailyLevels.high20) - 4} fontSize="9.5" fontWeight="700" fill="var(--danger-text)">일봉 20일 고점 {Math.round(dailyLevels.high20).toLocaleString()}</text>
+                        <line x1={PAD.l} y1={view.yOf(dailyLevels.low20)} x2={SVG_W - PAD.r} y2={view.yOf(dailyLevels.low20)} stroke="var(--good-text)" strokeWidth="1.2" strokeDasharray="6 4" opacity="0.8" />
+                        <text x={PAD.l + 6} y={view.yOf(dailyLevels.low20) + 11} fontSize="9.5" fontWeight="700" fill="var(--good-text)">일봉 20일 저점 {Math.round(dailyLevels.low20).toLocaleString()}</text>
+                      </g>
+                    )}
+
+                    {/* 볼린저 밴드 오버레이 */}
+                    {showBb && view.bbUpperPts.length > 1 && (
+                      <g>
+                        <polygon
+                          points={[
+                            ...view.bbUpperPts.map(p => `${view.xOf(p.index)},${view.yOf(p.val)}`),
+                            ...[...view.bbLowerPts].reverse().map(p => `${view.xOf(p.index)},${view.yOf(p.val)}`),
+                          ].join(" ")}
+                          fill="var(--down-text)"
+                          opacity="0.08"
+                        />
+                        <path d={view.bbUpperPts.map((p, i) => `${i === 0 ? "M" : "L"}${view.xOf(p.index)},${view.yOf(p.val)}`).join(" ")} fill="none" stroke="var(--down-text)" strokeWidth="1" strokeDasharray="3 3" opacity="0.65" />
+                        <path d={view.bbLowerPts.map((p, i) => `${i === 0 ? "M" : "L"}${view.xOf(p.index)},${view.yOf(p.val)}`).join(" ")} fill="none" stroke="var(--down-text)" strokeWidth="1" strokeDasharray="3 3" opacity="0.65" />
+                      </g>
+                    )}
+
+                    {/* SMA 20 오버레이 */}
+                    {showSma20 && view.sma20Pts.length > 1 && (
+                      <path
+                        d={view.sma20Pts.map((p, i) => `${i === 0 ? "M" : "L"}${view.xOf(p.index)},${view.yOf(p.val)}`).join(" ")}
+                        fill="none"
+                        stroke="var(--warn-text)"
+                        strokeWidth="1.4"
+                        opacity="0.85"
+                      />
+                    )}
 
                     {/* 캔들 바 */}
                     {view.visBars.map(b => {
@@ -753,6 +888,28 @@ export default function ChartLabPage() {
                   />
                   <button type="button" className="cl-btn" onClick={handleSave} disabled={drawings.length === 0}>
                     현재 작도 저장
+                  </button>
+                  <button
+                    type="button"
+                    className="cl-btn is-primary"
+                    disabled={drawings.length === 0 || !barsData}
+                    onClick={() => {
+                      if (!barsData) return;
+                      const title = `[작도 공유] ${barsData.symbolName} ${timeframe} 분석 메모`.slice(0, 160);
+                      const winRateText = analysis && Number.isFinite(analysis.backtest.winRatePct)
+                        ? `${analysis.backtest.winRatePct.toFixed(1)}%`
+                        : "-";
+                      const body = [
+                        `종목: ${barsData.symbolName} (${barsData.symbol})`,
+                        `타임프레임: ${timeframe} (데이터 출처: ${barsData.barSource})`,
+                        `작도 구성: ${drawings.map(d => d.label ?? d.type).join(", ")}`,
+                        analysis ? `검증 요약: ${analysis.scenarioSummary}` : "검증 전 아이디어 스케치입니다.",
+                        analysis ? `규칙 백테스트: ${fmtSigned(analysis.backtest.totalReturnPct)} (승률 ${winRateText}, 거래 ${analysis.backtest.tradeCount}회)` : "",
+                      ].filter(Boolean).join("\n").slice(0, 2000);
+                      navigate(`/community?prefillTitle=${encodeURIComponent(title)}&prefillBody=${encodeURIComponent(body)}`);
+                    }}
+                  >
+                    커뮤니티 공유
                   </button>
                 </div>
               </div>

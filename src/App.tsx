@@ -42,6 +42,7 @@ import PricingPage from "./pages/PricingPage";
 import QuantLabPage from "./pages/QuantLabPage";
 import StrategyStudioPage from "./pages/StrategyStudioPage";
 import ChartLabPage from "./pages/ChartLabPage";
+import PredictArenaPage from "./pages/PredictArenaPage";
 import CommunityPage from "./pages/CommunityPage";
 import WealthPage from "./pages/WealthPage";
 import { PRIVACY_POLICY, TERMS_OF_SERVICE } from "./content/legal";
@@ -70,6 +71,7 @@ export default function App() {
         <Route path="/quant" element={<QuantLabPage />} />
         <Route path="/studio" element={<StrategyStudioPage />} />
         <Route path="/chart-lab" element={<ChartLabPage />} />
+        <Route path="/predict" element={<PredictArenaPage />} />
         <Route path="/community" element={<CommunityPage />} />
         <Route path="/wealth" element={<WealthPage />} />
         <Route path="/pricing" element={<PricingPage />} />

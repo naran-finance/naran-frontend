@@ -9,6 +9,7 @@ const TITLES: [string, string][] = [
   ["/quant", "Quant Lab"],
   ["/studio", "전략 스튜디오"],
   ["/chart-lab", "차트 작도 랩"],
+  ["/predict", "오를까요? 예측 챌린지"],
   ["/community", "커뮤니티 라운지"],
   ["/wealth", "자산/RA 샌드박스"],
   ["/pricing", "Free/Pro 멤버십"],
