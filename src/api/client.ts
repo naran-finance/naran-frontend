@@ -52,6 +52,11 @@ import type {
   LabInsightPattern,
   LabInsightTypeSummary,
   LabInsightSummaryResponse,
+  CertOverviewResponse,
+  CertQuestionsResponse,
+  CertGradeRequest,
+  CertGradeResponse,
+  CertWrongNotesResponse,
 } from "./types";
 
 export type {
@@ -599,6 +604,24 @@ export const api = {
       timeoutMs: 8_000,
       skipAuthHandler: true,
     }),
+
+  // 투자자산운용사 스터디 랩 (wp46)
+  getCertOverview: () => request<CertOverviewResponse>("/cert/asset-manager/overview"),
+  getCertQuestions: (params: { subject?: string; format?: string; limit?: number; seed?: number } = {}) => {
+    const query = new URLSearchParams();
+    if (params.subject) query.set("subject", params.subject);
+    if (params.format) query.set("format", params.format);
+    if (params.limit !== undefined) query.set("limit", String(params.limit));
+    if (params.seed !== undefined) query.set("seed", String(params.seed));
+    const qs = query.toString();
+    return request<CertQuestionsResponse>(`/cert/asset-manager/questions${qs ? `?${qs}` : ""}`);
+  },
+  gradeCertQuestions: (payload: CertGradeRequest) =>
+    request<CertGradeResponse>("/cert/asset-manager/grade", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getCertWrongNotes: () => request<CertWrongNotesResponse>("/cert/asset-manager/wrong-notes"),
 };
 
 export interface QuantFactorDto {

@@ -50,6 +50,7 @@ const AboutPage = lazy(() =>
   import("./pages/platform/GuidePages").then(m => ({ default: m.AboutPage })),
 );
 const AcademyPage = lazy(() => import("./pages/AcademyPage"));
+const CertStudyLabPage = lazy(() => import("./pages/CertStudyLabPage"));
 const PricingPage = lazy(() => import("./pages/PricingPage"));
 const QuantLabPage = lazy(() => import("./pages/QuantLabPage"));
 const StrategyStudioPage = lazy(() => import("./pages/StrategyStudioPage"));
@@ -109,6 +110,7 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/academy" element={<AcademyPage />} />
+                <Route path="/academy/cert-lab" element={<CertStudyLabPage />} />
                 <Route path="/quant" element={<QuantLabPage />} />
                 <Route path="/studio" element={<StrategyStudioPage />} />
                 <Route path="/chart-lab" element={<ChartLabPage />} />

@@ -896,3 +896,141 @@ export interface LabInsightSummaryResponse {
   notice: string;
   byType: LabInsightTypeSummary[];
 }
+
+// ---------------------------------------------------------------- 투자자산운용사 스터디 랩 (wp46)
+// backend com.finmate.cert.AssetManagerStudyDtos와 1:1로 맞춘 타입.
+
+export type CertSubjectCode = "S1" | "S2" | "S3";
+export type CertQuestionFormat = "OX" | "CHOICE";
+
+export interface CertChoiceItem {
+  id: string;
+  text: string;
+}
+
+export interface CertQuestionItem {
+  id: string;
+  subject: CertSubjectCode;
+  subjectName: string;
+  format: CertQuestionFormat;
+  difficulty: "BASIC" | "INTERMEDIATE" | "ADVANCED";
+  topic: string;
+  tags: string[];
+  prompt: string;
+  choices: CertChoiceItem[];
+  simulatorLink: string | null;
+  simulatorLabel: string | null;
+}
+
+export interface CertQuestionsResponse {
+  contentVersion: string;
+  subject: string;
+  format: string;
+  limit: number;
+  totalMatched: number;
+  seed: number;
+  copyrightNotice: string;
+  notice: string;
+  questions: CertQuestionItem[];
+}
+
+export interface CertSubjectSummary {
+  code: CertSubjectCode;
+  name: string;
+  shortName: string;
+  description: string;
+  examWeightInfo: string;
+  totalCount: number;
+  oxCount: number;
+  choiceCount: number;
+  solvedCount: number;
+  wrongPendingCount: number;
+  latestScorePercent: number | null;
+  bestScorePercent: number | null;
+  lastAttemptedAt: string | null;
+}
+
+export interface CertOverviewResponse {
+  version: string;
+  title: string;
+  copyrightNotice: string;
+  notice: string;
+  totalQuestions: number;
+  totalOxCount: number;
+  totalChoiceCount: number;
+  authenticated: boolean;
+  solvedQuestionCount: number;
+  totalAttemptCount: number;
+  totalWrongPendingCount: number;
+  overallAccuracyPercent: number | null;
+  subjects: CertSubjectSummary[];
+}
+
+export interface CertGradeAnswer {
+  questionId: string;
+  choiceId: string | null;
+}
+
+export interface CertGradeRequest {
+  subject?: string;
+  answers: CertGradeAnswer[];
+}
+
+export interface CertGradedItem {
+  questionId: string;
+  subject: CertSubjectCode;
+  subjectName: string;
+  format: CertQuestionFormat;
+  topic: string;
+  prompt: string;
+  selectedChoiceId: string | null;
+  selectedChoiceText: string | null;
+  correctChoiceId: string;
+  correctChoiceText: string;
+  correct: boolean;
+  explanation: string;
+  keyTakeaway: string;
+  simulatorLink: string | null;
+  simulatorLabel: string | null;
+}
+
+export interface CertGradeResponse {
+  slug: string;
+  contentVersion: string;
+  total: number;
+  answered: number;
+  correctCount: number;
+  scorePercent: number;
+  persisted: boolean;
+  copyrightNotice: string;
+  notice: string;
+  items: CertGradedItem[];
+}
+
+export interface CertWrongNoteItem {
+  questionId: string;
+  reviewKey: string;
+  subject: CertSubjectCode;
+  subjectName: string;
+  format: CertQuestionFormat;
+  difficulty: "BASIC" | "INTERMEDIATE" | "ADVANCED";
+  topic: string;
+  prompt: string;
+  choices: CertChoiceItem[];
+  selectedChoiceId: string | null;
+  correctChoiceId: string;
+  explanation: string;
+  keyTakeaway: string;
+  simulatorLink: string | null;
+  simulatorLabel: string | null;
+  lastAttemptedAt: string;
+  dueAt: string;
+  streak: number;
+}
+
+export interface CertWrongNotesResponse {
+  contentVersion: string;
+  total: number;
+  notice: string;
+  items: CertWrongNoteItem[];
+}

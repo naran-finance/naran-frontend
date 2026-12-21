@@ -5,6 +5,7 @@ import { matchPath, useLocation } from "react-router-dom";
 const TITLES: [string, string][] = [
   ["/", "증권업과 금융상품 학습"],
   ["/etf", "ETF/펀드, 나란히 놓고 보세요"],
+  ["/academy/cert-lab", "투자자산운용사 스터디 랩"],
   ["/academy", "증권 아카데미"],
   ["/quant", "Quant Lab"],
   ["/studio", "전략 스튜디오"],
