@@ -90,6 +90,10 @@ export default function LoginPage() {
           <span className="login-room-label">나의 금융 공부방</span>
           <h2>함께 읽고,<br />하나씩 알아가요.</h2>
           <p>주식과 채권의 기초부터 낯선 금융 용어까지.<br />오늘도 내 속도로, 한 페이지부터 시작해요.</p>
+          <div className="login-trust-card">
+            <span className="login-trust-badge">최소 정보 원칙</span>
+            <p>실명 인증, 전화번호, 주소, 계좌번호, 마케팅 수신을 요구하지 않습니다.</p>
+          </div>
         </div>
         <div className="login-campus-wrap">
           <DoranCampusScene mood={error ? "error" : focusField} />
@@ -114,6 +118,11 @@ export default function LoginPage() {
             <button type="button" aria-pressed={tab === "signup"} onClick={() => selectTab("signup")}>회원가입</button>
           </div>
 
+          <div className="login-mobile-trust">
+            <span className="login-trust-badge">최소 정보 원칙</span>
+            <span>실명 인증, 전화번호, 주소, 계좌번호, 마케팅 수신 미요구</span>
+          </div>
+
           <div className="login-fields">
             {tab === "signup" && (
               <div>
@@ -125,7 +134,7 @@ export default function LoginPage() {
                   onChange={(e) => setName(e.target.value)}
                   onFocus={() => setFocusField("curious")}
                   onBlur={() => setFocusField("idle")}
-                  placeholder="홍길동"
+                  placeholder="부를 이름 또는 별명"
                   autoComplete="name"
                   required
                 />
@@ -227,7 +236,7 @@ export default function LoginPage() {
           {tab === "login" && <section className="login-social" aria-labelledby="login-social-title">
             <p className="login-social-title" id="login-social-title">
               간편 로그인<span className="soon-badge">준비 중</span>
-              <span className="login-social-caption">아직 사용할 수 없어요</span>
+              <span className="login-social-caption">향후 최소 권한(식별자/별명만) 연동 예정</span>
             </p>
             <div className="login-social-list">
               {socialProviders.map((provider) => (
@@ -236,8 +245,8 @@ export default function LoginPage() {
                   type="button"
                   data-provider={provider.id}
                   aria-disabled="true"
-                  aria-label={`${provider.label} 로그인 (준비 중, 사용할 수 없음)`}
-                  onClick={() => setSocialNotice(`${provider.label} 로그인은 준비 중이에요. 지금은 이메일로 로그인하거나 가입해 주세요.`)}
+                  aria-label={`${provider.label} 로그인 (준비 중, 향후 최소 권한 연동 예정)`}
+                  onClick={() => setSocialNotice(`${provider.label} 간편 로그인은 향후 최소 권한(식별자/별명만)으로 연동될 예정입니다. 지금은 이메일로 로그인하거나 가입해 주세요.`)}
                 >
                   {provider.label}
                 </button>
