@@ -31,12 +31,20 @@ const MATRIX_GROUPS: MatrixGroup[] = [
     ],
   },
   {
-    group: "자산 연동 / 포트폴리오 / RA (QA 샌드박스)",
+    group: "자산 연동 / 이론 모델 비교 (QA 샌드박스)",
     rows: [
-      { feature: "수동 입력 및 CSV 보유 자산 저장", basic: "최대 5종목", pro: "최대 50종목" },
-      { feature: "집중도(HHI) 및 가중 평균 연 보수 잠식 진단", basic: "제공", pro: "제공", basicTone: "check", proTone: "check" },
-      { feature: "RA 샌드박스 (위험 균형 / 레짐 연동 목표 비중 및 편차)", basic: "잠금 미리보기", pro: "전체 해금 (QA)", basicTone: "dash", proTone: "check" },
+      { feature: "브라우저 로컬 저장 (서버 미전송) 비중, HHI, 보수, 균등 배분 비교", basic: "제공", pro: "제공", basicTone: "check", proTone: "check" },
+      { feature: "수동 입력 및 CSV 보유 자산 서버 DB 저장 (선택)", basic: "최대 5종목", pro: "최대 50종목" },
+      { feature: "이론 모델 비교 계산기 (위험 균형 / 레짐 연동 참고 비중 비교)", basic: "잠금 미리보기", pro: "전체 해금 (QA)", basicTone: "dash", proTone: "check" },
       { feature: "세금, 수수료 비교 리포트 및 시나리오 저장", basic: "미포함", pro: "순차 오픈 예정", basicTone: "dash" },
+    ],
+  },
+  {
+    group: "커뮤니티 / 소통 및 제공 범위 경계",
+    rows: [
+      { feature: "양방향 커뮤니티 게시판 및 대화방", basic: "무료 전체 개방", pro: "무료 전체 개방", basicTone: "check", proTone: "check" },
+      { feature: "유료 전용 소통방 / 비공개 리딩방", basic: "미운영", pro: "미운영", basicTone: "dash", proTone: "dash" },
+      { feature: "개별 종목 추천, 실계좌 자동매매, 마이데이터 계좌 연동", basic: "미제공", pro: "미제공", basicTone: "dash", proTone: "dash" },
     ],
   },
 ];
@@ -50,17 +58,23 @@ const FAQS: { q: string; a: string[] }[] = [
     ],
   },
   {
-    q: "Pro 멤버십에서 종목 추천이나 매매 신호를 제공하나요?",
+    q: "Pro 베타 멤버십의 기능 범위는 어디까지인가요?",
     a: [
-      "제공하지 않습니다.",
-      "나란은 금융 교육과 정보 비교 서비스로, 모든 기능은 구조 이해, 시뮬레이션, 리스크 및 비용 분석에만 집중합니다.",
+      "Pro(베타) 기능 범위는 순수 교육 콘텐츠와 도구(전략/작도 시뮬레이터, 비교/이론 계산기)에만 한정됩니다.",
+      "개별 종목 추천, 매매 신호, 실계좌 자동매매, 개인 맞춤 투자자문은 제공하지 않습니다.",
+    ],
+  },
+  {
+    q: "유료 회원 전용 대화방이나 커뮤니티가 있나요?",
+    a: [
+      "없습니다. 양방향 커뮤니티와 대화방은 무료 회원 전체에 개방되어 있으며 유료 전용 소통방이나 리딩방은 운영하지 않습니다.",
     ],
   },
   {
     q: "마이데이터 계좌 연동과 로보어드바이저(RA)는 실제 연동인가요?",
     a: [
-      "현재는 교육/QA 샌드박스 단계로 수동 입력 및 CSV만 지원합니다.",
-      "실제 계좌 연동과 자문형 RA는 본인신용정보관리업(마이데이터), 투자자문업 등록, 코스콤 테스트베드 통과 후 진행됩니다.",
+      "현재는 브라우저 로컬 저장(서버 미전송 기본)과 선택형 수동/CSV 입력만 지원하는 교육/QA 샌드박스 단계입니다.",
+      "본인신용정보관리업(마이데이터) 허가, 투자자문업/일임업 등록, 코스콤 로보어드바이저 테스트베드 미통과 상태로 실제 계좌 연동, 자문형 RA, 자동매매는 제공하지 않습니다.",
     ],
   },
   {
@@ -85,7 +99,9 @@ export default function PricingPage() {
             <div className="pr-intro-copy">
               <p className="pr-kicker">MEMBERSHIP</p>
               <h1>기초는 무료로, 심화 검증은 단계별로</h1>
-              <p>증권 구조 학습과 ETF/펀드 비교는 누구나 무료로 이용할 수 있습니다.</p>
+              <p>
+                Pro(베타) 범위는 순수 교육 콘텐츠와 도구(전략/작도 시뮬레이터, 비교/이론 계산기)에 한정되며, 커뮤니티와 대화방은 무료 회원 전체에 개방됩니다.
+              </p>
               <p>
                 베타 기간에는 학습 마일스톤(<strong>{PRO_UNLOCK_XP} XP</strong>)을 달성하거나 미리보기를 켜 심화 트랙을 바로 열어 볼 수 있습니다.
               </p>
@@ -123,7 +139,7 @@ export default function PricingPage() {
                 <th scope="col">
                   <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--text-faint)" }}>기능 항목</span>
                   <p className="pr-plan-desc" style={{ marginTop: "6px" }}>
-                    모든 기능은 교육 및 정보 비교 목적이며 종목 추천을 포함하지 않습니다.
+                    Pro(베타)는 순수 교육 도구(시뮬레이터, 비교/이론 계산기)에만 한정됩니다. 개별 종목 추천, 실계좌 자동매매, 마이데이터 연동은 미제공입니다.
                   </p>
                 </th>
                 <th scope="col" className="pr-col-basic">
@@ -146,7 +162,7 @@ export default function PricingPage() {
                       <span className="pr-tag is-accent">심화</span>
                     </div>
                     <div className="pr-plan-price">출시 예정 <small>/ 베타 무료</small></div>
-                    <p className="pr-plan-desc">W5 심화, 옵션 매도, 자산/RA 샌드박스</p>
+                    <p className="pr-plan-desc">W5 심화, 옵션 매도, 이론 비교 계산기 (추천/자문 없음)</p>
                     <div>
                       <button type="button" className="pr-btn is-primary" onClick={toggleProDemo}>
                         {plan === "PRO_DEMO" ? "미리보기 끄기" : "미리보기 켜기"}
