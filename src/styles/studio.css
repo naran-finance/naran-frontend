@@ -22,12 +22,12 @@
   min-width: 0;
 }
 
-/* /quant ↔ /studio 공통 서브탭 바 */
+/* /quant ↔ /studio ↔ /chart-lab ↔ /predict ↔ /replay 공통 5-스테이션 서브탭 바 */
 .qt-subnav {
   display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 24px;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0 20px;
   border-bottom: 1px solid var(--border);
   background: var(--surface-paper);
   overflow-x: auto;
@@ -43,12 +43,14 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 11px 12px;
-  font-size: 13px;
+  gap: 9px;
+  padding: 11px 13px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--text-muted);
   text-decoration: none;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .qt-subnav-link:hover {
@@ -63,11 +65,146 @@
 .qt-subnav-link.is-active::after {
   content: "";
   position: absolute;
-  left: 10px;
-  right: 10px;
+  left: 12px;
+  right: 12px;
   bottom: 0;
   height: 2px;
   background: var(--primary);
+}
+
+.qt-subnav-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-faint);
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.qt-subnav-link.is-active .qt-subnav-num {
+  background: var(--primary-tint);
+  border-color: var(--soft-accent-border);
+  color: var(--primary);
+}
+
+.qt-subnav-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.25;
+}
+
+.qt-subnav-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: inherit;
+}
+
+.qt-subnav-link.is-active .qt-subnav-title {
+  font-weight: 800;
+  color: var(--text);
+}
+
+.qt-subnav-role {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-faint);
+}
+
+.qt-subnav-link.is-active .qt-subnav-role {
+  color: var(--text-muted);
+}
+
+/* 매매 전 검증 실험실 흐름 안내 및 다음 추천 실험 CTA 바 */
+.qt-flow-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.qt-flow-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.qt-flow-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border: 1px solid var(--soft-accent-border);
+  border-radius: 999px;
+  background: var(--primary-tint);
+  color: var(--warn-text);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.qt-flow-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.qt-flow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.qt-flow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--btn-secondary-border);
+  border-radius: 6px;
+  background: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.qt-flow-btn:hover {
+  background: var(--btn-secondary-hover-bg);
+  border-color: var(--btn-secondary-hover-border);
+}
+
+.qt-flow-btn.is-primary {
+  background: var(--primary-tint);
+  border-color: var(--soft-accent-border);
+  color: var(--primary);
+}
+
+.qt-flow-btn.is-primary:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
 }
 
 .st-hero {
@@ -707,6 +844,14 @@
 @media (max-width: 600px) {
   .qt-subnav {
     padding: 0 12px;
+  }
+
+  .qt-subnav-link {
+    padding: 10px 11px;
+  }
+
+  .qt-flow-bar {
+    padding: 10px 16px;
   }
 
   .st-hero,

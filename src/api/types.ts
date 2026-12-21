@@ -856,3 +856,43 @@ export interface KoreanStockHistory {
   message: string;
   notice: string;
 }
+
+// ---------------------------------------------------------------- 실험실 익명 인사이트 (wp39)
+// backend com.finmate.lab.LabInsightDtos와 1:1로 맞춘 타입.
+
+export type LabExperimentType =
+  | "PREDICT_CHALLENGE"
+  | "CHART_LAB"
+  | "STRATEGY_STUDIO"
+  | "WEALTH_CALC";
+
+export interface LabInsightEventPayload {
+  experimentType: LabExperimentType;
+  categoryKey: string;
+  subKey?: string;
+  success?: boolean;
+  warningFlag?: boolean;
+}
+
+export interface LabInsightPattern {
+  key: string;
+  count: number;
+  successRatePct: number | null;
+}
+
+export interface LabInsightTypeSummary {
+  experimentType: LabExperimentType | string;
+  label: string;
+  totalCount: number;
+  successRatePct: number | null;
+  warningRatePct: number | null;
+  topPatterns: LabInsightPattern[];
+}
+
+export interface LabInsightSummaryResponse {
+  totalExperiments: number;
+  minSampleThreshold: number;
+  sampleSufficient: boolean;
+  notice: string;
+  byType: LabInsightTypeSummary[];
+}

@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
+import LabSubnav from "../components/LabSubnav";
 import SiteFooter from "../components/SiteFooter";
 import Mascot from "../components/platform/Mascot";
-import { api, ApiError, type StudioEquityPoint, type StudioSymbolDto } from "../api/client";
+import {
+  api,
+  ApiError,
+  type LabInsightSummaryResponse,
+  type StudioEquityPoint,
+  type StudioSymbolDto,
+} from "../api/client";
 import "../styles/studio.css";
 import "../styles/predict.css";
 
@@ -47,6 +54,26 @@ function splitSentences(text: string): string[] {
     .split(/(?<=[.!?])\s+/)
     .map(s => s.trim())
     .filter(Boolean);
+}
+
+const PATTERN_LABELS: Record<string, string> = {
+  DIRECTION_UP: "상승 예측 (오른다)",
+  DIRECTION_FLAT: "횡보 예측 (횡보)",
+  DIRECTION_DOWN: "하락 예측 (내린다)",
+  STRUCTURE_SPOT_1X: "현물 ETF (1x)",
+  STRUCTURE_LEV_2X: "레버리지 ETF (2x)",
+  STRUCTURE_INV_1X: "인버스 ETF (-1x)",
+  STRUCTURE_CALL_OPT: "콜옵션 매수",
+  STRUCTURE_PUT_OPT: "풋옵션 매수",
+};
+
+function formatPatternLabel(key: string): string {
+  return PATTERN_LABELS[key] ?? key.replace(/_/g, " ");
+}
+
+function fmtInsightPct(v: number | null | undefined, digits = 1): string {
+  if (v === null || v === undefined || !Number.isFinite(v)) return "-";
+  return `${v.toFixed(digits)}%`;
 }
 
 function formatSourceTag(source: string): string {
@@ -153,6 +180,8 @@ export default function PredictArenaPage() {
   const [showSma, setShowSma] = useState(true);
   const [revealed, setRevealed] = useState(false);
   const [stats, setStats] = useState(loadStats);
+  const [insightSummary, setInsightSummary] = useState<LabInsightSummaryResponse | null>(null);
+  const [insightLoaded, setInsightLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const reqSeqRef = useRef(0);
@@ -167,6 +196,17 @@ export default function PredictArenaPage() {
 
   useEffect(() => {
     mountedRef.current = true;
+    api.getInsightSummary()
+      .then(res => {
+        if (!mountedRef.current) return;
+        setInsightSummary(res);
+        setInsightLoaded(true);
+      })
+      .catch(() => {
+        if (!mountedRef.current) return;
+        setInsightSummary(null);
+        setInsightLoaded(true);
+      });
     return () => {
       mountedRef.current = false;
     };
@@ -289,6 +329,21 @@ export default function PredictArenaPage() {
       try { localStorage.setItem(SCORE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
       return next;
     });
+    void api.postInsightEvent({
+      experimentType: "PREDICT_CHALLENGE",
+      categoryKey: `DIRECTION_${direction}`,
+      subKey: `STRUCTURE_${product}`,
+      success: outcome.won,
+    }).then(() => {
+      api.getInsightSummary()
+        .then(res => {
+          if (mountedRef.current) {
+            setInsightSummary(res);
+            setInsightLoaded(true);
+          }
+        })
+        .catch(() => { /* 백엔드 미응답 시 조용히 폴백 */ });
+    });
   };
 
   // 미스터리 차트 SVG
@@ -368,16 +423,51 @@ export default function PredictArenaPage() {
   const callPayoff = Math.max(0, simExpiry - 400) - 10;
   const curMission = QUIZ_MISSIONS[quizIdx];
 
+  const isDerivativePick = product !== "SPOT_1X";
+  const predictFlowHint = revealed && outcome
+    ? !outcome.won && isDerivativePick
+      ? "선택한 파생 및 레버리지 구조와 방향 예측이 어긋났습니다. 아카데미 파생 실험으로 구조를 점검하거나 전략 스튜디오로 검증하세요."
+      : !outcome.won
+        ? "직관적 방향 예측이 빗나갔습니다. 전략 스튜디오에서 정량 규칙과 거래비용 기준 백테스트로 검증해 보세요."
+        : "방향 예측을 적중했습니다. 일관된 규칙으로 재현할 수 있는지 전략 스튜디오 또는 블라인드 차트 복기에서 검증하세요."
+    : "4단계 예측 편향 실험으로 직관적 방향 베팅과 상품 구조(현물, 레버리지, 인버스, 옵션)별 손익 차이를 확인하세요.";
+
+  const predictNextCta = revealed && outcome
+    ? !outcome.won && isDerivativePick
+      ? { label: "아카데미 파생 실험으로 확인 →", to: "/academy", tone: "primary" as const }
+      : { label: "02 전략 스튜디오 규칙 검증 →", to: "/studio", tone: "primary" as const }
+    : { label: "05 블라인드 차트 복기 →", to: "/replay", tone: "primary" as const };
+
+  const predictSecondaryCta = revealed && outcome
+    ? !outcome.won && isDerivativePick
+      ? { label: "02 전략 스튜디오 검증", to: "/studio", tone: "secondary" as const }
+      : { label: "아카데미 파생 실험", to: "/academy", tone: "secondary" as const }
+    : { label: "아카데미 파생 실험", to: "/academy", tone: "secondary" as const };
+
+  const predictTypeSummary = useMemo(
+    () => insightSummary?.byType.find(item => item.experimentType === "PREDICT_CHALLENGE") ?? null,
+    [insightSummary],
+  );
+  const insightThreshold = insightSummary?.minSampleThreshold && insightSummary.minSampleThreshold > 0
+    ? insightSummary.minSampleThreshold
+    : 30;
+  const sampleSufficient = Boolean(
+    insightSummary && insightSummary.sampleSufficient && insightSummary.totalExperiments >= insightThreshold,
+  );
+  const topPatterns = predictTypeSummary?.topPatterns ?? [];
+  const maxPatternCount = topPatterns.reduce((acc, item) => Math.max(acc, item.count), 1);
+  const localWinRateText = stats.played > 0 ? `${Math.round((stats.wins / stats.played) * 100)}%` : "-";
+
   return (
     <div className="app-page pd-shell">
       <Header />
       <main className="pd-body">
-        <nav className="qt-subnav" aria-label="퀀트 랩 하위 이동">
-          <Link to="/quant" className="qt-subnav-link">레짐 및 드리프트 모니터</Link>
-          <Link to="/studio" className="qt-subnav-link">전략 스튜디오 및 예측 랩</Link>
-          <Link to="/chart-lab" className="qt-subnav-link">차트 작도 랩</Link>
-          <Link to="/predict" className="qt-subnav-link is-active">오를까요? 예측 챌린지</Link>
-        </nav>
+        <LabSubnav
+          active="predict"
+          flowHint={predictFlowHint}
+          nextCta={predictNextCta}
+          secondaryCta={predictSecondaryCta}
+        />
 
         <section className="pd-hero">
           <div className="pd-hero-copy">
@@ -480,6 +570,22 @@ export default function PredictArenaPage() {
                   <div className="pd-result-note">
                     <p>일일 재조정 레버리지(2x)와 인버스(-1x)는 단순 배수와 다를 수 있습니다.</p>
                     <p>옵션 매수 체험은 방향이 맞아도 프리미엄 비용을 넘어야 수익이 납니다.</p>
+                  </div>
+                  <div className="pd-next-actions">
+                    {(isDerivativePick || !outcome.won) && (
+                      <button type="button" className="pd-btn" onClick={() => setMode("QUIZ")}>
+                        파생 사전교육 퀴즈로 원리 점검
+                      </button>
+                    )}
+                    <Link to="/academy" className={`pd-btn${!outcome.won && isDerivativePick ? " is-primary" : ""}`}>
+                      아카데미 파생 실험 →
+                    </Link>
+                    <Link to="/studio" className={`pd-btn${outcome.won || !isDerivativePick ? " is-primary" : ""}`}>
+                      전략 스튜디오에서 규칙 검증 →
+                    </Link>
+                    <Link to="/replay" className="pd-btn">
+                      블라인드 차트 복기 →
+                    </Link>
                   </div>
                 </div>
               )}
@@ -629,6 +735,93 @@ export default function PredictArenaPage() {
             </section>
           </div>
         )}
+
+        <section className="pd-insight-panel" aria-label="실험실 누적 편향 리포트">
+          <div className="pd-insight-head">
+            <div className="pd-insight-head-title">
+              <h2>실험실 누적 편향 리포트 (암묵지→형식지)</h2>
+              {insightSummary ? (
+                <span className={`pd-tag ${sampleSufficient ? "is-good" : "is-warn"}`}>
+                  {sampleSufficient ? `표본 충족 (${insightSummary.totalExperiments.toLocaleString("ko-KR")}건)` : "참고용 초기 표본"}
+                </span>
+              ) : (
+                <span className="pd-tag is-warn">참고용 초기 표본</span>
+              )}
+              <span className="pd-tag">표본 기준 {insightThreshold}건</span>
+            </div>
+            <Link to="/quant" className="pd-btn" style={{ minHeight: 30, fontSize: 12 }}>
+              전체 실험실 현황 (Quant Lab) →
+            </Link>
+          </div>
+
+          {insightSummary ? (
+            <>
+              <div className="pd-insight-metrics">
+                <div className="pd-insight-metric">
+                  <span>전체 실험실 누적</span>
+                  <strong>{insightSummary.totalExperiments.toLocaleString("ko-KR")}건</strong>
+                  <small>4개 실험실 익명 합산</small>
+                </div>
+                <div className="pd-insight-metric">
+                  <span>예측 챌린지 표본</span>
+                  <strong>{(predictTypeSummary?.totalCount ?? 0).toLocaleString("ko-KR")}건</strong>
+                  <small>{predictTypeSummary?.label ?? "예측 편향 실험"}</small>
+                </div>
+                <div className="pd-insight-metric">
+                  <span>누적 예측 적중률</span>
+                  <strong>{fmtInsightPct(predictTypeSummary?.successRatePct)}</strong>
+                  <small>무작위 기대치 대비 편향 점검</small>
+                </div>
+                <div className="pd-insight-metric">
+                  <span>내 브라우저 적중률</span>
+                  <strong>{localWinRateText}</strong>
+                  <small>도전 {stats.played.toLocaleString("ko-KR")}회 / 연속 {stats.streak}회</small>
+                </div>
+              </div>
+
+              {topPatterns.length > 0 ? (
+                <div className="pd-insight-list">
+                  {topPatterns.map(pat => {
+                    const widthPct = Math.max(6, Math.min(100, (pat.count / maxPatternCount) * 100));
+                    return (
+                      <div key={pat.key} className="pd-insight-row">
+                        <span className="pd-insight-label" title={pat.key}>{formatPatternLabel(pat.key)}</span>
+                        <div className="pd-insight-track">
+                          <div className="pd-insight-fill" style={{ width: `${widthPct}%` }} />
+                        </div>
+                        <span className="pd-insight-stat">
+                          {pat.count.toLocaleString("ko-KR")}건 / 적중 {fmtInsightPct(pat.successRatePct, 0)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="pd-insight-list">
+                  <p className="pd-note">
+                    아직 서버에 집계된 예측 선택 패턴이 없습니다. 위 차트에서 결과 공개 및 손익 비교를 누르면 익명 패턴이 이곳에 누적됩니다.
+                  </p>
+                </div>
+              )}
+
+              <div className="pd-insight-foot">
+                <p>
+                  {insightSummary.notice || "개인 식별 정보 없이 실험 선택과 결과만 익명으로 집계합니다. 초기 표본 구간에서는 경향 참고용으로만 활용하세요."}
+                </p>
+                <span>암묵적 직관을 데이터로 검증하는 학습 리포트</span>
+              </div>
+            </>
+          ) : (
+            <div className="pd-insight-foot">
+              <p>
+                {insightLoaded
+                  ? `공용 인사이트 서버 응답이 없어 현재 기기 기록 기준으로 표시합니다. (도전 ${stats.played.toLocaleString("ko-KR")}회, 적중률 ${localWinRateText}, 연속 ${stats.streak}회)`
+                  : "실험실 누적 편향 리포트를 불러오는 중입니다."}
+              </p>
+              <span>백엔드 연결 시 자동 동기화</span>
+            </div>
+          )}
+        </section>
       </main>
       <SiteFooter />
     </div>
