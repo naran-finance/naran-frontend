@@ -61,6 +61,56 @@ body {
   font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: var(--bg);
   color: var(--text);
+  line-height: 1.65;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 한국어 가독성 기본값: 어절 단위 줄바꿈 + 긴 토큰만 예외 허용 */
+p,
+li,
+dd,
+dt,
+h1,
+h2,
+h3,
+h4,
+th,
+td,
+button,
+label,
+figcaption {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+h1 {
+  line-height: 1.28;
+}
+
+h2,
+h3 {
+  line-height: 1.35;
+}
+
+h4 {
+  line-height: 1.4;
+}
+
+/* 코드, URL, 해시/ID처럼 공백 없는 긴 토큰이 가로 스크롤을 만들지 않도록 보호 */
+code,
+pre,
+kbd,
+samp,
+.break-anywhere {
+  word-break: normal;
+  overflow-wrap: anywhere;
 }
 
 a {
@@ -89,6 +139,7 @@ input {
   border-radius: 0;
   font-weight: 600;
   font-size: 15px;
+  line-height: 1.35;
   border: none;
   transition: opacity 0.15s ease;
 }
@@ -217,7 +268,7 @@ input {
 .model-result-label { color: var(--text-muted); font-size: var(--fs-caption); font-weight: 700; }
 .model-result strong { font-size: 19px; }
 .model-result p { margin: 0; font-size: 13px; }
-.model-result small { color: var(--text-muted); line-height: 1.6; }
+.model-result small { color: var(--text-muted); line-height: 1.65; }
 .model-term-results { margin: 0; padding-left: 22px; display: grid; gap: 12px; }
 .model-term-results li { padding-left: 2px; }
 .model-term-results li a { font-weight: 700; }
@@ -261,7 +312,7 @@ input {
 .glossary-quiz-intro select { width:240px; }
 .glossary-quiz-question { padding:24px; margin:0; min-width:0; }
 /* legend를 카드 안쪽으로 내려 테두리가 끊기지 않게 한다. */
-.glossary-quiz-question legend { float:left; width:100%; margin:0 0 6px; padding:0; font-weight:700; font-size:var(--fs-body); line-height:1.6; word-break:keep-all; }
+.glossary-quiz-question legend { float:left; width:100%; margin:0 0 6px; padding:0; font-weight:700; font-size:var(--fs-body); line-height:1.65; word-break:keep-all; overflow-wrap:break-word; }
 .glossary-quiz-question legend + * { clear:both; }
 .glossary-choice { display:flex; align-items:center; gap:12px; padding:13px 16px; margin:10px 0; border:1px solid var(--border-strong); border-radius: 0; font-size:15px; cursor:pointer; word-break:keep-all; transition:border-color .15s,background-color .15s; }
 .glossary-choice:hover { border-color:var(--border-strong); background:var(--surface-soft); }
@@ -272,7 +323,7 @@ input {
 .glossary-quiz-actions { display:flex; align-items:center; flex-wrap:wrap; gap:14px; }
 .glossary-quiz-actions small { flex-basis:100%; color:var(--text-muted); font-size:var(--fs-small); }
 .glossary-detail-head { display:flex; justify-content:space-between; align-items:center; gap:20px; margin:0 0 32px; }
-.glossary-detail-head h1 { font-size:clamp(40px,5vw,56px); font-weight:750; line-height:1.15; letter-spacing: -.01em; margin:14px 0 10px; }
+.glossary-detail-head h1 { font-size:clamp(40px,5vw,56px); font-weight:750; line-height:1.25; letter-spacing: -.01em; margin:14px 0 10px; }
 .glossary-detail-meta { display:flex; align-items:center; flex-wrap:wrap; gap:10px; color:var(--text-muted); font-size:var(--fs-small); }
 .glossary-detail-meta > span:last-child { color:var(--text-faint); font-size:var(--fs-caption); }
 .glossary-english { margin:0; color:var(--text-muted); font-size:17px; }
@@ -630,7 +681,7 @@ input {
 .search-hit { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 0; color: var(--text); transition: border-color .15s, box-shadow .15s; }
 .search-hit:hover { border-color: var(--border-strong); box-shadow: none; color: var(--text); }
 .search-hit header { display: flex; justify-content: space-between; gap: 10px; align-items: center; position: static; background: none; border: none; }
-.search-hit p { margin: 0; font-size: var(--fs-small); color: var(--text-muted); line-height: 1.6; }
+.search-hit p { margin: 0; font-size: var(--fs-small); color: var(--text-muted); line-height: 1.65; }
 
 /* ---------------------------------------------------------------- 관리자 현황 */
 .admin-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
@@ -803,6 +854,6 @@ input {
 
 /* 없는 주소 */
 .not-found h1 { font-size: clamp(26px, 3.8vw, 38px); margin: 8px 0 12px; }
-.not-found code { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 0; padding: 1px 6px; word-break: break-all; }
+.not-found code { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 0; padding: 1px 6px; word-break: normal; overflow-wrap: anywhere; }
 .home-flow b a { color: inherit; }
 .home-flow b a:hover, .home-flow b a:focus-visible { color: var(--primary); }
