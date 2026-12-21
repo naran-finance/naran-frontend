@@ -6,6 +6,9 @@
   flex-direction: column;
   background: var(--bg);
   color: var(--text);
+  overflow-x: clip;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .lab-body {
@@ -16,6 +19,7 @@
   border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 /* 서브헤더 내 도움말 토글 영역 */
@@ -52,18 +56,20 @@
 .subpage-help-inner {
   width: 100%;
   margin: 0 auto;
-  padding: 14px 20px;
+  padding: 18px 22px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 0.9fr);
-  gap: 18px;
-  font-size: 12.5px;
-  line-height: 1.6;
+  gap: 20px 24px;
+  font-size: 13px;
+  line-height: 1.7;
   color: var(--text-muted);
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .subpage-help-col h3 {
-  margin: 0 0 4px;
-  font-size: 12px;
+  margin: 0 0 6px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--text);
 }
@@ -74,7 +80,10 @@
 }
 
 .subpage-help-col ol {
-  padding-left: 16px;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 /* 로그인/자산연결 얇은 상단 안내 바 */
@@ -83,12 +92,15 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 16px;
-  padding: 10px 24px;
+  gap: 10px 18px;
+  padding: 12px 24px;
   border-bottom: 1px solid var(--border);
   background: var(--surface-paper);
-  font-size: 12.5px;
+  font-size: 13px;
+  line-height: 1.6;
   color: var(--text-muted);
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .lab-auth-bar strong {
@@ -196,8 +208,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 10px 20px;
+  gap: 8px 12px;
+  padding: 12px 20px;
   border-bottom: 1px solid var(--border);
   background: var(--surface-paper);
 }
@@ -206,13 +218,18 @@
   margin: 0;
   font-size: 13.5px;
   font-weight: 700;
+  line-height: 1.4;
   color: var(--text);
+  word-break: keep-all;
 }
 
 .lab-msg {
-  padding: 8px 20px;
+  padding: 10px 20px;
   border-bottom: 1px solid var(--border);
-  font-size: 12.5px;
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .lab-msg.is-err { background: var(--danger-bg); color: var(--danger-text); }
@@ -261,13 +278,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 10px 16px;
+  gap: 10px;
+  padding: 12px 16px;
   border: 0;
   border-bottom: 1px solid var(--border);
   background: transparent;
   color: var(--text);
   text-align: left;
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: break-word;
   cursor: pointer;
 }
 
@@ -307,10 +327,13 @@
 
 .lab-table th,
 .lab-table td {
-  padding: 9px 14px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: middle;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .lab-table thead th {
@@ -376,18 +399,20 @@
 }
 
 .lab-metric {
-  padding: 14px 20px;
+  padding: 16px 20px;
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 5px;
   min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .lab-metric:last-child { border-right: 0; }
-.lab-metric span { font-size: 11.5px; font-weight: 600; color: var(--text-faint); }
+.lab-metric span { font-size: 11.5px; font-weight: 600; color: var(--text-faint); line-height: 1.4; }
 .lab-metric strong { font-size: 19px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-.lab-metric small { font-size: 11.5px; color: var(--text-muted); }
+.lab-metric small { font-size: 11.5px; color: var(--text-muted); line-height: 1.45; }
 
 .lab-result-split {
   display: grid;
@@ -428,8 +453,11 @@
 
 .lab-detail-row {
   border-bottom: 1px solid var(--border);
-  padding: 10px 20px;
-  font-size: 12.5px;
+  padding: 12px 20px;
+  font-size: 13px;
+  line-height: 1.65;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .lab-detail-row summary {
@@ -441,10 +469,11 @@
 .lab-effect-line {
   display: grid;
   grid-template-columns: 110px 110px minmax(0, 1fr);
-  gap: 8px;
-  padding: 6px 0;
+  gap: 8px 12px;
+  padding: 8px 0;
   border-top: 1px solid var(--border);
   color: var(--text-muted);
+  line-height: 1.55;
   font-variant-numeric: tabular-nums;
 }
 
@@ -456,12 +485,14 @@
 }
 
 .lab-macro-cell {
-  padding: 16px 20px;
+  padding: 18px 20px;
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .lab-macro-cell:last-child { border-right: 0; }
@@ -477,6 +508,7 @@
   margin: 0;
   font-size: 13px;
   font-weight: 700;
+  line-height: 1.4;
   color: var(--text);
 }
 
@@ -497,16 +529,20 @@
 
 .lab-macro-desc {
   margin: 0;
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--text-muted);
-  line-height: 1.5;
+  line-height: 1.65;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .lab-macro-meta {
   font-size: 11.5px;
   color: var(--text-faint);
-  line-height: 1.55;
+  line-height: 1.6;
   margin-top: auto;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .lab-macro-meta a {
@@ -534,22 +570,28 @@
 }
 
 .lab-chart-placeholder {
-  padding: 28px 20px;
+  padding: 32px 24px;
   border-bottom: 1px solid var(--border);
   background: var(--surface-paper);
-  font-size: 13px;
+  font-size: 13.5px;
+  line-height: 1.7;
   color: var(--text-muted);
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .lab-foot-strip {
-  padding: 10px 24px;
-  font-size: 12px;
+  padding: 12px 24px;
+  font-size: 12.5px;
+  line-height: 1.6;
   color: var(--text-faint);
   display: flex;
   flex-wrap: wrap;
   gap: 8px 16px;
   align-items: center;
   justify-content: space-between;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .lab-foot-strip a {

@@ -390,10 +390,14 @@ export default function StrategyStudioPage() {
               <span className="st-tag">No Look-Ahead</span>
               <span className="st-tag">Strict OOS</span>
             </div>
-            <p className="st-hero-desc">
-              원하는 매매 규칙, 리스크 한도, 거래비용(bps), 예측 모델을 조합해 Walk-Forward 검증과 불확실성 밴드를 실험합니다.
-              실계좌 주문은 실행하지 않으며, 만든 스펙은 JSON 또는 Python으로 내려받아 별도 로컬 KIS OpenAPI 환경으로 옮길 수 있습니다.
-            </p>
+            <div className="st-hero-desc-group">
+              <p>
+                원하는 매매 규칙, 리스크 한도, 거래비용(bps), 예측 모델을 조합해 Walk-Forward 검증과 불확실성 밴드를 실험합니다.
+              </p>
+              <p>
+                실계좌 주문은 실행하지 않으며, 만든 스펙은 JSON 또는 Python으로 내려받아 별도 로컬 KIS OpenAPI 환경으로 옮길 수 있습니다.
+              </p>
+            </div>
           </div>
           <Mascot pose="quant" width={104} />
         </section>
@@ -431,9 +435,9 @@ export default function StrategyStudioPage() {
                     <option key={o.key} value={o.key}>{o.label}</option>
                   ))}
                 </select>
-                <span style={{ fontSize: 11, color: "var(--text-faint)" }}>
+                <p className="st-field-note">
                   {STRATEGY_OPTS.find(o => o.key === cfg.strategyType)?.desc}
-                </span>
+                </p>
               </div>
 
               {cfg.strategyType === "MA_CROSS" && (
@@ -547,11 +551,12 @@ export default function StrategyStudioPage() {
             <div className="st-group">
               <h2>내 저장 전략 ({savedRuns.length}/30)</h2>
               {!user ? (
-                <div style={{ fontSize: 12, color: "var(--text-faint)" }}>
-                  <Link to="/login" style={{ color: "var(--primary)", fontWeight: 700 }}>로그인</Link>하면 전략을 저장하고 커뮤니티에 공유할 수 있습니다.
-                </div>
+                <p className="st-field-note">
+                  <Link to="/login" style={{ color: "var(--primary)", fontWeight: 700 }}>로그인</Link>하면 전략을 저장하고
+                  커뮤니티에 공유할 수 있습니다.
+                </p>
               ) : savedRuns.length === 0 ? (
-                <div style={{ fontSize: 12, color: "var(--text-faint)" }}>아직 저장한 전략이 없습니다.</div>
+                <p className="st-field-note">아직 저장한 전략이 없습니다.</p>
               ) : (
                 <div className="st-saved-list">
                   {savedRuns.map(r => (
@@ -560,7 +565,7 @@ export default function StrategyStudioPage() {
                         <strong>{r.name}</strong>
                         <span className="st-tag">{r.strategyLabel}</span>
                       </div>
-                      <div style={{ fontSize: 11, color: "var(--text-faint)" }}>
+                      <div className="st-saved-meta">
                         {r.symbolName} / {r.forecastLabel}
                       </div>
                       <div className="st-saved-actions">
@@ -585,7 +590,7 @@ export default function StrategyStudioPage() {
             {info && <div className="st-callout">{info}</div>}
 
             {!result ? (
-              <div style={{ padding: 48, textAlign: "center", color: "var(--text-faint)", fontSize: 13 }}>
+              <div className="st-empty">
                 시뮬레이션 결과를 준비하고 있습니다.
               </div>
             ) : (
@@ -622,8 +627,13 @@ export default function StrategyStudioPage() {
                 </div>
 
                 <div className={`st-callout${result.metrics.overfitWarning ? " is-warn" : ""}`}>
-                  <strong>{result.metrics.overfitWarning ? "과적합 및 표본 주의: " : "검증 요약: "}</strong>
-                  {result.metrics.overfitReason} (학습 {fmtSigned(result.metrics.inSampleReturnPct)}, 검증 OOS {fmtSigned(result.metrics.oosReturnPct)})
+                  <p>
+                    <strong>{result.metrics.overfitWarning ? "과적합 및 표본 주의" : "검증 요약"}</strong>
+                  </p>
+                  <p>{result.metrics.overfitReason}</p>
+                  <p className="st-callout-meta">
+                    학습 {fmtSigned(result.metrics.inSampleReturnPct)} / 검증 OOS {fmtSigned(result.metrics.oosReturnPct)}
+                  </p>
                 </div>
 
                 <div className="st-panel">
@@ -660,16 +670,15 @@ export default function StrategyStudioPage() {
                     </div>
                   </div>
                   <div className="st-svg-wrap">{forecastSvg}</div>
-                  <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{result.forecastMetrics.honestyNote}</div>
+                  <p className="st-panel-note">{result.forecastMetrics.honestyNote}</p>
                 </div>
 
                 <div className="st-panel">
                   <div className="st-panel-head">
                     <h2>최근 체결 내역 ({result.trades.length}건)</h2>
-                    <span style={{ fontSize: 11.5, color: "var(--text-faint)" }}>{result.disclaimer}</span>
                   </div>
                   {result.trades.length === 0 ? (
-                    <div style={{ fontSize: 12.5, color: "var(--text-faint)" }}>선택한 조건에서 체결된 거래가 없습니다.</div>
+                    <p className="st-empty-inline">선택한 조건에서 체결된 거래가 없습니다.</p>
                   ) : (
                     <div style={{ overflowX: "auto" }}>
                       <table className="st-trades">
@@ -698,6 +707,7 @@ export default function StrategyStudioPage() {
                       </table>
                     </div>
                   )}
+                  <p className="st-disclaimer">{result.disclaimer}</p>
                 </div>
 
                 <div className="st-toolbar-foot">
@@ -727,7 +737,7 @@ export default function StrategyStudioPage() {
 
                 {exportTab !== "NONE" && (
                   <>
-                    <div style={{ padding: "0 20px 8px", display: "flex", gap: 8 }}>
+                    <div className="st-export-actions">
                       <button type="button" className="st-btn" onClick={copyExport}>클립보드 복사</button>
                       {exportTab === "JSON" && (
                         <button type="button" className="st-btn" onClick={downloadJson}>.json 다운로드</button>
