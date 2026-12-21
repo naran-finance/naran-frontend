@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import SiteFooter from "../components/SiteFooter";
 import Mascot from "../components/platform/Mascot";
-import { api, type StudioEquityPoint, type StudioSymbolDto } from "../api/client";
+import { api, ApiError, type StudioEquityPoint, type StudioSymbolDto } from "../api/client";
 import "../styles/studio.css";
 import "../styles/predict.css";
 
@@ -25,15 +25,30 @@ function loadStats(): { played: number; wins: number; streak: number } {
   try {
     const raw = localStorage.getItem(SCORE_KEY);
     if (!raw) return { played: 0, wins: 0, streak: 0 };
-    const p = JSON.parse(raw) as { played?: number; wins?: number; streak?: number };
-    return { played: p.played ?? 0, wins: p.wins ?? 0, streak: p.streak ?? 0 };
+    const p = JSON.parse(raw) as { played?: unknown; wins?: unknown; streak?: unknown };
+    const played = typeof p.played === "number" && Number.isFinite(p.played) && p.played >= 0 ? Math.floor(p.played) : 0;
+    const rawWins = typeof p.wins === "number" && Number.isFinite(p.wins) && p.wins >= 0 ? Math.floor(p.wins) : 0;
+    const wins = Math.min(rawWins, played);
+    const rawStreak = typeof p.streak === "number" && Number.isFinite(p.streak) && p.streak >= 0 ? Math.floor(p.streak) : 0;
+    const streak = Math.min(rawStreak, wins);
+    return { played, wins, streak };
   } catch {
     return { played: 0, wins: 0, streak: 0 };
   }
 }
 
 function fmtSigned(v: number, digits = 2): string {
+  if (!Number.isFinite(v)) return "-";
   return `${v > 0 ? "+" : ""}${v.toFixed(digits)}%`;
+}
+
+function formatSourceTag(source: string): string {
+  if (!source) return "예시 시세";
+  const upper = source.toUpperCase();
+  if (upper.includes("SAMPLE") || upper.includes("SYNTHETIC") || upper.includes("FIXTURE")) {
+    return `예시 시세 (${source})`;
+  }
+  return `시뮬레이션 기준 데이터 (${source})`;
 }
 
 function calcProductReturn(closes: number[], product: ProductChoice): number {
@@ -42,8 +57,11 @@ function calcProductReturn(closes: number[], product: ProductChoice): number {
   let lev2 = 1;
   let inv1 = 1;
   for (let i = 1; i < closes.length; i++) {
-    const r = (closes[i] - closes[i - 1]) / Math.max(closes[i - 1], 1e-6);
-    spot *= 1 + r;
+    const prev = closes[i - 1];
+    const curr = closes[i];
+    if (!Number.isFinite(prev) || !Number.isFinite(curr) || prev <= 0) continue;
+    const r = (curr - prev) / Math.max(prev, 1e-6);
+    spot *= Math.max(0.01, 1 + r);
     lev2 *= Math.max(0.01, 1 + 2 * r);
     inv1 *= Math.max(0.01, 1 - r);
   }
@@ -120,6 +138,7 @@ export default function PredictArenaPage() {
   const [roundSeed, setRoundSeed] = useState(1);
   const [series, setSeries] = useState<StudioEquityPoint[]>([]);
   const [actualSymbolName, setActualSymbolName] = useState("");
+  const [dataSource, setDataSource] = useState("SAMPLE");
   const [splitIdx, setSplitIdx] = useState(45);
   const [horizon, setHorizon] = useState(10);
   const [direction, setDirection] = useState<Direction>("UP");
@@ -128,6 +147,9 @@ export default function PredictArenaPage() {
   const [revealed, setRevealed] = useState(false);
   const [stats, setStats] = useState(loadStats);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const reqSeqRef = useRef(0);
+  const mountedRef = useRef(true);
 
   // 파생 퀴즈 상태
   const [quizIdx, setQuizIdx] = useState(0);
@@ -137,15 +159,47 @@ export default function PredictArenaPage() {
   const [simExpiry, setSimExpiry] = useState(406);
 
   useEffect(() => {
-    api.getStudioSymbols().then(res => setSymbols(res.items)).catch(() => setSymbols([]));
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
   }, []);
+
+  const loadSymbols = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const res = await api.getStudioSymbols();
+      if (!mountedRef.current) return;
+      const items = Array.isArray(res.items) ? res.items : [];
+      setSymbols(items);
+      if (items.length === 0) {
+        setLoading(false);
+        setLoadError("불러올 예시 종목 목록이 없습니다.");
+      }
+    } catch (e) {
+      if (!mountedRef.current) return;
+      setSymbols([]);
+      setLoading(false);
+      setLoadError(e instanceof ApiError ? e.message : "예시 종목 목록을 불러오지 못했습니다.");
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSymbols();
+  }, [loadSymbols]);
 
   const loadRound = useCallback(async (seedNum: number, list: StudioSymbolDto[]) => {
     if (list.length === 0) return;
+    const reqId = ++reqSeqRef.current;
     setLoading(true);
+    setLoadError(null);
     setRevealed(false);
+    setSeries([]);
+    setActualSymbolName("");
     try {
-      const sym = list[seedNum % list.length];
+      const idx = Math.abs(seedNum) % list.length;
+      const sym = list[idx];
       const res = await api.simulateStrategy({
         symbol: sym.code,
         strategyType: "MA_CROSS",
@@ -164,14 +218,37 @@ export default function PredictArenaPage() {
         trainRatioPct: 70,
         horizonDays: 10,
       });
-      const maxStart = Math.max(0, res.series.length - 75);
-      const start = (seedNum * 37) % Math.max(1, maxStart);
-      const windowSlice = res.series.slice(start, start + 65);
+      if (!mountedRef.current || reqId !== reqSeqRef.current) return;
+      const fullSeries = Array.isArray(res.series) ? res.series : [];
+      if (fullSeries.length < 20) {
+        setLoadError("이 예시 차트는 구간 길이가 부족합니다. 다음 차트를 눌러 주세요.");
+        setDataSource(res.dataSource || sym.dataSource || "SAMPLE");
+        return;
+      }
+      const maxStart = Math.max(0, fullSeries.length - 75);
+      const start = (Math.abs(seedNum) * 37) % Math.max(1, maxStart);
+      const windowSlice = fullSeries.slice(start, start + 65);
+      if (windowSlice.length < 20) {
+        setLoadError("이 예시 차트는 표시할 구간이 부족합니다. 다음 차트를 눌러 주세요.");
+        setDataSource(res.dataSource || sym.dataSource || "SAMPLE");
+        return;
+      }
+      const safeSplit = windowSlice.length >= 26
+        ? Math.max(10, Math.min(45, windowSlice.length - 16))
+        : Math.max(1, windowSlice.length - 6);
       setSeries(windowSlice);
-      setSplitIdx(Math.min(45, windowSlice.length - 16));
-      setActualSymbolName(res.symbolName);
+      setSplitIdx(safeSplit);
+      setActualSymbolName(res.symbolName || sym.name);
+      setDataSource(res.dataSource || sym.dataSource || "SAMPLE");
+    } catch (e) {
+      if (!mountedRef.current || reqId !== reqSeqRef.current) return;
+      setSeries([]);
+      setActualSymbolName("");
+      setLoadError(e instanceof ApiError ? e.message : "차트 시뮬레이션 데이터를 불러오지 못했습니다.");
     } finally {
-      setLoading(false);
+      if (mountedRef.current && reqId === reqSeqRef.current) {
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -180,48 +257,55 @@ export default function PredictArenaPage() {
   }, [symbols, roundSeed, loadRound]);
 
   const outcome = useMemo(() => {
-    if (series.length <= splitIdx + 2) return null;
+    if (splitIdx < 0 || splitIdx >= series.length || series.length <= splitIdx + 2) return null;
     const endIdx = Math.min(series.length - 1, splitIdx + horizon);
     const slice = series.slice(splitIdx, endIdx + 1).map(p => p.close);
-    const spotPct = ((slice[slice.length - 1] - slice[0]) / Math.max(slice[0], 1e-6)) * 100;
+    if (slice.length < 2 || !Number.isFinite(slice[0]) || !Number.isFinite(slice[slice.length - 1])) return null;
+    const baseClose = Math.max(slice[0], 1e-6);
+    const spotPct = ((slice[slice.length - 1] - slice[0]) / baseClose) * 100;
     const actualDir: Direction = spotPct > 1 ? "UP" : (spotPct < -1 ? "DOWN" : "FLAT");
     const won = actualDir === direction;
     const compare = PRODUCTS.map(p => ({ ...p, ret: calcProductReturn(slice, p.key) }));
     const pickedRet = compare.find(c => c.key === product)?.ret ?? 0;
-    return { endIdx, spotPct, actualDir, won, compare, pickedRet };
+    return { endIdx, actualHorizon: Math.max(0, endIdx - splitIdx), spotPct, actualDir, won, compare, pickedRet };
   }, [series, splitIdx, horizon, direction, product]);
 
   const handleReveal = () => {
     if (!outcome || revealed) return;
     setRevealed(true);
-    const next = {
-      played: stats.played + 1,
-      wins: stats.wins + (outcome.won ? 1 : 0),
-      streak: outcome.won ? stats.streak + 1 : 0,
-    };
-    setStats(next);
-    try { localStorage.setItem(SCORE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+    setStats(prev => {
+      const next = {
+        played: prev.played + 1,
+        wins: prev.wins + (outcome.won ? 1 : 0),
+        streak: outcome.won ? prev.streak + 1 : 0,
+      };
+      try { localStorage.setItem(SCORE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
   };
 
   // 미스터리 차트 SVG
   const arenaSvg = useMemo(() => {
-    if (series.length < 10) return null;
+    if (series.length < 10 || splitIdx < 1 || splitIdx >= series.length) return null;
     const endIdx = Math.min(series.length - 1, splitIdx + horizon);
+    const actualHorizon = Math.max(0, endIdx - splitIdx);
     const fullVis = series.slice(0, endIdx + 1);
     const shownVis = revealed ? fullVis : series.slice(0, splitIdx + 1);
     const W = 720;
     const H = 290;
     const PAD = { l: 56, r: 20, t: 18, b: 28 };
-    const vals = (revealed ? fullVis : shownVis).map(p => p.close);
+    const vals = (revealed ? fullVis : shownVis).map(p => p.close).filter(Number.isFinite);
+    if (vals.length === 0) return null;
     const minV = Math.min(...vals) * 0.985;
     const maxV = Math.max(...vals) * 1.015;
     const span = Math.max(maxV - minV, 1);
+    const splitClose = Math.max(series[splitIdx].close, 1e-6);
     const xOf = (i: number) => PAD.l + (i / Math.max(fullVis.length - 1, 1)) * (W - PAD.l - PAD.r);
     const yOf = (v: number) => PAD.t + (1 - (v - minV) / span) * (H - PAD.t - PAD.b);
     const splitX = xOf(splitIdx);
 
     const histPath = series.slice(0, splitIdx + 1).map((p, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(p.close).toFixed(1)}`).join(" ");
-    const revPath = revealed
+    const revPath = revealed && endIdx > splitIdx
       ? series.slice(splitIdx, endIdx + 1).map((p, i) => `${i === 0 ? "M" : "L"}${xOf(splitIdx + i).toFixed(1)},${yOf(p.close).toFixed(1)}`).join(" ")
       : null;
 
@@ -234,8 +318,8 @@ export default function PredictArenaPage() {
     const smaPath = smaPts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
 
     return (
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="미스터리 차트 예측 캔버스">
-        <rect x={splitX} y={PAD.t} width={W - PAD.r - splitX} height={H - PAD.t - PAD.b} fill="var(--surface-soft)" opacity="0.7" />
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="예시 시세 블라인드 예측 차트">
+        <rect x={splitX} y={PAD.t} width={Math.max(0, W - PAD.r - splitX)} height={H - PAD.t - PAD.b} fill="var(--surface-soft)" opacity="0.7" />
         {[0, 0.5, 1].map(g => {
           const v = minV + span * g;
           const y = yOf(v);
@@ -243,7 +327,7 @@ export default function PredictArenaPage() {
             <g key={g}>
               <line x1={PAD.l} y1={y} x2={W - PAD.r} y2={y} stroke="var(--border)" />
               <text x={PAD.l - 6} y={y + 3} textAnchor="end" fontSize="10" fill="var(--text-faint)">
-                {revealed ? Math.round(v).toLocaleString() : `${((v / series[splitIdx].close) * 100).toFixed(0)}`}
+                {revealed ? Math.round(v).toLocaleString() : `${((v / splitClose) * 100).toFixed(0)}`}
               </text>
             </g>
           );
@@ -251,7 +335,7 @@ export default function PredictArenaPage() {
         <line x1={splitX} y1={PAD.t} x2={splitX} y2={H - PAD.b} stroke="var(--primary)" strokeDasharray="4 3" />
         {!revealed && (
           <text x={(splitX + W - PAD.r) / 2} y={H / 2} textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--text-faint)">
-            ? 다음 {horizon}봉 숨김
+            ? 다음 {actualHorizon}봉 숨김
           </text>
         )}
         {showSma && smaPts.length > 1 && (
@@ -261,9 +345,9 @@ export default function PredictArenaPage() {
         {revPath && (
           <path d={revPath} fill="none" stroke={outcome && outcome.spotPct >= 0 ? "var(--up-text)" : "var(--down-text)"} strokeWidth="2.4" />
         )}
-        <text x={PAD.l} y={H - 8} fontSize="10" fill="var(--text-faint)">{revealed ? series[0].date : "T-45"}</text>
+        <text x={PAD.l} y={H - 8} fontSize="10" fill="var(--text-faint)">{revealed ? series[0].date : `T-${splitIdx}`}</text>
         <text x={splitX} y={H - 8} textAnchor="middle" fontSize="10" fill="var(--text-muted)">{revealed ? series[splitIdx].date : "현재(T)"}</text>
-        <text x={W - PAD.r} y={H - 8} textAnchor="end" fontSize="10" fill="var(--text-faint)">{revealed ? series[endIdx].date : `T+${horizon}`}</text>
+        <text x={W - PAD.r} y={H - 8} textAnchor="end" fontSize="10" fill="var(--text-faint)">{revealed ? series[endIdx].date : `T+${actualHorizon}`}</text>
       </svg>
     );
   }, [series, splitIdx, horizon, revealed, showSma, outcome]);
@@ -292,11 +376,11 @@ export default function PredictArenaPage() {
           <div className="pd-hero-copy">
             <div className="pd-hero-title">
               <h1>오를까요? 내릴까요? 예측 챌린지</h1>
-              <span className="pd-tag is-warn">체험형 시뮬레이션</span>
-              <span className="pd-tag">블라인드 No Look-Ahead</span>
+              <span className="pd-tag is-warn">{formatSourceTag(dataSource)}</span>
+              <span className="pd-tag">블라인드 시뮬레이션</span>
             </div>
             <p className="pd-hero-desc">
-              종목과 날짜를 가린 과거 차트를 보고 방향과 상품 구조(현물 1x, 레버리지 2x, 인버스 -1x, 옵션 체험)를 고른 뒤 결과를 공개합니다.
+              종목과 날짜를 가린 예시 시세(시뮬레이션용 샘플) 차트를 보고 방향과 상품 구조(현물 1x, 레버리지 2x, 인버스 -1x, 옵션 체험)를 고른 뒤 결과를 공개합니다.
               단순 객관식이 아니라 직접 슬라이더를 움직여 파생상품 원리를 검증하는 사전교육 시뮬레이션 퀴즈도 함께 제공합니다.
             </p>
           </div>
@@ -304,7 +388,7 @@ export default function PredictArenaPage() {
         </section>
 
         <div className="pd-modebar">
-          <div className="pd-modes" role="tablist">
+          <div className="pd-modes" role="tablist" aria-label="예측 챌린지 모드 선택">
             <button type="button" role="tab" aria-selected={mode === "ARENA"} className={`pd-mode-btn${mode === "ARENA" ? " is-active" : ""}`} onClick={() => setMode("ARENA")}>
               오를까요? 내릴까요?
             </button>
@@ -323,9 +407,15 @@ export default function PredictArenaPage() {
           <div className="pd-grid">
             <section className="pd-chart-pane">
               <div className="pd-chart-head">
-                <h2>{revealed ? `공개: ${actualSymbolName}` : `미스터리 종목 #${roundSeed}`}</h2>
-                <div style={{ display: "flex", gap: 6 }}>
-                  <button type="button" className={`pd-btn${showSma ? " is-active" : ""}`} style={{ minHeight: 28, padding: "0 10px", fontSize: 11.5 }} onClick={() => setShowSma(v => !v)}>
+                <h2>{revealed ? `공개: ${actualSymbolName} (${dataSource})` : `미스터리 예시 차트 #${roundSeed}`}</h2>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    aria-pressed={showSma}
+                    className={`pd-btn${showSma ? " is-active" : ""}`}
+                    style={{ minHeight: 28, padding: "0 10px", fontSize: 11.5 }}
+                    onClick={() => setShowSma(v => !v)}
+                  >
                     SMA 20
                   </button>
                   <button type="button" className="pd-btn" style={{ minHeight: 28, padding: "0 10px", fontSize: 11.5 }} onClick={() => setRoundSeed(s => s + 1)}>
@@ -334,29 +424,42 @@ export default function PredictArenaPage() {
                 </div>
               </div>
               <div className="pd-svg-box">
-                {loading || !arenaSvg ? (
-                  <div style={{ padding: 80, textAlign: "center", fontSize: 13, color: "var(--text-faint)" }}>차트를 불러오는 중입니다.</div>
+                {loading ? (
+                  <div style={{ padding: 80, textAlign: "center", fontSize: 13, color: "var(--text-faint)" }}>예시 차트를 불러오는 중입니다.</div>
+                ) : loadError ? (
+                  <div className="pd-result-box is-lose" role="alert" style={{ margin: "24px 8px", textAlign: "center", alignItems: "center" }}>
+                    <strong style={{ fontSize: 13.5 }}>{loadError}</strong>
+                    <button type="button" className="pd-btn" onClick={() => {
+                      if (symbols.length > 0) loadRound(roundSeed, symbols);
+                      else loadSymbols();
+                    }}>
+                      다시 불러오기
+                    </button>
+                  </div>
+                ) : !arenaSvg ? (
+                  <div style={{ padding: 80, textAlign: "center", fontSize: 13, color: "var(--text-faint)" }}>표시할 예시 차트 데이터가 없습니다.</div>
                 ) : arenaSvg}
               </div>
 
               {revealed && outcome && (
-                <div className={`pd-result-box ${outcome.won ? "is-win" : "is-lose"}`}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                <div className={`pd-result-box ${outcome.won ? "is-win" : "is-lose"}`} role="status" aria-live="polite">
+                  <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                     <strong style={{ fontSize: 15 }}>
-                      {outcome.won ? "예측 적중" : "예측 빗나감"} (실제 {fmtSigned(outcome.spotPct)}, {outcome.actualDir === "UP" ? "상승" : outcome.actualDir === "DOWN" ? "하락" : "횡보"})
+                      {outcome.won ? "예측 적중" : "예측 빗나감"} (구간 등락률 {fmtSigned(outcome.spotPct)}, {outcome.actualDir === "UP" ? "상승" : outcome.actualDir === "DOWN" ? "하락" : "횡보"})
                     </strong>
                     <span className="pd-tag">내 상품 수익률 {fmtSigned(outcome.pickedRet)}</span>
                   </div>
                   <div className="pd-bars">
                     {outcome.compare.map(c => {
                       const pctWidth = Math.min(100, Math.abs(c.ret) * 2.5);
+                      const barTone = c.ret > 0 ? "is-up" : (c.ret < 0 ? "is-down" : "");
                       return (
                         <div key={c.key} className="pd-bar-row">
                           <span style={{ fontWeight: c.key === product ? 800 : 500 }}>{c.label}</span>
                           <div className="pd-bar-track">
-                            <div className={`pd-bar-fill ${c.ret >= 0 ? "is-up" : "is-down"}`} style={{ width: `${Math.max(4, pctWidth)}%` }} />
+                            <div className={`pd-bar-fill ${barTone}`} style={{ width: `${pctWidth === 0 ? 0 : Math.max(4, pctWidth)}%` }} />
                           </div>
-                          <strong style={{ textAlign: "right", color: c.ret >= 0 ? "var(--up-text)" : "var(--down-text)" }}>
+                          <strong style={{ textAlign: "right", color: c.ret > 0 ? "var(--up-text)" : (c.ret < 0 ? "var(--down-text)" : "var(--text-muted)") }}>
                             {fmtSigned(c.ret)}
                           </strong>
                         </div>
@@ -373,16 +476,16 @@ export default function PredictArenaPage() {
             <aside className="pd-ctrl-pane">
               <div className="pd-block">
                 <span className="pd-block-label">1. 방향 예측 (+1% / -1% 기준)</span>
-                <div className="pd-dir-row">
-                  <button type="button" className={`pd-btn is-up${direction === "UP" ? " is-active" : ""}`} disabled={revealed} onClick={() => setDirection("UP")}>오른다 ▲</button>
-                  <button type="button" className={`pd-btn${direction === "FLAT" ? " is-active" : ""}`} disabled={revealed} onClick={() => setDirection("FLAT")}>횡보 →</button>
-                  <button type="button" className={`pd-btn is-down${direction === "DOWN" ? " is-active" : ""}`} disabled={revealed} onClick={() => setDirection("DOWN")}>내린다 ▼</button>
+                <div className="pd-dir-row" role="group" aria-label="방향 예측 선택">
+                  <button type="button" aria-pressed={direction === "UP"} className={`pd-btn is-up${direction === "UP" ? " is-active" : ""}`} disabled={revealed} onClick={() => setDirection("UP")}>오른다 ▲</button>
+                  <button type="button" aria-pressed={direction === "FLAT"} className={`pd-btn${direction === "FLAT" ? " is-active" : ""}`} disabled={revealed} onClick={() => setDirection("FLAT")}>횡보 →</button>
+                  <button type="button" aria-pressed={direction === "DOWN"} className={`pd-btn is-down${direction === "DOWN" ? " is-active" : ""}`} disabled={revealed} onClick={() => setDirection("DOWN")}>내린다 ▼</button>
                 </div>
               </div>
 
               <div className="pd-block">
                 <span className="pd-block-label">2. 보유 상품 구조 선택</span>
-                <select className="pd-select" value={product} disabled={revealed} onChange={e => setProduct(e.target.value as ProductChoice)}>
+                <select className="pd-select" aria-label="보유 상품 구조 선택" value={product} disabled={revealed} onChange={e => setProduct(e.target.value as ProductChoice)}>
                   {PRODUCTS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
                 </select>
                 <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
@@ -392,9 +495,9 @@ export default function PredictArenaPage() {
 
               <div className="pd-block">
                 <span className="pd-block-label">3. 확인 기간</span>
-                <div className="pd-dir-row">
+                <div className="pd-dir-row" role="group" aria-label="확인 기간 선택">
                   {[5, 10, 15].map(h => (
-                    <button key={h} type="button" className={`pd-btn${horizon === h ? " is-active" : ""}`} disabled={revealed} onClick={() => setHorizon(h)}>
+                    <button key={h} type="button" aria-pressed={horizon === h} className={`pd-btn${horizon === h ? " is-active" : ""}`} disabled={revealed} onClick={() => setHorizon(h)}>
                       {h}봉 뒤
                     </button>
                   ))}
@@ -403,7 +506,7 @@ export default function PredictArenaPage() {
 
               <div className="pd-block">
                 {!revealed ? (
-                  <button type="button" className="pd-btn is-primary" disabled={!outcome} onClick={handleReveal}>
+                  <button type="button" className="pd-btn is-primary" disabled={!outcome || loading} onClick={handleReveal}>
                     결과 공개 및 손익 비교
                   </button>
                 ) : (
@@ -411,19 +514,20 @@ export default function PredictArenaPage() {
                     다음 미스터리 차트 도전
                   </button>
                 )}
-                <span style={{ fontSize: 11.5, color: "var(--text-faint)" }}>
-                  과거 DB 예시 시세 기반 학습용 챌린지이며 실제 투자 권유나 수익 보장이 아닙니다.
+                <span style={{ fontSize: 11.5, color: "var(--text-faint)", lineHeight: 1.45 }}>
+                  예시 시세(시뮬레이션 샘플) 기반 학습용 챌린지입니다. 실제 시장 성과와 다를 수 있으며 투자 권유나 수익 보장이 아닙니다.
                 </span>
               </div>
             </aside>
           </div>
         ) : (
           <div className="pd-quiz-wrap">
-            <aside className="pd-quiz-list">
+            <aside className="pd-quiz-list" aria-label="퀴즈 문항 목록">
               {QUIZ_MISSIONS.map((m, idx) => (
                 <button
                   key={m.id}
                   type="button"
+                  aria-current={quizIdx === idx ? "true" : undefined}
                   className={`pd-quiz-item${quizIdx === idx ? " is-active" : ""}`}
                   onClick={() => { setQuizIdx(idx); setQuizPick(null); }}
                 >
@@ -444,7 +548,7 @@ export default function PredictArenaPage() {
                 <>
                   <label style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
                     실험: 하루 등락폭 <strong>+{simSwing}%</strong> 상승 후 다음 날 <strong>{dnPct.toFixed(2)}%</strong> 하락 (1x 원금 복귀)
-                    <input type="range" min={3} max={25} value={simSwing} onChange={e => setSimSwing(Number(e.target.value))} style={{ width: "100%", marginTop: 6 }} />
+                    <input type="range" aria-label="하루 등락폭 조절" min={3} max={25} value={simSwing} onChange={e => setSimSwing(Number(e.target.value))} style={{ width: "100%", marginTop: 6 }} />
                   </label>
                   <div className="pd-sim-metrics">
                     <div><span>현물 1x 누적</span><strong>0.00%</strong></div>
@@ -458,7 +562,7 @@ export default function PredictArenaPage() {
                 <>
                   <label style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
                     실험: KOSPI 200 지수 변동 <strong>{simMovePt > 0 ? "+" : ""}{simMovePt}pt</strong>
-                    <input type="range" min={-30} max={30} value={simMovePt} onChange={e => setSimMovePt(Number(e.target.value))} style={{ width: "100%", marginTop: 6 }} />
+                    <input type="range" aria-label="KOSPI 200 지수 변동 조절" min={-30} max={30} value={simMovePt} onChange={e => setSimMovePt(Number(e.target.value))} style={{ width: "100%", marginTop: 6 }} />
                   </label>
                   <div className="pd-sim-metrics">
                     <div><span>일반 선물 (25만/pt)</span><strong style={{ color: simMovePt >= 0 ? "var(--up-text)" : "var(--down-text)" }}>{(simMovePt * 25).toLocaleString()}만 원</strong></div>
@@ -472,7 +576,7 @@ export default function PredictArenaPage() {
                 <>
                   <label style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
                     실험: 만기 지수 <strong>{simExpiry}pt</strong> (행사가 400pt, 프리미엄 10pt)
-                    <input type="range" min={380} max={435} value={simExpiry} onChange={e => setSimExpiry(Number(e.target.value))} style={{ width: "100%", marginTop: 6 }} />
+                    <input type="range" aria-label="만기 지수 조절" min={380} max={435} value={simExpiry} onChange={e => setSimExpiry(Number(e.target.value))} style={{ width: "100%", marginTop: 6 }} />
                   </label>
                   <div className="pd-sim-metrics">
                     <div><span>내재가치</span><strong>{Math.max(0, simExpiry - 400)} pt</strong></div>
@@ -482,18 +586,17 @@ export default function PredictArenaPage() {
                 </>
               )}
 
-              <div className="pd-options">
+              <div className="pd-options" role="group" aria-label="퀴즈 보기 선택">
                 {curMission.options.map((opt, idx) => {
                   const picked = quizPick === idx;
                   const right = idx === curMission.answerIdx;
                   let extra = "";
                   if (quizPick !== null) {
-                    if (right) extra = " is-active";
-                  } else if (picked) {
-                    extra = " is-active";
+                    if (right) extra = " is-right";
+                    else if (picked) extra = " is-wrong";
                   }
                   return (
-                    <button key={opt} type="button" className={`pd-btn${extra}`} onClick={() => setQuizPick(idx)}>
+                    <button key={opt} type="button" aria-pressed={picked} className={`pd-btn${extra}`} onClick={() => setQuizPick(idx)}>
                       {idx + 1}. {opt}
                     </button>
                   );
@@ -501,7 +604,7 @@ export default function PredictArenaPage() {
               </div>
 
               {quizPick !== null && (
-                <div className={`pd-result-box ${quizPick === curMission.answerIdx ? "is-win" : "is-lose"}`}>
+                <div className={`pd-result-box ${quizPick === curMission.answerIdx ? "is-win" : "is-lose"}`} role="status" aria-live="polite">
                   <strong>{quizPick === curMission.answerIdx ? "정답입니다" : "아쉽습니다. 다시 확인해 보세요"}</strong>
                   <span style={{ fontSize: 13, lineHeight: 1.55 }}>{curMission.explain}</span>
                 </div>

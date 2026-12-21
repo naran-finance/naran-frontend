@@ -470,10 +470,12 @@ export default function AcademyPage() {
           </div>
         </section>
 
-        <div className="academy-mode-tabs" role="tablist" aria-label="학습 모드">
-          <button type="button" role="tab" aria-selected={mode === "WORLDS"} className={`academy-mode-btn${mode === "WORLDS" ? " is-active" : ""}`} onClick={() => setMode("WORLDS")}>교과서 퀴즈 (5단계)</button>
-          <button type="button" role="tab" aria-selected={mode === "SIM"} className={`academy-mode-btn${mode === "SIM" ? " is-active" : ""}`} onClick={() => setMode("SIM")}>선물, 옵션, 레버리지 미니게임</button>
-          <button type="button" role="tab" aria-selected={mode === "REG"} className={`academy-mode-btn${mode === "REG" ? " is-active" : ""}`} onClick={() => setMode("REG")}>금감원 규제 판정 게임</button>
+        <div className="academy-mode-tabs">
+          <div role="tablist" aria-label="학습 모드" style={{ display: "contents" }}>
+            <button type="button" role="tab" aria-selected={mode === "WORLDS"} className={`academy-mode-btn${mode === "WORLDS" ? " is-active" : ""}`} onClick={() => setMode("WORLDS")}>교과서 퀴즈 (5단계)</button>
+            <button type="button" role="tab" aria-selected={mode === "SIM"} className={`academy-mode-btn${mode === "SIM" ? " is-active" : ""}`} onClick={() => setMode("SIM")}>선물, 옵션, 레버리지 미니게임</button>
+            <button type="button" role="tab" aria-selected={mode === "REG"} className={`academy-mode-btn${mode === "REG" ? " is-active" : ""}`} onClick={() => setMode("REG")}>금감원 규제 판정 게임</button>
+          </div>
           <Link to="/predict" className="academy-mode-btn" style={{ textDecoration: "none" }}>오를까요? 차트 예측 챌린지 →</Link>
           <button type="button" className="btn btn-secondary btn-small" style={{ marginLeft: "auto" }} onClick={resetProgress}>진행 초기화</button>
         </div>

@@ -6,6 +6,7 @@
   flex-direction: column;
   background: var(--bg);
   color: var(--text);
+  overflow-x: clip;
 }
 
 .pd-body {
@@ -16,6 +17,7 @@
   flex-direction: column;
   border: 1px solid var(--border);
   background: var(--surface);
+  min-width: 0;
 }
 
 .pd-hero {
@@ -102,6 +104,7 @@
 
 .pd-modes {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 
@@ -155,6 +158,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .pd-chart-head {
@@ -181,6 +185,7 @@
   display: block;
   width: 100%;
   height: auto;
+  font-variant-numeric: tabular-nums;
 }
 
 .pd-ctrl-pane {
@@ -189,6 +194,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
 .pd-block {
@@ -248,6 +254,23 @@
   border-color: var(--down-text);
   color: var(--down-text);
 }
+.pd-btn:focus-visible,
+.pd-mode-btn:focus-visible,
+.pd-quiz-item:focus-visible,
+.pd-select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.pd-btn.is-right {
+  background: var(--good-bg);
+  border-color: var(--good-border);
+  color: var(--good-text);
+}
+.pd-btn.is-wrong {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
 .pd-btn.is-primary {
   background: var(--primary);
   border-color: var(--primary);
@@ -255,6 +278,11 @@
 }
 :root[data-theme="dark"] .pd-btn.is-primary {
   color: #14171d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pd-btn.is-primary {
+    color: #14171d;
+  }
 }
 .pd-btn:disabled { opacity: 0.52; cursor: not-allowed; }
 
@@ -276,6 +304,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  font-variant-numeric: tabular-nums;
 }
 
 .pd-result-box.is-win {
@@ -354,6 +383,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
 .pd-quiz-stage h2 {
@@ -405,5 +435,32 @@
   .pd-options,
   .pd-sim-metrics {
     grid-template-columns: 1fr;
+  }
+  .pd-sim-metrics div {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pd-sim-metrics div:last-child {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .pd-hero,
+  .pd-modebar,
+  .pd-chart-pane,
+  .pd-ctrl-pane,
+  .pd-quiz-stage {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .pd-bar-row {
+    grid-template-columns: minmax(86px, 1fr) minmax(36px, 1.1fr) 62px;
+    gap: 6px;
+    font-size: 11.5px;
+  }
+  .pd-btn {
+    padding: 0 8px;
+    font-size: 12px;
   }
 }

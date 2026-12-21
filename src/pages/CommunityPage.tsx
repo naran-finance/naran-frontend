@@ -55,13 +55,29 @@ function parseMetrics(json: string): Record<string, number | boolean> {
   }
 }
 
+function sanitizePrefill(raw: string | null, maxLen: number, allowNewlines: boolean): string {
+  if (!raw) return "";
+  let out = "";
+  for (let i = 0; i < raw.length; i++) {
+    const code = raw.charCodeAt(i);
+    const isAllowedWhitespace = allowNewlines && (code === 10 || code === 9);
+    if (code >= 32 && code !== 127) {
+      out += raw[i];
+    } else if (isAllowedWhitespace) {
+      out += raw[i];
+    }
+  }
+  return out.trim().slice(0, maxLen);
+}
+
 /** 커뮤니티 라운지 (/community) — 게시판 + 3.5초 폴링 대화방 + 도란 커스텀 이모티콘 8종. */
 export default function CommunityPage() {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const shareRunParam = searchParams.get("shareRun");
-  const prefillTitle = searchParams.get("prefillTitle");
-  const prefillBody = searchParams.get("prefillBody");
+  const prefillTitle = useMemo(() => sanitizePrefill(searchParams.get("prefillTitle"), 160, false), [searchParams]);
+  const prefillBody = useMemo(() => sanitizePrefill(searchParams.get("prefillBody"), 4000, true), [searchParams]);
+  const hasPrefill = Boolean(shareRunParam || prefillTitle || prefillBody);
 
   const [mobilePane, setMobilePane] = useState<"board" | "chat">("board");
   const [category, setCategory] = useState<"ALL" | PostCategory>("ALL");
@@ -74,8 +90,8 @@ export default function CommunityPage() {
   const [noticeMsg, setNoticeMsg] = useState<string | null>(null);
 
   // 글 작성 폼
-  const [showCompose, setShowCompose] = useState(Boolean(shareRunParam));
-  const [newCat, setNewCat] = useState<PostCategory>(shareRunParam ? "QUANT" : "FREE");
+  const [showCompose, setShowCompose] = useState(hasPrefill);
+  const [newCat, setNewCat] = useState<PostCategory>(hasPrefill ? "QUANT" : "FREE");
   const [newTitle, setNewTitle] = useState("");
   const [newBody, setNewBody] = useState("");
   const [newSticker, setNewSticker] = useState<DoranEmoticonCode | null>(null);
@@ -195,9 +211,11 @@ export default function CommunityPage() {
       setNewSticker(null);
       setNewRunId("");
       setShowCompose(false);
-      if (shareRunParam) {
+      if (shareRunParam || prefillTitle || prefillBody) {
         const next = new URLSearchParams(searchParams);
         next.delete("shareRun");
+        next.delete("prefillTitle");
+        next.delete("prefillBody");
         setSearchParams(next, { replace: true });
       }
       await loadPosts();

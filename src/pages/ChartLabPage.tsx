@@ -112,6 +112,8 @@ export default function ChartLabPage() {
     let alive = true;
     setAnalysis(null);
     setPendingPt(null);
+    setError(null);
+    setDailyLevels(null);
     api.getChartLabBars(symbol, timeframe)
       .then(res => {
         if (!alive) return;
@@ -120,17 +122,25 @@ export default function ChartLabPage() {
       .catch(e => {
         if (alive) setError(e instanceof ApiError ? e.message : "시세 바 데이터를 불러오지 못했습니다.");
       });
-    // MTFA: 상위 일봉 최근 20일 고점/저점 컨플루언스 라인
-    api.getChartLabBars(symbol, "1D")
-      .then(res => {
-        if (!alive || !res.bars.length) return;
-        const tail = res.bars.slice(-20);
-        setDailyLevels({
-          high20: Math.max(...tail.map(b => b.high)),
-          low20: Math.min(...tail.map(b => b.low)),
-        });
-      })
-      .catch(() => { if (alive) setDailyLevels(null); });
+    // MTFA: 상위 일봉 최근 20일 고점/저점 컨플루언스 라인 (분/시간봉에서만 별도 조회)
+    if (timeframe !== "1D") {
+      api.getChartLabBars(symbol, "1D")
+        .then(res => {
+          if (!alive) return;
+          const tail = res.bars.slice(-20);
+          const highs = tail.map(b => b.high).filter(Number.isFinite);
+          const lows = tail.map(b => b.low).filter(Number.isFinite);
+          if (highs.length === 0 || lows.length === 0) {
+            setDailyLevels(null);
+            return;
+          }
+          setDailyLevels({
+            high20: Math.max(...highs),
+            low20: Math.min(...lows),
+          });
+        })
+        .catch(() => { if (alive) setDailyLevels(null); });
+    }
     return () => { alive = false; };
   }, [user, symbol, timeframe]);
 
@@ -454,13 +464,13 @@ export default function ChartLabPage() {
 
               <div className="cl-tool-group" style={{ width: "100%", paddingTop: 6, borderTop: "1px solid var(--border)", justifyContent: "space-between" }}>
                 <div className="cl-tool-group">
-                  <button type="button" className={`cl-btn${showSma20 ? " is-active" : ""}`} onClick={() => setShowSma20(v => !v)}>
+                  <button type="button" aria-pressed={showSma20} className={`cl-btn${showSma20 ? " is-active" : ""}`} onClick={() => setShowSma20(v => !v)}>
                     SMA 20
                   </button>
-                  <button type="button" className={`cl-btn${showBb ? " is-active" : ""}`} onClick={() => setShowBb(v => !v)}>
+                  <button type="button" aria-pressed={showBb} className={`cl-btn${showBb ? " is-active" : ""}`} onClick={() => setShowBb(v => !v)}>
                     볼린저 밴드
                   </button>
-                  <button type="button" className={`cl-btn${showMtfa ? " is-active" : ""}`} onClick={() => setShowMtfa(v => !v)}>
+                  <button type="button" aria-pressed={showMtfa} className={`cl-btn${showMtfa ? " is-active" : ""}`} onClick={() => setShowMtfa(v => !v)}>
                     일봉 주요선 (MTFA)
                   </button>
                 </div>
@@ -885,14 +895,17 @@ export default function ChartLabPage() {
                     disabled={drawings.length === 0 || !barsData}
                     onClick={() => {
                       if (!barsData) return;
-                      const title = `[작도 공유] ${barsData.symbolName} ${timeframe} 분석 메모`;
+                      const title = `[작도 공유] ${barsData.symbolName} ${timeframe} 분석 메모`.slice(0, 160);
+                      const winRateText = analysis && Number.isFinite(analysis.backtest.winRatePct)
+                        ? `${analysis.backtest.winRatePct.toFixed(1)}%`
+                        : "-";
                       const body = [
                         `종목: ${barsData.symbolName} (${barsData.symbol})`,
-                        `타임프레임: ${timeframe} (${barsData.barSource})`,
+                        `타임프레임: ${timeframe} (데이터 출처: ${barsData.barSource})`,
                         `작도 구성: ${drawings.map(d => d.label ?? d.type).join(", ")}`,
                         analysis ? `검증 요약: ${analysis.scenarioSummary}` : "검증 전 아이디어 스케치입니다.",
-                        analysis ? `규칙 백테스트: ${analysis.backtest.totalReturnPct.toFixed(2)}% (승률 ${analysis.backtest.winRatePct.toFixed(1)}%, 거래 ${analysis.backtest.tradeCount}회)` : "",
-                      ].filter(Boolean).join("\n");
+                        analysis ? `규칙 백테스트: ${fmtSigned(analysis.backtest.totalReturnPct)} (승률 ${winRateText}, 거래 ${analysis.backtest.tradeCount}회)` : "",
+                      ].filter(Boolean).join("\n").slice(0, 2000);
                       navigate(`/community?prefillTitle=${encodeURIComponent(title)}&prefillBody=${encodeURIComponent(body)}`);
                     }}
                   >
