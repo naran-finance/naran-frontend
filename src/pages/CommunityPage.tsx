@@ -353,6 +353,8 @@ export default function CommunityPage() {
             </div>
             <p className="cm-hero-desc">
               종목 매수 권유나 수익 보장 대신 금융 구조, ETF 비용, 전략 검증 결과를 나누는 학습 라운지입니다.
+            </p>
+            <p className="cm-hero-desc">
               게시글과 댓글, 대화방에 도란 커스텀 스티커와 반응을 붙일 수 있습니다.
             </p>
           </div>
@@ -361,7 +363,10 @@ export default function CommunityPage() {
 
         {!user && (
           <div className="cm-notice">
-            <span>글 읽기와 대화방 열람은 비회원도 가능합니다. 글쓰기, 채팅, 도란 이모티콘 반응은 로그인 후 이용할 수 있습니다.</span>
+            <div className="cm-notice-copy">
+              <p>글 읽기와 대화방 열람은 비회원도 가능합니다.</p>
+              <p>글쓰기, 채팅, 도란 이모티콘 반응은 로그인 후 이용할 수 있습니다.</p>
+            </div>
             <Link to="/login" className="cm-btn is-primary">로그인 / 회원가입</Link>
           </div>
         )}
@@ -523,7 +528,7 @@ export default function CommunityPage() {
 
                 <div className="cm-detail-body">
                   {detail.stickerCode && <DoranEmoticon code={detail.stickerCode} size={60} sticker />}
-                  <div style={{ flex: 1, minWidth: 0 }}>{detail.body}</div>
+                  <div className="cm-detail-text">{detail.body}</div>
                 </div>
 
                 {detail.attachedStrategy && attachedMetrics && (
@@ -604,7 +609,10 @@ export default function CommunityPage() {
             ) : (
               <div className="cm-post-list">
                 {posts.length === 0 ? (
-                  <div className="cm-empty">조건에 맞는 게시글이 없습니다. 첫 글을 남겨 보세요.</div>
+                  <div className="cm-empty">
+                    <p>조건에 맞는 게시글이 없습니다.</p>
+                    <p>첫 글을 남겨 보세요.</p>
+                  </div>
                 ) : (
                   posts.map(p => (
                     <div
@@ -683,7 +691,10 @@ export default function CommunityPage() {
 
             <div className="cm-chat-stream">
               {chatItems.length === 0 ? (
-                <div className="cm-empty">아직 대화가 없습니다. 첫 인사를 남겨 보세요.</div>
+                <div className="cm-empty">
+                  <p>아직 대화가 없습니다.</p>
+                  <p>첫 인사를 남겨 보세요.</p>
+                </div>
               ) : (
                 chatItems.map(m => (
                   <div key={m.id} className={`cm-chat-msg${m.isMine ? " is-mine" : ""}`}>

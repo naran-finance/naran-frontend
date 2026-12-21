@@ -444,12 +444,15 @@ export default function GlossaryPage() {
                   </div>
                 )}
                 {!loading && !error && !(tab === "bookmarks" && !isAuthenticated) && terms.length === 0 && (
-                  <div className="dict-empty-msg">
-                    <p>
-                      {tab === "bookmarks"
-                        ? "아직 저장한 용어가 없습니다. 용어를 읽고 저장 버튼을 눌러 보세요."
-                        : "조건에 맞는 용어가 없습니다."}
-                    </p>
+                  <div className="dict-empty-msg" style={{ wordBreak: "keep-all", overflowWrap: "break-word", lineHeight: 1.65 }}>
+                    {tab === "bookmarks" ? (
+                      <>
+                        <p>아직 저장한 용어가 없습니다.</p>
+                        <p>용어를 읽고 저장 버튼을 눌러 보세요.</p>
+                      </>
+                    ) : (
+                      <p>조건에 맞는 용어가 없습니다.</p>
+                    )}
                   </div>
                 )}
                 {!loading && !error && terms.map(term => {
@@ -491,7 +494,7 @@ export default function GlossaryPage() {
                 </div>
               )}
               {!detailLoading && !detailError && detail && (
-                <div className="dict-reader-inner">
+                <div className="dict-reader-inner" style={{ wordBreak: "keep-all", overflowWrap: "break-word" }}>
                   <header className="dict-reader-head">
                     <div>
                       <div className="dict-reader-badges">
@@ -520,31 +523,31 @@ export default function GlossaryPage() {
                     </div>
                   </header>
 
-                  <p className="dict-lead">{detail.definition}</p>
+                  <p className="dict-lead" style={{ maxWidth: "70ch" }}>{detail.definition}</p>
 
                   {detail.explanation && (
-                    <section className="dict-section">
+                    <section className="dict-section" style={{ maxWidth: "70ch" }}>
                       <h3>쉽게 이해하기</h3>
                       <p>{detail.explanation}</p>
                     </section>
                   )}
 
                   {detail.formula && (
-                    <section className="dict-section">
+                    <section className="dict-section" style={{ maxWidth: "70ch" }}>
                       <h3>계산식</h3>
                       <div className="dict-formula">{detail.formula}</div>
                     </section>
                   )}
 
                   {detail.example && (
-                    <section className="dict-section">
+                    <section className="dict-section" style={{ maxWidth: "70ch" }}>
                       <h3>실제 예시</h3>
                       <div className="dict-example">{detail.example}</div>
                     </section>
                   )}
 
                   {detail.caution && (
-                    <section className="dict-section">
+                    <section className="dict-section" style={{ maxWidth: "70ch" }}>
                       <h3>볼 때 주의할 점</h3>
                       <div className="dict-caution">{detail.caution}</div>
                     </section>
@@ -631,7 +634,7 @@ function GlossaryQuizPanel({ categories, category, setCategory }: { categories: 
   }
 
   return (
-    <section className="glossary-quiz">
+    <section className="glossary-quiz" style={{ wordBreak: "keep-all", overflowWrap: "break-word" }}>
       <div className="wts-panel dict-quiz-intro">
         <div>
           <h2>짧게 확인하기</h2>
@@ -656,7 +659,12 @@ function GlossaryQuizPanel({ categories, category, setCategory }: { categories: 
                 <span>{choice.text}</span>
               </label>
             ))}
-            {feedback && <p className="glossary-feedback">{feedback.correct ? "정답" : "오답"}, {feedback.explanation}</p>}
+            {feedback && (
+              <p className="glossary-feedback">
+                <strong style={{ display: "block", marginBottom: 4, color: "var(--text)" }}>{feedback.correct ? "정답" : "오답"}</strong>
+                {feedback.explanation}
+              </p>
+            )}
           </fieldset>
         );
       })}

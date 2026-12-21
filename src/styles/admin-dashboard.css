@@ -1,4 +1,4 @@
-/* 동적·반응형 관리자 콘솔 레이아웃 (FinMATE 디자인 토큰 준수) */
+/* 동적, 반응형 관리자 콘솔 레이아웃 (FinMATE 디자인 토큰 준수) */
 
 .admin-shell {
   width: min(100% - 32px, 1380px);
@@ -8,6 +8,8 @@
   grid-template-columns: 236px minmax(0, 1fr);
   gap: 24px;
   align-items: start;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .admin-mobile-bar {
@@ -107,7 +109,7 @@
   padding-top: 14px;
   font-size: var(--fs-caption);
   color: var(--text-faint);
-  line-height: 1.55;
+  line-height: 1.65;
 }
 
 .admin-backdrop {
@@ -144,13 +146,16 @@
 .admin-hero h1 {
   margin: 0 0 8px;
   font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.25;
   color: var(--forest);
 }
 
 .admin-hero p {
   margin: 0;
+  max-width: 68ch;
   color: var(--text-muted);
   font-size: var(--fs-small);
+  line-height: 1.65;
 }
 
 .admin-toolbar {
@@ -223,6 +228,7 @@
 
 .admin-kpi-sub {
   font-size: var(--fs-caption);
+  line-height: 1.5;
   color: var(--text-faint);
 }
 
@@ -235,7 +241,7 @@
 .admin-panel {
   background: var(--surface);
   border: 1px solid var(--border);
-  padding: 22px 24px;
+  padding: 24px 26px;
   min-width: 0;
 }
 
@@ -423,6 +429,7 @@
 
 .admin-health-detail span {
   font-size: var(--fs-caption);
+  line-height: 1.55;
   color: var(--text-muted);
 }
 
@@ -452,7 +459,7 @@
 .admin-guard-list span {
   font-size: var(--fs-caption);
   color: var(--text-muted);
-  line-height: 1.45;
+  line-height: 1.6;
 }
 
 .admin-filter-bar {
@@ -511,6 +518,7 @@
   padding: 12px 10px;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
+  line-height: 1.5;
 }
 
 .admin-table th {
@@ -543,6 +551,7 @@
   text-align: center;
   color: var(--text-muted);
   font-size: var(--fs-small);
+  line-height: 1.65;
   background: var(--surface-paper);
   border: 1px dashed var(--border);
 }
