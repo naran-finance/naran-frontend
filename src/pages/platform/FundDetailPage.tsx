@@ -17,16 +17,42 @@ const RANGES = [
   { key: "1Y", days: 365 },
 ] as const;
 
-function FeeCalculator({ ter }: { ter: number | null }) {
+const AMOUNT_PRESETS = [
+  { label: "1,000만 원", value: 10_000_000 },
+  { label: "5,000만 원", value: 50_000_000 },
+  { label: "1억 원", value: 100_000_000 },
+] as const;
+
+function FeeCalculator({ ter, peers, code }: { ter: number | null; peers: Peers | null; code: string }) {
   const [amount, setAmount] = useState(10_000_000);
-  const [years, setYears] = useState(3);
+  const [years, setYears] = useState(10);
   const [rate, setRate] = useState<string>(ter !== null ? String(ter) : "");
   const r = parseFloat(rate);
-  const cost = simpleFeeCost(amount, years, Number.isFinite(r) ? r : 0);
+  const hasRate = Number.isFinite(r) && rate.trim() !== "";
+  const safeRate = hasRate ? r : 0;
+  const cost = simpleFeeCost(amount, years, safeRate);
+  const cost10m10y = simpleFeeCost(10_000_000, 10, safeRate);
+  const cost100m10y = simpleFeeCost(100_000_000, 10, safeRate);
+  const refLow100m = simpleFeeCost(100_000_000, 10, 0.05);
+  const refHigh100m = simpleFeeCost(100_000_000, 10, 0.5);
+
+  const peerFees = (peers?.items ?? []).filter((p) => p.totalExpenseRatio !== null && p.code !== code);
+  const lowestPeer = peerFees.reduce<(typeof peerFees)[number] | null>(
+    (best, cur) => (!best || (cur.totalExpenseRatio ?? 99) < (best.totalExpenseRatio ?? 99) ? cur : best),
+    null,
+  );
+  const lowestPeer100m =
+    lowestPeer && lowestPeer.totalExpenseRatio !== null
+      ? simpleFeeCost(100_000_000, 10, lowestPeer.totalExpenseRatio)
+      : null;
+
   return (
     <div className="p-card fee-calc">
-      <h3>보수 계산기</h3>
-      <p className="muted">원금이 그대로라고 가정한 단순 추정입니다. 수익률, 복리는 넣지 않았습니다.</p>
+      <div className="card-head">
+        <h3>10년 장기 보수 잠식 시뮬레이터</h3>
+        <span className="fee-badge">교육용 산술</span>
+      </div>
+      <p className="muted">원금이 그대로라고 가정한 순수 산술 추정입니다. 수익률, 복리, 세금은 넣지 않았습니다.</p>
       <div className="fee-inputs">
         <label>
           투자 금액
@@ -37,6 +63,18 @@ function FeeCalculator({ ter }: { ter: number | null }) {
               onChange={(e) => setAmount(Math.min(10_000_000_000, Number(e.target.value.replace(/[^0-9]/g, "")) || 0))}
             />
             <span>원</span>
+          </div>
+          <div className="fee-presets" role="group" aria-label="투자 금액 빠른 선택">
+            {AMOUNT_PRESETS.map((p) => (
+              <button
+                key={p.value}
+                type="button"
+                className={amount === p.value ? "on" : ""}
+                onClick={() => setAmount(p.value)}
+              >
+                {p.label}
+              </button>
+            ))}
           </div>
         </label>
         <label>
@@ -68,9 +106,47 @@ function FeeCalculator({ ter }: { ter: number | null }) {
         </label>
       </div>
       <div className="fee-result">
-        <span>{years}년 동안 보수로 나가는 돈</span>
-        <b>{Number.isFinite(r) ? `약 ${won(cost)}` : "총보수를 입력해 주세요"}</b>
+        <span>{years}년 누적 보수 추정</span>
+        <b className="num">{hasRate ? `약 ${won(cost)}` : "총보수를 입력해 주세요"}</b>
       </div>
+
+      {hasRate && (
+        <div className="fee-horizon-box" aria-label="10년 장기 비용 체감 비교">
+          <div className="fee-horizon-title">10년 장기 보유 기준 체감 비교 (원금 고정)</div>
+          <dl className="fee-horizon-grid">
+            <div>
+              <dt>1,000만 원 × 10년</dt>
+              <dd className="num">약 {won(cost10m10y)}</dd>
+            </div>
+            <div>
+              <dt>1억 원 × 10년</dt>
+              <dd className="num">약 {won(cost100m10y)}</dd>
+            </div>
+          </dl>
+          <div className="fee-ref-list">
+            <div className="fee-ref-row">
+              <span>연 0.05% 가정 (1억 원, 10년)</span>
+              <strong className="num">약 {won(refLow100m)}</strong>
+            </div>
+            <div className="fee-ref-row">
+              <span>연 0.50% 가정 (1억 원, 10년)</span>
+              <strong className="num">약 {won(refHigh100m)}</strong>
+            </div>
+            {lowestPeer && lowestPeer100m !== null && (
+              <div className="fee-ref-row is-peer">
+                <span>비교군 최저 ({lowestPeer.name}, {pct(lowestPeer.totalExpenseRatio, 3)})</span>
+                <strong className="num">약 {won(lowestPeer100m)}</strong>
+              </div>
+            )}
+          </div>
+          {lowestPeer && lowestPeer100m !== null && cost100m10y > lowestPeer100m && (
+            <p className="fee-diff-note">
+              같은 비교군 최저 보수 대비 1억 원 10년 기준 약 {won(cost100m10y - lowestPeer100m)} 차이입니다.{" "}
+              <Link to={`/compare?codes=${encodeURIComponent([code, lowestPeer.code].join(","))}`}>나란히 비교 →</Link>
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -236,15 +312,15 @@ export default function FundDetailPage() {
       <dl className="key-stats">
         <div>
           <dt>순자산</dt>
-          <dd>{bigWon(l?.netAssets)}</dd>
+          <dd className="num">{bigWon(l?.netAssets)}</dd>
         </div>
         <div>
           <dt>총보수(연)</dt>
-          <dd>{detail.totalExpenseRatio === null ? "공시 확인" : pct(detail.totalExpenseRatio, 3)}</dd>
+          <dd className="num">{detail.totalExpenseRatio === null ? "공시 확인" : pct(detail.totalExpenseRatio, 3)}</dd>
         </div>
         <div>
           <dt>괴리율</dt>
-          <dd>{l?.premiumPct === null || l?.premiumPct === undefined ? "-" : signedPct(l.premiumPct)}</dd>
+          <dd className="num">{l?.premiumPct === null || l?.premiumPct === undefined ? "-" : signedPct(l.premiumPct)}</dd>
         </div>
         <div>
           <dt>분배</dt>
@@ -252,7 +328,7 @@ export default function FundDetailPage() {
         </div>
         <div>
           <dt>52주 범위</dt>
-          <dd>
+          <dd className="num">
             {price(detail.range52w.low)} ~ {price(detail.range52w.high)}
           </dd>
         </div>
@@ -285,6 +361,37 @@ export default function FundDetailPage() {
               <Skeleton h={260} r={12} />
             )}
           </div>
+
+          <section className="p-card lab-bridge-card" aria-label="투자 실험실 연결">
+            <div className="lab-bridge-head">
+              <div>
+                <span className="lab-bridge-kicker">투자 실험실 연결</span>
+                <h3>이 종목의 흐름과 규칙을 직접 검증해 보세요</h3>
+              </div>
+              <span className="lab-bridge-source">
+                {detail.sample ? "예시 데이터 (SAMPLE)" : "공공데이터포털 시세 (DATA_GO_KR)"}
+              </span>
+            </div>
+            <p className="muted">
+              종가 차트를 본 뒤 추세선 작도 후 성과 분포를 확인하거나, 과적합을 줄인 IS/OOS 구간 분리 백테스트로 바로 이어갈 수 있습니다.
+            </p>
+            <div className="lab-bridge-actions">
+              <Link
+                to={`/chart-lab?symbol=${encodeURIComponent(detail.code)}`}
+                className="solid-btn lab-bridge-btn"
+              >
+                <strong>이 종목으로 차트 작도 검증</strong>
+                <small>추세선, 지지/저항, 피보나치 작도 후 통계 확인 →</small>
+              </Link>
+              <Link
+                to={`/studio?symbol=${encodeURIComponent(detail.code)}`}
+                className="outline-btn lab-bridge-btn"
+              >
+                <strong>전략 스튜디오 백테스트</strong>
+                <small>이동평균, RSI, 변동성 돌파 규칙 OOS 검증 →</small>
+              </Link>
+            </div>
+          </section>
 
           <div className="p-card">
             <h3>기간별 종가 변동률</h3>
@@ -346,9 +453,9 @@ export default function FundDetailPage() {
               <dt>상장일</dt>
               <dd>{date(detail.listedDate)}</dd>
               <dt>기준가(NAV)</dt>
-              <dd>{l?.nav ? `${l.nav.toLocaleString("ko-KR")}원` : "-"}</dd>
+              <dd className="num">{l?.nav ? `${l.nav.toLocaleString("ko-KR")}원` : "-"}</dd>
               <dt>거래량</dt>
-              <dd>{l?.volume ? `${l.volume.toLocaleString("ko-KR")}주` : "-"}</dd>
+              <dd className="num">{l?.volume ? `${l.volume.toLocaleString("ko-KR")}주` : "-"}</dd>
               <dt>테마</dt>
               <dd className="tags">
                 {detail.themes.map((t) => (
@@ -362,9 +469,14 @@ export default function FundDetailPage() {
         </div>
 
         <div className="detail-side">
-          <FeeCalculator key={detail.code} ter={detail.totalExpenseRatio} />
+          <FeeCalculator key={detail.code} ter={detail.totalExpenseRatio} peers={peers} code={detail.code} />
           <div className="p-card source">
-            <h3>데이터 출처</h3>
+            <div className="card-head">
+              <h3>데이터 출처</h3>
+              <span className={`source-chip ${detail.sample ? "is-sample" : "is-real"}`}>
+                {detail.sample ? "SAMPLE" : "DATA_GO_KR"}
+              </span>
+            </div>
             <p>
               {detail.sample
                 ? "화면 확인용 가상 데이터입니다. 실존 상품이 아닙니다."
