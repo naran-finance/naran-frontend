@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
+import LabSubnav from "../components/LabSubnav";
 import SiteFooter from "../components/SiteFooter";
 import SubPageHeader from "../components/SubPageHeader";
 import LoadError from "../components/LoadError";
@@ -64,6 +65,12 @@ export default function ReplayListPage() {
       />
 
       <main className="lab-body">
+        <LabSubnav
+          active="replay"
+          flowHint="5단계 블라인드 복기로 미래 가격을 가린 상태에서 판단 근거를 기록하고 사후 편향 없이 회고하세요."
+          nextCta={{ label: "01 시장 레짐 다시 점검 →", to: "/quant", tone: "primary" }}
+          secondaryCta={{ label: "02 전략 스튜디오 백테스트", to: "/studio", tone: "secondary" }}
+        />
         <div className="lab-auth-bar">
           {user ? (
             <>

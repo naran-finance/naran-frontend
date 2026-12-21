@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Header from "../components/Header";
+import LabSubnav from "../components/LabSubnav";
 import SiteFooter from "../components/SiteFooter";
 import Mascot from "../components/platform/Mascot";
 import {
@@ -84,6 +85,8 @@ STRATEGY_CONFIG = {
 export default function StrategyStudioPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedSymbol = searchParams.get("symbol")?.trim() ?? "";
 
   const [symbols, setSymbols] = useState<StudioSymbolDto[]>([]);
   const [cfg, setCfg] = useState<StudioSimulateRequest>(DEFAULT_CFG);
@@ -94,6 +97,17 @@ export default function StrategyStudioPage() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [exportTab, setExportTab] = useState<"NONE" | "JSON" | "PYTHON">("NONE");
+  const initialLoadedRef = useRef(false);
+  const cfgRef = useRef<StudioSimulateRequest>(DEFAULT_CFG);
+  const requestedSymbolRef = useRef(requestedSymbol);
+
+  useEffect(() => {
+    cfgRef.current = cfg;
+  }, [cfg]);
+
+  useEffect(() => {
+    requestedSymbolRef.current = requestedSymbol;
+  }, [requestedSymbol]);
 
   const runSim = useCallback(async (nextCfg: StudioSimulateRequest) => {
     if (!nextCfg.symbol) return;
@@ -130,7 +144,13 @@ export default function StrategyStudioPage() {
         if (!alive) return;
         setSymbols(res.items);
         if (res.items.length > 0) {
-          const initial = { ...DEFAULT_CFG, symbol: res.items[0].code };
+          const req = requestedSymbolRef.current;
+          const matched = req
+            ? res.items.find(s => s.code.toUpperCase() === req.toUpperCase())
+            : undefined;
+          const initial = { ...DEFAULT_CFG, symbol: matched ? matched.code : res.items[0].code };
+          initialLoadedRef.current = true;
+          cfgRef.current = initial;
           setCfg(initial);
           runSim(initial);
         }
@@ -142,8 +162,31 @@ export default function StrategyStudioPage() {
   }, [runSim]);
 
   useEffect(() => {
+    if (!initialLoadedRef.current || symbols.length === 0 || !requestedSymbol) return;
+    const matched = symbols.find(s => s.code.toUpperCase() === requestedSymbol.toUpperCase());
+    if (!matched || matched.code === cfgRef.current.symbol) return;
+    let active = true;
+    const next = { ...cfgRef.current, symbol: matched.code };
+    Promise.resolve().then(() => {
+      if (!active) return;
+      cfgRef.current = next;
+      setCfg(next);
+      void runSim(next);
+    });
+    return () => { active = false; };
+  }, [requestedSymbol, symbols, runSim]);
+
+  useEffect(() => {
     refreshRuns();
   }, [refreshRuns]);
+
+  const handleSymbolChange = (nextCode: string) => {
+    cfgRef.current = { ...cfgRef.current, symbol: nextCode };
+    setCfg(prev => ({ ...prev, symbol: nextCode }));
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set("symbol", nextCode);
+    setSearchParams(nextParams, { replace: true });
+  };
 
   const handleSaveRun = async () => {
     if (!user || !result) return;
@@ -371,16 +414,31 @@ export default function StrategyStudioPage() {
     );
   }, [result]);
 
+  const studioSymbolQuery = cfg.symbol ? `?symbol=${encodeURIComponent(cfg.symbol)}` : "";
+  const isOverfit = Boolean(result?.metrics.overfitWarning);
+  const studioFlowHint = isOverfit
+    ? "학습 구간 대비 검증(OOS) 성과가 낮아 과적합 주의가 표시되었습니다. 블라인드 차트 복기와 직접 작도로 기준을 점검하세요."
+    : "2단계 전략 백테스트로 비용(bps)과 OOS 수익률을 검증한 뒤, 같은 종목의 차트 작도 랩에서 기준선을 대조하세요.";
+
   return (
     <div className="app-page st-shell">
       <Header />
       <main className="st-body">
-        <nav className="qt-subnav" aria-label="퀀트 랩 하위 이동">
-          <Link to="/quant" className="qt-subnav-link">레짐 및 드리프트 모니터</Link>
-          <Link to="/studio" className="qt-subnav-link is-active">전략 스튜디오 및 예측 랩</Link>
-          <Link to="/chart-lab" className="qt-subnav-link">차트 작도 랩</Link>
-          <Link to="/predict" className="qt-subnav-link">오를까요? 예측 챌린지</Link>
-        </nav>
+        <LabSubnav
+          active="studio"
+          symbol={cfg.symbol}
+          flowHint={studioFlowHint}
+          nextCta={
+            isOverfit
+              ? { label: "05 블라인드 차트 복기 →", to: "/replay", tone: "primary" }
+              : { label: "03 차트 작도 검증 →", to: `/chart-lab${studioSymbolQuery}`, tone: "primary" }
+          }
+          secondaryCta={
+            isOverfit
+              ? { label: "03 이 종목 차트 작도 검증", to: `/chart-lab${studioSymbolQuery}`, tone: "secondary" }
+              : { label: "04 예측 편향 실험", to: "/predict", tone: "secondary" }
+          }
+        />
 
         <section className="st-hero">
           <div className="st-hero-copy">
@@ -411,7 +469,7 @@ export default function StrategyStudioPage() {
                 <select
                   className="st-select"
                   value={cfg.symbol}
-                  onChange={e => setCfg(prev => ({ ...prev, symbol: e.target.value }))}
+                  onChange={e => handleSymbolChange(e.target.value)}
                   aria-label="시뮬레이션 종목 선택"
                 >
                   {symbols.map(s => (
@@ -733,6 +791,13 @@ export default function StrategyStudioPage() {
                   <button type="button" className="st-btn" onClick={() => setExportTab(t => (t === "PYTHON" ? "NONE" : "PYTHON"))}>
                     Python 코드
                   </button>
+                  <Link
+                    to={`/chart-lab${studioSymbolQuery}`}
+                    className="st-btn"
+                    style={{ textDecoration: "none" }}
+                  >
+                    이 종목 차트 작도 검증 →
+                  </Link>
                 </div>
 
                 {exportTab !== "NONE" && (

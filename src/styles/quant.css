@@ -458,6 +458,149 @@
   border-color: var(--primary);
 }
 
+/* 나란 실험실 누적 검증 현황 (암묵지 -> 형식지 요약) */
+.qt-insights-pane {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.qt-insights-head-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.qt-meta-link {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.qt-meta-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.qt-insights-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.qt-insights-cell {
+  padding: 16px 20px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.qt-insights-cell:last-child {
+  border-right: 0;
+}
+
+.qt-insights-cell span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-faint);
+}
+
+.qt-insights-cell strong {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.qt-insights-cell small {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+
+.qt-insights-breakdown {
+  display: flex;
+  flex-direction: column;
+}
+
+.qt-insights-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 11px 20px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qt-insights-row:last-child {
+  border-bottom: 0;
+}
+
+.qt-insights-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.qt-insights-row-head strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.qt-insights-patterns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.qt-insights-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-paper);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.qt-insights-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 20px;
+  background: var(--surface-paper);
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.qt-insights-foot p {
+  margin: 0;
+  max-width: 72ch;
+}
+
 @media (max-width: 1120px) {
   .qt-body {
     width: calc(100% - 48px);
@@ -469,6 +612,15 @@
     border-bottom: 1px solid var(--border);
   }
   .qt-metric:nth-child(3n) {
+    border-right: 0;
+  }
+  .qt-insights-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .qt-insights-cell {
+    border-bottom: 1px solid var(--border);
+  }
+  .qt-insights-cell:nth-child(2n) {
     border-right: 0;
   }
   .qt-split-2,
@@ -492,7 +644,8 @@
     padding-left: 16px;
     padding-right: 16px;
   }
-  .qt-metric-strip {
+  .qt-metric-strip,
+  .qt-insights-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .qt-metric:nth-child(3n) {

@@ -4,8 +4,15 @@ import Header from "../components/Header";
 import SiteFooter from "../components/SiteFooter";
 import { Skeleton } from "../components/Skeleton";
 import Mascot from "../components/platform/Mascot";
-import { api, ApiError, type QuantFactorDto, type QuantOverviewResponse } from "../api/client";
+import {
+  api,
+  ApiError,
+  type LabInsightSummaryResponse,
+  type QuantFactorDto,
+  type QuantOverviewResponse,
+} from "../api/client";
 import "../styles/quant.css";
+import LabSubnav from "../components/LabSubnav";
 import "../styles/studio.css";
 
 type ViewMode = "ALL" | "REGIME" | "DRIFT" | "FACTORS";
@@ -51,10 +58,42 @@ function splitSentences(text: string): string[] {
     .filter(Boolean);
 }
 
+const INSIGHT_KEY_LABELS: Record<string, string> = {
+  DIRECTION_UP: "상승 예측",
+  DIRECTION_FLAT: "횡보 예측",
+  DIRECTION_DOWN: "하락 예측",
+  STRUCTURE_SPOT_1X: "현물 1x",
+  STRUCTURE_LEV_2X: "레버리지 2x",
+  STRUCTURE_INV_1X: "인버스 -1x",
+  STRUCTURE_CALL_OPT: "콜옵션",
+  STRUCTURE_PUT_OPT: "풋옵션",
+  STRATEGY_MA_CROSS: "이동평균 크로스",
+  STRATEGY_RSI_MEAN_REV: "RSI 평균회귀",
+  STRATEGY_VOL_BREAKOUT: "변동성 돌파",
+  STRATEGY_DUAL_MOMENTUM: "듀얼 모멘텀",
+  DRAWING_TRENDLINE: "빗각 / 추세선",
+  DRAWING_HORIZONTAL: "수평 지지/저항",
+  DRAWING_FIBONACCI: "피보나치 되돌림",
+  DRAWING_ENTRY_LONG: "매수 타점",
+  DRAWING_TAKE_PROFIT: "목표가",
+  DRAWING_STOP_LOSS: "손절가",
+};
+
+function formatInsightKey(key: string): string {
+  return INSIGHT_KEY_LABELS[key] ?? key.replace(/_/g, " ");
+}
+
+function fmtInsightPct(v: number | null | undefined, digits = 1): string {
+  if (v === null || v === undefined || !Number.isFinite(v)) return "-";
+  return `${v.toFixed(digits)}%`;
+}
+
 /** Quant Lab (/quant) — 평면 1px 헤어라인 기반 터미널 워크벤치 (카드 박스 스택 배제). */
 export default function QuantLabPage() {
   const [data, setData] = useState<QuantOverviewResponse | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [insights, setInsights] = useState<LabInsightSummaryResponse | null>(null);
+  const [insightsLoaded, setInsightsLoaded] = useState(false);
   const [view, setView] = useState<ViewMode>("ALL");
   const [selectedTicker, setSelectedTicker] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
@@ -71,6 +110,17 @@ export default function QuantLabPage() {
       })
       .catch(reason => {
         if (alive) setErr(reason instanceof ApiError ? reason.message : "Quant Lab 데이터를 불러오지 못했습니다.");
+      });
+    api.getInsightSummary()
+      .then(res => {
+        if (!alive) return;
+        setInsights(res);
+        setInsightsLoaded(true);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setInsights(null);
+        setInsightsLoaded(true);
       });
     return () => { alive = false; };
   }, []);
@@ -102,16 +152,46 @@ export default function QuantLabPage() {
   const showDrift = view === "ALL" || view === "DRIFT";
   const showFactors = view === "ALL" || view === "FACTORS";
 
+  const studioInsight = useMemo(
+    () => insights?.byType.find(t => t.experimentType === "STRATEGY_STUDIO") ?? null,
+    [insights],
+  );
+  const predictInsight = useMemo(
+    () => insights?.byType.find(t => t.experimentType === "PREDICT_CHALLENGE") ?? null,
+    [insights],
+  );
+  const chartInsight = useMemo(
+    () => insights?.byType.find(t => t.experimentType === "CHART_LAB") ?? null,
+    [insights],
+  );
+  const insightThreshold = insights?.minSampleThreshold && insights.minSampleThreshold > 0 ? insights.minSampleThreshold : 30;
+  const insightSufficient = Boolean(insights && insights.sampleSufficient && insights.totalExperiments >= insightThreshold);
+
+  const flowSymbolQuery = selectedFactor ? `?symbol=${encodeURIComponent(selectedFactor.ticker)}` : "";
+  const isRiskyEnv = activeRegime?.regimeLevel === "HIGH_RISK" || activeRegime?.regimeLevel === "CAUTION" || driftAlertCount > 0;
+  const flowHint = isRiskyEnv
+    ? `현재 레짐(${REGIME_LABEL[activeRegime?.regimeLevel ?? ""] ?? "주의"}) 또는 드리프트(${driftAlertCount}건)가 감지되었습니다. 전략 스튜디오에서 보수적 손절과 OOS 검증을 점검하세요.`
+    : "1단계 시장 레짐과 피처 드리프트를 점검한 뒤 전략 스튜디오와 차트 작도 랩으로 규칙을 검증하세요.";
+
   return (
     <div className="app-page qt-shell">
       <Header />
       <main className="qt-body">
-        <nav className="qt-subnav" aria-label="퀀트 랩 하위 이동">
-          <Link to="/quant" className="qt-subnav-link is-active">레짐 및 드리프트 모니터</Link>
-          <Link to="/studio" className="qt-subnav-link">전략 스튜디오 및 예측 랩</Link>
-          <Link to="/chart-lab" className="qt-subnav-link">차트 작도 랩</Link>
-          <Link to="/predict" className="qt-subnav-link">오를까요? 예측 챌린지</Link>
-        </nav>
+        <LabSubnav
+          active="quant"
+          symbol={selectedFactor?.ticker}
+          flowHint={flowHint}
+          nextCta={{
+            label: isRiskyEnv ? "02 방어 규칙 백테스트 →" : "02 전략 스튜디오 백테스트 →",
+            to: `/studio${flowSymbolQuery}`,
+            tone: "primary",
+          }}
+          secondaryCta={{
+            label: "03 차트 작도 검증",
+            to: `/chart-lab${flowSymbolQuery}`,
+            tone: "secondary",
+          }}
+        />
         <div className="qt-hero-strip">
           <div className="qt-hero-copy">
             <div className="qt-hero-title-row">
@@ -413,6 +493,112 @@ export default function QuantLabPage() {
             )}
           </>
         )}
+
+        <section className="qt-pane qt-insights-pane" aria-label="나란 실험실 누적 검증 현황">
+          <div className="qt-pane-head">
+            <div className="qt-insights-head-left">
+              <h2>나란 실험실 누적 검증 현황</h2>
+              {insights ? (
+                <span className={`qt-tag ${insightSufficient ? "is-good" : "is-warn"}`}>
+                  {insightSufficient ? `표본 충족 (${insights.totalExperiments.toLocaleString("ko-KR")}건)` : "참고용 초기 표본"}
+                </span>
+              ) : insightsLoaded ? (
+                <span className="qt-tag">집계 대기</span>
+              ) : (
+                <span className="qt-tag">불러오는 중</span>
+              )}
+              <span className="qt-meta">암묵지 → 형식지 익명 실험 집계 (기준 {insightThreshold}건)</span>
+            </div>
+            <Link to="/predict" className="qt-meta-link">예측 편향 실험하기 →</Link>
+          </div>
+
+          {insights ? (
+            <>
+              <div className="qt-insights-strip">
+                <div className="qt-insights-cell">
+                  <span>전체 실험 수</span>
+                  <strong>{insights.totalExperiments.toLocaleString("ko-KR")}건</strong>
+                  <small>4개 실험실 누적 익명 이벤트</small>
+                </div>
+                <div className="qt-insights-cell">
+                  <span>전략 과적합 경보율</span>
+                  <strong style={{ color: (studioInsight?.warningRatePct ?? 0) >= 40 ? "var(--warn-text)" : "var(--text)" }}>
+                    {fmtInsightPct(studioInsight?.warningRatePct)}
+                  </strong>
+                  <small>전략 스튜디오 {(studioInsight?.totalCount ?? 0).toLocaleString("ko-KR")}회 기준</small>
+                </div>
+                <div className="qt-insights-cell">
+                  <span>예측 적중률</span>
+                  <strong>{fmtInsightPct(predictInsight?.successRatePct)}</strong>
+                  <small>예측 챌린지 {(predictInsight?.totalCount ?? 0).toLocaleString("ko-KR")}회 기준</small>
+                </div>
+                <div className="qt-insights-cell">
+                  <span>차트 작도 경향 요약</span>
+                  <strong>
+                    {chartInsight && chartInsight.topPatterns.length > 0
+                      ? formatInsightKey(chartInsight.topPatterns[0].key)
+                      : "집계 대기"}
+                  </strong>
+                  <small>
+                    {chartInsight
+                      ? `작도 ${(chartInsight.totalCount ?? 0).toLocaleString("ko-KR")}회 / 괴리 주의 ${fmtInsightPct(chartInsight.warningRatePct)}`
+                      : "차트 작도 랩 누적 기록 없음"}
+                  </small>
+                </div>
+              </div>
+
+              {insights.byType.length > 0 && (
+                <div className="qt-insights-breakdown">
+                  {insights.byType.map(item => (
+                    <div key={item.experimentType} className="qt-insights-row">
+                      <div className="qt-insights-row-head">
+                        <strong>{item.label}</strong>
+                        <span className="qt-tag">{item.totalCount.toLocaleString("ko-KR")}건</span>
+                        {item.successRatePct !== null && (
+                          <span className="qt-meta">성공/적중 {fmtInsightPct(item.successRatePct)}</span>
+                        )}
+                        {item.warningRatePct !== null && (
+                          <span className="qt-meta">경보/주의 {fmtInsightPct(item.warningRatePct)}</span>
+                        )}
+                      </div>
+                      <div className="qt-insights-patterns">
+                        {item.topPatterns.slice(0, 3).map(pat => (
+                          <span key={pat.key} className="qt-insights-pill">
+                            {formatInsightKey(pat.key)} {pat.count.toLocaleString("ko-KR")}건
+                            {pat.successRatePct !== null ? ` (${fmtInsightPct(pat.successRatePct, 0)})` : ""}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="qt-insights-foot">
+                <p>
+                  {insights.notice || "개인 식별 정보 없이 실험 패턴만 익명 집계하며, 표본이 충분할수록 학습 참고 정확도가 높아집니다."}
+                </p>
+                <div className="qt-insights-patterns">
+                  <Link to="/studio" className="qt-meta-link">전략 백테스트</Link>
+                  <Link to="/chart-lab" className="qt-meta-link">차트 작도</Link>
+                  <Link to="/replay" className="qt-meta-link">블라인드 복기</Link>
+                </div>
+              </div>
+            </>
+          ) : !insightsLoaded ? (
+            <div className="qt-empty">실험실 누적 검증 현황을 불러오는 중입니다.</div>
+          ) : (
+            <div className="qt-insights-foot">
+              <p>
+                현재 누적 실험 인사이트 집계를 불러올 수 없습니다. 전략 스튜디오, 차트 작도 랩, 예측 챌린지에서 실험을 실행하면 익명 검증 통계가 누적됩니다.
+              </p>
+              <div className="qt-insights-patterns">
+                <Link to="/studio" className="qt-meta-link">전략 스튜디오 →</Link>
+                <Link to="/predict" className="qt-meta-link">예측 챌린지 →</Link>
+              </div>
+            </div>
+          )}
+        </section>
       </main>
       <SiteFooter />
     </div>

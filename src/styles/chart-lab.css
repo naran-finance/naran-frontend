@@ -680,6 +680,23 @@
   overflow-wrap: break-word;
 }
 
+.cl-next-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-paper);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.cl-next-cta-row strong {
+  color: var(--text);
+}
+
 @media (max-width: 960px) {
   .cl-body {
     width: min(100% - 24px, 1200px);

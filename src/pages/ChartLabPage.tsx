@@ -1,6 +1,7 @@
 import { type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Header from "../components/Header";
+import LabSubnav from "../components/LabSubnav";
 import SiteFooter from "../components/SiteFooter";
 import Mascot from "../components/platform/Mascot";
 import {
@@ -54,7 +55,14 @@ function projectY(d: ChartDrawingItem, idx: number): number | null {
 export default function ChartLabPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedSymbol = searchParams.get("symbol")?.trim() ?? "";
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const requestedSymbolRef = useRef(requestedSymbol);
+
+  useEffect(() => {
+    requestedSymbolRef.current = requestedSymbol;
+  }, [requestedSymbol]);
 
   const [quota, setQuota] = useState<ChartLabQuotaDto | null>(null);
   const [symbols, setSymbols] = useState<{ code: string; name: string; dataSource: string }[]>([]);
@@ -98,7 +106,13 @@ export default function ChartLabPage() {
         setQuota(q);
         setQuotaBlocked(!q.canAnalyze);
         setSymbols(syms.items);
-        if (syms.items.length > 0) setSymbol(syms.items[0].code);
+        if (syms.items.length > 0) {
+          const req = requestedSymbolRef.current;
+          const matched = req
+            ? syms.items.find(s => s.code.toUpperCase() === req.toUpperCase())
+            : undefined;
+          setSymbol(matched ? matched.code : syms.items[0].code);
+        }
       })
       .catch(e => {
         if (alive) setError(e instanceof ApiError ? e.message : "차트 작도 랩 초기화에 실패했습니다.");
@@ -106,6 +120,24 @@ export default function ChartLabPage() {
     refreshSaved();
     return () => { alive = false; };
   }, [user, refreshSaved]);
+
+  useEffect(() => {
+    if (!user || symbols.length === 0 || !requestedSymbol) return;
+    const matched = symbols.find(s => s.code.toUpperCase() === requestedSymbol.toUpperCase());
+    if (!matched || matched.code === symbol) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) setSymbol(matched.code);
+    });
+    return () => { active = false; };
+  }, [user, requestedSymbol, symbols, symbol]);
+
+  const handleSymbolChange = (nextCode: string) => {
+    setSymbol(nextCode);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set("symbol", nextCode);
+    setSearchParams(nextParams, { replace: true });
+  };
 
   useEffect(() => {
     if (!user || !symbol) return;
@@ -356,17 +388,33 @@ export default function ChartLabPage() {
   };
 
   const activeToolMeta = TOOLS.find(t => t.key === tool)!;
+  const effectiveSymbol = symbol || requestedSymbol;
+  const symbolQuery = effectiveSymbol ? `?symbol=${encodeURIComponent(effectiveSymbol)}` : "";
+  const chartFlowHint = !user
+    ? "3단계 차트 작도 검증은 회원 전용입니다. 먼저 2단계 전략 스튜디오나 4단계 예측 챌린지를 체험하거나 로그인 후 작도 검증을 시작하세요."
+    : analysis
+      ? "작도 괴리와 유사 패턴 검증을 마쳤습니다. 전략 스튜디오에서 같은 종목의 정량 규칙 백테스트와 비교해 보세요."
+      : "3단계 차트 작도 검증에서 직접 그린 선과 과거 유사 패턴을 확인한 뒤, 전략 백테스트나 예측 편향 실험으로 이어가세요.";
 
   return (
     <div className="app-page cl-shell">
       <Header />
       <main className="cl-body">
-        <nav className="qt-subnav" aria-label="퀀트 랩 하위 이동">
-          <Link to="/quant" className="qt-subnav-link">레짐 및 드리프트 모니터</Link>
-          <Link to="/studio" className="qt-subnav-link">전략 스튜디오 및 예측 랩</Link>
-          <Link to="/chart-lab" className="qt-subnav-link is-active">차트 작도 랩</Link>
-          <Link to="/predict" className="qt-subnav-link">오를까요? 예측 챌린지</Link>
-        </nav>
+        <LabSubnav
+          active="chart-lab"
+          symbol={effectiveSymbol}
+          flowHint={chartFlowHint}
+          nextCta={
+            analysis
+              ? { label: "02 이 종목 전략 백테스트 →", to: `/studio${symbolQuery}`, tone: "primary" }
+              : { label: "04 예측 편향 실험 →", to: "/predict", tone: "primary" }
+          }
+          secondaryCta={
+            analysis
+              ? { label: "04 예측 편향 실험", to: "/predict", tone: "secondary" }
+              : { label: "02 전략 스튜디오", to: `/studio${symbolQuery}`, tone: "secondary" }
+          }
+        />
 
         <section className="cl-hero">
           <div className="cl-hero-copy">
@@ -410,7 +458,13 @@ export default function ChartLabPage() {
               </p>
             </div>
             <div className="cl-gate-actions">
-              <Link to="/login" className="cl-btn is-primary cl-btn-lg">로그인 / 회원가입</Link>
+              <Link
+                to="/login"
+                state={{ from: requestedSymbol ? `/chart-lab?symbol=${encodeURIComponent(requestedSymbol)}` : "/chart-lab" }}
+                className="cl-btn is-primary cl-btn-lg"
+              >
+                로그인 / 회원가입
+              </Link>
               <Link to="/pricing" className="cl-btn cl-btn-lg">멤버십 비교</Link>
             </div>
             <div className="cl-gate-grid">
@@ -444,7 +498,7 @@ export default function ChartLabPage() {
           <>
             <div className="cl-toolbar">
               <div className="cl-tool-group">
-                <select className="cl-select" value={symbol} onChange={e => setSymbol(e.target.value)} aria-label="종목 선택">
+                <select className="cl-select" value={symbol} onChange={e => handleSymbolChange(e.target.value)} aria-label="종목 선택">
                   {symbols.map(s => (
                     <option key={s.code} value={s.code}>{s.name} ({s.code})</option>
                   ))}
@@ -901,6 +955,17 @@ export default function ChartLabPage() {
                     <p className="cl-panel-note is-muted">
                       차트 우측 주황 영역은 통계적 변동성 밴드(68%/95%), 녹색 점선은 유사 패턴 평균 경로입니다.
                     </p>
+                  </div>
+                </div>
+
+                <div className="cl-next-cta-row">
+                  <div>
+                    <strong>다음 추천 실험:</strong> 내 작도 기준선이 통계적 규칙과 일치하는지 <strong>전략 스튜디오</strong>에서 교차 검증하세요.
+                  </div>
+                  <div className="cl-tool-group">
+                    <Link to={`/studio${symbolQuery}`} className="cl-btn is-primary">이 종목 전략 백테스트 →</Link>
+                    <Link to="/predict" className="cl-btn">예측 편향 실험</Link>
+                    <Link to="/replay" className="cl-btn">블라인드 복기</Link>
                   </div>
                 </div>
               </section>
