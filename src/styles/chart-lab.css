@@ -183,10 +183,10 @@
   gap: 5px;
   min-height: 30px;
   padding: 0 10px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--btn-secondary-border);
   border-radius: 3px;
-  background: var(--surface);
-  color: var(--text);
+  background: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -194,7 +194,8 @@
 }
 
 .cl-btn:hover:not(:disabled) {
-  background: var(--surface-soft);
+  background: var(--btn-secondary-hover-bg);
+  border-color: var(--btn-secondary-hover-border);
 }
 
 .cl-btn.is-active {
@@ -206,15 +207,20 @@
 .cl-btn.is-primary {
   background: var(--primary);
   border-color: var(--primary);
-  color: #ffffff;
+  color: var(--on-primary);
 }
 
-:root[data-theme="dark"] .cl-btn.is-primary {
-  color: #14171d;
+.cl-btn.is-primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+  color: var(--on-primary);
 }
 
 .cl-btn:disabled {
-  opacity: 0.52;
+  background: var(--btn-disabled-bg);
+  color: var(--btn-disabled-text);
+  border-color: var(--btn-disabled-border);
+  opacity: 1;
   cursor: not-allowed;
 }
 

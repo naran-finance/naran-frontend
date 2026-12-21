@@ -32,6 +32,10 @@
         ]
       },
       {
+        "source": "/theme-init.js",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
         "source": "/tradingview-chart.js",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       },

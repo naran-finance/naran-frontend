@@ -115,8 +115,8 @@
 
 .academy-badge.is-free {
   background: var(--good-bg);
-  color: #1f683f;
-  border-color: #b7dec7;
+  color: var(--good-text);
+  border-color: var(--good-border);
 }
 
 .academy-mode-tabs {
@@ -139,7 +139,7 @@
 .academy-mode-btn.is-active {
   background: var(--forest);
   border-color: var(--forest);
-  color: #fff;
+  color: var(--on-forest);
 }
 
 .academy-world-grid {
@@ -333,14 +333,14 @@
 .academy-opt.is-correct {
   background: var(--good-bg);
   border-color: var(--good);
-  color: #1f683f;
+  color: var(--good-text);
   font-weight: 700;
 }
 
 .academy-opt.is-wrong {
   background: var(--danger-bg);
   border-color: var(--danger);
-  color: #a12c2c;
+  color: var(--danger-text);
 }
 
 .academy-feedback {
@@ -434,7 +434,7 @@
 .academy-warn {
   background: var(--danger-bg);
   border: 1px solid var(--danger-border);
-  color: #8f2424;
+  color: var(--danger-text);
   padding: 10px 12px;
   font-size: var(--fs-caption);
   line-height: 1.5;

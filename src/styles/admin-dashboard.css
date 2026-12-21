@@ -94,7 +94,7 @@
 
 .admin-rail-badge {
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   font-size: 12px;
   font-weight: 700;
   padding: 1px 7px;
@@ -347,20 +347,20 @@
 
 .admin-status-badge.is-up {
   background: var(--good-bg);
-  color: #1f683f;
-  border-color: #b7dec7;
+  color: var(--good-text);
+  border-color: var(--good-border);
 }
 
 .admin-status-badge.is-down {
   background: var(--danger-bg);
-  color: #a12c2c;
+  color: var(--danger-text);
   border-color: var(--danger-border);
 }
 
 .admin-status-badge.is-pending {
   background: var(--primary-tint);
   color: var(--primary-dark);
-  border-color: #f3c4af;
+  border-color: var(--soft-accent-border);
 }
 
 .admin-status-badge.is-muted {
@@ -489,7 +489,7 @@
 
 .admin-pill-btn.is-active {
   background: var(--forest);
-  color: #fff;
+  color: var(--on-forest);
   border-color: var(--forest);
   font-weight: 700;
 }

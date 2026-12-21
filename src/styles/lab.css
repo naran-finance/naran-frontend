@@ -110,9 +110,9 @@
   height: 30px;
   padding: 0 11px;
   border-radius: 3px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text);
+  border: 1px solid var(--btn-secondary-border);
+  background: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -121,32 +121,27 @@
 }
 
 .lab-btn:hover:not(:disabled) {
-  background: var(--surface-soft);
+  background: var(--btn-secondary-hover-bg);
+  border-color: var(--btn-secondary-hover-border);
 }
 
 .lab-btn:disabled {
-  opacity: 0.45;
+  background: var(--btn-disabled-bg);
+  color: var(--btn-disabled-text);
+  border-color: var(--btn-disabled-border);
+  opacity: 1;
   cursor: default;
 }
 
 .lab-btn.is-primary {
   background: var(--primary);
   border-color: transparent;
-  color: #ffffff;
-}
-
-:root[data-theme="dark"] .lab-btn.is-primary {
-  color: #14171d;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .lab-btn.is-primary {
-    color: #14171d;
-  }
+  color: var(--on-primary);
 }
 
 .lab-btn.is-primary:hover:not(:disabled) {
   background: var(--primary-dark);
+  color: var(--on-primary);
 }
 
 .lab-btn.is-danger {

@@ -127,9 +127,9 @@
   height: 32px;
   padding: 0 13px;
   border-radius: 3px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text);
+  border: 1px solid var(--btn-secondary-border);
+  background: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -138,27 +138,19 @@
 }
 
 .pr-btn:hover {
-  background: var(--surface-soft);
+  background: var(--btn-secondary-hover-bg);
+  border-color: var(--btn-secondary-hover-border);
 }
 
 .pr-btn.is-primary {
   background: var(--primary);
   border-color: transparent;
-  color: #ffffff;
-}
-
-:root[data-theme="dark"] .pr-btn.is-primary {
-  color: #14171d;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .pr-btn.is-primary {
-    color: #14171d;
-  }
+  color: var(--on-primary);
 }
 
 .pr-btn.is-primary:hover {
   background: var(--primary-dark);
+  color: var(--on-primary);
 }
 
 /* 통합 플랫 헤어라인 비교 매트릭스 (Basic / Pro 카드 제거) */

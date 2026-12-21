@@ -167,10 +167,10 @@
 .card-head h3 { margin: 0; }
 
 /* 등락률 배지 (꽉 찬 빨강/파랑) */
-.platform .rate-badge { display: inline-block; min-width: 72px; text-align: center; padding: 4px 8px; border-radius: 8px; color: #fff; font-size: 13.5px; font-weight: 700; background: var(--p-ink4); }
-.platform .rate-badge.up { background: var(--up); color: #fff; }
-.platform .rate-badge.down { background: var(--down); color: #fff; }
-.platform .rate-badge.flat { color: #fff; }
+.platform .rate-badge { display: inline-block; min-width: 72px; text-align: center; padding: 4px 8px; border-radius: 8px; color: var(--on-flat); font-size: 13.5px; font-weight: 700; background: var(--flat-badge-bg); }
+.platform .rate-badge.up { background: var(--up-badge-bg); color: var(--on-up); }
+.platform .rate-badge.down { background: var(--down-badge-bg); color: var(--on-down); }
+.platform .rate-badge.flat { background: var(--flat-badge-bg); color: var(--on-flat); }
 .chg { font-weight: 600; font-variant-numeric: tabular-nums; }
 .chg.up { color: var(--up); }
 .chg.down { color: var(--down); }
@@ -403,8 +403,8 @@
 @media (max-width: 760px) { .hero { grid-template-columns: minmax(0, 1fr) 92px; align-items: start; gap: 8px; } .hero .mascot { width: 92px; margin-top: 4px; } }
 
 /* 페이지 바깥 배경도 테마를 따른다 */
-:root[data-theme="dark"] body { background: #0f1215; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body { background: #0f1215; } }
+:root[data-theme="dark"] body { background: var(--bg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body { background: var(--bg); } }
 
 /* ---------- 로고 ---------- */
 .logo { display: inline-flex; align-items: center; gap: 8px; }
