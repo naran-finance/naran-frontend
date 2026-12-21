@@ -361,6 +361,23 @@ export default function CommunityPage() {
           <Mascot pose="hello" width={92} />
         </section>
 
+        <section className="cm-rules-wrap" aria-label="커뮤니티 운영 원칙 및 비유료 개방 안내">
+          <div className="cm-rules">
+            <div className="cm-rules-head">
+              <span className="cm-tag is-live">무료 전체 개방</span>
+              <strong>비유료 학습 라운지 운영 원칙</strong>
+            </div>
+            <p className="cm-rules-lead">
+              커뮤니티와 대화방은 모든 무료 회원에게 동일하게 열려 있으며 유료 멤버십(Pro) 전용 소통방을 운영하지 않습니다.
+            </p>
+            <ul className="cm-rules-list">
+              <li>종목 추천, 매매 리딩, 수익 보장 표현, 1:1 개별 투자 상담과 리딩방 홍보를 금지합니다.</li>
+              <li>위반 게시글은 신고 기능으로 접수되며, 운영 원칙에 따라 검토 후 삭제 또는 이용 제한 조치가 이뤄질 수 있습니다.</li>
+              <li>커뮤니티의 모든 내용은 학습 참고용이며, 실제 투자 판단과 원금 손실의 책임은 이용자 본인에게 귀속됩니다.</li>
+            </ul>
+          </div>
+        </section>
+
         {!user && (
           <div className="cm-notice">
             <div className="cm-notice-copy">
@@ -467,11 +484,12 @@ export default function CommunityPage() {
                 </div>
                 <textarea
                   className="cm-textarea"
-                  placeholder="학습한 구조, ETF 비용 비교, 전략 스튜디오 OOS 검증 메모 등을 자유롭게 남겨 보세요."
+                  placeholder="학습한 구조, ETF 비용 비교, 전략 스튜디오 OOS 검증 메모 등을 자유롭게 남겨 보세요. (종목 추천, 리딩방 홍보, 수익 보장 표현 금지)"
                   maxLength={4000}
                   value={newBody}
                   onChange={e => setNewBody(e.target.value)}
                 />
+                <p className="cm-input-hint">종목 추천, 리딩방 홍보, 수익 보장 표현 금지</p>
                 <div className="cm-compose-row">
                   <select
                     className="cm-select"
@@ -595,13 +613,14 @@ export default function CommunityPage() {
                         </button>
                         <input
                           className="cm-input"
-                          placeholder="댓글을 입력하거나 도란 스티커를 첨부하세요"
+                          placeholder="댓글 입력 또는 도란 스티커 첨부 (종목 추천, 리딩방 홍보 금지)"
                           maxLength={1500}
                           value={cmtBody}
                           onChange={e => setCmtBody(e.target.value)}
                         />
                         <button type="submit" className="cm-btn is-primary">등록</button>
                       </div>
+                      <p className="cm-input-hint">종목 추천, 리딩방 홍보, 수익 보장 표현 금지</p>
                     </form>
                   )}
                 </div>
@@ -742,13 +761,14 @@ export default function CommunityPage() {
                     </button>
                     <input
                       className="cm-input"
-                      placeholder="대화 메시지 입력 (최대 600자)"
+                      placeholder="대화 메시지 입력 (최대 600자, 추천 및 리딩 금지)"
                       maxLength={600}
                       value={chatBody}
                       onChange={e => setChatBody(e.target.value)}
                     />
                     <button type="submit" className="cm-btn is-primary">전송</button>
                   </div>
+                  <p className="cm-input-hint">종목 추천, 리딩방 홍보, 수익 보장 표현 금지</p>
                 </form>
               ) : (
                 <div className="cm-post-meta" style={{ justifyContent: "space-between" }}>
