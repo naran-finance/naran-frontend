@@ -9,10 +9,10 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
 .field-input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .btn { min-height: 44px; border-radius: 0; letter-spacing: -.01em; transition: background-color .18s, border-color .18s, color .18s, box-shadow .18s; }
-a.btn-primary:hover { color: #fff; }
+a.btn-primary:hover { color: var(--on-primary); }
 .btn-primary { box-shadow: none; }
-.btn-secondary { color: var(--text); border-width: 1px; border-color: var(--border-strong); }
-.btn-secondary:hover { border-color: #b8ab90; color: var(--text); background: var(--surface-soft); }
+.btn-secondary { color: var(--btn-secondary-text); border-width: 1px; border-color: var(--btn-secondary-border); }
+.btn-secondary:hover { border-color: var(--btn-secondary-hover-border); color: var(--btn-secondary-text); background: var(--btn-secondary-hover-bg); }
 .btn-small { min-height: 40px; padding: 8px 18px; font-size: 14px; }
 .practice-head > .btn { flex-shrink: 0; }
 
@@ -97,7 +97,7 @@ a.btn-primary:hover { color: #fff; }
   .site-nav-account { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; padding-top: 16px; border-top: 1px solid var(--border); }
   .site-nav-account > a, .site-nav-account > button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 15px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--text); font-size: 14.5px; font-weight: 600; }
   .site-nav-account > .theme-toggle-btn { background: var(--surface-soft); color: var(--text); border-color: var(--border-strong); }
-  .site-nav-account > .nav-primary-action { border-color: var(--primary); background: var(--primary); color: #fff; }
+  .site-nav-account > .nav-primary-action { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
   .site-nav-account > .header-account-link { border-color: var(--border-strong); background: var(--surface); color: var(--text); }
 }
 @media (max-width: 1000px) {

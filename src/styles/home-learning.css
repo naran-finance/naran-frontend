@@ -70,7 +70,7 @@
 .home-stage-tabs button span { color: var(--text-faint); font-size: var(--fs-caption); font-weight: 700; }
 .home-stage-tabs button:hover { border-color: var(--border-strong); background: var(--surface-soft); }
 .home-stage-tabs button[aria-pressed='true'] { border-color: var(--forest-panel); background: var(--forest-panel); color: var(--forest-panel-ink); }
-.home-stage-tabs button[aria-pressed='true'] span { color: #cfe0c6; }
+.home-stage-tabs button[aria-pressed='true'] span { color: var(--forest-panel-muted); }
 .home-stage-body { min-width: 0; }
 .home-stage-goal { display: flex; align-items: baseline; gap: 12px; margin: 0 0 16px; padding: 16px 20px; border-radius: 0; background: var(--sage-strong); color: var(--text); font-size: 15px; line-height: 1.65; word-break: keep-all; }
 .home-stage-goal strong { flex-shrink: 0; color: var(--forest-strong); font-size: var(--fs-small); }
@@ -91,7 +91,7 @@
 .home-table-number { color: var(--text-muted); text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .home-table-go { text-align: center; }
 .home-table-go a { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 0; color: var(--text); font-size: var(--fs-caption); font-weight: 700; white-space: nowrap; }
-.home-table-go a:hover { border-color: var(--primary); background: var(--primary); color: #fff; }
+.home-table-go a:hover { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
 .home-table-empty { color: var(--text-muted); line-height: 1.7; text-align: center; }
 
 /* 분야별 용어 */
