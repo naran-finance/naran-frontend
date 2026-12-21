@@ -929,6 +929,8 @@ export interface CertQuestionsResponse {
   limit: number;
   totalMatched: number;
   seed: number;
+  referenceYear: string;
+  lawStandardNotice: string;
   copyrightNotice: string;
   notice: string;
   questions: CertQuestionItem[];
@@ -953,6 +955,8 @@ export interface CertSubjectSummary {
 export interface CertOverviewResponse {
   version: string;
   title: string;
+  referenceYear: string;
+  lawStandardNotice: string;
   copyrightNotice: string;
   notice: string;
   totalQuestions: number;
@@ -982,6 +986,7 @@ export interface CertGradedItem {
   subjectName: string;
   format: CertQuestionFormat;
   topic: string;
+  lawBasis?: string;
   prompt: string;
   selectedChoiceId: string | null;
   selectedChoiceText: string | null;
@@ -1002,6 +1007,8 @@ export interface CertGradeResponse {
   correctCount: number;
   scorePercent: number;
   persisted: boolean;
+  referenceYear: string;
+  lawStandardNotice: string;
   copyrightNotice: string;
   notice: string;
   items: CertGradedItem[];
@@ -1015,6 +1022,7 @@ export interface CertWrongNoteItem {
   format: CertQuestionFormat;
   difficulty: "BASIC" | "INTERMEDIATE" | "ADVANCED";
   topic: string;
+  lawBasis: string;
   prompt: string;
   choices: CertChoiceItem[];
   selectedChoiceId: string | null;
@@ -1031,6 +1039,8 @@ export interface CertWrongNoteItem {
 export interface CertWrongNotesResponse {
   contentVersion: string;
   total: number;
+  referenceYear: string;
+  lawStandardNotice: string;
   notice: string;
   items: CertWrongNoteItem[];
 }

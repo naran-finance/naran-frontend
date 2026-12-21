@@ -91,6 +91,35 @@
   line-height: 1.5;
 }
 
+.cert-law-pill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--primary-tint);
+  border: 1px solid var(--soft-accent-border);
+  color: var(--text);
+  font-size: var(--fs-caption);
+  line-height: 1.55;
+}
+
+.cert-law-pill strong {
+  color: var(--primary-dark);
+  white-space: nowrap;
+}
+
+.cert-law-basis {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+}
+
 .cert-hero-stats {
   flex: 0 1 320px;
   min-width: 260px;

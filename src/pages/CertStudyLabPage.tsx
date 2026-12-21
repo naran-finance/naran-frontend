@@ -17,7 +17,7 @@ import "../styles/cert-lab.css";
 
 type LabMode = "OX" | "MOCK" | "WRONG";
 type SubjectFilter = "ALL" | CertSubjectCode;
-type LimitOption = 10 | 20 | 60;
+type LimitOption = 10 | 20 | "ALL";
 type GradeStyle = "IMMEDIATE" | "BATCH";
 type MockMix = "CHOICE" | "ALL";
 
@@ -73,6 +73,8 @@ export default function CertStudyLabPage() {
   const [mockMix, setMockMix] = useState<MockMix>("CHOICE");
   const [gradeStyle, setGradeStyle] = useState<GradeStyle>("IMMEDIATE");
   const [seed, setSeed] = useState<number>(() => Math.floor(Math.random() * 1_000_000) + 1);
+  const totalBankCount = overview?.totalQuestions ?? 60;
+  const effectiveLimit = limit === "ALL" ? Math.max(1, totalBankCount) : limit;
 
   const [questions, setQuestions] = useState<CertQuestionItem[]>([]);
   const [questionsLoading, setQuestionsLoading] = useState(false);
@@ -130,7 +132,7 @@ export default function CertStudyLabPage() {
     if (mode === "WRONG") return;
     let alive = true;
     const format = mode === "OX" ? "OX" : mockMix;
-    api.getCertQuestions({ subject, format, limit, seed })
+    api.getCertQuestions({ subject, format, limit: effectiveLimit, seed })
       .then(res => {
         if (!alive) return;
         setQuestions(res.questions);
@@ -149,7 +151,7 @@ export default function CertStudyLabPage() {
         if (alive) setQuestionsLoading(false);
       });
     return () => { alive = false; };
-  }, [mode, subject, limit, mockMix, seed, questionsNonce]);
+  }, [mode, subject, effectiveLimit, mockMix, seed, questionsNonce]);
 
   const loadWrongNotes = useCallback(() => {
     setWrongLoading(true);
@@ -367,6 +369,12 @@ export default function CertStudyLabPage() {
                 {overview?.copyrightNotice ?? "공식 출제 범위와 원리 기반으로 자체 제작한 창작 변형 문항입니다."}
               </span>
             </div>
+            <div className="cert-law-pill">
+              <strong>법령 기준 ({overview?.referenceYear ?? "2026년 12월 기준"})</strong>
+              <span>
+                {overview?.lawStandardNotice ?? "2026년 현행 법령 기준 (예금자보호법 1억 원 상향 2025.9 시행, 금투세 폐지 및 현행 소득세법, 2026 증권거래세 0.20%, 자본시장법 2024.8 유사투자자문업 개정, 금융소비자보호법 6대 판매원칙 반영)"}
+              </span>
+            </div>
           </div>
 
           <aside className="cert-hero-stats" aria-label="학습 진척 현황">
@@ -377,7 +385,7 @@ export default function CertStudyLabPage() {
                 <div className="cert-hero-stat-row">
                   <span>전체 문제은행 진척</span>
                   <strong>
-                    {overview ? `${overview.solvedQuestionCount} / ${overview.totalQuestions}문항` : "60문항"}
+                    {overview ? `${overview.solvedQuestionCount} / ${overview.totalQuestions}문항` : "불러오는 중"}
                   </strong>
                 </div>
                 <div className="cert-bar-track" role="progressbar" aria-label="전체 학습 진척률" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPct}>
@@ -549,14 +557,14 @@ export default function CertStudyLabPage() {
                   </>
                 )}
                 <span className="cert-filter-label" style={{ marginLeft: mode === "MOCK" ? "8px" : "0" }}>문항 수</span>
-                {([10, 20, 60] as LimitOption[]).map(cnt => (
+                {([10, 20, "ALL"] as LimitOption[]).map(cnt => (
                   <button
                     key={cnt}
                     type="button"
                     className={`cert-chip-btn${limit === cnt ? " is-active" : ""}`}
                     onClick={() => setLimit(cnt)}
                   >
-                    {cnt === 60 ? "전체" : `${cnt}문항`}
+                    {cnt === "ALL" ? `전체 (${totalBankCount}문항)` : `${cnt}문항`}
                   </button>
                 ))}
               </div>
@@ -621,6 +629,11 @@ export default function CertStudyLabPage() {
                       <div className="cert-takeaway">
                         <strong>핵심 정리:</strong> {item.keyTakeaway}
                       </div>
+                      {item.lawBasis && (
+                        <div className="cert-law-basis">
+                          <strong>적용 기준 ({batchResult.referenceYear}):</strong> {item.lawBasis}
+                        </div>
+                      )}
                       {item.simulatorLink && (
                         <Link to={item.simulatorLink} className="cert-sim-link">
                           이 원리를 나란 시뮬레이터에서 직접 확인하기 ({item.simulatorLabel ?? "바로가기"}) →
@@ -645,6 +658,7 @@ export default function CertStudyLabPage() {
                     <span className="cert-pill">{currentQuestion.format === "OX" ? "OX 문항" : "4지선다 응용"}</span>
                     <span className="cert-pill">{DIFFICULTY_LABEL[currentQuestion.difficulty]}</span>
                     <span className="cert-pill">{currentQuestion.topic}</span>
+                    <span className="cert-pill">{overview?.referenceYear ?? "2026년 12월 기준"}</span>
                   </div>
                   <div className="cert-progress-meta">
                     <span>
@@ -743,6 +757,11 @@ export default function CertStudyLabPage() {
                     <div className="cert-takeaway">
                       <strong>핵심 원리:</strong> {immediateCurrent.keyTakeaway}
                     </div>
+                    {immediateCurrent.lawBasis && (
+                      <div className="cert-law-basis">
+                        <strong>적용 기준 ({overview?.referenceYear ?? "2026년 12월 기준"}):</strong> {immediateCurrent.lawBasis}
+                      </div>
+                    )}
                     {immediateCurrent.simulatorLink && (
                       <Link to={immediateCurrent.simulatorLink} className="cert-sim-link">
                         이 원리를 나란 시뮬레이터에서 직접 확인하기 ({immediateCurrent.simulatorLabel ?? "열기"}) →
@@ -848,6 +867,11 @@ export default function CertStudyLabPage() {
                         <div className="cert-takeaway">
                           <strong>핵심 정리:</strong> {item.keyTakeaway}
                         </div>
+                        {item.lawBasis && (
+                          <div className="cert-law-basis">
+                            <strong>적용 기준 ({overview?.referenceYear ?? "2026년 12월 기준"}):</strong> {item.lawBasis}
+                          </div>
+                        )}
                         {item.simulatorLink && (
                           <Link to={item.simulatorLink} className="cert-sim-link">
                             이 원리를 나란 시뮬레이터에서 직접 확인하기 ({item.simulatorLabel ?? "열기"}) →
@@ -916,6 +940,11 @@ export default function CertStudyLabPage() {
                         <div className={`cert-feedback-box ${retryFb.correct ? "is-correct" : "is-wrong"}`}>
                           <strong>{retryFb.correct ? "복습 완료! 오답 목록에서 해소되었습니다." : "아직 오답입니다. 해설을 다시 확인해 보세요."}</strong>
                           <p>{retryFb.explanation}</p>
+                          {item.lawBasis && (
+                            <div className="cert-law-basis">
+                              <strong>적용 기준 ({overview?.referenceYear ?? "2026년 12월 기준"}):</strong> {item.lawBasis}
+                            </div>
+                          )}
                         </div>
                       ) : (
                         <>
@@ -925,6 +954,11 @@ export default function CertStudyLabPage() {
                           <div className="cert-takeaway">
                             <strong>핵심 정리:</strong> {item.keyTakeaway}
                           </div>
+                          {item.lawBasis && (
+                            <div className="cert-law-basis">
+                              <strong>적용 기준 ({overview?.referenceYear ?? "2026년 12월 기준"}):</strong> {item.lawBasis}
+                            </div>
+                          )}
                         </>
                       )}
 
