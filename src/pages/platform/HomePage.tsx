@@ -18,17 +18,18 @@ const COLLECTIONS = [
 ];
 
 const CATEGORY_ICON: Record<string, string> = {
-  DOMESTIC_EQUITY: "국",
-  OVERSEAS_EQUITY: "해",
-  BOND: "채",
-  MONEY_MARKET: "단",
-  COMMODITY: "원",
-  MIXED: "혼",
-  LEVERAGE_INVERSE: "2×",
+  DOMESTIC_EQUITY: "국내",
+  OVERSEAS_EQUITY: "해외",
+  BOND: "채권",
+  MONEY_MARKET: "단기",
+  COMMODITY: "원자재",
+  MIXED: "혼합",
+  LEVERAGE_INVERSE: "파생",
 };
 
 function Collection({ theme, title, desc, onFull }: { theme: string; title: string; desc: string; onFull: () => void }) {
   const [rows, setRows] = useState<FundRow[] | null>(null);
+  const showFee = theme === "저보수";
   useEffect(() => {
     let alive = true;
     fundsApi
@@ -49,7 +50,13 @@ function Collection({ theme, title, desc, onFull }: { theme: string; title: stri
           전체보기 →
         </Link>
       </div>
-      <FundTable rows={rows ?? []} loading={rows === null} compact onBasketFull={onFull} />
+      <div className={`collection-cols ${showFee ? "with-fee" : ""}`} aria-hidden="true">
+        <span>상품명</span>
+        <span className="c-num">기준가</span>
+        <span className="c-num">등락률</span>
+        {showFee && <span className="c-num hide-sm">총보수</span>}
+      </div>
+      <FundTable rows={rows ?? []} loading={rows === null} compact withFee={showFee} onBasketFull={onFull} />
       <p className="collection-note">순자산 순, 추천 순서가 아닙니다</p>
     </div>
   );
@@ -90,26 +97,66 @@ export default function HomePage() {
         <Mascot pose="hero" />
       </section>
 
+      <section className="hub-summary" aria-label="ETF/펀드 요약 지표와 빠른 필터">
+        <div className="hub-kpi-strip">
+          <div className="hub-kpi-card">
+            <span>등록 상품</span>
+            <strong className="num">{meta ? `${meta.total.toLocaleString("ko-KR")}개` : "-"}</strong>
+          </div>
+          <div className="hub-kpi-card">
+            <span>ETF</span>
+            <strong className="num">{meta ? `${meta.etfCount.toLocaleString("ko-KR")}개` : "-"}</strong>
+          </div>
+          <div className="hub-kpi-card">
+            <span>공모펀드</span>
+            <strong className="num">{meta ? (meta.fundCount > 0 ? `${meta.fundCount.toLocaleString("ko-KR")}개` : "준비 중") : "-"}</strong>
+          </div>
+          <div className="hub-kpi-card">
+            <span>기준일</span>
+            <strong className="num">{meta ? date(meta.asOf) : "-"}</strong>
+          </div>
+        </div>
+        <div className="hub-quick-bar">
+          <Link to="/funds?sort=fee&dir=asc" className="hub-quick-link">
+            보수 낮은 순 스크리너 →
+          </Link>
+          <Link to="/funds?sort=tradeValue&dir=desc" className="hub-quick-link">
+            거래대금 상위 →
+          </Link>
+          <Link to="/compare" className="hub-quick-link">
+            나란히 비교함 →
+          </Link>
+          <Link to="/market" className="hub-quick-link">
+            시장 지표 관찰 →
+          </Link>
+          <Link to="/wealth" className="hub-quick-link">
+            자산/RA 보수 합산 →
+          </Link>
+        </div>
+      </section>
+
       {meta?.sample && <SampleBanner asOf={meta.asOf} />}
       {error && <ErrorBox message={error} onRetry={load} />}
 
       <section className="block">
         <SectionHead
           title="분류별로 둘러보기"
-          sub={meta ? `기준일 ${date(meta.asOf)}, 전체 ${meta.total}개` : undefined}
+          sub={meta ? `기준일 ${date(meta.asOf)}, 전체 ${meta.total.toLocaleString("ko-KR")}개` : undefined}
         />
         <div className="cat-grid">
           {meta
             ? meta.categories.map((c) => (
                 <Link key={c.key} to={`/funds?category=${c.key}`} className="cat-tile">
-                  <span className="cat-ic" aria-hidden="true">
-                    {CATEGORY_ICON[c.key] ?? "•"}
+                  <span className="cat-tile-main">
+                    <span className="cat-badge" aria-hidden="true">
+                      {CATEGORY_ICON[c.key] ?? "기타"}
+                    </span>
+                    <b>{c.label}</b>
                   </span>
-                  <b>{c.label}</b>
-                  <small>{c.count}개</small>
+                  <small>{c.count.toLocaleString("ko-KR")}개</small>
                 </Link>
               ))
-            : Array.from({ length: 7 }).map((_, i) => <Skeleton key={i} h={92} r={16} />)}
+            : Array.from({ length: 7 }).map((_, i) => <Skeleton key={i} h={64} r={12} />)}
         </div>
       </section>
 
