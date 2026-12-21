@@ -51,47 +51,154 @@ import type {
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080/api";
 const TOKEN_KEY = "finmate.accessToken";
+export const DEFAULT_TIMEOUT_MS = 15_000;
+const READINESS_TIMEOUT_MS = 5_000;
+const AUTH_PUBLIC_PATHS = new Set(["/auth/login", "/auth/signup"]);
+
+type UnauthorizedHandler = () => void;
+
+export interface RequestOptions extends RequestInit {
+  /** 요청 제한 시간(ms). 0 이하이면 타임아웃을 적용하지 않는다. */
+  timeoutMs?: number;
+  /** true이면 401 응답 시 전역 세션 만료 처리를 건너뛴다. */
+  skipAuthHandler?: boolean;
+}
+
+let memoryToken: string | null = null;
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+
+export function setUnauthorizedHandler(handler: UnauthorizedHandler | null) {
+  unauthorizedHandler = handler;
+}
+
+function isAuthPublicEndpoint(path: string): boolean {
+  const pathname = path.split(/[?#]/, 1)[0];
+  return AUTH_PUBLIC_PATHS.has(pathname);
+}
+
+function timeoutError(): ApiError {
+  return new ApiError(0, {
+    code: "TIMEOUT",
+    message: "요청 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.",
+  });
+}
 
 export class ApiError extends Error {
   code: string;
   status: number;
   constructor(status: number, body: ApiErrorBody) {
     super(body.message);
+    this.name = "ApiError";
     this.code = body.code;
     this.status = status;
   }
 }
 
 export function getToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
+  if (memoryToken !== null) return memoryToken;
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return memoryToken;
+  }
 }
 
 export function setToken(token: string | null) {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  else localStorage.removeItem(TOKEN_KEY);
+  if (!token) {
+    memoryToken = null;
+    try {
+      localStorage.removeItem(TOKEN_KEY);
+    } catch {
+      /* 저장소를 쓸 수 없는 환경에서는 메모리 상태만 비운다. */
+    }
+    return;
+  }
+  try {
+    localStorage.setItem(TOKEN_KEY, token);
+    memoryToken = null;
+  } catch {
+    /* 프라이빗 모드나 용량 초과 등 저장소 예외 시 현재 탭 메모리로 유지한다. */
+    memoryToken = token;
+  }
 }
 
-export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const {
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    skipAuthHandler = false,
+    signal: externalSignal,
+    headers: rawHeaders,
+    ...fetchOptions
+  } = options;
+
   const token = getToken();
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...(options.headers as Record<string, string> | undefined),
-  };
-  if (token) headers.Authorization = `Bearer ${token}`;
-
-  const res = await fetch(`${BASE_URL}${path}`, { ...options, headers });
-
-  if (!res.ok) {
-    let body: ApiErrorBody;
-    try {
-      body = await res.json();
-    } catch {
-      body = { code: "UNKNOWN", message: "요청을 처리하지 못했습니다." };
-    }
-    throw new ApiError(res.status, body);
+  const headers = new Headers(rawHeaders);
+  if (!headers.has("Content-Type") && !(fetchOptions.body instanceof FormData)) {
+    headers.set("Content-Type", "application/json");
   }
-  if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const controller = new AbortController();
+  let timedOut = false;
+  let timerId: ReturnType<typeof setTimeout> | undefined;
+
+  const onExternalAbort = () => {
+    controller.abort(externalSignal?.reason);
+  };
+
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort(externalSignal.reason);
+    } else {
+      externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+    }
+  }
+
+  if (timeoutMs > 0 && !controller.signal.aborted) {
+    timerId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
+  }
+
+  try {
+    const res = await fetch(`${BASE_URL}${path}`, {
+      ...fetchOptions,
+      headers,
+      signal: controller.signal,
+    });
+
+    if (!res.ok) {
+      let body: ApiErrorBody;
+      try {
+        body = await res.json();
+      } catch {
+        if (timedOut) throw timeoutError();
+        body = { code: "UNKNOWN", message: "요청을 처리하지 못했습니다." };
+      }
+      if (
+        res.status === 401
+        && !skipAuthHandler
+        && !isAuthPublicEndpoint(path)
+        && token
+        && getToken() === token
+      ) {
+        setToken(null);
+        unauthorizedHandler?.();
+      }
+      throw new ApiError(res.status, body);
+    }
+    if (res.status === 204) return undefined as T;
+    return (await res.json()) as T;
+  } catch (err) {
+    if (timedOut) throw timeoutError();
+    throw err;
+  } finally {
+    if (timerId !== undefined) clearTimeout(timerId);
+    if (externalSignal) externalSignal.removeEventListener("abort", onExternalAbort);
+  }
 }
 
 /** 가입 필수 동의. 서버가 약관, 처리방침 버전과 동의 시각을 함께 기록한다. */
@@ -107,16 +214,18 @@ export const api = {
     request<UserResponse>("/auth/signup", {
       method: "POST",
       body: JSON.stringify({ email, password, name, agreements }),
+      skipAuthHandler: true,
     }),
 
   login: (email: string, password: string) =>
     request<LoginResponse>("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
+      skipAuthHandler: true,
     }),
 
-  getMe: () => request<UserResponse>("/auth/me"),
-  logout: () => request<void>("/auth/logout", { method: "POST" }),
+  getMe: (options?: RequestOptions) => request<UserResponse>("/auth/me", options),
+  logout: () => request<void>("/auth/logout", { method: "POST", skipAuthHandler: true }),
   changePassword: (currentPassword: string, newPassword: string) =>
     request<void>("/auth/password", { method: "PUT", body: JSON.stringify({ currentPassword, newPassword }) }),
   // 본문(비밀번호)이 있어 DELETE 대신 POST를 쓴다.
@@ -248,8 +357,17 @@ export const api = {
   checkReadiness: async (): Promise<{ ok: boolean; status: string; latencyMs: number; checkedAt: string }> => {
     const start = performance.now();
     const checkedAt = new Date().toISOString();
+    const controller = new AbortController();
+    let timedOut = false;
+    const timerId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, READINESS_TIMEOUT_MS);
     try {
-      const res = await fetch(`${BASE_URL}/actuator/health/readiness`, { cache: "no-store" });
+      const res = await fetch(`${BASE_URL}/actuator/health/readiness`, {
+        cache: "no-store",
+        signal: controller.signal,
+      });
       const latencyMs = Math.round(performance.now() - start);
       const body = (await res.json().catch(() => null)) as { status?: string } | null;
       return {
@@ -261,10 +379,12 @@ export const api = {
     } catch {
       return {
         ok: false,
-        status: "UNREACHABLE",
+        status: timedOut ? "TIMEOUT" : "UNREACHABLE",
         latencyMs: Math.round(performance.now() - start),
         checkedAt,
       };
+    } finally {
+      clearTimeout(timerId);
     }
   },
   getAdminConcepts: () =>
