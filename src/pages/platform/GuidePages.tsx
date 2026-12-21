@@ -83,45 +83,181 @@ export function GuideArticlePage() {
   );
 }
 
+const ABOUT_PILLARS: { badge: string; title: string; body: string }[] = [
+  {
+    badge: "핵심 역할",
+    title: "증권 기본기 +@ 투자 실험실",
+    body: "국내외 증권 구조, 247개 금융 용어, 파생상품 손익 시뮬레이션과 함께 ETF/펀드의 보수, 규모, 거래대금을 같은 기준일 숫자로 비교합니다. 여기에 차트 작도 검증, 전략 스튜디오 OOS 표본 외 검증, 예측 편향 실험을 더해 감이 아니라 근거로 가설을 확인하도록 돕습니다.",
+  },
+  {
+    badge: "규제 안전선",
+    title: "하지 않는 일",
+    body: "특정 종목이나 금융상품의 매수, 매도를 권유하지 않습니다. 개별 투자자문, 일임, 주문 중개, 실계좌 자동매매, 마이데이터 계좌 연동을 제공하지 않으며 유료 회원 전용 소통방이나 비공개 리딩방도 운영하지 않습니다.",
+  },
+  {
+    badge: "데이터 정직성",
+    title: "출처 투명성과 Zero-Upload 원칙",
+    body: "화면의 모든 지표와 시세에는 데이터 출처(공식 API, 예시, 합성 데이터 구분)와 기준일을 함께 표시합니다. 자산 배분 이론 모델 비교 계산기(/wealth)는 보유 내역을 서버로 보내지 않는 브라우저 로컬 저장(Zero-Upload)이 기본값이며, 계정 DB 저장은 사용자가 명시적으로 선택한 경우에만 수행합니다.",
+  },
+  {
+    badge: "운영 기준",
+    title: "광고 및 제휴 원칙",
+    body: "기초 학습, 상품 비교, 커뮤니티와 대화방은 무료로 개방합니다. 광고가 게재될 경우 본문, 목록, 비교표, 차트와 명확히 분리된 영역에만 광고 표시와 함께 노출하며, 상품 정렬 순서나 비교 계산 결과에 광고와 제휴가 개입하지 않습니다.",
+  },
+];
+
 export function AboutPage() {
   return (
     <div className="app-page wts-page">
       <Header />
-      <main className="academy-wrap" style={{ maxWidth: "880px" }}>
-        <article className="wts-panel" style={{ padding: "36px 40px", display: "flex", flexDirection: "column", gap: "24px" }}>
-          <header>
-            <p className="editorial-kicker">서비스 소개</p>
-            <h1 style={{ margin: "0 0 10px", fontSize: "clamp(26px, 3vw, 34px)", color: "var(--text)" }}>나란은 이런 서비스입니다</h1>
-            <p style={{ margin: 0, fontSize: "16px", lineHeight: 1.7, color: "var(--text-muted)" }}>
-              증권과 주식 구조 학습부터 ETF/펀드 비교까지, 처음 보는 사람도 차분하게 이해할 수 있게 정리합니다.
+      <main
+        className="academy-wrap"
+        style={{
+          maxWidth: "960px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "20px",
+          wordBreak: "keep-all",
+          overflowWrap: "break-word",
+        }}
+      >
+        <section
+          className="wts-panel"
+          style={{
+            padding: "32px 34px",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "24px",
+          }}
+        >
+          <div style={{ flex: "1 1 480px", display: "flex", flexDirection: "column", gap: "10px", minWidth: 0 }}>
+            <p className="editorial-kicker" style={{ margin: 0 }}>ABOUT 나란 (naran)</p>
+            <h1 style={{ margin: 0, fontSize: "clamp(24px, 3vw, 34px)", lineHeight: 1.32, letterSpacing: "-0.025em", color: "var(--text)" }}>
+              증권 기본기 +@ 투자 실험실
+            </h1>
+            <p style={{ margin: 0, fontSize: "15.5px", lineHeight: 1.72, color: "var(--text)" }}>
+              감으로 매매하기 전에 가설, 편향, 비용을 먼저 검증할 수 있게 돕는 금융 학습 및 실험 플랫폼입니다.
             </p>
-          </header>
-          <section>
-            <h2 style={{ margin: "0 0 8px", fontSize: "19px", color: "var(--text)" }}>하는 일</h2>
-            <p style={{ margin: 0, lineHeight: 1.75, color: "var(--text-muted)" }}>
-              국내외 주요 증권 지표, 금융 용어, 파생상품 구조 시뮬레이션과 함께 ETF/펀드의 보수, 규모, 거래대금을 같은 기준일 숫자로 보여 줍니다.
+            <p style={{ margin: 0, fontSize: "14px", lineHeight: 1.72, color: "var(--text-muted)" }}>
+              나란(naran)은 처음 증권을 접하는 분도 상품 구조와 수수료 잠식을 차분하게 이해하고, 직접 세운 규칙을 데이터로 되짚어 볼 수 있는 도구를 만듭니다.
             </p>
-          </section>
-          <section>
-            <h2 style={{ margin: "0 0 8px", fontSize: "19px", color: "var(--text)" }}>하지 않는 일</h2>
-            <p style={{ margin: 0, lineHeight: 1.75, color: "var(--text-muted)" }}>
-              특정 종목이나 상품을 사라거나 팔라고 권하지 않습니다. 주문과 가입을 중개하지 않으며, 상품 정렬과 비교 결과에 광고나 제휴가 개입하지 않습니다.
-            </p>
-          </section>
-          <section>
-            <h2 style={{ margin: "0 0 8px", fontSize: "19px", color: "var(--text)" }}>광고 및 운영 원칙</h2>
-            <p style={{ margin: 0, lineHeight: 1.75, color: "var(--text-muted)" }}>
-              핵심 학습과 비교 기능은 무료로 제공합니다. 광고가 게재될 경우 본문, 목록, 비교표, 차트와 명확히 분리된 영역에만 “광고” 표시와 함께 노출합니다.
-            </p>
-          </section>
-          <section id="contact" style={{ paddingTop: "16px", borderTop: "1px solid var(--border)" }}>
-            <h2 style={{ margin: "0 0 8px", fontSize: "19px", color: "var(--text)" }}>문의, 건의 및 제휴/광고</h2>
-            <p style={{ margin: "0 0 14px", lineHeight: 1.75, color: "var(--text-muted)" }}>
-              일반 문의, 기능 건의, 교육 협업, 광고/스폰서십 및 오류 제보를 아래 양식으로 남겨 주세요.
-            </p>
-            <InquiryForm />
-          </section>
-        </article>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "6px" }}>
+              <Link to="/academy" className="btn btn-primary">증권 아카데미</Link>
+              <Link to="/compare" className="btn btn-secondary">ETF/펀드 비교함</Link>
+              <Link to="/wealth" className="btn btn-secondary">Zero-Upload 자산 계산기</Link>
+              <Link to="/pricing" className="btn btn-secondary">멤버십 및 파일럿</Link>
+            </div>
+          </div>
+          <Mascot pose="inspect" width={92} />
+        </section>
+
+        <section
+          aria-label="나란 운영 원칙"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            gap: "16px",
+          }}
+        >
+          {ABOUT_PILLARS.map((pillar) => (
+            <article
+              key={pillar.title}
+              className="wts-panel"
+              style={{
+                padding: "22px 24px",
+                border: "1px solid var(--border)",
+                borderRadius: "16px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "10px",
+              }}
+            >
+              <span
+                className="academy-badge"
+                style={{
+                  alignSelf: "flex-start",
+                  background: "var(--surface-soft)",
+                  color: "var(--text-muted)",
+                  border: "1px solid var(--border)",
+                }}
+              >
+                {pillar.badge}
+              </span>
+              <h2 style={{ margin: 0, fontSize: "17px", fontWeight: 800, color: "var(--text)", lineHeight: 1.4 }}>
+                {pillar.title}
+              </h2>
+              <p style={{ margin: 0, fontSize: "13.5px", lineHeight: 1.72, color: "var(--text-muted)" }}>
+                {pillar.body}
+              </p>
+            </article>
+          ))}
+        </section>
+
+        <section
+          id="contact"
+          className="wts-panel"
+          style={{
+            padding: "28px 32px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "16px",
+          }}
+        >
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "6px", maxWidth: "66ch" }}>
+              <span
+                className="academy-badge"
+                style={{
+                  alignSelf: "flex-start",
+                  background: "var(--primary-tint)",
+                  color: "var(--primary)",
+                  border: "1px solid var(--soft-accent-border)",
+                }}
+              >
+                교육, 대학 동아리, 크리에이터 제휴 문의
+              </span>
+              <h2 style={{ margin: 0, fontSize: "20px", fontWeight: 800, color: "var(--text)" }}>
+                문의, 건의 및 Edu 파일럿 제휴 접수
+              </h2>
+              <p style={{ margin: 0, fontSize: "13.5px", lineHeight: 1.72, color: "var(--text-muted)" }}>
+                대학 금융 동아리 및 학회 스터디 워크숍, 교육 기관 커리큘럼 연계, 크리에이터 콘텐츠 협업, 광고 및 스폰서십, 기능 건의와 오류 제보를 아래 양식으로 보내 주세요.
+              </p>
+            </div>
+            <Link to="/pricing" className="btn btn-secondary">Edu / 팀 파일럿 보기</Link>
+          </div>
+
+          <div
+            style={{
+              padding: "14px 16px",
+              borderRadius: "12px",
+              border: "1px solid var(--border)",
+              background: "var(--surface-paper)",
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+              gap: "10px 16px",
+              fontSize: "12.5px",
+              lineHeight: 1.65,
+              color: "var(--text-muted)",
+            }}
+          >
+            <div>
+              <strong style={{ color: "var(--text)", display: "block", marginBottom: "2px" }}>대학 동아리 및 학회</strong>
+              시뮬레이터 대량 체험, 그룹 워크숍용 편향 및 비용 리포트 지원
+            </div>
+            <div>
+              <strong style={{ color: "var(--text)", display: "block", marginBottom: "2px" }}>금융 교육 및 강의</strong>
+              증권 아카데미 커리큘럼 연계 및 강의용 샌드박스 환경 안내
+            </div>
+            <div>
+              <strong style={{ color: "var(--text)", display: "block", marginBottom: "2px" }}>크리에이터 및 광고 제휴</strong>
+              유형에서 제휴/광고를 선택해 채널명과 협업 목적을 남겨 주세요
+            </div>
+          </div>
+
+          <InquiryForm />
+        </section>
       </main>
       <SiteFooter />
     </div>
@@ -161,15 +297,15 @@ function InquiryForm() {
         <label style={{ display: "flex", flexDirection: "column", gap: "5px", fontSize: "13px", color: "var(--text-muted)", fontWeight: 600 }}>
           유형
           <select className="field-input" value={kind} onChange={e => setKind(e.target.value as typeof kind)}>
-            <option value="INQUIRY">일반 문의</option>
+            <option value="INQUIRY">일반 및 교육 파일럿 문의</option>
             <option value="SUGGESTION">기능 건의</option>
-            <option value="AD">제휴/광고</option>
+            <option value="AD">제휴 및 광고</option>
             <option value="BUG">오류 제보</option>
           </select>
         </label>
         <label style={{ display: "flex", flexDirection: "column", gap: "5px", fontSize: "13px", color: "var(--text-muted)", fontWeight: 600 }}>
           이름/소속
-          <input className="field-input" value={senderName} onChange={e => setSenderName(e.target.value)} required maxLength={100} placeholder="홍길동" />
+          <input className="field-input" value={senderName} onChange={e => setSenderName(e.target.value)} required maxLength={100} placeholder="홍길동 (또는 동아리/기관명)" />
         </label>
         <label style={{ display: "flex", flexDirection: "column", gap: "5px", fontSize: "13px", color: "var(--text-muted)", fontWeight: 600 }}>
           회신 이메일
@@ -178,88 +314,23 @@ function InquiryForm() {
       </div>
       <label style={{ display: "flex", flexDirection: "column", gap: "5px", fontSize: "13px", color: "var(--text-muted)", fontWeight: 600 }}>
         제목
-        <input className="field-input" value={subject} onChange={e => setSubject(e.target.value)} required maxLength={200} placeholder="제목을 입력해 주세요" />
+        <input className="field-input" value={subject} onChange={e => setSubject(e.target.value)} required maxLength={200} placeholder="문의 또는 제휴 주제를 입력해 주세요" />
       </label>
       <label style={{ display: "flex", flexDirection: "column", gap: "5px", fontSize: "13px", color: "var(--text-muted)", fontWeight: 600 }}>
         내용
-        <textarea className="field-input" rows={4} value={message} onChange={e => setMessage(e.target.value)} required maxLength={4000} placeholder="문의 또는 건의 내용을 자유롭게 적어 주세요" />
+        <textarea className="field-input" rows={4} value={message} onChange={e => setMessage(e.target.value)} required maxLength={4000} placeholder="교육/동아리 인원, 희망 일정, 문의 내용을 자유롭게 적어 주세요" />
       </label>
       {err && <p style={{ margin: 0, color: "var(--danger-text)", fontSize: "13.5px" }} role="alert">{err}</p>}
       {doneId && (
-        <p style={{ margin: 0, padding: "10px 12px", borderRadius: "10px", background: "var(--good-bg)", color: "var(--good-text)", fontSize: "13.5px" }} role="status">
+        <p style={{ margin: 0, padding: "10px 12px", borderRadius: "10px", border: "1px solid var(--good-border)", background: "var(--good-bg)", color: "var(--good-text)", fontSize: "13.5px", fontVariantNumeric: "tabular-nums" }} role="status">
           정상 접수되었습니다. (접수 번호: {doneId})
         </p>
       )}
       <div>
         <button type="submit" className="btn btn-primary" disabled={busy}>
-          {busy ? "접수 중..." : "문의/건의 보내기"}
+          {busy ? "접수 중..." : "문의/제휴 보내기"}
         </button>
       </div>
     </form>
-  );
-}
-
-export function NotFoundPage() {
-  return (
-    <Shell>
-      <div className="empty">
-        <Mascot pose="empty" />
-        <p>페이지를 찾을 수 없습니다.</p>
-        <Link to="/" className="text-btn">
-          홈으로
-        </Link>
-      </div>
-    </Shell>
-  );
-}
-
-/** 출시 전 법률 검토가 필요한 초안. 화면에 초안임을 밝힌다. */
-export function PrivacyPage() {
-  return (
-    <Shell rail={false}>
-      <article className="article">
-        <h1>개인정보처리방침</h1>
-        <p className="lead">초안입니다. 정식 서비스 전 법률 검토를 거쳐 확정합니다.</p>
-        <section>
-          <h2>모으는 정보</h2>
-          <p>로그인 없이 쓰는 기능(검색, 목록, 상세, 비교)은 개인정보를 받지 않습니다. 관심 목록과 비교 바구니는 이용자 브라우저의 저장소에 저장됩니다. 비교를 실행할 때는 상품 코드만 서버로 보내며, 누가 요청했는지와 함께 저장하지 않습니다. 회원 기능을 쓰면 이메일, 이름, 암호화된 비밀번호를 저장합니다.</p>
-        </section>
-        <section>
-          <h2>광고와 쿠키</h2>
-          <p>광고를 시작하면 광고 사업자가 쿠키나 비슷한 기술로 광고를 고를 수 있습니다. 시작 전에 이 항목에 광고 사업자, 쿠키 종류, 거부 방법을 적고 동의 절차를 마련합니다.</p>
-        </section>
-        <section>
-          <h2>보관과 삭제</h2>
-          <p>탈퇴 기능을 열기 전까지는 문의처로 삭제를 요청하면 지체 없이 삭제합니다. 법령이 보관을 요구하는 경우에는 그 기간만 보관합니다.</p>
-        </section>
-        <section>
-          <h2>문의</h2>
-          <p>개인정보 관련 문의처는 정식 서비스 시작 전에 이 자리에 공개합니다.</p>
-        </section>
-      </article>
-    </Shell>
-  );
-}
-
-export function TermsPage() {
-  return (
-    <Shell rail={false}>
-      <article className="article">
-        <h1>이용약관</h1>
-        <p className="lead">초안입니다. 정식 서비스 전 법률 검토를 거쳐 확정합니다.</p>
-        <section>
-          <h2>서비스의 성격</h2>
-          <p>나란은 금융 교육 및 상품 정보 비교 서비스입니다. 투자자문, 투자권유, 금융상품 판매, 중개를 하지 않습니다. 화면의 숫자는 기준일과 출처를 함께 표시하며, 실제 거래 전에는 운용사와 판매사의 공식 자료를 확인해야 합니다.</p>
-        </section>
-        <section>
-          <h2>정보의 정확성</h2>
-          <p>공개 데이터를 가공해 보여 주는 과정에서 지연이나 오류가 생길 수 있습니다. 서비스는 정보의 완전성을 보장하지 않으며, 이를 근거로 한 투자 결과에 책임지지 않습니다.</p>
-        </section>
-        <section>
-          <h2>광고</h2>
-          <p>광고를 시작하면 “광고”로 표시하며, 광고가 상품 목록의 순서나 비교 결과에 영향을 주지 않습니다.</p>
-        </section>
-      </article>
-    </Shell>
   );
 }
