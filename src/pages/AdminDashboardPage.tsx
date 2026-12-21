@@ -186,7 +186,7 @@ export default function AdminDashboardPage() {
       <Header />
       <div className="admin-shell">
         <div className="admin-mobile-bar">
-          <strong>FinMATE 관리자 콘솔</strong>
+          <strong>나란(naran) 관리자 콘솔</strong>
           <button type="button" className="btn btn-secondary" onClick={() => setDrawerOpen(true)}>
             메뉴
           </button>
@@ -201,7 +201,7 @@ export default function AdminDashboardPage() {
         <aside className={`admin-rail${drawerOpen ? " is-open" : ""}`} aria-label="관리자 사이드 메뉴">
           <div className="admin-rail-head">
             <div>
-              <strong>FinMATE Admin</strong>
+              <strong>나란(naran) Admin</strong>
               <span>운영, 콘텐츠, 상태 점검</span>
             </div>
             <button type="button" className="admin-rail-close" onClick={() => setDrawerOpen(false)}>

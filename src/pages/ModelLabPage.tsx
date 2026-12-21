@@ -104,10 +104,10 @@ export default function ModelLabPage() {
       <Header />
       <main className="model-main">
         <div className="model-hero">
-          <span className="eyebrow">FINMATE MODEL LAB</span>
+          <span className="eyebrow">NARAN MODEL LAB</span>
           <h1>학습한 모델을 직접 써 보고, 한계까지 확인하세요</h1>
           <p className="intro-copy">
-            FinMATE의 두 모델은 Python으로 학습해 서버에 내장했습니다. 직접 쓴 투자 생각에서 설문과 다른 신호와 관심사를 읽고,
+            나란(naran)의 두 모델은 Python으로 학습해 서버에 내장했습니다. 직접 쓴 투자 생각에서 설문과 다른 신호와 관심사를 읽고,
             용어 이름을 몰라도 질문으로 용어를 찾습니다. 모델은 성향 등급이나 상품 안내 범위를 바꾸지 않습니다.
           </p>
         </div>

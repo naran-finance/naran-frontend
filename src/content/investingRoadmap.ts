@@ -186,7 +186,7 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
       "거래 비용, 세금, 실제 체결 가능성을 빼고 계산하는 경우",
     ],
     practice: [
-      { to: "/replay", label: "차트 복기", note: "규칙을 먼저 정하고 지켰는지 복기합니다. FinMATE에는 아직 백테스트 도구가 없습니다." },
+      { to: "/replay", label: "차트 복기", note: "규칙을 먼저 정하고 지켰는지 복기합니다. 규칙 기반 백테스트는 전략 스튜디오와 차트 작도 랩에서 연습할 수 있습니다." },
       { to: "/models", label: "모델 실험실", note: "모델 카드에서 기준선, 평가 지표, 한계를 함께 읽는 법을 봅니다." },
       { to: "/glossary?q=팩터", label: "용어 사전, 팩터", note: "퀀트 관련 용어의 정의를 확인합니다." },
     ],
