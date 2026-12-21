@@ -384,38 +384,59 @@ export default function ChartLabPage() {
                 </span>
               )}
             </div>
-            <p className="cl-hero-desc">
-              차트 위에 직접 빗각, 수평 지지/저항선, 피보나치 되돌림, 매수/목표/손절 타점을 그려 과거 검증, 현재가 괴리,
-              유사 패턴 Top 3 및 미래 시나리오 밴드를 확인합니다. TradingView의 작도 UX와 TrendSpider의 자동 빗각을 오마주하고,
-              편향 점검과 즉시 검증에 특화했습니다.
-            </p>
+            <div className="cl-hero-desc">
+              <p>
+                차트 위에 직접 빗각, 수평 지지/저항선, 피보나치 되돌림, 매수/목표/손절 타점을 그려
+                과거 검증, 현재가 괴리, 유사 패턴 Top 3 및 미래 시나리오 밴드를 확인합니다.
+              </p>
+              <p>
+                TradingView의 작도 UX와 TrendSpider의 자동 빗각을 오마주하고,
+                편향 점검과 즉시 검증에 특화했습니다.
+              </p>
+            </div>
           </div>
           <Mascot pose="inspect" width={98} />
         </section>
 
         {!user ? (
           <section className="cl-gate" aria-label="회원 전용 안내">
+            <span className="cl-gate-badge">회원 전용</span>
             <h2>회원 로그인 후 이용할 수 있습니다</h2>
-            <p>
-              차트 작도 랩은 비회원 접근이 제한된 회원 전용 분석 도구입니다.
-              무료 회원은 평생 3회까지 전체 검증 기능을 체험할 수 있으며, 멤버십(Pro) 회원은 무제한으로 이용할 수 있습니다.
-            </p>
-            <div style={{ display: "flex", gap: 10 }}>
-              <Link to="/login" className="cl-btn is-primary" style={{ minHeight: 38, padding: "0 18px" }}>로그인 / 회원가입</Link>
-              <Link to="/pricing" className="cl-btn" style={{ minHeight: 38, padding: "0 18px" }}>멤버십 비교</Link>
+            <div className="cl-gate-copy">
+              <p>차트 작도 랩은 비회원 접근이 제한된 회원 전용 분석 도구입니다.</p>
+              <p>
+                무료 회원은 평생 3회까지 전체 검증 기능을 체험할 수 있으며,<br className="cl-br-desktop" />
+                {" "}멤버십(Pro) 회원은 무제한으로 이용할 수 있습니다.
+              </p>
+            </div>
+            <div className="cl-gate-actions">
+              <Link to="/login" className="cl-btn is-primary cl-btn-lg">로그인 / 회원가입</Link>
+              <Link to="/pricing" className="cl-btn cl-btn-lg">멤버십 비교</Link>
             </div>
             <div className="cl-gate-grid">
               <div className="cl-gate-cell">
-                <strong>1. 커스텀 작도 + 타임프레임</strong>
-                <span>일봉과 합성 분/시간봉 위에 빗각, 수평선, 피보나치, 매수/목표/손절 타점과 자동 빗각을 그립니다.</span>
+                <span className="cl-gate-step">01</span>
+                <strong>커스텀 작도 + 타임프레임</strong>
+                <p>
+                  일봉과 합성 분/시간봉 위에 빗각, 수평선, 피보나치,
+                  매수/목표/손절 타점과 자동 빗각을 그립니다.
+                </p>
               </div>
               <div className="cl-gate-cell">
-                <strong>2. 괴리 + 과거 검증 + 유사 패턴</strong>
-                <span>현재가가 내 선 연장가 대비 얼마나 벗어났는지, 과거 유사 구간 Top 3 이후 수익률 분포가 어땠는지 확인합니다.</span>
+                <span className="cl-gate-step">02</span>
+                <strong>괴리 + 과거 검증 + 유사 패턴</strong>
+                <p>
+                  현재가가 내 선 연장가 대비 얼마나 벗어났는지,
+                  과거 유사 구간 Top 3 이후 수익률 분포가 어땠는지 확인합니다.
+                </p>
               </div>
               <div className="cl-gate-cell">
-                <strong>3. 무료 3회 / Pro 무제한</strong>
-                <span>서버 DB 기준 무료 3회 체험 후, Pro 전환 시 횟수 제한 없이 작도 전략을 저장하고 반복 검증합니다.</span>
+                <span className="cl-gate-step">03</span>
+                <strong>무료 3회 / Pro 무제한</strong>
+                <p>
+                  서버 DB 기준 무료 3회 체험 후, Pro 전환 시 횟수 제한 없이
+                  작도 전략을 저장하고 반복 검증합니다.
+                </p>
               </div>
             </div>
           </section>
@@ -462,7 +483,7 @@ export default function ChartLabPage() {
                 </button>
               </div>
 
-              <div className="cl-tool-group" style={{ width: "100%", paddingTop: 6, borderTop: "1px solid var(--border)", justifyContent: "space-between" }}>
+              <div className="cl-tool-group cl-toolbar-sub">
                 <div className="cl-tool-group">
                   <button type="button" aria-pressed={showSma20} className={`cl-btn${showSma20 ? " is-active" : ""}`} onClick={() => setShowSma20(v => !v)}>
                     SMA 20
@@ -483,27 +504,31 @@ export default function ChartLabPage() {
             </div>
 
             {error && (
-              <div className="cl-callout is-danger">
-                <span>{error}</span>
+              <div className="cl-callout is-danger" role="alert">
+                <p className="cl-callout-text">{error}</p>
                 {quotaBlocked && <Link to="/pricing" className="cl-btn is-primary">멤버십 안내 보기</Link>}
               </div>
             )}
-            {info && <div className="cl-callout"><span>{info}</span></div>}
+            {info && (
+              <div className="cl-callout" role="status">
+                <p className="cl-callout-text">{info}</p>
+              </div>
+            )}
             {barsData && (
-              <div className="cl-callout is-warn">
-                <span>{barsData.notice}</span>
-                <span>작도 안내: {activeToolMeta.label} ({activeToolMeta.hint})</span>
+              <div className="cl-callout is-warn is-stack">
+                <p className="cl-callout-text">{barsData.notice}</p>
+                <p className="cl-callout-meta">작도 안내: {activeToolMeta.label} ({activeToolMeta.hint})</p>
               </div>
             )}
 
             <div className="cl-canvas-wrap">
               <div className="cl-canvas-hint">
-                <span>
+                <span className="cl-canvas-hint-main">
                   {pendingPt
                     ? `첫 번째 점 지정 완료 (봉 #${pendingPt.index}, ${Math.round(pendingPt.price).toLocaleString()}) - 두 번째 점을 클릭하세요`
                     : `현재 도구: ${activeToolMeta.label} / 우측 점선 영역은 미래 ${horizonBars}봉 시나리오 공간`}
                 </span>
-                <span style={{ fontVariantNumeric: "tabular-nums" }}>
+                <span className="cl-tabular">
                   {hoverPt ? `커서 가격 ${Math.round(hoverPt.price).toLocaleString()} (봉 #${hoverPt.index})` : "차트 위를 움직여 가격 확인"}
                 </span>
               </div>
@@ -725,7 +750,7 @@ export default function ChartLabPage() {
                     </text>
                   </svg>
                 ) : (
-                  <div style={{ padding: 80, textAlign: "center", fontSize: 13, color: "var(--text-faint)" }}>
+                  <div className="cl-canvas-loading">
                     차트 데이터를 불러오는 중입니다.
                   </div>
                 )}
@@ -735,9 +760,9 @@ export default function ChartLabPage() {
             <div className="cl-draw-bar">
               <div className="cl-chips">
                 {drawings.length === 0 ? (
-                  <span style={{ fontSize: 12, color: "var(--text-faint)" }}>
+                  <p className="cl-empty-hint">
                     아직 그린 선이 없습니다. 빗각을 직접 찍거나 '자동 빗각 추가' 버튼을 눌러 보세요.
-                  </span>
+                  </p>
                 ) : (
                   drawings.map(d => (
                     <span key={d.id} className="cl-chip">
@@ -748,15 +773,15 @@ export default function ChartLabPage() {
                 )}
               </div>
               <div className="cl-tool-group">
-                <label style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
+                <label className="cl-field-label">
                   비용(bps)
-                  <input className="cl-input" type="number" min={0} max={100} value={feeBps}
-                    onChange={e => setFeeBps(Number(e.target.value))} style={{ width: 58, marginLeft: 4 }} />
+                  <input className="cl-input cl-input-num" type="number" min={0} max={100} value={feeBps}
+                    onChange={e => setFeeBps(Number(e.target.value))} />
                 </label>
-                <label style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
+                <label className="cl-field-label">
                   미래(봉)
-                  <input className="cl-input" type="number" min={5} max={25} value={horizonBars}
-                    onChange={e => setHorizonBars(Number(e.target.value))} style={{ width: 56, marginLeft: 4 }} />
+                  <input className="cl-input cl-input-num" type="number" min={5} max={25} value={horizonBars}
+                    onChange={e => setHorizonBars(Number(e.target.value))} />
                 </label>
                 <button
                   type="button"
@@ -796,88 +821,94 @@ export default function ChartLabPage() {
                   </div>
                 </div>
 
-                <div className="cl-callout">
-                  <span><strong>시나리오 요약:</strong> {analysis.scenarioSummary}</span>
-                  <span>{analysis.disclaimer}</span>
+                <div className="cl-callout is-stack">
+                  <p className="cl-callout-text">
+                    <strong>시나리오 요약:</strong> {analysis.scenarioSummary}
+                  </p>
+                  <p className="cl-callout-disclaimer">{analysis.disclaimer}</p>
                 </div>
 
                 <div className="cl-split">
                   <div className="cl-panel">
                     <h2>현재 가격 vs 예상 선 괴리 분석</h2>
                     {analysis.gapReports.length === 0 ? (
-                      <div style={{ fontSize: 12.5, color: "var(--text-faint)" }}>비교할 선(빗각/수평선/피보나치)이 없습니다.</div>
+                      <p className="cl-empty-hint">비교할 선(빗각/수평선/피보나치)이 없습니다.</p>
                     ) : (
-                      <table className="cl-table">
-                        <thead>
-                          <tr>
-                            <th>선 이름</th>
-                            <th>예상가</th>
-                            <th>현재가</th>
-                            <th>괴리</th>
-                            <th>상태</th>
-                            <th>교차/5봉 평균</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {analysis.gapReports.map(g => (
-                            <tr key={g.drawingId}>
-                              <td>{g.label}</td>
-                              <td>{Math.round(g.expectedPriceNow).toLocaleString()}</td>
-                              <td>{Math.round(g.currentPrice).toLocaleString()}</td>
-                              <td style={{ color: g.gapPct >= 0 ? "var(--up-text)" : "var(--down-text)", fontWeight: 700 }}>
-                                {fmtSigned(g.gapPct)}
-                              </td>
-                              <td>{g.state}</td>
-                              <td>{g.touchOrCrossCount}회 / {fmtSigned(g.avgFwd5ReturnPct)}</td>
+                      <div className="cl-table-scroll">
+                        <table className="cl-table">
+                          <thead>
+                            <tr>
+                              <th>선 이름</th>
+                              <th>예상가</th>
+                              <th>현재가</th>
+                              <th>괴리</th>
+                              <th>상태</th>
+                              <th>교차/5봉 평균</th>
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                          </thead>
+                          <tbody>
+                            {analysis.gapReports.map(g => (
+                              <tr key={g.drawingId}>
+                                <td>{g.label}</td>
+                                <td>{Math.round(g.expectedPriceNow).toLocaleString()}</td>
+                                <td>{Math.round(g.currentPrice).toLocaleString()}</td>
+                                <td style={{ color: g.gapPct >= 0 ? "var(--up-text)" : "var(--down-text)", fontWeight: 700 }}>
+                                  {fmtSigned(g.gapPct)}
+                                </td>
+                                <td>{g.state}</td>
+                                <td>{g.touchOrCrossCount}회 / {fmtSigned(g.avgFwd5ReturnPct)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     )}
-                    <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                    <p className="cl-panel-note">
                       적용 규칙: {analysis.backtest.ruleBasis} ({analysis.backtest.honestyNote})
-                    </div>
+                    </p>
                   </div>
 
                   <div className="cl-panel">
                     <h2>과거 유사 패턴 Top 3 이후 분포</h2>
                     {analysis.similarMatches.length === 0 ? (
-                      <div style={{ fontSize: 12.5, color: "var(--text-faint)" }}>유사 패턴을 찾을 수 있는 과거 길이가 부족합니다.</div>
+                      <p className="cl-empty-hint">유사 패턴을 찾을 수 있는 과거 길이가 부족합니다.</p>
                     ) : (
-                      <table className="cl-table">
-                        <thead>
-                          <tr>
-                            <th>과거 구간</th>
-                            <th>유사도</th>
-                            <th>+5봉</th>
-                            <th>+10봉</th>
-                            <th>+20봉</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {analysis.similarMatches.map((m, idx) => (
-                            <tr key={idx}>
-                              <td>{m.startLabel} ~ {m.endLabel}</td>
-                              <td><strong>{m.similarityPct.toFixed(1)}%</strong></td>
-                              <td style={{ color: m.fwd5Pct >= 0 ? "var(--up-text)" : "var(--down-text)" }}>{fmtSigned(m.fwd5Pct)}</td>
-                              <td style={{ color: m.fwd10Pct >= 0 ? "var(--up-text)" : "var(--down-text)" }}>{fmtSigned(m.fwd10Pct)}</td>
-                              <td style={{ color: m.fwd20Pct >= 0 ? "var(--up-text)" : "var(--down-text)" }}>{fmtSigned(m.fwd20Pct)}</td>
+                      <div className="cl-table-scroll">
+                        <table className="cl-table">
+                          <thead>
+                            <tr>
+                              <th>과거 구간</th>
+                              <th>유사도</th>
+                              <th>+5봉</th>
+                              <th>+10봉</th>
+                              <th>+20봉</th>
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                          </thead>
+                          <tbody>
+                            {analysis.similarMatches.map((m, idx) => (
+                              <tr key={idx}>
+                                <td>{m.startLabel} ~ {m.endLabel}</td>
+                                <td><strong>{m.similarityPct.toFixed(1)}%</strong></td>
+                                <td style={{ color: m.fwd5Pct >= 0 ? "var(--up-text)" : "var(--down-text)" }}>{fmtSigned(m.fwd5Pct)}</td>
+                                <td style={{ color: m.fwd10Pct >= 0 ? "var(--up-text)" : "var(--down-text)" }}>{fmtSigned(m.fwd10Pct)}</td>
+                                <td style={{ color: m.fwd20Pct >= 0 ? "var(--up-text)" : "var(--down-text)" }}>{fmtSigned(m.fwd20Pct)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     )}
-                    <div style={{ fontSize: 11.5, color: "var(--text-faint)" }}>
+                    <p className="cl-panel-note is-muted">
                       차트 우측 주황 영역은 통계적 변동성 밴드(68%/95%), 녹색 점선은 유사 패턴 평균 경로입니다.
-                    </div>
+                    </p>
                   </div>
                 </div>
               </section>
             )}
 
             <div className="cl-saved-bar">
-              <div className="cl-tool-group" style={{ justifyContent: "space-between" }}>
-                <strong style={{ fontSize: 13 }}>내 저장 작도 전략 ({savedList.length}/30)</strong>
+              <div className="cl-saved-head">
+                <strong className="cl-saved-title">내 저장 작도 전략 ({savedList.length}/30)</strong>
                 <div className="cl-tool-group">
                   <input
                     className="cl-input"
@@ -915,10 +946,10 @@ export default function ChartLabPage() {
               </div>
               {savedList.map(s => (
                 <div key={s.id} className="cl-saved-row">
-                  <span><strong>{s.name}</strong> ({s.symbolName} {s.timeframe}, {s.dataSource})</span>
+                  <span className="cl-saved-meta"><strong>{s.name}</strong> ({s.symbolName} {s.timeframe}, {s.dataSource})</span>
                   <div className="cl-tool-group">
                     <button type="button" className="cl-btn" onClick={() => handleLoadSaved(s)}>불러오기</button>
-                    <button type="button" className="cl-btn" style={{ color: "var(--danger-text)" }} onClick={() => handleDeleteSaved(s.id)}>삭제</button>
+                    <button type="button" className="cl-btn is-danger-ghost" onClick={() => handleDeleteSaved(s.id)}>삭제</button>
                   </div>
                 </div>
               ))}
