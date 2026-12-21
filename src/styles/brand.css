@@ -64,13 +64,39 @@ a.btn-primary:hover { color: var(--on-primary); }
 .site-nav-link.is-active { color: var(--text); }
 .site-nav-link.is-active::after { background: var(--primary); }
 
-/* 핵심 차별점: 투자 실험실(+@) 시각 위계 */
-.site-nav-link.is-lab { align-self: center; min-height: 36px; margin: 0 2px; padding: 0 12px; border-radius: 999px; background: var(--primary-tint); border: 1px solid var(--soft-accent-border); color: var(--primary-dark); }
+/* 핵심 차별점: 투자 실험실 시각 위계 (뉴트럴 캔버스 + 동적 도란 전략 보드) */
+.site-nav-link.is-lab { align-self: center; min-height: 36px; margin: 0 2px; padding: 0 13px 0 9px; border-radius: 999px; background: var(--surface-paper); border: 1px solid var(--border-strong); color: var(--text); }
 .site-nav-link.is-lab::after { display: none; }
-.site-nav-link.is-lab:hover { background: var(--surface-soft); border-color: var(--primary); color: var(--primary-dark); }
-.site-nav-link.is-lab.is-active { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-.site-nav-lab-tag { display: inline-flex; align-items: center; justify-content: center; padding: 1px 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--soft-accent-border); color: var(--primary-dark); font-size: 11px; font-weight: 800; line-height: 1.3; font-variant-numeric: tabular-nums; }
-.site-nav-link.is-lab.is-active .site-nav-lab-tag { background: var(--on-primary); border-color: transparent; color: var(--primary); }
+.site-nav-link.is-lab:hover { background: var(--surface-soft); border-color: var(--primary); color: var(--text); }
+.site-nav-link.is-lab.is-active { background: var(--surface-soft); border-color: var(--primary); color: var(--primary-dark); }
+
+.lab-strategist-icon { flex: none; display: block; overflow: visible; transition: transform .2s ease; }
+.site-nav-link.is-lab:hover .lab-strategist-icon { transform: translateY(-1px) scale(1.06); }
+
+.lab-doran-head { transform-origin: 8.5px 15px; animation: labDoranThink 3.4s ease-in-out infinite; }
+.lab-candle-1 { transform-origin: 3.5px 9.4px; animation: labCandlePulse 2.6s ease-in-out infinite; }
+.lab-candle-2 { transform-origin: 6.6px 9.4px; animation: labCandlePulse 2.6s ease-in-out 0.35s infinite; }
+.lab-candle-3 { transform-origin: 9.7px 9.4px; animation: labCandlePulse 2.6s ease-in-out 0.7s infinite; }
+.lab-trend-line { stroke-dasharray: 12; animation: labTrendSweep 3.2s ease-in-out infinite; }
+.lab-spark { transform-origin: 24.2px 3.6px; animation: labSparkTwinkle 2.2s ease-in-out infinite; }
+
+@keyframes labDoranThink {
+  0%, 100% { transform: rotate(-2deg) translateY(0); }
+  50% { transform: rotate(2.5deg) translateY(-0.6px); }
+}
+@keyframes labCandlePulse {
+  0%, 100% { transform: scaleY(0.84); opacity: 0.88; }
+  50% { transform: scaleY(1.05); opacity: 1; }
+}
+@keyframes labTrendSweep {
+  0% { stroke-dashoffset: 12; opacity: 0.5; }
+  45%, 80% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -12; opacity: 0.5; }
+}
+@keyframes labSparkTwinkle {
+  0%, 100% { transform: scale(0.72) rotate(0deg); opacity: 0.65; }
+  50% { transform: scale(1.12) rotate(18deg); opacity: 1; }
+}
 
 .site-nav-account { display: none; }
 .header-account-link { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
@@ -120,7 +146,6 @@ a.btn-primary:hover { color: var(--on-primary); }
   .site-nav-link:hover { background: var(--surface-soft); border-color: var(--border-strong); }
   .site-nav-link.is-active { background: var(--surface-soft); border-color: var(--border-strong); color: var(--text); }
   .site-nav-link.is-lab { align-self: stretch; margin: 0; padding: 12px 14px; border-radius: 12px; grid-column: 1 / -1; }
-  .site-nav-link.is-lab.is-active .site-nav-desc { color: var(--on-primary); opacity: 0.92; }
   .site-nav-desc { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); line-height: 1.45; word-break: keep-all; }
 
   .site-nav-lab-sub { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }

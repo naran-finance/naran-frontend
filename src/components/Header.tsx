@@ -8,7 +8,6 @@ interface NavItem {
   to: string;
   label: string;
   mobileDesc: string;
-  badge?: string;
   matchPaths?: string[];
   isLab?: boolean;
 }
@@ -35,13 +34,12 @@ const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: "lab",
-    label: "나란 +@ 투자 실험실",
+    label: "나란 투자 실험실",
     items: [
       {
         to: "/quant",
         label: "투자 실험실",
         mobileDesc: "편향, 작도, 백테스트, 레짐 검증 허브",
-        badge: "+@",
         matchPaths: ["/quant", "/predict", "/chart-lab", "/studio"],
         isLab: true,
       },
@@ -67,8 +65,51 @@ const LAB_SHORTCUTS = [
   { to: "/quant", label: "4. 레짐 모니터" },
 ];
 
+/** 전략을 구상하는 도란과 실시간 캔들·추세선 보드를 조합한 동적 SVG 아이콘. */
+function LabStrategistIcon() {
+  return (
+    <svg className="lab-strategist-icon" viewBox="0 0 30 24" width="24" height="20" aria-hidden="true">
+      {/* 전략 구상 중인 미니 도란 (좌측) */}
+      <g className="lab-doran-head">
+        <path d="M4.5 9.2 L3.2 4.2 C3.1 3.7 3.7 3.4 4.1 3.8 L7.5 6.8 Z" fill="var(--doran-body)" />
+        <path d="M12.5 9.2 L13.8 4.2 C13.9 3.7 13.3 3.4 12.9 3.8 L9.5 6.8 Z" fill="var(--doran-body)" />
+        <ellipse cx="8.5" cy="13.2" rx="6" ry="5.6" fill="var(--doran-body)" />
+        <ellipse cx="8.5" cy="14.9" rx="4.4" ry="3.3" fill="var(--doran-ivory)" />
+        <circle cx="6.5" cy="12.2" r="1.05" fill="var(--doran-ink)" />
+        <circle cx="10.5" cy="12.2" r="1.05" fill="var(--doran-ink)" />
+        <circle cx="8.5" cy="14.1" r="0.75" fill="var(--doran-dark)" />
+        <ellipse cx="5.2" cy="14.4" rx="1" ry="0.6" fill="var(--doran-cheek)" opacity="0.8" />
+        <ellipse cx="11.8" cy="14.4" rx="1" ry="0.6" fill="var(--doran-cheek)" opacity="0.8" />
+      </g>
+      {/* 전략 보드: 캔들 + 추세선 + 스파크 (우측) */}
+      <g transform="translate(14.5, 6)">
+        <rect x="0" y="0" width="13.5" height="12" rx="2.5" fill="var(--doran-dark)" />
+        <rect x="1.3" y="1.3" width="10.9" height="9.4" rx="1.4" fill="var(--doran-ivory)" />
+        <rect className="lab-candle-1" x="2.6" y="6.2" width="1.9" height="3.2" rx="0.5" fill="var(--doran-body)" />
+        <rect className="lab-candle-2" x="5.7" y="4.3" width="1.9" height="5.1" rx="0.5" fill="var(--doran-acorn)" />
+        <rect className="lab-candle-3" x="8.8" y="2.8" width="1.9" height="6.6" rx="0.5" fill="var(--doran-body)" />
+        <path
+          className="lab-trend-line"
+          d="M2.5 7.8 L6.4 5.2 L10.3 3.2"
+          fill="none"
+          stroke="var(--doran-acorn)"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
+      {/* 반짝이는 전략 스파크 */}
+      <path
+        className="lab-spark"
+        d="M24.2 1.2 L24.8 3.0 L26.6 3.6 L24.8 4.2 L24.2 6.0 L23.6 4.2 L21.8 3.6 L23.6 3.0 Z"
+        fill="var(--doran-acorn)"
+      />
+    </svg>
+  );
+}
+
 /**
- * 상단 내비게이션: 기존 8개 라우트를 기본 증권, 투자 실험실(+@), 학습과 라운지 3개 시각 그룹으로 구분한다.
+ * 상단 내비게이션: 기존 8개 라우트를 기본 증권, 투자 실험실, 학습과 라운지 3개 시각 그룹으로 구분한다.
  */
 export default function Header() {
   const { user, logout } = useAuth();
@@ -182,8 +223,8 @@ export default function Header() {
                     onClick={() => setOpen(false)}
                   >
                     <span className="site-nav-link-main">
+                      {link.isLab && <LabStrategistIcon />}
                       <span>{link.label}</span>
-                      {link.badge && <span className="site-nav-lab-tag">{link.badge}</span>}
                     </span>
                     <span className="site-nav-desc">{link.mobileDesc}</span>
                   </NavLink>
