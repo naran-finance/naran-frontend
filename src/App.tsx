@@ -26,6 +26,7 @@ const ProductDetailPage = lazy(() => import("./pages/ProductDetailPage"));
 const ModelLabPage = lazy(() => import("./pages/ModelLabPage"));
 const GlossaryPage = lazy(() => import("./pages/GlossaryPage"));
 const GlossaryDetailPage = lazy(() => import("./pages/GlossaryDetailPage"));
+const BiasReportPage = lazy(() => import("./pages/BiasReportPage"));
 const MyPage = lazy(() => import("./pages/MyPage"));
 const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage"));
 const AdminGlossaryPage = lazy(() => import("./pages/AdminGlossaryPage"));
@@ -151,6 +152,7 @@ export default function App() {
                 <Route path="/product/:productId" element={<ProtectedRoute><ProductDetailPage /></ProtectedRoute>} />
                 <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
                 <Route path="/me" element={<ProtectedRoute><MyPage /></ProtectedRoute>} />
+                <Route path="/me/bias-report" element={<BiasReportPage />} />
                 <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
                 {ADMIN_ENABLED && (
                   <>

@@ -254,6 +254,7 @@ export default function MyPage() {
               <p>비밀번호 변경, 로그아웃 및 탈퇴는 계정 설정에서 바로 진행할 수 있습니다.</p>
             </div>
             <div className="my-hub-foot-actions">
+              <Link className="btn btn-secondary btn-small" to="/me/bias-report">내 투자 편향 리포트</Link>
               <Link className="btn btn-secondary btn-small" to="/history">진단 이력</Link>
               <Link className="btn btn-secondary btn-small" to="/settings">계정 설정 →</Link>
             </div>

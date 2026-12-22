@@ -41,6 +41,7 @@ const TITLES: [string, string][] = [
   ["/explore/:assessmentId", "탐색 카테고리"],
   ["/product/:productId", "상품 상세"],
   ["/history", "진단 이력"],
+  ["/me/bias-report", "내 투자 편향 리포트"],
   ["/me", "내 학습"],
   ["/settings", "계정 설정"],
   ["/admin/glossary", "용어 관리"],
