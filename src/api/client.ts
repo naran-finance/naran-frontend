@@ -589,7 +589,7 @@ export const api = {
   // 투자 실험실 익명 인사이트 (wp39: 암묵지→형식지)
   postInsightEvent: async (payload: LabInsightEventPayload): Promise<void> => {
     try {
-      await request<unknown>("/lab/insights/events", {
+      await request<unknown>("/insights/experiments/events", {
         method: "POST",
         body: JSON.stringify(payload),
         timeoutMs: 5_000,
@@ -600,7 +600,7 @@ export const api = {
     }
   },
   getInsightSummary: () =>
-    request<LabInsightSummaryResponse>("/lab/insights/summary", {
+    request<LabInsightSummaryResponse>("/insights/experiments/summary", {
       timeoutMs: 8_000,
       skipAuthHandler: true,
     }),
