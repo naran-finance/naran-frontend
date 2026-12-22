@@ -50,6 +50,7 @@ const NAV_GROUPS: NavGroup[] = [
     id: "learn",
     label: "학습과 라운지",
     items: [
+      { to: "/today", label: "오늘의 학습", mobileDesc: "하루 5문제와 연속 학습일" },
       { to: "/academy", label: "증권 아카데미", mobileDesc: "단계별 퀴즈와 파생 손익" },
       { to: "/glossary", label: "용어 사전", mobileDesc: "개념 해설과 공식 정리" },
       { to: "/community", label: "커뮤니티", mobileDesc: "실험 기록 공유와 라운지" },

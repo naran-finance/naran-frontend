@@ -4,6 +4,7 @@ import { matchPath, useLocation } from "react-router-dom";
 /** 경로별 탭 제목. 스크린리더와 브라우저 기록에서 화면을 구분할 수 있게 한다. 먼저 맞는 항목을 쓴다. */
 const TITLES: [string, string][] = [
   ["/", "증권업과 금융상품 학습"],
+  ["/today", "오늘의 학습"],
   ["/etf", "ETF/펀드, 나란히 놓고 보세요"],
   ["/academy/cert-lab", "투자자산운용사 스터디 랩"],
   ["/academy", "증권 아카데미"],

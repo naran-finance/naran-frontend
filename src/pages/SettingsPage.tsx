@@ -245,7 +245,7 @@ function WithdrawForm({ hasPassword }: { hasPassword: boolean }) {
         <p>탈퇴하면 아래 기록이 모두 지워지며 되돌릴 수 없습니다.</p>
         <ul className="settings-withdraw-list">
           <li>가입 동의 기록, 간편 로그인 연결 정보, 진단 결과</li>
-          <li>확인 문제 기록과 복습 일정, 저장한 용어</li>
+          <li>오늘의 학습과 확인 문제 기록, 복습 일정, 저장한 용어</li>
           <li>차트 복기 기록, 보유 자산 정보, 플랜 등급</li>
           <li>전략 실행 및 차트 작도 기록과 사용량</li>
           <li>커뮤니티에 쓴 글/댓글/대화방 메시지와 남긴 반응</li>

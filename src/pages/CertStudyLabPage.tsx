@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Header from "../components/Header";
 import SiteFooter from "../components/SiteFooter";
 import { PageSkeleton } from "../components/Skeleton";
@@ -77,7 +77,11 @@ export default function CertStudyLabPage() {
   const [examOpened, setExamOpened] = useState(mode === "EXAM");
   const [examRunning, setExamRunning] = useState(false);
   const practicing = mode === "OX" || mode === "MOCK";
-  const [subject, setSubject] = useState<SubjectFilter>("ALL");
+  const [searchParams] = useSearchParams();
+  const [subject, setSubject] = useState<SubjectFilter>(() => {
+    const wanted = searchParams.get("subject")?.toUpperCase();
+    return wanted && wanted in SUBJECT_SHORT ? (wanted as SubjectFilter) : "ALL";
+  });
   const [limit, setLimit] = useState<LimitOption>(10);
   const [mockMix, setMockMix] = useState<MockMix>("CHOICE");
   const [gradeStyle, setGradeStyle] = useState<GradeStyle>("IMMEDIATE");

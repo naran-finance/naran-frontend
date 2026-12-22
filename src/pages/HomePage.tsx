@@ -3,15 +3,12 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import Icon from "../components/Icon";
 import SiteFooter from "../components/SiteFooter";
-import Mascot from "../components/platform/Mascot";
+import DailyCard from "../components/daily/DailyCard";
 import { Skeleton } from "../components/Skeleton";
 import { api } from "../api/client";
 import { fundsApi, type FundRow, type Meta, type SortKey } from "../api/funds";
 import type { KoreanStock, KoreanStockHistory } from "../api/types";
-import { useAuth } from "../context/AuthContext";
-import { useMembership } from "../context/MembershipContext";
 import { useShelf } from "../context/ShelfContext";
-import { ACADEMY_WORLDS } from "../content/securitiesAcademy";
 import { bigWon, date, leverageLabel, pct, price, signedPct, tone } from "../lib/format";
 
 const SUGGESTED_TERMS = [
@@ -105,13 +102,13 @@ export default function HomePage() {
         <HomeTopBar />
         <div className="wts-workspace">
           <div className="wts-col-main">
+            <DailyCard />
             <InvestmentLabWorkflowPanel />
             <SecuritiesPrimaryBoard />
             <LearningShortcutStrip />
           </div>
-          <aside className="wts-col-side" aria-label="주목 종목과 퀴즈">
+          <aside className="wts-col-side" aria-label="주목 종목">
             <SpotlightFocusCard />
-            <DailyQuizCard />
           </aside>
         </div>
       </main>
@@ -959,72 +956,5 @@ function LearningShortcutStrip() {
         <Link to="/practice">모의투자 →</Link>
       </div>
     </nav>
-  );
-}
-
-/** 우측 레일: 도란 마스코트와 오늘의 10초 퀴즈 + 초간결 내 학습 링크. */
-function DailyQuizCard() {
-  const { user } = useAuth();
-  const { xp, recordQuizAnswer, isQuizCorrect } = useMembership();
-  const sample = ACADEMY_WORLDS[2].quizzes[0];
-  const [picked, setPicked] = useState<number | null>(null);
-  const saved = isQuizCorrect(sample.id);
-  const revealed = picked !== null || saved !== null;
-
-  return (
-    <section className="wts-panel" aria-labelledby="wts-quiz-title">
-      <div className="wts-quiz-head">
-        <span id="wts-quiz-title" className="wts-quiz-badge">오늘의 10초 퀴즈</span>
-        <span className="wts-xp-pill">누적 {xp} XP</span>
-      </div>
-      <div className="wts-quiz-top">
-        <p className="wts-quiz-q">{sample.question}</p>
-        <Mascot pose="hero" width={82} />
-      </div>
-      <div className="wts-quiz-opts">
-        {sample.options.map((opt, idx) => {
-          let cls = "academy-opt";
-          if (revealed) {
-            if (idx === sample.correctIndex) cls += " is-correct quiz-pop";
-            else if (idx === picked) cls += " is-wrong quiz-shake";
-          }
-          return (
-            <button
-              key={opt}
-              type="button"
-              className={cls}
-              onClick={() => {
-                setPicked(idx);
-                recordQuizAnswer(sample.id, idx === sample.correctIndex, sample.xp);
-              }}
-            >
-              {opt}
-            </button>
-          );
-        })}
-      </div>
-      {revealed && (
-        <p className="wts-quiz-explain">
-          <strong>{picked === sample.correctIndex || saved ? "정답입니다." : "해설을 확인하세요."}</strong> {sample.explanation}{" "}
-          <Link to="/academy">다음 문제 →</Link>
-        </p>
-      )}
-      <div className="wts-quiz-account">
-        {user ? (
-          <>
-            <span>{user.name} 님 학습</span>
-            <div className="wts-quiz-account-links">
-              <Link to="/me">내 학습 →</Link>
-              <Link to="/history">진단 이력 →</Link>
-            </div>
-          </>
-        ) : (
-          <>
-            <span>학습 기록 저장</span>
-            <Link to="/login" state={{ from: "/me" }}>로그인 →</Link>
-          </>
-        )}
-      </div>
-    </section>
   );
 }

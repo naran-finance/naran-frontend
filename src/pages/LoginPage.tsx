@@ -81,7 +81,7 @@ export default function LoginPage() {
   const [providers, setProviders] = useState(FALLBACK_PROVIDERS);
   const anyAvailable = providers.some(provider => provider.status === "AVAILABLE");
   const [guestSummary] = useState(readGuestSummary);
-  const [guestChoice, setGuestChoice] = useState<GuestSyncChoice>({ wrongNotes: guestSummary.wrongNotes > 0, holdings: false });
+  const [guestChoice, setGuestChoice] = useState<GuestSyncChoice>({ daily: guestSummary.daily > 0, wrongNotes: guestSummary.wrongNotes > 0, holdings: false });
   const { login, signup } = useAuth();
   const navigate = useNavigate();
   // 보호된 화면이나 401에서 넘어왔다면 로그인 후 그 화면으로 돌려보낸다. 외부 주소나 /login 재귀 이동은 차단한다.

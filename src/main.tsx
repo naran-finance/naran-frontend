@@ -14,6 +14,7 @@ import "./styles/platform.css";
 import "./styles/academy.css";
 import "./styles/motion.css";
 import "./styles/theme.css";
+import "./styles/ui.css";
 import App from "./App.tsx";
 import ErrorBoundary from "./components/ErrorBoundary";
 

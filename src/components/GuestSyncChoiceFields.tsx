@@ -7,7 +7,7 @@ export default function GuestSyncChoiceFields({ summary, value, onChange }: {
   value: GuestSyncChoice;
   onChange: (next: GuestSyncChoice) => void;
 }) {
-  if (summary.wrongNotes === 0 && summary.holdings === 0) return null;
+  if (summary.daily === 0 && summary.wrongNotes === 0 && summary.holdings === 0) return null;
   return (
     <fieldset className="guest-sync-choice" aria-describedby="guest-sync-hint">
       <legend className="guest-sync-legend">
@@ -15,6 +15,17 @@ export default function GuestSyncChoiceFields({ summary, value, onChange }: {
         <span className="oauth-badge">선택</span>
       </legend>
       <div className="guest-sync-options">
+        {summary.daily > 0 && (
+          <label className={`guest-sync-option${value.daily ? " is-checked" : ""}`}>
+            <input type="checkbox" checked={value.daily} onChange={e => onChange({ ...value, daily: e.target.checked })} />
+            <span className="guest-sync-option-body">
+              <span className="guest-sync-option-top">
+                <span>오늘의 학습에서 푼 답</span>
+                <span className="guest-sync-count">{summary.daily}문제</span>
+              </span>
+            </span>
+          </label>
+        )}
         {summary.wrongNotes > 0 && (
           <label className={`guest-sync-option${value.wrongNotes ? " is-checked" : ""}`}>
             <input type="checkbox" checked={value.wrongNotes} onChange={e => onChange({ ...value, wrongNotes: e.target.checked })} />

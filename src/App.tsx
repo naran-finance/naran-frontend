@@ -15,6 +15,7 @@ import HomePage from "./pages/HomePage";
 // 핵심 진입(HomePage)만 정적 포함하고, 나머지 화면은 라우트 단위 lazy 청크로 분할해 초기 번들 크기를 줄인다.
 const HistoryPage = lazy(() => import("./pages/HistoryPage"));
 const LearnPage = lazy(() => import("./pages/LearnPage"));
+const TodayPage = lazy(() => import("./pages/TodayPage"));
 const PracticePage = lazy(() => import("./pages/PracticePage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const OAuthCallbackPage = lazy(() => import("./pages/OAuthCallbackPage"));
@@ -116,6 +117,7 @@ export default function App() {
             <Suspense fallback={<RouteFallback />}>
               <Routes>
                 <Route path="/" element={<HomePage />} />
+                <Route path="/today" element={<TodayPage />} />
                 <Route path="/academy" element={<AcademyPage />} />
                 <Route path="/academy/cert-lab" element={<CertStudyLabPage />} />
                 <Route path="/quant" element={<QuantLabPage />} />
