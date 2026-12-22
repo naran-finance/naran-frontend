@@ -2,7 +2,10 @@
 (() => {
   "use strict";
   const allowedSymbols = new Set(["NASDAQ:AAPL", "NASDAQ:MSFT", "NYSE:KO", "AMEX:SPY"]);
-  const symbol = new URLSearchParams(window.location.search).get("symbol");
+  const params = new URLSearchParams(window.location.search);
+  const symbol = params.get("symbol");
+  const theme = params.get("theme") === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = theme;
   const host = document.getElementById("chart");
   const report = status => window.parent.postMessage({ channel: "finmate-tradingview", status }, window.location.origin);
   if (!host || !allowedSymbols.has(symbol)) {
@@ -30,7 +33,7 @@
     const frame = host.querySelector("iframe");
     if (!frame) return;
     inserted = true;
-    frame.title = `${symbol} 주식 차트 · TradingView`;
+    frame.title = `${symbol} 주식 차트, TradingView`;
     // iframe 생성만 알린다. 외부 데이터의 수신·표시 성공을 의미하지 않는다.
     report("external");
   });
@@ -45,7 +48,7 @@
     symbol,
     interval: "D",
     timezone: "Asia/Seoul",
-    theme: "light",
+    theme,
     style: "1",
     locale: "kr",
     allow_symbol_change: false,

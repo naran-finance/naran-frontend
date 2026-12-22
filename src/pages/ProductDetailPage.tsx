@@ -1,76 +1,66 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import Header from "../components/Header";
-import LoadError from "../components/LoadError";
-import Icon from "../components/Icon";
-import EducationNotice from "../components/EducationNotice";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { api } from "../api/client";
-import type { ProductResponse } from "../api/types";
+import LoadError from "../components/LoadError";
+import { PageSkeleton } from "../components/Skeleton";
+import Stepper from "../components/Stepper";
+import { notesOf } from "../components/diagnosis/kinds";
+import { plain } from "../components/diagnosis/plain";
+import PageHead from "../components/ui/PageHead";
+import { pageLabel } from "../content/nav";
+import { useLoad } from "../hooks/useLoad";
+import "../styles/diagnosis.css";
 
+/** 예시 상품 하나로 구조와 위험을 배우는 화면 */
 export default function ProductDetailPage() {
-  const { productId } = useParams<{ productId: string }>();
-  const navigate = useNavigate();
-  const [product, setProduct] = useState<ProductResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!productId) return;
-    api
-      .getProduct(productId)
-      .then(setProduct)
-      .catch(() => setError("상품 정보를 찾을 수 없습니다."));
-  }, [productId]);
+  const { productId = "" } = useParams();
+  const from = (useLocation().state as { from?: string } | null)?.from;
+  const { data: product, failed, reload } = useLoad(productId, () => api.getProduct(productId));
+  const notes = product ? notesOf(product) : undefined;
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg)", display: "flex", flexDirection: "column" }}>
-      <Header />
-
-      <div className="legacy-pad">
-        <div style={{ fontSize: 13, color: "var(--text-faint)" }}>
-          분석 결과 &nbsp;›&nbsp; 탐색 카테고리 &nbsp;›&nbsp; <span style={{ color: "var(--text)", fontWeight: 600 }}>상품 상세</span>
-        </div>
-        <a
-          href="#"
-          style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, marginTop: 14, width: "fit-content" }}
-          onClick={(e) => {
-            e.preventDefault();
-            navigate(-1);
-          }}
-        >
-          <Icon name="prev" size={16} />
-          목록으로
-        </a>
-      </div>
-
-      <div className="legacy-body" style={{ flex: 1, display: "flex", justifyContent: "center" }}>
-        {error ? (
-          <LoadError message={error} />
-        ) : !product ? (
-          <div style={{ color: "var(--text-muted)", fontSize: 14 }}>불러오는 중...</div>
-        ) : (
-          <div style={{ width: 640, maxWidth: "100%", display: "flex", flexDirection: "column", gap: 20 }}>
-            <div className="card" style={{ padding: 28, display: "flex", flexDirection: "column", gap: 16 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span className="badge badge-primary">{product.categoryName}</span>
-                <span className="badge badge-warn">위험등급 {product.riskGrade}등급</span>
-              </div>
-              <div style={{ fontWeight: 700, fontSize: 22, lineHeight: 1.4 }}>{product.name}</div>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--text-muted)" }}>
-                <Icon name="time" size={16} />
-                예상 투자 기간: {product.expectedPeriod}
-              </div>
+    <main className="page">
+      <PageHead
+        title={product ? plain(product.name) : "상품 구조 살펴보기"}
+        lead={product && "예시 상품으로 어떤 구조이고 언제 손해가 나는지 배워요."}
+        back={from ? { to: `/explore/${from}`, label: "성향별 상품 분류" } : { to: "/start", label: pageLabel("/start") }}
+      />
+      <Stepper current="explore" />
+      {product ? (
+        <>
+          <div className="split">
+            <div className="dg-text dg-product">
+              <section aria-labelledby="dg-structure">
+                <h2 id="dg-structure">어떤 구조인가요</h2>
+                <p>{plain(product.description)}</p>
+              </section>
+              {notes && (
+                <>
+                  <section aria-labelledby="dg-loss">
+                    <h2 id="dg-loss">언제 손해가 나나요</h2>
+                    <p>{notes.loss}</p>
+                  </section>
+                  <section aria-labelledby="dg-concepts">
+                    <h2 id="dg-concepts">먼저 배울 개념</h2>
+                    <ul className="rows">
+                      {notes.concepts.map(({ slug, title }) => <li key={slug}><Link to={`/learn?concept=${encodeURIComponent(slug)}`}><strong>{title}</strong></Link></li>)}
+                    </ul>
+                  </section>
+                </>
+              )}
             </div>
-
-            <div className="card" style={{ padding: 28, display: "flex", flexDirection: "column", gap: 10 }}>
-              <div style={{ fontWeight: 700, fontSize: 14.5 }}>상품 설명</div>
-              <div style={{ fontSize: 13.5, color: "var(--text-muted)", lineHeight: 1.7 }}>{product.description}</div>
-            </div>
-
-            {/* 서버 고지(product.disclaimer)는 "투자 참고용" 표현이 남아 있어 화면 공통 교육 고지로 대신한다. */}
-            <EducationNotice>실제 상품 조건과 다를 수 있으며, 금융투자상품은 원금 손실이 발생할 수 있습니다.</EducationNotice>
+            <aside className="panel" aria-label="상품 정보">
+              <dl className="facts">
+                <div><dt>종류</dt><dd>{plain(product.categoryName)}</dd></div>
+                <div><dt>위험등급</dt><dd>{product.riskGrade}등급, {product.riskGradeLabel}</dd></div>
+                <div><dt>예상 투자 기간</dt><dd>{plain(product.expectedPeriod)}</dd></div>
+              </dl>
+              <p className="dg-aside">위험등급은 1등급이 가장 위험하고 6등급이 가장 덜 위험해요.</p>
+            </aside>
           </div>
-        )}
-      </div>
-    </div>
+          <p className="page-note">{plain(product.disclaimer)}</p>
+        </>
+      ) : failed ? <LoadError message="상품 설명을 불러오지 못했어요." onRetry={reload} />
+        : <PageSkeleton variant="article" label="상품 설명을 불러오는 중입니다" />}
+    </main>
   );
 }

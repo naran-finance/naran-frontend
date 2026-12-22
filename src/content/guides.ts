@@ -24,7 +24,7 @@ export const GUIDES: Guide[] = [
       { h: "펀드와 다른 점", p: "일반 펀드는 하루에 한 번 정해지는 기준가로 사고팔고, 환매에 며칠이 걸립니다. ETF는 장중 시장가격으로 바로 거래됩니다. 그래서 시장가격과 실제 자산가치(NAV)가 잠시 벌어지는 ‘괴리’가 생길 수 있습니다." },
       { h: "볼 숫자 세 가지", p: "총보수(매년 떼는 비용), 순자산(얼마나 큰 상품인지), 기초지수(무엇을 따라가는지)를 먼저 보세요. 같은 지수를 따라가는 ETF가 여럿이면 보수와 규모, 괴리율을 비교하면 됩니다." },
     ],
-    related: { label: "국내주식 ETF 보기", to: "/funds?category=DOMESTIC_EQUITY" },
+    related: { label: "상품 찾기에서 국내주식 보기", to: "/funds?category=DOMESTIC_EQUITY" },
   },
   {
     slug: "fee-adds-up",
@@ -37,7 +37,7 @@ export const GUIDES: Guide[] = [
       { h: "같은 지수, 다른 보수", p: "같은 지수를 따라가는 ETF끼리는 수익 차이의 상당 부분이 보수에서 나옵니다. 상품 상세 화면의 보수 계산기에 금액과 기간을 넣어 비교해 보세요." },
       { h: "보수 말고도", p: "매매할 때 드는 증권사 수수료, 사고팔 때 호가 차이(스프레드), 해외 상품의 환전 비용도 비용입니다. 총보수가 전부는 아닙니다." },
     ],
-    related: { label: "보수 낮은 순으로 보기", to: "/funds?sort=fee&dir=asc" },
+    related: { label: "상품 찾기에서 총보수 낮은 순으로 보기", to: "/funds?sort=fee&dir=asc" },
   },
   {
     slug: "leverage-daily-reset",
@@ -50,7 +50,7 @@ export const GUIDES: Guide[] = [
       { h: "숫자로 보면", p: "지수가 열흘 동안 +5%와 −5%를 번갈아 오가면 지수는 약 −1.2%가 됩니다. 이때 2배 상품은 −2.5%가 아니라 약 −4.9%입니다. 계산: (1.10 × 0.90)^5 − 1." },
       { h: "누구를 위한 상품인가", p: "주로 짧은 기간의 방향에 대응하려는 투자자를 위한 상품입니다. 레버리지 ETF, ETN과 해외 레버리지 ETP는 거래 전에 금융투자교육원 사전교육 이수와 증권사가 정한 기본예탁금 요건이 있습니다. 세부 조건은 거래 증권사에서 확인하세요." },
     ],
-    related: { label: "레버리지, 인버스 보기", to: "/funds?category=LEVERAGE_INVERSE" },
+    related: { label: "상품 찾기에서 레버리지, 인버스 보기", to: "/funds?category=LEVERAGE_INVERSE" },
   },
   {
     slug: "monthly-distribution",
@@ -63,7 +63,7 @@ export const GUIDES: Guide[] = [
       { h: "높은 분배율의 대가", p: "커버드콜처럼 분배를 많이 하는 구조는 주가가 크게 오를 때 상승을 일부 포기하는 경우가 많습니다. 분배율만 보지 말고 같은 기간의 총수익(가격 변화 + 분배금)을 함께 보세요." },
       { h: "세금", p: "분배금에는 세금이 붙을 수 있고, 계좌 종류(일반, 연금, ISA)에 따라 달라집니다. 자세한 내용은 증권사나 세무 전문가에게 확인하세요." },
     ],
-    related: { label: "월배당 테마 보기", to: "/funds?theme=월배당" },
+    related: { label: "상품 찾기에서 월배당 보기", to: "/funds?theme=월배당" },
   },
 ];
 
