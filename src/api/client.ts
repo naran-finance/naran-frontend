@@ -52,7 +52,6 @@ import type {
   KoreanStockCatalog,
   KoreanStockHistory,
   LabExperimentType,
-  LabInsightEventPayload,
   LabInsightPattern,
   LabInsightTypeSummary,
   LabInsightSummaryResponse,
@@ -65,7 +64,6 @@ import type {
 
 export type {
   LabExperimentType,
-  LabInsightEventPayload,
   LabInsightPattern,
   LabInsightTypeSummary,
   LabInsightSummaryResponse,
@@ -572,19 +570,7 @@ export const api = {
   deleteChartLabSaved: (id: string) =>
     request<void>(`/chart-lab/saved/${encodeURIComponent(id)}`, { method: "DELETE" }),
 
-  // 투자 실험실 익명 인사이트 (wp39: 암묵지→형식지)
-  postInsightEvent: async (payload: LabInsightEventPayload): Promise<void> => {
-    try {
-      await request<unknown>("/insights/experiments/events", {
-        method: "POST",
-        body: JSON.stringify(payload),
-        timeoutMs: 5_000,
-        skipAuthHandler: true,
-      });
-    } catch {
-      /* 익명 인사이트 전송 실패가 실험 흐름을 중단시키지 않도록 조용히 무시한다. */
-    }
-  },
+  // 투자 실험실의 익명 집계. 기록은 서버가 채점하면서 남긴다.
   getInsightSummary: () =>
     request<LabInsightSummaryResponse>("/insights/experiments/summary", {
       timeoutMs: 8_000,

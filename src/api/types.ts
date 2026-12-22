@@ -951,14 +951,6 @@ export type LabExperimentType =
   | "STRATEGY_STUDIO"
   | "WEALTH_CALC";
 
-export interface LabInsightEventPayload {
-  experimentType: LabExperimentType;
-  categoryKey: string;
-  subKey?: string;
-  success?: boolean;
-  warningFlag?: boolean;
-}
-
 export interface LabInsightPattern {
   key: string;
   count: number;
