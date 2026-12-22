@@ -10,7 +10,7 @@ import { clearLinkToken, readLinkToken } from "../lib/linkToken";
 const RESEND_SECONDS = 60;
 
 function messageOf(error: unknown): string {
-  return error instanceof ApiError ? error.message : "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+  return error instanceof ApiError ? error.message : "요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
 }
 
 /** 비밀번호를 잊은 사람에게 재설정 링크를 보낸다. 가입 여부는 화면에서도 알려 주지 않는다. */
@@ -49,12 +49,12 @@ export function ForgotPasswordPage() {
   if (sentTo) {
     return (
       <NarrowPage title="메일을 확인해 주세요">
-        <section className="card narrow-card">
+        <section className="panel narrow-card">
           <p role="status">
-            <strong className="break-anywhere">{sentTo}</strong>(으)로 가입한 계정이 있다면 몇 분 안에 비밀번호를 다시 정하는 링크가 도착합니다.
+            <strong className="break-anywhere">{sentTo}</strong>(으)로 가입한 계정이 있다면 몇 분 안에 비밀번호를 다시 정하는 링크가 도착해요.
           </p>
           <ul className="narrow-list">
-            <li>링크는 30분 동안 한 번만 쓸 수 있습니다.</li>
+            <li>링크는 30분 동안 한 번만 쓸 수 있어요.</li>
             <li>메일이 보이지 않으면 스팸함과 입력한 주소를 확인해 주세요.</li>
             <li>카카오나 Google로만 가입했다면 간편 로그인으로 들어와 주세요.</li>
           </ul>
@@ -72,10 +72,10 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <NarrowPage title="비밀번호 찾기" lead="가입한 이메일을 적으면 비밀번호를 다시 정하는 링크를 보내 드립니다.">
-      <form className="card narrow-card" onSubmit={submit} aria-busy={sending}>
-        <label className="field-label">
-          이메일
+    <NarrowPage title="비밀번호 찾기" lead="가입한 이메일을 적으면 비밀번호를 다시 정하는 링크를 보내 드려요.">
+      <form className="panel narrow-card" onSubmit={submit} aria-busy={sending}>
+        <label>
+          <span className="field-label">이메일</span>
           <input
             className="field-input"
             type="email"
@@ -114,8 +114,8 @@ export function ResetPasswordPage() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!token) return;
-    if (next.length < 8) return setError("새 비밀번호는 8자 이상이어야 합니다.");
-    if (next !== confirm) return setError("두 비밀번호가 서로 다릅니다.");
+    if (next.length < 8) return setError("새 비밀번호는 8자 이상이어야 해요.");
+    if (next !== confirm) return setError("두 비밀번호가 서로 달라요.");
     setSaving(true);
     setError(null);
     try {
@@ -133,9 +133,9 @@ export function ResetPasswordPage() {
 
   if (done) {
     return (
-      <NarrowPage title="비밀번호를 바꿨습니다">
-        <section className="card narrow-card">
-          <p role="status">안전을 위해 모든 기기에서 로그아웃했습니다. 새 비밀번호로 다시 로그인해 주세요.</p>
+      <NarrowPage title="비밀번호를 바꿨어요">
+        <section className="panel narrow-card">
+          <p role="status">안전을 위해 모든 기기에서 로그아웃했어요. 새 비밀번호로 다시 로그인해 주세요.</p>
           <div className="narrow-actions"><Link className="btn btn-primary" to="/login">로그인하기</Link></div>
         </section>
       </NarrowPage>
@@ -144,9 +144,9 @@ export function ResetPasswordPage() {
 
   if (expired) {
     return (
-      <NarrowPage title="쓸 수 없는 링크입니다">
-        <section className="card narrow-card">
-          <p role="alert">시간이 지났거나 이미 사용한 링크입니다. 여러 번 요청했다면 가장 마지막에 온 메일의 링크를 열어 주세요.</p>
+      <NarrowPage title="쓸 수 없는 링크예요">
+        <section className="panel narrow-card">
+          <p role="alert">시간이 지났거나 이미 쓴 링크예요. 여러 번 요청했다면 가장 마지막에 온 메일의 링크를 열어 주세요.</p>
           <div className="narrow-actions">
             <Link className="btn btn-primary" to="/forgot-password">링크 다시 받기</Link>
             <Link className="btn btn-secondary" to="/login">로그인 화면으로</Link>
@@ -157,14 +157,14 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <NarrowPage title="새 비밀번호 정하기" lead="바꾸면 모든 기기에서 로그아웃됩니다.">
-      <form className="card narrow-card" onSubmit={submit} noValidate aria-busy={saving}>
-        <label className="field-label">
-          새 비밀번호(8자 이상)
+    <NarrowPage title="새 비밀번호 정하기" lead="바꾸면 모든 기기에서 로그아웃돼요.">
+      <form className="panel narrow-card" onSubmit={submit} noValidate aria-busy={saving}>
+        <label>
+          <span className="field-label">새 비밀번호(8자 이상)</span>
           <input className="field-input" type="password" autoComplete="new-password" minLength={8} maxLength={64} value={next} onChange={e => setNext(e.target.value)} required />
         </label>
-        <label className="field-label">
-          새 비밀번호 확인
+        <label>
+          <span className="field-label">새 비밀번호 확인</span>
           <input className="field-input" type="password" autoComplete="new-password" value={confirm} onChange={e => setConfirm(e.target.value)} required />
         </label>
         {error && <Notice tone="danger">{error}</Notice>}
@@ -215,19 +215,19 @@ export function VerifyEmailPage() {
   if (view === "checking") {
     return (
       <NarrowPage title="이메일 확인">
-        <section className="card narrow-card" aria-busy="true"><p role="status">링크를 확인하는 중입니다.</p></section>
+        <section className="panel narrow-card" aria-busy="true"><p role="status">링크를 확인하는 중이에요.</p></section>
       </NarrowPage>
     );
   }
 
   if (view === "done") {
     return (
-      <NarrowPage title="이메일을 확인했습니다">
-        <section className="card narrow-card">
-          <p role="status">이제 비밀번호를 잊어도 이 이메일로 다시 정할 수 있습니다.</p>
+      <NarrowPage title="이메일을 확인했어요">
+        <section className="panel narrow-card">
+          <p role="status">이제 비밀번호를 잊어도 이 이메일로 다시 정할 수 있어요.</p>
           <div className="narrow-actions">
             {isAuthenticated
-              ? <Link className="btn btn-primary" to="/">학습하러 가기</Link>
+              ? <Link className="btn btn-primary" to="/today">오늘의 학습 하기</Link>
               : <Link className="btn btn-primary" to="/login">로그인하기</Link>}
           </div>
         </section>
@@ -236,11 +236,11 @@ export function VerifyEmailPage() {
   }
 
   return (
-    <NarrowPage title={view === "invalid" ? "쓸 수 없는 링크입니다" : "이메일을 확인하지 못했습니다"}>
-      <section className="card narrow-card">
+    <NarrowPage title={view === "invalid" ? "쓸 수 없는 링크예요" : "이메일을 확인하지 못했어요"}>
+      <section className="panel narrow-card">
         <p role="alert">
           {view === "invalid"
-            ? "시간이 지났거나 이미 사용한 링크입니다. 이미 확인을 마쳤다면 그대로 이용하면 됩니다."
+            ? "시간이 지났거나 이미 쓴 링크예요. 이미 확인을 마쳤다면 그대로 쓰시면 돼요."
             : error}
         </p>
         <div className="narrow-actions">

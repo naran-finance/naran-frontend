@@ -59,10 +59,10 @@ export default function OAuthCallbackPage() {
         }
         clearPendingFlow();
         if (result.status === "LINKED") {
-          navigate(returnTo, { replace: true, state: { notice: "간편 로그인을 연결했습니다." } });
+          navigate(returnTo, { replace: true, state: { notice: "간편 로그인을 연결했어요." } });
           return;
         }
-        if (!result.login) throw new Error("로그인 응답이 올바르지 않습니다.");
+        if (!result.login) throw new Error("로그인 정보를 받지 못했어요. 처음부터 다시 시도해 주세요.");
         await completeOAuthLogin(result.login);
         if (active) navigate(returnTo, { replace: true });
       } catch (e) {
@@ -83,7 +83,7 @@ export default function OAuthCallbackPage() {
   if (view.kind === "error") {
     return (
       <NarrowPage title={linking ? "간편 로그인을 연결하지 못했어요" : "간편 로그인을 마치지 못했어요"}>
-        <section className="card narrow-card">
+        <section className="panel narrow-card">
           <p role="alert">{view.message}</p>
           <div className="narrow-actions">
             <Link className="btn btn-primary" to={linking ? "/settings" : "/login"}>{linking ? "계정 설정으로" : "로그인 화면으로"}</Link>
@@ -95,7 +95,7 @@ export default function OAuthCallbackPage() {
 
   return (
     <NarrowPage title={linking ? "간편 로그인 연결" : "로그인"}>
-      <section className="card narrow-card" aria-busy="true">
+      <section className="panel narrow-card" aria-busy="true">
         <p role="status" className="narrow-loading"><Spinner />로그인 정보를 확인하는 중이에요.</p>
       </section>
     </NarrowPage>
@@ -118,27 +118,27 @@ function OAuthSignupForm({ signup, verifier, returnTo }: { signup: OAuthPendingS
     setError(null);
     try {
       const result = await oauthApi.signup(signup.ticket, verifier, name.trim(), agreements);
-      if (!result.login) throw new Error("가입 응답이 올바르지 않습니다.");
+      if (!result.login) throw new Error("가입 결과를 받지 못했어요. 처음부터 다시 시도해 주세요.");
       clearPendingFlow();
       await completeOAuthLogin(result.login);
       navigate(getSafeRedirectPath(result.returnTo, returnTo), { replace: true });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "가입하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      setError(e instanceof Error ? e.message : "가입하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
       setSaving(false);
     }
   };
 
   return (
     <NarrowPage title="처음 오셨네요" lead="부를 이름을 정하고 동의하면 바로 시작할 수 있어요. 10분이 지나면 처음부터 다시 해야 해요.">
-      <form className="card narrow-card" onSubmit={submit} aria-busy={saving}>
+      <form className="panel narrow-card" onSubmit={submit} aria-busy={saving}>
         {signup.emailConflict && (
           <Notice tone="warn">
             같은 이메일로 만든 계정이 이미 있어요. 그 계정을 쓰려면 여기서 가입하지 말고 <Link to="/login">이메일로 로그인</Link>한 뒤
             계정 설정에서 연결해 주세요. 그대로 가입하면 이메일 없는 새 계정이 따로 만들어져요.
           </Notice>
         )}
-        <label className="field-label">
-          이름
+        <label>
+          <span className="field-label">이름</span>
           <input className="field-input" value={name} onChange={e => setName(e.target.value)} placeholder="부를 이름 또는 별명" autoComplete="nickname" maxLength={50} required />
         </label>
         {signup.email && !signup.emailConflict && (
