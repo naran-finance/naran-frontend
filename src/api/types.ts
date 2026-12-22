@@ -375,7 +375,7 @@ export interface ModelsResponse {
 
 export interface LearningPathStep {
   kind: "REVIEW" | "CONCEPT" | "TERM";
-  target: "CONCEPT" | "TERM";
+  target: "CONCEPT" | "TERM" | "CERT";
   slug: string;
   title: string;
   reasonCode: string;
@@ -495,7 +495,7 @@ export interface QuizAttemptSummary {
 
 export interface WrongAnswerSummary {
   slug: string;
-  target: "CONCEPT" | "TERM";
+  target: "CONCEPT" | "TERM" | "CERT";
   title: string;
   questionId: string;
   prompt: string;
@@ -511,7 +511,7 @@ export interface WrongAnswerSummary {
 
 export interface ReviewScheduleSummary {
   slug: string;
-  target: "CONCEPT" | "TERM";
+  target: "CONCEPT" | "TERM" | "CERT";
   title: string;
   dueAt: string;
   dueNow: boolean;

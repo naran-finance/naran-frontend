@@ -1,3 +1,4 @@
+import { guestAnswerCount, moveGuestAnswers } from "../lib/guestDaily";
 import { request, type AssetClass, type WealthHoldingInput } from "./client";
 
 /**
@@ -13,11 +14,14 @@ const MAX_HOLDINGS = 50;
 const TIMEOUT_MS = 5_000;
 
 export interface GuestSyncChoice {
+  daily: boolean;
   wrongNotes: boolean;
   holdings: boolean;
 }
 
 export interface GuestDataSummary {
+  /** 오늘의 학습에서 오늘 답한 문항 수 */
+  daily: number;
   wrongNotes: number;
   holdings: number;
 }
@@ -77,7 +81,7 @@ const readHoldings = () => readRows<WealthHoldingInput>(HOLDINGS_KEY, MAX_HOLDIN
 });
 
 export function readGuestSummary(): GuestDataSummary {
-  return { wrongNotes: readWrongNotes().items.length, holdings: readHoldings().items.length };
+  return { daily: guestAnswerCount(), wrongNotes: readWrongNotes().items.length, holdings: readHoldings().items.length };
 }
 
 /** 저장소를 못 쓰는 환경에서도 같은 탭의 이메일 로그인은 동작하도록 메모리에도 둔다. */
@@ -100,7 +104,7 @@ function takeChoice(): GuestSyncChoice | null {
   try {
     const parsed = JSON.parse(sessionStorage.getItem(CHOICE_KEY) ?? "null") as Partial<GuestSyncChoice> | null;
     sessionStorage.removeItem(CHOICE_KEY);
-    if (parsed) choice = { wrongNotes: parsed.wrongNotes === true, holdings: parsed.holdings === true };
+    if (parsed) choice = { daily: parsed.daily === true, wrongNotes: parsed.wrongNotes === true, holdings: parsed.holdings === true };
   } catch {
     /* 메모리 값만 쓴다. */
   }
@@ -124,14 +128,21 @@ function withoutSent<T>(source: GuestRows<T>, notSaved: number[] = []): unknown[
   return source.rows.filter((_, index) => !sent.has(index));
 }
 
-function describe({ wrongNotes, holdings }: GuestSyncResponse): string {
+const NOTHING: GuestSyncResponse = {
+  wrongNotes: { received: 0, imported: 0, kept: 0, ignored: 0 },
+  holdings: { received: 0, imported: 0, kept: 0, notSaved: [] },
+};
+
+function describe({ wrongNotes, holdings }: GuestSyncResponse, daily: { moved: number; skipped: number }): string {
   const imported = [
+    daily.moved > 0 && `오늘의 학습 ${daily.moved}문제`,
     wrongNotes.imported > 0 && `오답 ${wrongNotes.imported}문항`,
     holdings.imported > 0 && `보유 자산 ${holdings.imported}건`,
   ].filter(Boolean).join(", ");
   const kept = wrongNotes.kept + holdings.kept;
   return [
     imported ? `이 브라우저의 기록을 계정으로 옮겼어요(${imported}).` : "이 브라우저의 기록을 확인했지만 계정에 새로 더한 것은 없어요.",
+    daily.skipped > 0 && `오늘의 학습 답 ${daily.skipped}개는 계정의 오늘 문제와 달라 옮기지 않았어요.`,
     kept > 0 && `계정에 이미 있던 ${kept}건은 계정 기록을 그대로 두었어요.`,
     wrongNotes.ignored > 0 && `지금 문항과 맞지 않는 오답 ${wrongNotes.ignored}건은 옮기지 않았어요.`,
     holdings.notSaved.length > 0 && `저장 한도를 넘거나 값이 맞지 않는 자산 ${holdings.notSaved.length}건은 이 브라우저에 남겨 두었어요.`,
@@ -144,18 +155,23 @@ export async function syncGuestData(): Promise<string | null> {
   if (!choice) return null;
   const wrongNotes = choice.wrongNotes ? readWrongNotes() : null;
   const holdings = choice.holdings ? readHoldings() : null;
-  if (!wrongNotes?.items.length && !holdings?.items.length) return null;
+  const hasRows = !!wrongNotes?.items.length || !!holdings?.items.length;
+  const hasDaily = choice.daily && guestAnswerCount() > 0;
+  if (!hasRows && !hasDaily) return null;
   try {
-    const result = await request<GuestSyncResponse>("/me/guest-sync", {
-      method: "POST",
-      body: JSON.stringify({
-        wrongNotes: wrongNotes?.items.map(item => item.value) ?? [],
-        holdings: holdings?.items.map(item => item.value) ?? [],
-      }),
-      skipAuthHandler: true,
-      timeoutMs: TIMEOUT_MS,
-    });
-    const message = describe(result);
+    const [result, daily] = await Promise.all([
+      hasRows ? request<GuestSyncResponse>("/me/guest-sync", {
+        method: "POST",
+        body: JSON.stringify({
+          wrongNotes: wrongNotes?.items.map(item => item.value) ?? [],
+          holdings: holdings?.items.map(item => item.value) ?? [],
+        }),
+        skipAuthHandler: true,
+        timeoutMs: TIMEOUT_MS,
+      }) : NOTHING,
+      hasDaily ? moveGuestAnswers(TIMEOUT_MS) : { moved: 0, skipped: 0 },
+    ]);
+    const message = describe(result, daily);
     if (wrongNotes) clearSent(WRONG_NOTES_KEY, wrongNotes, withoutSent(wrongNotes));
     if (holdings) clearSent(HOLDINGS_KEY, holdings, withoutSent(holdings, result.holdings.notSaved));
     return message;

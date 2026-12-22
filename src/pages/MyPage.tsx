@@ -21,6 +21,9 @@ import type {
 } from "../api/types";
 import { useAuth } from "../context/AuthContext";
 import { useMembership } from "../context/MembershipContext";
+import { dailyApi, type DailySummary } from "../api/daily";
+import StreakCalendar from "../components/daily/StreakCalendar";
+import "../styles/daily.css";
 
 type Tab = "review" | "wrong" | "history";
 
@@ -56,8 +59,13 @@ function date(value: string) {
   return new Date(value).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" });
 }
 
-/** 개념이면 개념 학습 화면, 용어면 용어 상세로 보낸다. 같은 slug가 둘 다 있을 수 있어 target을 따른다. */
-function linkFor(target: "CONCEPT" | "TERM", slug: string) {
+type Target = ReviewScheduleSummary["target"];
+
+const TARGET_LABEL: Record<Target, string> = { CONCEPT: "개념", TERM: "용어", CERT: "투운사" };
+
+/** 개념, 용어, 투운사 과목 가운데 맞는 화면으로 보낸다. 같은 slug가 둘 다 있을 수 있어 target을 따른다. */
+function linkFor(target: Target, slug: string) {
+  if (target === "CERT") return `/academy/cert-lab?subject=${encodeURIComponent(slug.replace(/^cert:am-/, "").toUpperCase())}`;
   return target === "TERM" ? `/glossary/${encodeURIComponent(slug)}` : `/learn?concept=${encodeURIComponent(slug)}`;
 }
 
@@ -100,6 +108,7 @@ export default function MyPage() {
   const [retry, setRetry] = useState(0);
   // 입문 과정, 차트 복기, 실험실 요약은 보조 정보라 실패해도 나머지 화면은 그대로 보여 준다.
   const [course, setCourse] = useState<CourseView | null>(null);
+  const [daily, setDaily] = useState<DailySummary | null>(null);
   const [replays, setReplays] = useState<ReplaySessionSummary[] | null>(null);
   const [studioRuns, setStudioRuns] = useState<StudioSavedRunDto[] | null>(null);
   const [chartQuota, setChartQuota] = useState<ChartLabQuotaDto | null>(null);
@@ -111,6 +120,7 @@ export default function MyPage() {
   useEffect(() => {
     let current = true;
     api.getCourseProgress("securities-intro").then(d => { if (current) setCourse(d); }).catch(() => { if (current) setCourse(null); });
+    dailyApi.summary().then(d => { if (current) setDaily(d); }).catch(() => { if (current) setDaily(null); });
     api.getReplaySessions().then(d => { if (current) setReplays(d); }).catch(() => { if (current) setReplays(null); });
     api.getStudioRuns().then(d => { if (current) setStudioRuns(d.items); }).catch(() => { if (current) setStudioRuns(null); });
     api.getChartLabStatus().then(d => { if (current) setChartQuota(d); }).catch(() => { if (current) setChartQuota(null); });
@@ -264,6 +274,7 @@ export default function MyPage() {
         {error && <div className="card glossary-message" role="alert">{error} <button type="button" className="btn btn-secondary" onClick={() => setRetry(value => value + 1)}>다시 시도</button></div>}
         {loading ? <PageSkeleton rows={4} variant="cards" label="학습 기록을 불러오는 중" /> : !error && <>
           <div className="my-tracks">
+            {daily && <DailyTrackCard daily={daily} />}
             {course?.progress && <CourseCard course={course} />}
             {replays && <ReplayCard sessions={replays} />}
           </div>
@@ -283,8 +294,8 @@ export default function MyPage() {
           </div>
           {tab === "review" && <div className="my-list">
             {schedule.length === 0 ? <Empty title="아직 복습 일정이 없습니다." /> : schedule.map(item => <article key={`${item.target}-${item.slug}`} className="card my-item">
-              <div><span className={`badge ${item.dueNow ? "badge-warn" : "badge-muted"}`}>{item.dueNow ? "복습할 때" : "예정"}</span> <span className="badge badge-muted">{item.target === "TERM" ? "용어" : "개념"}</span><h2>{item.title}</h2><p>{item.incorrectCount}개 오답, {item.questionCount}개 문항, 다음 복습 {date(item.dueAt)}</p></div>
-              <Link className="btn btn-secondary" to={linkFor(item.target, item.slug)}>{item.target === "TERM" ? "용어 보기" : "개념 보기"}</Link>
+              <div><span className={`badge ${item.dueNow ? "badge-warn" : "badge-muted"}`}>{item.dueNow ? "복습할 때" : "예정"}</span> <span className="badge badge-muted">{TARGET_LABEL[item.target]}</span><h2>{item.title}</h2><p>{item.incorrectCount}개 오답, {item.questionCount}개 문항, 다음 복습 {date(item.dueAt)}</p></div>
+              <Link className="btn btn-secondary" to={linkFor(item.target, item.slug)}>{item.target === "CERT" ? "문제 풀기" : `${TARGET_LABEL[item.target]} 보기`}</Link>
             </article>)}
           </div>}
           {tab === "wrong" && <div className="my-list">
@@ -306,6 +317,18 @@ export default function MyPage() {
         </>}
       </main>
     </div>
+  );
+}
+
+function DailyTrackCard({ daily }: { daily: DailySummary }) {
+  return (
+    <section className="card my-track" aria-labelledby="my-daily-title">
+      <h2 id="my-daily-title">오늘의 학습</h2>
+      <StreakCalendar stats={daily.stats} today={daily.date} />
+      <Link className="btn btn-secondary btn-small" to="/today">
+        {daily.completed ? "오늘 결과 보기" : daily.answered > 0 ? `이어서 풀기 (${daily.answered}/${daily.total})` : "오늘 문제 풀기"}
+      </Link>
+    </section>
   );
 }
 
