@@ -145,13 +145,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [apply]);
 
   // 이메일, 간편 로그인, 2단계 인증이 모두 여기를 지난다. 기록 병합은 이때 한 번만 하고, 실패해도 로그인은 유지한다.
+  // 화면은 기록을 옮긴 뒤에 바꾼다. 먼저 바꾸면 다음 화면이 옮기기 전의 기록을 받아 그대로 보여 준다.
   const enter = useCallback(async (res: LoginResponse): Promise<MfaTicket | null> => {
     if (res.status === "MFA_REQUIRED") return res.mfa;
-    apply(res.user);
-    setNotice(null);
+    setSignedIn(true);
     const turn = sessionTurn();
     const synced = await syncGuestData();
-    if (synced && sessionTurn() === turn) setNotice(synced);
+    // 옮기는 사이에 다른 탭이 로그아웃하거나 계정을 바꿨으면 그쪽을 따른다.
+    if (sessionTurn() !== turn) return null;
+    apply(res.user);
+    setNotice(synced);
     return null;
   }, [apply]);
 
