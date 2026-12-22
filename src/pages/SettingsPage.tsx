@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
-import Icon from "../components/Icon";
 import LinkedAccountsCard from "../components/LinkedAccountsCard";
+import Notice from "../components/ui/Notice";
+import PageHead from "../components/ui/PageHead";
+import Spinner from "../components/ui/Spinner";
 import { accountApi } from "../api/account";
 import { ApiError, api } from "../api/client";
 import { oauthApi, type OAuthIdentities } from "../api/oauth";
 import { useAuth } from "../context/AuthContext";
-import "../styles/oauth-auth.css";
-import "../styles/account-recovery.css";
+import "../styles/auth.css";
 
 /**
  * 계정 설정(FR-36). 비밀번호 변경, 간편 로그인 연결, 탈퇴.
@@ -39,42 +40,18 @@ export default function SettingsPage() {
   return (
     <div className="app-page">
       <Header />
-      <main className="practice-main settings-main oauth-settings-main">
-        <div className="practice-head">
-          <div>
-            <span className="eyebrow">계정 설정</span>
-            <h1>내 계정</h1>
-            {user && (
-              <p className="intro-copy">
-                {user.name}{user.email && <>, <span className="break-anywhere">{user.email}</span></>}
-              </p>
-            )}
-          </div>
-          <Link className="btn btn-secondary btn-small" to="/me">내 학습 허브 →</Link>
-        </div>
-        {notice && (
-          <div className="oauth-callout is-success settings-notice-gap" role="status">
-            <span className="oauth-callout-icon"><Icon name="check" size={16} /></span>
-            <p className="settings-done">{notice}</p>
-          </div>
-        )}
-        {!identities && !failed && (
-          <p role="status" className="settings-loading-row">
-            <svg className="oauth-spinner" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="2" strokeOpacity="0.25" />
-              <path d="M17.5 10a7.5 7.5 0 0 0-7.5-7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-            <span>계정 정보를 불러오는 중…</span>
-          </p>
-        )}
+      <main className="page settings-main">
+        <PageHead
+          title="내 계정"
+          lead={user && <>{user.name}{user.email && <>, <span className="break-anywhere">{user.email}</span></>}</>}
+          actions={<Link className="btn btn-secondary btn-small" to="/me">내 학습 보기</Link>}
+        />
+        {notice && <Notice tone="good">{notice}</Notice>}
+        {!identities && !failed && <p role="status" className="narrow-loading"><Spinner />계정 정보를 불러오는 중이에요.</p>}
         {failed && (
-          <div className="oauth-alert settings-notice-gap" role="alert">
-            <span className="oauth-alert-icon"><Icon name="alert" size={16} /></span>
-            <div className="oauth-alert-body">
-              <p className="error-text">계정 정보를 불러오지 못했습니다.</p>
-              <button type="button" className="btn btn-secondary btn-small" onClick={() => load()}>다시 시도</button>
-            </div>
-          </div>
+          <Notice tone="danger" action={<button type="button" className="btn btn-secondary btn-small" onClick={() => load()}>다시 시도</button>}>
+            계정 정보를 불러오지 못했습니다.
+          </Notice>
         )}
         {identities && (
           <>
@@ -127,7 +104,7 @@ function EmailCard() {
           </button>
         )}
       </div>
-      {message && <p className={message.ok ? "settings-done" : "error-text"} role={message.ok ? "status" : "alert"}>{message.text}</p>}
+      {message && <Notice tone={message.ok ? "good" : "danger"}>{message.text}</Notice>}
     </section>
   );
 }
@@ -165,30 +142,16 @@ function PasswordForm({ hasPassword, onChanged }: { hasPassword: boolean; onChan
   if (!hasPassword && !user?.email) {
     return (
       <section className="card settings-card">
-        <div className="settings-card-head">
-          <h2>비밀번호</h2>
-          <span className="oauth-badge">간편 로그인 전용</span>
-        </div>
-        <div className="oauth-callout">
-          <span className="oauth-callout-icon"><Icon name="alert" size={16} /></span>
-          <p>이메일이 없는 간편 로그인 계정이라 비밀번호를 만들 수 없습니다. 연결한 간편 로그인으로 이용해 주세요.</p>
-        </div>
+        <h2>비밀번호</h2>
+        <p className="subtle">이메일이 없는 간편 로그인 계정이라 비밀번호를 만들 수 없습니다. 연결한 간편 로그인으로 이용해 주세요.</p>
       </section>
     );
   }
 
   return (
     <form className="card settings-card" onSubmit={submit} noValidate>
-      <div className="settings-card-head">
-        <h2>{hasPassword ? "비밀번호 변경" : "비밀번호 만들기"}</h2>
-        {!hasPassword && <span className="oauth-badge">비밀번호 미설정</span>}
-      </div>
-      {!hasPassword && (
-        <div className="oauth-callout">
-          <span className="oauth-callout-icon"><Icon name="time" size={16} /></span>
-          <p>비밀번호를 만들면 이메일로도 로그인할 수 있습니다. 로그인한 지 10분이 지났다면 다시 로그인한 뒤 진행해 주세요.</p>
-        </div>
-      )}
+      <h2>{hasPassword ? "비밀번호 변경" : "비밀번호 만들기"}</h2>
+      {!hasPassword && <p className="subtle">비밀번호를 만들면 이메일로도 로그인할 수 있습니다. 로그인한 지 10분이 지났다면 다시 로그인한 뒤 진행해 주세요.</p>}
       <p className="subtle">바꾸면 지금 이 기기만 로그인 상태로 남고, 다른 기기에서는 다시 로그인해야 합니다.</p>
       {hasPassword && (
         <label className="field-label">
@@ -204,8 +167,8 @@ function PasswordForm({ hasPassword, onChanged }: { hasPassword: boolean; onChan
         새 비밀번호 확인
         <input className="field-input" type="password" autoComplete="new-password" value={confirm} onChange={e => setConfirm(e.target.value)} required />
       </label>
-      {error && <p className="error-text" role="alert">{error}</p>}
-      {done && <p className="settings-done" role="status">비밀번호를 저장했습니다. 다른 기기의 로그인은 끊었습니다.</p>}
+      {error && <Notice tone="danger">{error}</Notice>}
+      {done && <Notice tone="good">비밀번호를 저장했습니다. 다른 기기의 로그인은 끊었습니다.</Notice>}
       <button className="btn btn-primary" type="submit" disabled={saving || (hasPassword && !current) || !next || !confirm}>
         {saving ? "저장하는 중…" : hasPassword ? "비밀번호 바꾸기" : "비밀번호 만들기"}
       </button>
@@ -266,16 +229,13 @@ function WithdrawForm({ hasPassword }: { hasPassword: boolean }) {
               <input className="field-input" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required />
             </label>
           ) : (
-            <div className="oauth-callout is-warn">
-              <span className="oauth-callout-icon"><Icon name="time" size={16} /></span>
-              <p>비밀번호가 없는 계정은 로그인한 지 10분 안에만 탈퇴할 수 있습니다. 시간이 지났다면 로그아웃한 뒤 간편 로그인으로 다시 들어와 주세요.</p>
-            </div>
+            <Notice tone="warn">비밀번호가 없는 계정은 로그인한 지 10분 안에만 탈퇴할 수 있습니다. 시간이 지났다면 로그아웃한 뒤 간편 로그인으로 다시 들어와 주세요.</Notice>
           )}
           <label className="replay-choice">
             <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} />
             기록이 모두 지워지고 되돌릴 수 없다는 것을 확인했습니다.
           </label>
-          {error && <p className="error-text" role="alert">{error}</p>}
+          {error && <Notice tone="danger">{error}</Notice>}
           <button className="btn btn-danger" type="submit" disabled={saving || (hasPassword && !password) || !agreed}>
             {saving ? "탈퇴하는 중…" : "탈퇴하기"}
           </button>

@@ -77,6 +77,70 @@
   cursor: not-allowed;
 }
 
+/* 지금 상태를 알리는 작은 표시. 바탕은 늘 중립이고 뜻은 앞의 점 색으로만 구분한다. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag.is-good::before,
+.tag.is-warn::before,
+.tag.is-danger::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--good);
+}
+
+.tag.is-warn::before { background: var(--accent); }
+.tag.is-danger::before { background: var(--danger); }
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.notice > svg { flex: none; margin-top: 2px; color: var(--text-muted); }
+.notice > .btn { flex: none; align-self: center; }
+.notice-body { flex: 1; min-width: 0; }
+.notice a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.notice.is-good > svg { color: var(--good-text); }
+.notice.is-warn > svg { color: var(--warn-text); }
+.notice.is-danger { background: var(--danger-bg); }
+.notice.is-danger > svg { color: var(--danger-text); }
+
+/* 화면 아래에 떠서 닫을 때까지 남는 알림 */
+.page-notice { position: fixed; z-index: 60; right: 0; bottom: 20px; left: 0; width: min(100% - 32px, 560px); margin: 0 auto; }
+.page-notice .notice { border: 1px solid var(--border-strong); background: var(--surface); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16); }
+
+.spinner { flex: none; animation: spin .85s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}
+
 @media (max-width: 720px) {
   .page { width: calc(100% - 32px); padding: 26px 0 64px; }
   .page-head { margin-bottom: 20px; }

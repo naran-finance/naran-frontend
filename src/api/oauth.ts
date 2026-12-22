@@ -44,9 +44,8 @@ interface PendingFlow {
 const PENDING_KEY = "naran.oauth.pending.v1";
 const CALLBACK_ERRORS: Record<string, string> = {
   OAUTH_STATE_INVALID: "로그인 요청이 만료되었거나 이미 사용되었어요. 처음부터 다시 시도해 주세요.",
-  OAUTH_CANCELLED: "간편 로그인을 취소했어요.",
   OAUTH_PROVIDER_UNAVAILABLE: "이 간편 로그인은 아직 준비 중이에요. 이메일로 이용해 주세요.",
-  OAUTH_PROVIDER_ERROR: "간편 로그인 제공자에게서 정보를 받지 못했어요. 잠시 후 다시 시도해 주세요.",
+  OAUTH_PROVIDER_ERROR: "간편 로그인 제공자에게서 정보를 받지 못했어요. 잠시 후 다시 시도하거나 이메일로 이용해 주세요.",
 };
 
 function base64Url(bytes: Uint8Array): string {
@@ -85,7 +84,10 @@ export function clearPendingFlow() {
 }
 
 function goToProvider({ authorizationUrl }: OAuthStartResponse) {
-  if (!authorizationUrl.startsWith("https://")) throw new Error("간편 로그인 주소가 올바르지 않습니다.");
+  // 개발 화면에서만 로컬 시험용 제공자(http)를 허용한다.
+  const allowed = authorizationUrl.startsWith("https://")
+    || (import.meta.env.DEV && authorizationUrl.startsWith("http://localhost:"));
+  if (!allowed) throw new Error("간편 로그인 주소가 올바르지 않습니다.");
   window.location.assign(authorizationUrl);
 }
 
