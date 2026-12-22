@@ -1,158 +1,105 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import Header from "../components/Header";
-import LoadError from "../components/LoadError";
-import Icon from "../components/Icon";
-import EducationNotice from "../components/EducationNotice";
+import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { CategoryRecommendationResponse, ProductResponse } from "../api/types";
+import LoadError from "../components/LoadError";
+import { PageSkeleton } from "../components/Skeleton";
+import Stepper from "../components/Stepper";
+import { KINDS } from "../components/diagnosis/kinds";
+import { plain } from "../components/diagnosis/plain";
+import Notice from "../components/ui/Notice";
+import PageHead from "../components/ui/PageHead";
+import { useLoad } from "../hooks/useLoad";
+import { RISK_LABELS } from "../lib/format";
+import "../styles/diagnosis.css";
 
-const GRADE_DOT_COLORS: Record<number, string> = {
-  1: "#E5484D",
-  2: "#ED7D4C",
-  3: "#F0A93B",
-  4: "#A7C43D",
-  5: "#4FB36B",
-  6: "#2D8F6B",
-};
+interface ProductKind extends CategoryRecommendationResponse {
+  description: string;
+  products: ProductResponse[];
+}
 
+/** 내 성향 범위에 드는 상품 종류의 구조와 위험을 배우는 화면. 상품은 모두 예시다. */
 export default function ExplorePage() {
-  const { assessmentId } = useParams<{ assessmentId: string }>();
-  const navigate = useNavigate();
-  const [recommendations, setRecommendations] = useState<CategoryRecommendationResponse[]>([]);
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
-  const [products, setProducts] = useState<ProductResponse[] | null>(null);
-  const [profileLabel, setProfileLabel] = useState<string>("");
-
-  const [error, setError] = useState<string | null>(null);
-  const [reload, setReload] = useState(0);
-
-  useEffect(() => {
-    if (!assessmentId) return;
-    api.getAssessment(assessmentId).then((res) => setProfileLabel(res.profile?.profileLabel ?? "")).catch(() => setProfileLabel(""));
-    api.getRecommendations(assessmentId).then((recs) => {
-      setRecommendations(recs);
-      if (recs.length > 0) setSelectedCategoryId(recs[0].categoryId);
-    }).catch(() => setError("탐색 카테고리를 불러오지 못했습니다."));
-  }, [assessmentId, reload]);
-
-  useEffect(() => {
-    if (!selectedCategoryId) return;
-    setProducts(null);
-    api.getProducts(selectedCategoryId).then(setProducts).catch(() => setError("상품 목록을 불러오지 못했습니다."));
-  }, [selectedCategoryId, reload]);
-
-  const selected = recommendations.find((r) => r.categoryId === selectedCategoryId);
+  const { assessmentId = "" } = useParams();
+  const { data, failed, reload } = useLoad(assessmentId, async () => {
+    // 성향 이름과 종류 설명은 곁들이는 정보라 읽지 못해도 나머지를 보여 준다.
+    const [profile, picks, categories] = await Promise.all([
+      api.getAssessment(assessmentId).then(result => result.profile, () => null),
+      api.getRecommendations(assessmentId),
+      api.getCategories().catch(() => []),
+    ]);
+    const products = await Promise.all(picks.map(pick => api.getProducts(pick.categoryId)));
+    const kinds = picks.map((pick, index): ProductKind => ({
+      ...pick,
+      description: categories.find(category => category.id === pick.categoryId)?.description ?? "",
+      products: products[index],
+    }));
+    return { profile, kinds };
+  });
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg)", display: "flex", flexDirection: "column" }}>
-      <Header />
-
-      <div className="legacy-pad" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        {error && <LoadError message={error} onRetry={() => { setError(null); setReload(value => value + 1); }} />}
-        <div style={{ fontSize: 13, color: "var(--text-faint)" }}>
-          분석 결과 &nbsp;›&nbsp; <span style={{ color: "var(--text)", fontWeight: 600 }}>탐색 카테고리</span>
+    <main className="page">
+      <PageHead
+        title="성향별 상품 분류"
+        lead="내 성향 범위에 드는 상품 종류가 어떤 구조이고 언제 손해가 나는지 배워요."
+        back={{ to: `/result/${assessmentId}`, label: "진단 결과" }}
+      />
+      <Stepper current="explore" />
+      {!data ? (
+        failed
+          ? <LoadError message="상품 종류를 불러오지 못했어요." onRetry={reload} />
+          : <PageSkeleton rows={4} label="상품 종류를 불러오는 중입니다" />
+      ) : data.kinds.length === 0 ? (
+        <div className="empty">
+          <p>아직 보여 드릴 상품 종류가 없어요. 진단을 마치면 볼 수 있어요.</p>
+          <Link className="btn btn-primary" to={`/result/${assessmentId}`}>진단 결과 확인하기</Link>
         </div>
-        <div style={{ fontWeight: 700, fontSize: 19 }}>{profileLabel} 고객님께 안내되는 탐색 카테고리</div>
-        <EducationNotice>탐색 카테고리와 상품은 성향별로 살펴볼 학습용 예시이며, 실제 상품 조건과 다를 수 있습니다.</EducationNotice>
-
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          {recommendations.map((rec) => {
-            const active = rec.categoryId === selectedCategoryId;
-            return (
-              <button
-                key={rec.categoryId}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setSelectedCategoryId(rec.categoryId)}
-                style={{
-                  padding: "10px 18px",
-                  borderRadius: 0,
-                  border: `1.5px solid ${active ? "var(--primary)" : "var(--border)"}`,
-                  background: active ? "var(--primary-tint)" : "#fff",
-                  color: active ? "var(--primary)" : "var(--text-muted)",
-                  fontWeight: active ? 700 : 400,
-                  fontSize: 13.5,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  cursor: "pointer",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                <span style={{ width: 8, height: 8, borderRadius: "50%", background: GRADE_DOT_COLORS[rec.riskGrade] ?? "#999" }} />
-                {rec.categoryName}, {rec.riskGrade}등급
-              </button>
-            );
-          })}
-        </div>
-
-        {selected && (
-          <div
-            style={{
-              fontSize: 13,
-              color: "var(--text-muted)",
-              background: "#fff",
-              border: "1px solid var(--border)",
-              borderRadius: 0,
-              padding: "12px 16px",
-              lineHeight: 1.6,
-            }}
-          >
-            {selected.reason}
-          </div>
-        )}
-      </div>
-
-      <div className="legacy-body" style={{ flex: 1, display: "flex", flexDirection: "column", gap: 14 }}>
-        {products === null ? (
-          <div style={{ textAlign: "center", color: "var(--text-muted)", fontSize: 14 }}>불러오는 중...</div>
-        ) : products.length === 0 ? (
-          <EmptyProducts />
-        ) : (
-          <div className="explore-grid">
-            {products.map((p) => (
-              <div key={p.id} className="card" style={{ padding: 22, display: "flex", flexDirection: "column", gap: 10 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                  <div style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.4 }}>{p.name}</div>
-                  <span className="badge badge-warn" style={{ flexShrink: 0 }}>
-                    {p.riskGrade}등급
-                  </span>
-                </div>
-                <div style={{ fontSize: 13, color: "var(--text-faint)" }}>예상 투자 기간 {p.expectedPeriod}</div>
-                <div style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: 1.6 }}>{p.description}</div>
-                <a
-                  href="#"
-                  style={{ fontSize: 13, fontWeight: 700, marginTop: 4 }}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate(`/product/${p.id}`);
-                  }}
-                >
-                  상세보기 →
-                </a>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-    </div>
+      ) : (
+        <>
+          <Notice>여기 나오는 상품은 모두 예시 데이터예요. 실제 상품과 조건이 다를 수 있고, 가입을 권하는 목록이 아니에요.</Notice>
+          <p className="dg-range">
+            위험등급은 1등급이 가장 위험하고 6등급이 가장 덜 위험해요. {data.profile && `${data.profile.profileLabel}은 ${data.profile.profileGrade}등급(${RISK_LABELS[data.profile.profileGrade]})이거나 그보다 덜 위험한 종류를 살펴봐요. `}
+            위험이 큰 순서로 세 가지까지 나와요.
+          </p>
+          {data.kinds.map(kind => <KindSection key={kind.categoryId} kind={kind} assessmentId={assessmentId} />)}
+          <section className="section dg-text" aria-labelledby="dg-learn">
+            <div className="section-head"><h2 id="dg-learn">이제 배울 차례예요</h2></div>
+            <p>상품을 이해하는 데 필요한 개념을 내 성향에 맞춘 순서로 배울 수 있어요.</p>
+            <Link className="btn btn-primary dg-onward" to="/roadmap">내 성향에 맞춘 학습 과정 보기</Link>
+          </section>
+        </>
+      )}
+    </main>
   );
 }
 
-function EmptyProducts() {
+function KindSection({ kind, assessmentId }: { kind: ProductKind; assessmentId: string }) {
+  const notes = KINDS[kind.categoryId];
+  const titleId = `dg-${kind.categoryId}`;
   return (
-    <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ width: 400, maxWidth: "100%", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 16 }}>
-        <Icon name="inbox" size={36} style={{ color: "var(--text-faint)" }} />
-        <div style={{ fontWeight: 700, fontSize: 16 }}>조건에 맞는 상품이 없습니다</div>
-        <div style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: 1.6 }}>
-          이 카테고리에는 현재 안내 가능한 예시 상품이 없습니다.
-          <br />
-          다른 카테고리를 확인해보세요.
-        </div>
+    <section className="section dg-kind" aria-labelledby={titleId}>
+      <div className="section-head">
+        <h2 id={titleId}>{plain(kind.categoryName)}</h2>
+        <span>위험등급 {kind.riskGrade}등급, {kind.riskGradeLabel}</span>
+        {kind.description && <p>{plain(kind.description)}</p>}
       </div>
-    </div>
+      {notes && (
+        <dl className="dg-notes">
+          <div><dt>손해가 나는 때</dt><dd>{notes.loss}</dd></div>
+          <div>
+            <dt>먼저 배울 개념</dt>
+            <dd className="dg-links">{notes.concepts.map(({ slug, title }) => <Link key={slug} to={`/learn?concept=${encodeURIComponent(slug)}`}>{title}</Link>)}</dd>
+          </div>
+        </dl>
+      )}
+      {kind.products.length > 0 ? (
+        <ul className="rows">
+          {kind.products.map(product => (
+            <li key={product.id}>
+              <Link to={`/product/${product.id}`} state={{ from: assessmentId }}><strong>{plain(product.name)}</strong><span>{plain(product.description)}</span></Link>
+            </li>
+          ))}
+        </ul>
+      ) : <div className="empty"><p>이 종류에는 아직 예시 상품이 없어요. 다른 종류를 살펴보세요.</p></div>}
+    </section>
   );
 }
