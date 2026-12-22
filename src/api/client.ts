@@ -56,6 +56,7 @@ import type {
   LabInsightTypeSummary,
   LabInsightSummaryResponse,
   CertOverviewResponse,
+  CertSourcesResponse,
   CertQuestionsResponse,
   CertGradeRequest,
   CertGradeResponse,
@@ -579,6 +580,7 @@ export const api = {
 
   // 투자자산운용사 스터디 랩 (wp46)
   getCertOverview: () => request<CertOverviewResponse>("/cert/asset-manager/overview"),
+  getCertSources: () => request<CertSourcesResponse>("/cert/asset-manager/sources"),
   getCertQuestions: (params: { subject?: string; format?: string; unit?: string; difficulty?: string; limit?: number; page?: number; seed?: number } = {}) => {
     const query = new URLSearchParams();
     if (params.subject) query.set("subject", params.subject);

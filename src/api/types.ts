@@ -1069,6 +1069,25 @@ export interface CertOverviewResponse {
 }
 
 /** 문항의 정답을 뒷받침하는 조문이나 자료. 채점한 뒤에만 온다. */
+/** 문제를 만들 때 쓴 자료 하나 */
+export interface CertSourceItem {
+  title: string;
+  fullTitle: string;
+  publisher: string;
+  edition: string;
+  effective: string;
+  url: string;
+  /** 이 자료를 근거로 든 문제 수 */
+  questions: number;
+}
+
+/** GET /cert/asset-manager/sources */
+export interface CertSourcesResponse {
+  checkedOn: string;
+  questions: number;
+  groups: { kind: CertReference["kind"]; name: string; items: CertSourceItem[] }[];
+}
+
 export interface CertReference {
   kind: "LAW" | "RULE" | "SRO" | "OFFICIAL" | "STANDARD" | "TEXTBOOK" | "PAPER";
   /** 짧은 이름. 정식 이름은 fullTitle */

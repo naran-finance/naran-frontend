@@ -1,4 +1,4 @@
-import type { CertQuestionItem, CertSubjectCode } from "../../api/types";
+import type { CertQuestionItem, CertReference, CertSubjectCode } from "../../api/types";
 import { pageLabel } from "../../content/nav";
 
 export const DIFFICULTY_LABEL: Record<CertQuestionItem["difficulty"], string> = {
@@ -6,6 +6,10 @@ export const DIFFICULTY_LABEL: Record<CertQuestionItem["difficulty"], string> = 
   INTERMEDIATE: "보통",
   ADVANCED: "어려움",
 };
+
+/** 조문 원문과 시행일을 보여 주는 자료인지 */
+export const isLaw = ({ kind }: Pick<CertReference, "kind">) => kind === "LAW" || kind === "RULE";
+export const dayOf = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("ko-KR", { timeZone: "UTC", dateStyle: "long" });
 
 export const subjectNumber = (code: CertSubjectCode) => `${code.slice(1)}과목`;
 

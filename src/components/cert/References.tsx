@@ -1,9 +1,8 @@
 import type { CertReference } from "../../api/types";
+import { dayOf, isLaw } from "./certText";
 import "../../styles/references.css";
 
-const isLaw = (item: CertReference) => item.kind === "LAW" || item.kind === "RULE";
 const nameOf = (item: CertReference) => `${item.title}${isLaw(item) ? " " : ", "}${item.locator}`;
-const day = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("ko-KR", { timeZone: "UTC", dateStyle: "long" });
 
 /** 정답을 뒷받침하는 조문과 자료. 법령은 조문을 그대로 옮기고, 그 밖의 자료는 요약과 링크만 보여 준다. */
 export default function References({ items, open }: {
@@ -21,11 +20,11 @@ export default function References({ items, open }: {
             <a href={item.url} target="_blank" rel="noreferrer">{nameOf(item)}<span className="sr-only">(새 창)</span></a>
             {item.quote && <p><q>{item.quote}</q></p>}
             {item.note && <p>{item.note}</p>}
-            <small>{isLaw(item) ? `${item.edition}, ${day(item.effective)} 시행` : `${item.publisher}, ${item.edition}`}</small>
+            <small>{isLaw(item) ? `${item.edition}, ${dayOf(item.effective)} 시행` : `${item.publisher}, ${item.edition}`}</small>
           </li>
         ))}
       </ul>
-      <p>{day(items[0].checkedOn)}에 확인한 내용이에요.</p>
+      <p>{dayOf(items[0].checkedOn)}에 확인한 내용이에요.</p>
     </details>
   );
 }
