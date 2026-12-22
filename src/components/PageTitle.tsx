@@ -21,6 +21,7 @@ const TITLES: [string, string][] = [
   ["/guide", "ETF/펀드 가이드"],
   ["/about", "나란 소개"],
   ["/login", "로그인"],
+  ["/oauth/callback", "간편 로그인"],
   ["/course", "증권업 입문 과정"],
   ["/roadmap", "성향별 학습 로드맵"],
   ["/investing-roadmap", "투자 로드맵"],

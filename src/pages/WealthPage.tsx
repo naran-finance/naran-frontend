@@ -363,7 +363,7 @@ export default function WealthPage() {
       setMsg(
         serverRows.length > 0
           ? `서버 계정에 저장된 자산 ${serverRows.length}건을 불러왔습니다.`
-          : "서버 계정 저장 모드입니다. 저장 버튼을 누를 때만 계정 DB로 전송됩니다.",
+          : "서버 계정 저장 모드입니다. 저장 버튼을 누르거나 로그인할 때 옮기기를 고른 경우에만 계정 DB로 전송됩니다.",
       );
     }
   };
@@ -585,7 +585,7 @@ export default function WealthPage() {
               {user ? (
                 <>
                   <p style={{ margin: 0 }}>
-                    <strong style={{ color: "var(--text)" }}>서버 저장 처리방침 고지:</strong> 저장 버튼을 누르면 입력한 코드, 자산명, 자산군, 평가금액, 연 보수율이 본인 계정의 DB(<code>user_asset_holdings</code>)에 저장됩니다.
+                    <strong style={{ color: "var(--text)" }}>서버 저장 처리방침 고지:</strong> 저장 버튼을 누르거나 로그인 화면에서 보유 자산 옮기기를 고르면 입력한 코드, 자산명, 자산군, 평가금액, 연 보수율이 본인 계정의 DB(<code>user_asset_holdings</code>)에 저장됩니다.
                   </p>
                   <p style={{ margin: 0 }}>
                     저장 데이터는 로그인한 본인의 이론 모델 비교 계산에만 사용되며, 실계좌 마이데이터 연동이나 외부 제3자 제공은 하지 않습니다. 언제든 항목을 삭제하거나 &lsquo;이 브라우저에만 저장&rsquo; 모드로 전환할 수 있습니다.
