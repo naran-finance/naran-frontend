@@ -44,15 +44,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-theme-switching", "");
-    if (choice === "system") root.removeAttribute("data-theme");
-    else root.setAttribute("data-theme", choice);
+    root.setAttribute("data-theme", resolved);
     try {
       if (choice === "system") localStorage.removeItem(KEY);
       else localStorage.setItem(KEY, choice);
     } catch {
       /* 저장소를 못 써도 화면은 바뀐다 */
     }
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolved === "dark" ? "#0e1014" : "#f2f4f6");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolved === "dark" ? "#171a21" : "#ffffff");
     const raf = window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => root.removeAttribute("data-theme-switching"));
     });

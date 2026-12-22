@@ -1,51 +1,23 @@
 import Icon from "./Icon";
+import "../styles/diagnosis.css";
 
-const STEPS = ["시작", "진단", "결과"];
+const STEPS = [
+  { id: "start", label: "시작" },
+  { id: "question", label: "질문" },
+  { id: "result", label: "결과" },
+  { id: "explore", label: "상품 종류" },
+] as const;
 
-export default function Stepper({ activeIndex }: { activeIndex: number }) {
+/** 성향 진단에서 지금 어디인지와 다음이 무엇인지. 진단에 딸린 화면의 제목 바로 아래에 놓는다. */
+export default function Stepper({ current }: { current: (typeof STEPS)[number]["id"] }) {
   return (
-    <div style={{ display: "flex", justifyContent: "center", gap: 36, padding: "22px 0 4px 0" }}>
-      {STEPS.map((label, i) => (
-        <div key={label} style={{ display: "flex", alignItems: "center" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <div
-              style={{
-                width: 24,
-                height: 24,
-                borderRadius: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 13,
-                fontWeight: 700,
-                background: i < activeIndex ? "var(--primary-tint)" : i === activeIndex ? "var(--primary)" : "var(--border)",
-                color: i < activeIndex ? "var(--primary)" : i === activeIndex ? "#fff" : "var(--text-faint)",
-              }}
-            >
-              {i < activeIndex ? <Icon name="check" size={14} /> : i + 1}
-            </div>
-            <span
-              style={{
-                fontSize: 13,
-                fontWeight: i === activeIndex ? 700 : 500,
-                color: i === activeIndex ? "var(--primary)" : i < activeIndex ? "var(--text-muted)" : "var(--text-faint)",
-              }}
-            >
-              {label}
-            </span>
-          </div>
-          {i < STEPS.length - 1 && (
-            <div
-              style={{
-                width: 50,
-                height: 1.5,
-                marginLeft: 12,
-                background: i < activeIndex ? "var(--primary)" : "var(--border)",
-              }}
-            />
-          )}
-        </div>
+    <ol className="dg-steps" aria-label="진단 순서">
+      {STEPS.map(({ id, label }, index) => (
+        <li key={id} aria-current={id === current ? "step" : undefined}>
+          {index > 0 && <Icon name="next" size={16} />}
+          {label}
+        </li>
       ))}
-    </div>
+    </ol>
   );
 }

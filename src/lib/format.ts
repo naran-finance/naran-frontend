@@ -1,14 +1,15 @@
 /** 화면 표시용 숫자 형식. 숫자 계산은 서버가 하고, 여기서는 모양만 바꾼다. */
 
+/** 금액 + "원". 값이 없으면 "-"만 보여 준다. */
 export function won(v: number | null | undefined): string {
   if (v === null || v === undefined || Number.isNaN(v)) return "-";
   return `${Math.round(v).toLocaleString("ko-KR")}원`;
 }
 
-/** 금액 + "원". 값이 없으면 "-"만 보여 준다. */
-export function priceWon(v: number | null | undefined): string {
-  if (v === null || v === undefined || Number.isNaN(v)) return "-";
-  return `${Math.round(v).toLocaleString("ko-KR")}원`;
+/** 손익처럼 부호를 붙인 금액 */
+export function signedWon(v: number): string {
+  const rounded = Math.round(v);
+  return `${rounded > 0 ? "+" : rounded < 0 ? "−" : ""}${won(Math.abs(rounded))}`;
 }
 
 export function price(v: number | null | undefined): string {

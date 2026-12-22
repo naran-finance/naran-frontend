@@ -164,6 +164,8 @@ export interface LearningConceptDetail {
   sourceUrl: string;
   simulationId: string | null;
   quizCount: number;
+  /** 질문에 답할 AI가 서버에 켜져 있는지 */
+  aiAvailable: boolean;
   breadcrumb: LearningCrumb[];
   children: LearningTreeNode[];
   relatedSlugs: string[];
@@ -426,6 +428,63 @@ export interface AdminRevision {
   createdAt: string;
 }
 
+/** 답이 어떻게 전해졌는지. QUEUED_LOCAL은 메일 기능이 생기기 전의 기록으로, 보내지 않았다는 뜻이다. */
+export type AdminInquiryDelivery = "NONE" | "MAILED" | "ON_SITE" | "MAIL_FAILED" | "NO_CHANNEL" | "QUEUED_LOCAL";
+
+export interface AdminInquiry {
+  id: string;
+  kind: "BUG" | "SUGGESTION" | "INQUIRY" | "AD";
+  /** 회원이 보냈는지. 회원이면 senderEmail은 계정의 이메일이다. */
+  member: boolean;
+  /** 어느 화면에 대한 의견인지. 고르지 않았으면 null */
+  pagePath: string | null;
+  senderName: string;
+  senderEmail: string | null;
+  subject: string;
+  message: string;
+  status: "PENDING" | "REPLIED" | "ARCHIVED";
+  replySubject: string | null;
+  replyBody: string | null;
+  repliedBy: string | null;
+  repliedAt: string | null;
+  deliveryStatus: AdminInquiryDelivery;
+  createdAt: string;
+}
+
+/** 한국 시간 하루의 개수. quizAttempts는 회원이 오늘의 학습과 확인 문제를 채점한 횟수다. */
+export interface AdminDailyPoint {
+  date: string;
+  signups: number;
+  assessments: number;
+  quizAttempts: number;
+  inquiries: number;
+}
+
+export interface AdminAnalytics {
+  days: number;
+  /** 오래된 날부터 오늘까지 빠진 날 없이 온다. */
+  series: AdminDailyPoint[];
+  mailProvider: "READY" | "NOT_CONFIGURED";
+}
+
+export interface AdminMember {
+  id: string;
+  email: string | null;
+  name: string;
+  role: "USER" | "ADMIN";
+  planTier: "FREE" | "PRO_QA_SANDBOX";
+  createdAt: string;
+  assessmentCount: number;
+  quizCount: number;
+}
+
+export interface AdminQuantIngest {
+  dataSource: string;
+  factorRows: number;
+  regimeRows: number;
+  driftRows: number;
+}
+
 export interface GlossaryCategory {
   id: string;
   order: number;
@@ -475,7 +534,7 @@ export interface GlossaryQuizResult {
   answered: number;
   correctCount: number;
   scorePercent: number;
-  items: { questionId: string; selectedChoiceId: string; correctChoiceId: string; correct: boolean; explanation: string }[];
+  items: { questionId: string; termSlug: string; selectedChoiceId: string; correctChoiceId: string; correct: boolean; explanation: string }[];
   contentVersion: string;
   notice: string;
 }
@@ -923,6 +982,8 @@ export interface CertQuestionItem {
   choices: CertChoiceItem[];
   simulatorLink: string | null;
   simulatorLabel: string | null;
+  unit: string;
+  unitName: string;
 }
 
 export interface CertQuestionsResponse {
@@ -937,6 +998,23 @@ export interface CertQuestionsResponse {
   copyrightNotice: string;
   notice: string;
   questions: CertQuestionItem[];
+  unit: string;
+  difficulty: string;
+  /** 0부터 센다. 같은 seed와 조건으로 다음 쪽을 부르면 순서가 이어진다. */
+  page: number;
+  totalPages: number;
+  hasNext: boolean;
+}
+
+export interface CertUnitSummary {
+  code: string;
+  subject: CertSubjectCode;
+  name: string;
+  /** 실제 시험에서 이 단원이 차지하는 문항 수 */
+  examCount: number;
+  totalCount: number;
+  oxCount: number;
+  choiceCount: number;
 }
 
 export interface CertSubjectSummary {
@@ -971,6 +1049,7 @@ export interface CertOverviewResponse {
   totalWrongPendingCount: number;
   overallAccuracyPercent: number | null;
   subjects: CertSubjectSummary[];
+  units: CertUnitSummary[];
 }
 
 export interface CertGradeAnswer {

@@ -1,162 +1,100 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { PRO_UNLOCK_XP } from "../content/securitiesAcademy";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-export type MembershipPlan = "FREE" | "PRO_DEMO";
+/** 이미 쓰던 사람의 기록이 이어지도록 예전 키와 항목 이름을 그대로 쓴다. */
+const STORAGE_KEY = "naran.academy.membership.v1";
+const STREAK_BONUS = 3;
+const STREAK_BONUS_MAX = 15;
 
-interface AcademyProgressState {
+/** 푼 문제마다 맞혔는지. 한 번이라도 맞힌 문제는 true로 남는다. */
+export type Answered = Record<string, boolean>;
+
+interface Progress {
   xp: number;
   streak: number;
-  answeredIds: Record<string, boolean>;
-  regAnsweredIds: Record<string, boolean>;
-  plan: MembershipPlan;
+  answeredIds: Answered;
+  regAnsweredIds: Answered;
 }
 
 interface MembershipContextValue {
-  xp: number;
-  level: number;
-  levelProgressPct: number;
+  /** 모은 점수 */
+  score: number;
+  /** 연속으로 맞힌 횟수 */
   streak: number;
-  answeredCount: number;
-  correctCount: number;
-  regAnsweredCount: number;
-  regCorrectCount: number;
-  plan: MembershipPlan;
-  xpUnlockedPro: boolean;
-  hasProAccess: boolean;
-  badges: string[];
-  recordQuizAnswer: (quizId: string, correct: boolean, xpGain: number) => void;
-  recordRegAnswer: (cardId: string, correct: boolean, xpGain: number) => void;
-  toggleProDemo: () => void;
+  /** 단계별 퀴즈를 푼 기록 */
+  quizzes: Answered;
+  /** 투자 사기 가려내기를 푼 기록 */
+  offers: Answered;
+  /** 답을 기록하고 이번에 얻은 점수를 돌려준다. */
+  recordQuizAnswer: (id: string, correct: boolean, points: number) => number;
+  recordOfferAnswer: (id: string, correct: boolean, points: number) => number;
   resetProgress: () => void;
-  isQuizAnswered: (quizId: string) => boolean;
-  isQuizCorrect: (quizId: string) => boolean | null;
-  isRegAnswered: (cardId: string) => boolean;
-  isRegCorrect: (cardId: string) => boolean | null;
 }
 
-const STORAGE_KEY = "naran.academy.membership.v1";
+const EMPTY: Progress = { xp: 0, streak: 0, answeredIds: {}, regAnsweredIds: {} };
 
-const DEFAULT_STATE: AcademyProgressState = {
-  xp: 0,
-  streak: 0,
-  answeredIds: {},
-  regAnsweredIds: {},
-  plan: "FREE",
-};
+const count = (value: unknown) => (typeof value === "number" && value >= 0 ? value : 0);
+const answers = (value: unknown) => (value && typeof value === "object" ? (value as Answered) : {});
 
-function loadState(): AcademyProgressState {
+function load(): Progress {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_STATE;
-    const parsed = JSON.parse(raw) as Partial<AcademyProgressState>;
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<Progress>;
     return {
-      xp: typeof parsed.xp === "number" && parsed.xp >= 0 ? parsed.xp : 0,
-      streak: typeof parsed.streak === "number" && parsed.streak >= 0 ? parsed.streak : 0,
-      answeredIds: parsed.answeredIds && typeof parsed.answeredIds === "object" ? parsed.answeredIds : {},
-      regAnsweredIds: parsed.regAnsweredIds && typeof parsed.regAnsweredIds === "object" ? parsed.regAnsweredIds : {},
-      plan: parsed.plan === "PRO_DEMO" ? "PRO_DEMO" : "FREE",
+      xp: count(saved.xp),
+      streak: count(saved.streak),
+      answeredIds: answers(saved.answeredIds),
+      regAnsweredIds: answers(saved.regAnsweredIds),
     };
   } catch {
-    return DEFAULT_STATE;
+    return EMPTY;
   }
 }
 
 const MembershipContext = createContext<MembershipContextValue | null>(null);
 
-/**
- * 데모용 멤버십 & 증권 아카데미 XP 상태 (실결제 없음, 브라우저 localStorage 보관).
- * XP 300점 이상 달성하거나 Pro 체험 토글을 켜면 프리미엄 학습 탭을 미리 체험할 수 있다.
- */
+/** 단계별 퀴즈의 점수와 푼 기록. 로그인과 상관없이 이 브라우저에만 남는다. */
 export function MembershipProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AcademyProgressState>(loadState);
+  const [progress, setProgress] = useState(load);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
     } catch {
-      /* 저장소를 쓸 수 없는 환경에서도 화면은 정상 동작한다 */
+      /* 저장소를 쓸 수 없으면 이 창을 보는 동안만 남는다. */
     }
-  }, [state]);
+  }, [progress]);
 
-  const recordQuizAnswer = useCallback((quizId: string, correct: boolean, xpGain: number) => {
-    setState(prev => {
-      const alreadyCorrect = prev.answeredIds[quizId] === true;
-      const bonus = correct && !alreadyCorrect ? Math.min(15, prev.streak * 3) : 0;
-      return {
-        ...prev,
-        xp: correct && !alreadyCorrect ? prev.xp + xpGain + bonus : prev.xp,
-        streak: correct ? prev.streak + 1 : 0,
-        answeredIds: { ...prev.answeredIds, [quizId]: alreadyCorrect || correct },
-      };
+  /** 점수는 처음 맞힐 때 한 번만 준다. */
+  function record(part: "answeredIds" | "regAnsweredIds", id: string, correct: boolean, points: number) {
+    const known = progress[part][id] === true;
+    const gained = correct && !known ? points : 0;
+    setProgress({
+      ...progress,
+      xp: progress.xp + gained,
+      streak: correct ? progress.streak + 1 : 0,
+      [part]: { ...progress[part], [id]: known || correct },
     });
-  }, []);
+    return gained;
+  }
 
-  const recordRegAnswer = useCallback((cardId: string, correct: boolean, xpGain: number) => {
-    setState(prev => {
-      const alreadyCorrect = prev.regAnsweredIds[cardId] === true;
-      return {
-        ...prev,
-        xp: correct && !alreadyCorrect ? prev.xp + xpGain : prev.xp,
-        streak: correct ? prev.streak + 1 : 0,
-        regAnsweredIds: { ...prev.regAnsweredIds, [cardId]: alreadyCorrect || correct },
-      };
-    });
-  }, []);
-
-  const toggleProDemo = useCallback(() => {
-    setState(prev => ({ ...prev, plan: prev.plan === "PRO_DEMO" ? "FREE" : "PRO_DEMO" }));
-  }, []);
-
-  const resetProgress = useCallback(() => {
-    setState(DEFAULT_STATE);
-  }, []);
-
-  const value = useMemo<MembershipContextValue>(() => {
-    const level = Math.floor(state.xp / 100) + 1;
-    const levelProgressPct = state.xp % 100;
-    const answeredEntries = Object.values(state.answeredIds);
-    const regEntries = Object.values(state.regAnsweredIds);
-    const correctCount = answeredEntries.filter(Boolean).length;
-    const regCorrectCount = regEntries.filter(Boolean).length;
-    const xpUnlockedPro = state.xp >= PRO_UNLOCK_XP;
-    const hasProAccess = state.plan === "PRO_DEMO" || xpUnlockedPro;
-
-    const badges: string[] = [];
-    if (correctCount >= 1) badges.push("첫 정답");
-    if (state.streak >= 3) badges.push("3연속 콤보");
-    if (regCorrectCount >= 4) badges.push("금감원 가드");
-    if (state.xp >= 150) badges.push("도란 우등생");
-    if (xpUnlockedPro) badges.push("XP Pro 해금");
-
-    return {
-      xp: state.xp,
-      level,
-      levelProgressPct,
-      streak: state.streak,
-      answeredCount: answeredEntries.length,
-      correctCount,
-      regAnsweredCount: regEntries.length,
-      regCorrectCount,
-      plan: state.plan,
-      xpUnlockedPro,
-      hasProAccess,
-      badges,
-      recordQuizAnswer,
-      recordRegAnswer,
-      toggleProDemo,
-      resetProgress,
-      isQuizAnswered: id => Object.prototype.hasOwnProperty.call(state.answeredIds, id),
-      isQuizCorrect: id => (Object.prototype.hasOwnProperty.call(state.answeredIds, id) ? state.answeredIds[id] : null),
-      isRegAnswered: id => Object.prototype.hasOwnProperty.call(state.regAnsweredIds, id),
-      isRegCorrect: id => (Object.prototype.hasOwnProperty.call(state.regAnsweredIds, id) ? state.regAnsweredIds[id] : null),
-    };
-  }, [state, recordQuizAnswer, recordRegAnswer, toggleProDemo, resetProgress]);
-
-  return <MembershipContext.Provider value={value}>{children}</MembershipContext.Provider>;
+  return (
+    <MembershipContext.Provider
+      value={{
+        score: progress.xp,
+        streak: progress.streak,
+        quizzes: progress.answeredIds,
+        offers: progress.regAnsweredIds,
+        recordQuizAnswer: (id, correct, points) => record("answeredIds", id, correct, points + Math.min(STREAK_BONUS_MAX, progress.streak * STREAK_BONUS)),
+        recordOfferAnswer: (id, correct, points) => record("regAnsweredIds", id, correct, points),
+        resetProgress: () => setProgress(EMPTY),
+      }}
+    >
+      {children}
+    </MembershipContext.Provider>
+  );
 }
 
 export function useMembership() {
-  const ctx = useContext(MembershipContext);
-  if (!ctx) throw new Error("MembershipProvider 안에서만 쓸 수 있습니다.");
-  return ctx;
+  const value = useContext(MembershipContext);
+  if (!value) throw new Error("MembershipProvider 안에서만 쓸 수 있습니다.");
+  return value;
 }
