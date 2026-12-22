@@ -1075,6 +1075,27 @@ export interface CertOverviewResponse {
   units: CertUnitSummary[];
 }
 
+/** 문항의 정답을 뒷받침하는 조문이나 자료. 채점한 뒤에만 온다. */
+export interface CertReference {
+  kind: "LAW" | "RULE" | "SRO" | "OFFICIAL" | "STANDARD" | "TEXTBOOK" | "PAPER";
+  /** 짧은 이름. 정식 이름은 fullTitle */
+  title: string;
+  fullTitle: string;
+  publisher: string;
+  /** 어느 판인지. 예: "법률 제21065호" */
+  edition: string;
+  /** 시행일이나 발행일 */
+  effective: string;
+  /** 조, 항, 호나 쪽과 절 */
+  locator: string;
+  /** 법령과 고시의 조문. 그 밖의 자료면 null */
+  quote: string | null;
+  note: string | null;
+  url: string;
+  /** 원문과 마지막으로 대조한 날 */
+  checkedOn: string;
+}
+
 export interface CertGradeAnswer {
   questionId: string;
   choiceId: string | null;
@@ -1091,7 +1112,8 @@ export interface CertGradedItem {
   subjectName: string;
   format: CertQuestionFormat;
   topic: string;
-  lawBasis?: string;
+  lawBasis: string;
+  references: CertReference[];
   prompt: string;
   selectedChoiceId: string | null;
   selectedChoiceText: string | null;
@@ -1128,6 +1150,7 @@ export interface CertWrongNoteItem {
   difficulty: "BASIC" | "INTERMEDIATE" | "ADVANCED";
   topic: string;
   lawBasis: string;
+  references: CertReference[];
   prompt: string;
   choices: CertChoiceItem[];
   selectedChoiceId: string | null;

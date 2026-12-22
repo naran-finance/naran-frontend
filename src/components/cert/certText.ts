@@ -26,3 +26,7 @@ export function relatedPage(link: string | null, hint: string | null): { to: str
   const game = link === "/academy" && GAMES.find(item => hint?.includes(item.word));
   return game ? { to: link + game.search, label: `${label}의 ${game.name}` } : { to: link, label };
 }
+
+/** 의견 앞에 문항 번호를 붙인다. 운영 화면은 같은 모양을 읽어 문항 검수로 잇는다. */
+export const aboutQuestion = (questionId: string, message: string) => `[문항 ${questionId}] ${message}`;
+export const questionIn = (message: string) => /^\[문항 ([\w-]+)\]/.exec(message)?.[1] ?? null;

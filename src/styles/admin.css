@@ -93,6 +93,14 @@
 .ad-work { max-width: 760px; min-width: 0; }
 .ad-two .ad-back { display: none; }
 
+/* 투운사 문항 검수 */
+.ad-pages { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.ad-cert > h3 { margin: 0 0 16px; font-size: 18px; font-weight: 600; line-height: 1.7; }
+.ad-cert > .ct-explanation { margin-top: 20px; }
+.ad-judge { display: grid; gap: 14px; justify-items: start; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border-strong); }
+.ad-judge label { width: 100%; }
+.ad-judge .field-input { field-sizing: content; }
+
 .ad-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; align-items: start; min-width: 0; margin: 0; padding: 0; border: 0; }
 .ad-form .is-wide { grid-column: 1 / -1; }
 .ad-form .field-input { scroll-margin-bottom: 150px; }

@@ -8,7 +8,8 @@ export const GUEST_NOTES_MAX = 60;
 function read(): CertGradedItem[] {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    return Array.isArray(saved) ? (saved as CertGradedItem[]) : [];
+    // 근거를 함께 받기 전에 틀린 문제에는 references가 없다.
+    return Array.isArray(saved) ? (saved as CertGradedItem[]).map(item => ({ ...item, references: item.references ?? [] })) : [];
   } catch {
     return [];
   }

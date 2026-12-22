@@ -169,7 +169,7 @@ export default function PracticeSet({ set, query, active, kept, onKeep, jump, ne
               {result && (
                 <section className={`ct-outcome ${result.correct ? "is-correct" : "is-wrong"}`}>
                   <h3>{result.correct ? "맞았어요" : "다른 답이에요"}</h3>
-                  <Explanation item={result} />
+                  <Explanation item={result} alone />
                 </section>
               )}
             </div>
