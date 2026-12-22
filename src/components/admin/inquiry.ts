@@ -39,9 +39,12 @@ export function routeOf(item: AdminInquiry, state: MailState): { reaches: boolea
   if (state === null) {
     return { reaches: true, mail: true, text: `메일을 보낼 수 있는지 아직 확인하지 못했어요.${member ? " 답은 의견 보내기 화면에서 볼 수 있어요." : " 새로고침한 뒤에 답해 주세요."}` };
   }
-  // 발송 설정이 없는 로컬 서버는 메일을 로그에만 적으면서 보낼 수 있다고 답한다. 서버 응답만으로는 가려낼 수 없어 함께 알린다.
-  const localOnly = "메일 발송 설정 없이 켠 로컬 서버에서는 메일이 나가지 않고 서버 로그에만 남아요.";
-  return { reaches: true, mail: true, text: `${member ? `메일(${email})로 보내고, 의견 보내기 화면에서도 볼 수 있어요.` : `메일(${email})로 보내요.`} ${localOnly}` };
+  if (state === "LOG_ONLY") {
+    return member
+      ? { reaches: true, mail: true, text: "로컬 서버라서 메일은 나가지 않고 서버 로그에만 적어요. 답은 의견 보내기 화면에서 볼 수 있어요." }
+      : { reaches: false, mail: true, text: "로컬 서버라서 메일은 나가지 않고 서버 로그에만 적어요. 비회원에게는 답이 전해지지 않아요." };
+  }
+  return { reaches: true, mail: true, text: member ? `메일(${email})로 보내고, 의견 보내기 화면에서도 볼 수 있어요.` : `메일(${email})로 보내요.` };
 }
 
 /** 답이 보낸 사람에게 닿았는지. 회원은 메일이 안 가도 의견 보내기 화면에서 볼 수 있다. */

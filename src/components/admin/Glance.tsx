@@ -26,7 +26,7 @@ export default function Glance({ overview, trend, inquiries, reports }: {
         {inquiries && <Cell name="답하지 않은 의견" from={inquiries} value={waiting && count(waiting.length, "건")} note={oldest && `가장 오래된 것은 ${agoLabel(oldest.createdAt)}`} />}
         {reports && <Cell name="확인할 신고" from={reports} value={reports.data ? count(reports.data.length, "건") : undefined} note={hidden ? `자동으로 가린 것 ${count(hidden, "건")}` : undefined} />}
         <Cell name="오늘 가입" from={trend} value={today && count(today.signups, "명")} note={yesterday && `어제 ${count(yesterday.signups, "명")}`} />
-        <Cell name="오늘 문제 풀이" from={trend} value={today && count(today.quizAttempts, "회")} note={yesterday && `어제 ${count(yesterday.quizAttempts, "회")}`} />
+        <Cell name="오늘 푼 문제" from={trend} value={today && count(today.answeredQuestions, "개")} note={yesterday && `어제 ${count(yesterday.answeredQuestions, "개")}`} />
         <Cell name="전체 회원" from={overview} value={overview.data ? count(overview.data.users, "명") : undefined} note={overview.data ? `관리자 ${count(overview.data.admins, "명")}` : undefined} />
       </dl>
       {lost.length > 0 && <LoadError message="가입과 학습 숫자를 새로 불러오지 못했어요." onRetry={() => lost.forEach(source => source.reload())} />}
