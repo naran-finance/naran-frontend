@@ -12,6 +12,48 @@ import { oauthApi, type OAuthProviderItem } from "../api/oauth";
 import { getSafeRedirectPath } from "../lib/safeRedirect";
 import { SIGNUP_PRIVACY_SUMMARY } from "../content/legal";
 import "../styles/login-refinement.css";
+import "../styles/oauth-auth.css";
+
+/** 제공자 단색 아이콘. 다크/라이트 테마에 맞춰 글자색(currentColor)을 따른다. */
+function ProviderMark({ id }: { id: string }) {
+  switch (id) {
+    case "kakao":
+      return (
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M10 3C5.8 3 2.5 5.6 2.5 8.8c0 2.1 1.4 3.9 3.5 4.9l-.9 3.1c-.1.3.2.5.5.4l3.6-2.4c.3 0 .5.1.8.1 4.2 0 7.5-2.6 7.5-5.9S14.2 3 10 3Z" />
+        </svg>
+      );
+    case "google":
+      return (
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M16.9 10.2c0-.5 0-1-.1-1.5H10v2.8h3.9c-.2.9-.7 1.7-1.5 2.2v1.8h2.4c1.4-1.3 2.1-3.1 2.1-5.3ZM10 17.2c2 0 3.6-.6 4.8-1.7l-2.4-1.8c-.6.4-1.4.7-2.4.7-1.9 0-3.5-1.3-4.1-3H3.5v1.9c1.2 2.4 3.6 3.9 6.5 3.9ZM5.9 11.4c-.1-.4-.2-.9-.2-1.4s.1-1 .2-1.4V6.7H3.5C3 7.7 2.8 8.8 2.8 10s.2 2.3.7 3.3l2.4-1.9ZM10 5.6c1.1 0 2 .4 2.8 1.1l2.1-2.1C13.6 3.5 12 2.8 10 2.8 7.1 2.8 4.7 4.4 3.5 6.7l2.4 1.9c.6-1.7 2.2-3 4.1-3Z" />
+        </svg>
+      );
+    case "naver":
+      return (
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true">
+          <path d="M12.5 10.5 7.2 3H3v14h4.5V9.5L12.8 17H17V3h-4.5v7.5Z" />
+        </svg>
+      );
+    case "apple":
+      return (
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M13.6 10.4c0-1.9 1.5-2.8 1.6-2.9-.9-1.3-2.2-1.5-2.7-1.5-1.1-.1-2.2.7-2.8.7-.6 0-1.5-.7-2.4-.7-1.2 0-2.4.7-3 1.8-1.3 2.3-.3 5.7.9 7.5.6.9 1.3 1.9 2.3 1.8.9 0 1.3-.6 2.4-.6s1.4.6 2.4.6c1 0 1.6-.9 2.2-1.8.7-1 1-2 1-2.1 0 0-1.9-.7-1.9-2.8ZM11.8 4.8c.5-.6.9-1.5.8-2.3-.7 0-1.6.5-2.1 1.1-.5.5-.9 1.4-.8 2.2.8.1 1.6-.4 2.1-1Z" />
+        </svg>
+      );
+    default:
+      return <Icon name="user" size={16} />;
+  }
+}
+
+function SpinnerGlyph() {
+  return (
+    <svg className="oauth-spinner" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="2" strokeOpacity="0.25" />
+      <path d="M17.5 10a7.5 7.5 0 0 0-7.5-7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 /** 제공자 목록을 받기 전이나 받지 못했을 때의 표시. 서버에 키가 있는 제공자만 사용할 수 있게 바뀐다. */
 const FALLBACK_PROVIDERS: OAuthProviderItem[] = [
@@ -204,7 +246,12 @@ export default function LoginPage() {
             <div className="login-session-notice" role="status">로그인 세션이 만료되었어요. 다시 로그인해 주세요.</div>
           )}
 
-          {error && <div className="error-text" role="alert">{error}</div>}
+          {error && (
+            <div className="oauth-alert" role="alert">
+              <span className="oauth-alert-icon"><Icon name="alert" size={16} /></span>
+              <span className="error-text">{error}</span>
+            </div>
+          )}
 
           <button className="btn btn-primary btn-block" type="submit" disabled={loading || (tab === "signup" && !allAgreed)}>
             {loading ? "처리 중..." : tab === "login" ? "로그인" : "가입하기"}
@@ -217,31 +264,57 @@ export default function LoginPage() {
           </p>}
           {/* 가입 탭은 동의 항목이 늘어나 데스크톱 한 화면에 담기 위해 간편 로그인을 보여 주지 않는다. 처음 온 사람도 로그인 탭에서 시작한다. */}
           {tab === "login" && <section className="login-social" aria-labelledby="login-social-title">
-            <p className="login-social-title" id="login-social-title">
-              간편 로그인{!anyAvailable && <span className="soon-badge">준비 중</span>}
-              <span className="login-social-caption">식별자와 별명, 동의한 경우 이메일만 받아요</span>
-            </p>
+            <div className="login-social-head">
+              <p className="login-social-title" id="login-social-title">
+                간편 로그인
+                {!anyAvailable && <span className="soon-badge">준비 중</span>}
+              </p>
+              <p className="login-social-caption">식별자와 별명, 동의한 경우 이메일만 받아요</p>
+            </div>
             <div className="login-social-list">
               {providers.map((provider) => {
                 const available = provider.status === "AVAILABLE";
+                const pending = loading && socialNotice === `${provider.label} 로그인 화면으로 이동하는 중…`;
+                const stateClass = pending ? "is-pending" : available ? "is-available" : "is-soon";
                 return (
                   <button
                     key={provider.id}
                     type="button"
+                    className={`oauth-provider-btn ${stateClass}`}
                     data-provider={provider.id}
                     aria-disabled={available ? undefined : "true"}
-                    aria-label={available ? `${provider.label}로 로그인` : `${provider.label} 로그인 (준비 중)`}
-                    // 공용 스타일은 준비 중 상태(점선, 금지 커서) 기준이라 사용 가능한 버튼만 최소로 바꾼다.
-                    style={available ? { borderStyle: "solid", color: "var(--text)", cursor: "pointer" } : undefined}
+                    aria-busy={pending || undefined}
+                    aria-label={
+                      pending
+                        ? `${provider.label} 로그인 화면으로 이동하는 중`
+                        : available
+                          ? `${provider.label}로 로그인`
+                          : `${provider.label} 로그인 (준비 중)`
+                    }
                     disabled={loading}
                     onClick={() => void startSocial(provider)}
                   >
-                    {provider.label}
+                    <span className="oauth-provider-main">
+                      <span className="oauth-provider-mark">
+                        {pending ? <SpinnerGlyph /> : <ProviderMark id={provider.id} />}
+                      </span>
+                      <span className="oauth-provider-name">{provider.label}</span>
+                    </span>
+                    {pending && <span className="oauth-provider-state">이동 중</span>}
+                    {!available && <span className="oauth-provider-state">준비 중</span>}
                   </button>
                 );
               })}
             </div>
-            <p className="login-social-status" role="status">{socialNotice}</p>
+            {socialNotice && (
+              <p
+                className={`login-social-status${loading && socialNotice.includes("이동하는 중") ? " is-pending" : ""}`}
+                role="status"
+              >
+                {loading && socialNotice.includes("이동하는 중") ? <SpinnerGlyph /> : <Icon name="alert" size={15} />}
+                <span>{socialNotice}</span>
+              </p>
+            )}
           </section>}
         </form>
       </main>

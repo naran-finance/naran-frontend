@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import type { SignupAgreements } from "../api/client";
 import { SIGNUP_TRANSFER_SUMMARY } from "../content/legal";
 import "../styles/login-refinement.css";
+import "../styles/oauth-auth.css";
 
 export const NO_CONSENT: SignupAgreements = { terms: false, privacy: false, overseasTransfer: false, ageOver14: false };
 
@@ -16,16 +17,20 @@ export default function SignupConsentFields({ value, onChange, privacySummary }:
   privacySummary: { items: string; purpose: string; retention: string };
 }) {
   const allAgreed = isAllAgreed(value);
+  const agreedCount = [value.terms, value.privacy, value.overseasTransfer, value.ageOver14].filter(Boolean).length;
   const toggle = (key: keyof SignupAgreements, checked: boolean) => onChange({ ...value, [key]: checked });
   const toggleAll = (checked: boolean) =>
     onChange({ terms: checked, privacy: checked, overseasTransfer: checked, ageOver14: checked });
 
   return (
-    <fieldset className="signup-consent" aria-describedby={allAgreed ? undefined : "consent-hint"}>
+    <fieldset className="signup-consent oauth-consent-group" aria-describedby={allAgreed ? undefined : "consent-hint"}>
       <legend className="sr-only">가입 동의(모두 필수)</legend>
-      <label className="consent-all">
-        <input type="checkbox" checked={allAgreed} onChange={(e) => toggleAll(e.target.checked)} />
-        <span>필수 항목에 모두 동의</span>
+      <label className={`consent-all${allAgreed ? " is-agreed" : ""}`}>
+        <span className="consent-all-check">
+          <input type="checkbox" checked={allAgreed} onChange={(e) => toggleAll(e.target.checked)} />
+          <span>필수 항목에 모두 동의</span>
+        </span>
+        <span className="consent-count" aria-hidden="true">{agreedCount}/4</span>
       </label>
       <ul className="consent-list">
         <li>
