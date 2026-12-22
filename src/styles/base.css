@@ -144,7 +144,7 @@ body {
 }
 
 h1, h2, h3, h4 { line-height: 1.4; text-wrap: balance; }
-code, pre, kbd { overflow-wrap: anywhere; }
+code, pre, kbd { font-family: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace; font-size: .95em; overflow-wrap: anywhere; }
 img, svg { max-width: 100%; }
 
 a { color: var(--link); text-decoration: none; }

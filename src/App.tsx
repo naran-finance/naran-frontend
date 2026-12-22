@@ -5,9 +5,10 @@ import { ShelfProvider } from "./context/ShelfContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { MembershipProvider } from "./context/MembershipContext";
 import ProtectedRoute from "./components/ProtectedRoute";
-import GuestSyncNotice from "./components/GuestSyncNotice";
+import AccountNotice from "./components/AccountNotice";
 import AppLayout from "./components/shell/AppLayout";
 import PageTitle from "./components/shell/PageTitle";
+import { ADMIN_ENABLED } from "./lib/adminEnabled";
 import HomePage from "./pages/HomePage";
 
 // 핵심 진입(HomePage)만 정적 포함하고, 나머지 화면은 라우트 단위 lazy 청크로 분할해 초기 번들 크기를 줄인다.
@@ -83,12 +84,6 @@ const TermsLegalPage = lazy(() =>
   ),
 );
 
-/**
- * A안: 공개 운영 빌드에서는 VITE_ADMIN_ENABLED가 설정되지 않으므로 /admin 라우트 자체를 노출하지 않는다(404).
- * 로컬 실행 스크립트(start-local.ps1)에서만 VITE_ADMIN_ENABLED=true로 연다.
- */
-const ADMIN_ENABLED = import.meta.env.VITE_ADMIN_ENABLED === "true";
-
 /** 알림과 공유로 들어온 글 주소. 커뮤니티 화면은 목록의 조건과 함께 ?post=로 글을 연다. */
 function PostLink() {
   const { postId = "" } = useParams();
@@ -106,7 +101,7 @@ export default function App() {
         <MembershipProvider>
           <AuthProvider>
             <PageTitle />
-            <GuestSyncNotice />
+            <AccountNotice />
             <Suspense fallback={null}>
               <Routes>
                 <Route path="/login" element={<LoginPage />} />

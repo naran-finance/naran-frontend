@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ACCOUNT, pageLabel } from "../../content/nav";
 import { useAuth } from "../../context/AuthContext";
+import { ADMIN_ENABLED } from "../../lib/adminEnabled";
 import { formatReturnPath } from "../../lib/safeRedirect";
 import Icon from "../Icon";
 
 /** 로그인 전에는 로그인과 가입, 로그인 뒤에는 내 화면들을 펼쳐 보여 준다. */
 export default function AccountMenu() {
-  const { user, logout } = useAuth();
+  const { user, can, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [openAt, setOpenAt] = useState<string | null>(null);
@@ -48,7 +49,7 @@ export default function AccountMenu() {
   const signOut = async () => {
     setOpenAt(null);
     navigate("/");
-    try { await logout(); } catch { /* 이 브라우저의 로그인 상태는 이미 지워졌다 */ }
+    await logout();
   };
 
   return (
@@ -71,6 +72,7 @@ export default function AccountMenu() {
           <ul>
             {ACCOUNT.pages.map(page => <li key={page.to}><Link to={page.to} onClick={() => setOpenAt(null)}>{page.label}</Link></li>)}
             <li><Link to="/feedback" state={{ from: location.pathname }} onClick={() => setOpenAt(null)}>{pageLabel("/feedback")}</Link></li>
+            {ADMIN_ENABLED && can("OVERVIEW_READ") && <li><Link to="/admin" onClick={() => setOpenAt(null)}>운영 화면</Link></li>}
             <li><button type="button" onClick={signOut}>로그아웃</button></li>
           </ul>
         </div>

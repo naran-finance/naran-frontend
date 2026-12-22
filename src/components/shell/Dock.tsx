@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ACCOUNT, SECTIONS, SERVICE, locate, type NavSection } from "../../content/nav";
 import { useAuth } from "../../context/AuthContext";
+import { ADMIN_ENABLED } from "../../lib/adminEnabled";
 import Icon, { type IconName } from "../Icon";
 import ThemeButton from "./ThemeButton";
 
@@ -14,7 +15,7 @@ const TABS: { id: NavSection["id"]; label: string; icon: IconName }[] = [
 
 /** 좁은 화면 아래쪽 메뉴. 자주 쓰는 네 구역과, 나머지를 모두 펼치는 전체 단추. */
 export default function Dock() {
-  const { user, logout } = useAuth();
+  const { user, can, logout } = useAuth();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const sheet = useRef<HTMLDialogElement>(null);
@@ -26,7 +27,7 @@ export default function Dock() {
   const signOut = async () => {
     close();
     navigate("/");
-    try { await logout(); } catch { /* 이 브라우저의 로그인 상태는 이미 지워졌다 */ }
+    await logout();
   };
 
   return (
@@ -77,6 +78,7 @@ export default function Dock() {
               </ul>
             </section>
           ))}
+          {ADMIN_ENABLED && can("OVERVIEW_READ") && <Link className="btn btn-secondary btn-block" to="/admin">운영 화면</Link>}
           {user && <button type="button" className="btn btn-secondary btn-block" onClick={signOut}>로그아웃</button>}
         </div>
       </dialog>

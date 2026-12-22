@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import MfaStep from "../components/auth/MfaStep";
 import NarrowPage from "../components/auth/NarrowPage";
 import SignupConsentFields, { NO_CONSENT, isAllAgreed } from "../components/SignupConsentFields";
 import Notice from "../components/ui/Notice";
@@ -9,9 +10,11 @@ import {
   oauthApi,
   oauthCallbackMessage,
   readPendingFlow,
+  type FlowMode,
   type OAuthExchangeResponse,
   type OAuthPendingSignup,
 } from "../api/oauth";
+import type { MfaTicket } from "../api/types";
 import { useAuth } from "../context/AuthContext";
 import { OAUTH_SIGNUP_PRIVACY_SUMMARY } from "../content/legal";
 import { getSafeRedirectPath } from "../lib/safeRedirect";
@@ -27,7 +30,14 @@ function exchangeOnce(ticket: string, verifier: string): Promise<OAuthExchangeRe
 type View =
   | { kind: "loading" }
   | { kind: "error"; message: string }
+  | { kind: "mfa"; ticket: MfaTicket; returnTo: string }
   | { kind: "consent"; signup: OAuthPendingSignup; verifier: string; returnTo: string };
+
+const TITLES: Record<FlowMode, { doing: string; failed: string }> = {
+  login: { doing: "로그인", failed: "간편 로그인을 마치지 못했어요" },
+  link: { doing: "간편 로그인 연결", failed: "간편 로그인을 연결하지 못했어요" },
+  reauth: { doing: "본인 확인", failed: "본인 확인을 마치지 못했어요" },
+};
 
 /** 제공자 화면에서 돌아오는 곳. 주소의 #ticket을 로그인으로 바꾸고, 처음 온 사람에게는 동의를 받는다. */
 export default function OAuthCallbackPage() {
@@ -40,7 +50,9 @@ export default function OAuthCallbackPage() {
     if (!flow) return { kind: "error", message: "이 창에서 시작한 간편 로그인이 아니에요. 처음부터 다시 시도해 주세요." };
     return { kind: "loading" };
   });
-  const linking = flow?.mode === "link";
+  const mode = flow?.mode ?? "login";
+  /** 그만두거나 실패했을 때 돌아갈 곳 */
+  const back = mode === "login" ? { to: "/login", label: "로그인 화면으로" } : { to: "/settings#security", label: "계정 설정으로" };
 
   useEffect(() => {
     // 티켓이 주소와 방문 기록에 남지 않게 바로 지운다.
@@ -58,13 +70,16 @@ export default function OAuthCallbackPage() {
           return;
         }
         clearPendingFlow();
-        if (result.status === "LINKED") {
-          navigate(returnTo, { replace: true, state: { notice: "간편 로그인을 연결했어요." } });
+        if (result.status === "LINKED" || result.status === "REAUTHENTICATED") {
+          const notice = result.status === "LINKED" ? "간편 로그인을 연결했어요." : "본인 확인을 마쳤어요. 하려던 일을 한 번 더 눌러 주세요.";
+          navigate(returnTo, { replace: true, state: { notice } });
           return;
         }
         if (!result.login) throw new Error("로그인 정보를 받지 못했어요. 처음부터 다시 시도해 주세요.");
-        await completeOAuthLogin(result.login);
-        if (active) navigate(returnTo, { replace: true });
+        const needsCode = await completeOAuthLogin(result.login);
+        if (!active) return;
+        if (needsCode) setView({ kind: "mfa", ticket: needsCode, returnTo });
+        else navigate(returnTo, { replace: true });
       } catch (e) {
         if (active) setView({ kind: "error", message: e instanceof Error ? e.message : oauthCallbackMessage(null) });
       }
@@ -77,16 +92,30 @@ export default function OAuthCallbackPage() {
 
   if (view.kind === "consent") return <OAuthSignupForm signup={view.signup} verifier={view.verifier} returnTo={view.returnTo} />;
 
+  if (view.kind === "mfa") {
+    return (
+      <NarrowPage title="한 번 더 확인할게요">
+        <section className="panel narrow-card">
+          <MfaStep
+            ticket={view.ticket}
+            onDone={() => navigate(view.returnTo, { replace: true })}
+            onRestart={message => (message ? setView({ kind: "error", message }) : navigate("/login", { replace: true }))}
+          />
+        </section>
+      </NarrowPage>
+    );
+  }
+
   // 본인이 취소한 것은 오류가 아니다. 시작한 화면으로 바로 돌려보낸다.
-  if (hash.get("error") === "OAUTH_CANCELLED") return <Navigate to={linking ? "/settings" : "/login"} replace />;
+  if (hash.get("error") === "OAUTH_CANCELLED") return <Navigate to={back.to} replace />;
 
   if (view.kind === "error") {
     return (
-      <NarrowPage title={linking ? "간편 로그인을 연결하지 못했어요" : "간편 로그인을 마치지 못했어요"}>
+      <NarrowPage title={TITLES[mode].failed}>
         <section className="panel narrow-card">
           <p role="alert">{view.message}</p>
           <div className="narrow-actions">
-            <Link className="btn btn-primary" to={linking ? "/settings" : "/login"}>{linking ? "계정 설정으로" : "로그인 화면으로"}</Link>
+            <Link className="btn btn-primary" to={back.to}>{back.label}</Link>
           </div>
         </section>
       </NarrowPage>
@@ -94,9 +123,9 @@ export default function OAuthCallbackPage() {
   }
 
   return (
-    <NarrowPage title={linking ? "간편 로그인 연결" : "로그인"}>
+    <NarrowPage title={TITLES[mode].doing}>
       <section className="panel narrow-card" aria-busy="true">
-        <p role="status" className="narrow-loading"><Spinner />로그인 정보를 확인하는 중이에요.</p>
+        <p role="status" className="narrow-loading"><Spinner />확인하는 중이에요.</p>
       </section>
     </NarrowPage>
   );

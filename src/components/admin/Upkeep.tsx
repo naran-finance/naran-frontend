@@ -15,19 +15,23 @@ import { count } from "./text";
 export type Health = Awaited<ReturnType<typeof api.checkReadiness>>;
 
 /** 날마다 보지는 않지만 가끔 필요한 일: 초안 게시, 시장 국면 자료, 서버 상태 */
-export default function Upkeep({ content, health, overview, mail }: {
-  content: Source<Content>;
+export default function Upkeep({ content, canIngest, health, overview, mail }: {
+  /** 콘텐츠를 고치는 사람에게만 있다. */
+  content: Source<Content> | null;
+  canIngest: boolean;
   health: Health | null;
   overview: Source<AdminOverview>;
   mail: MailState;
 }) {
   return (
     <>
-      <section className="section">
-        <div className="section-head"><h2>용어와 학습 개념</h2></div>
-        <Loaded from={content} what="용어와 개념을" rows={4}>{data => <ContentQueue content={data} />}</Loaded>
-      </section>
-      <MarketData />
+      {content && (
+        <section className="section">
+          <div className="section-head"><h2>용어와 학습 개념</h2></div>
+          <Loaded from={content} what="용어와 개념을" rows={4}>{data => <ContentQueue content={data} />}</Loaded>
+        </section>
+      )}
+      {canIngest && <MarketData />}
       <section className="section">
         <div className="section-head"><h2>서버와 메일</h2></div>
         <ServerState health={health} mail={mail} />

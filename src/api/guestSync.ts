@@ -1,4 +1,5 @@
 import { guestAnswerCount, moveGuestAnswers } from "../lib/guestDaily";
+import type { AccountNotice } from "../context/AuthContext";
 import { request, type AssetClass, type WealthHoldingInput } from "./client";
 
 /**
@@ -133,24 +134,26 @@ const NOTHING: GuestSyncResponse = {
   holdings: { received: 0, imported: 0, kept: 0, notSaved: [] },
 };
 
-function describe({ wrongNotes, holdings }: GuestSyncResponse, daily: { moved: number; skipped: number }): string {
+function describe({ wrongNotes, holdings }: GuestSyncResponse, daily: { moved: number; skipped: number }): AccountNotice {
   const imported = [
     daily.moved > 0 && `오늘의 학습 ${daily.moved}문제`,
     wrongNotes.imported > 0 && `오답 ${wrongNotes.imported}문항`,
     holdings.imported > 0 && `보유 자산 ${holdings.imported}건`,
   ].filter(Boolean).join(", ");
   const kept = wrongNotes.kept + holdings.kept;
-  return [
+  const left = daily.skipped + wrongNotes.ignored + holdings.notSaved.length;
+  const text = [
     imported ? `이 브라우저의 기록을 계정으로 옮겼어요(${imported}).` : "이 브라우저의 기록을 확인했지만 계정에 새로 더한 것은 없어요.",
     daily.skipped > 0 && `오늘의 학습 답 ${daily.skipped}개는 계정의 오늘 문제와 달라 옮기지 않았어요.`,
     kept > 0 && `계정에 이미 있던 ${kept}건은 계정 기록을 그대로 두었어요.`,
     wrongNotes.ignored > 0 && `지금 문항과 맞지 않는 오답 ${wrongNotes.ignored}건은 옮기지 않았어요.`,
     holdings.notSaved.length > 0 && `저장 한도를 넘거나 값이 맞지 않는 자산 ${holdings.notSaved.length}건은 이 브라우저에 남겨 두었어요.`,
   ].filter(Boolean).join(" ");
+  return { tone: imported && left === 0 ? "good" : "warn", text };
 }
 
-/** 로그인 직후 한 번 부른다. 실패해도 예외를 던지지 않으며, 사용자에게 알릴 문구나 null을 돌려준다. */
-export async function syncGuestData(): Promise<string | null> {
+/** 로그인 직후 한 번 부른다. 실패해도 예외를 던지지 않으며, 알릴 말이 없으면 null을 돌려준다. */
+export async function syncGuestData(): Promise<AccountNotice | null> {
   const choice = takeChoice();
   if (!choice) return null;
   const wrongNotes = choice.wrongNotes ? readWrongNotes() : null;
@@ -171,11 +174,11 @@ export async function syncGuestData(): Promise<string | null> {
       }) : NOTHING,
       hasDaily ? moveGuestAnswers(TIMEOUT_MS) : { moved: 0, skipped: 0 },
     ]);
-    const message = describe(result, daily);
+    const notice = describe(result, daily);
     if (wrongNotes) clearSent(WRONG_NOTES_KEY, wrongNotes, withoutSent(wrongNotes));
     if (holdings) clearSent(HOLDINGS_KEY, holdings, withoutSent(holdings, result.holdings.notSaved));
-    return message;
+    return notice;
   } catch {
-    return "로그인은 됐지만 이 브라우저의 기록은 옮기지 못했어요. 기록은 그대로 남아 있으니 다음에 로그인할 때 다시 옮길 수 있어요.";
+    return { tone: "danger", text: "로그인은 됐지만 이 브라우저의 기록은 옮기지 못했어요. 기록은 그대로 남아 있으니 다음에 로그인할 때 다시 옮길 수 있어요." };
   }
 }

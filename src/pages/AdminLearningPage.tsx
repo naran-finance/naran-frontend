@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import type { AdminConcept } from "../api/types";
-import AdminOnly from "../components/admin/AdminOnly";
+import StaffOnly from "../components/admin/StaffOnly";
 import ConceptEditor from "../components/admin/ConceptEditor";
 import type { ConceptChoices } from "../components/admin/ConceptFields";
 import EditorList from "../components/admin/EditorList";
@@ -19,7 +19,7 @@ const loadScenarios = () => api.getSimulations().then(data => data.scenarios);
 const loadDiagrams = () => api.getLearningConcepts().then(items => [...new Set(items.map(item => item.diagramKey))].sort());
 
 export default function AdminLearningPage() {
-  return <AdminOnly><Concepts /></AdminOnly>;
+  return <StaffOnly need="CONTENT_EDIT"><Concepts /></StaffOnly>;
 }
 
 /** 왼쪽에서 개념을 고르고 오른쪽에서 본문과 확인 문제를 고친다. 고른 개념은 주소에 남는다. */

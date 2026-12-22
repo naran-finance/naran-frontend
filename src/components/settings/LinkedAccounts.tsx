@@ -1,93 +1,68 @@
-import { useState, type FormEvent } from "react";
-import { oauthApi, type OAuthIdentities } from "../../api/oauth";
+import { useState } from "react";
+import { oauthApi, type OAuthIdentities, type OAuthProviderItem } from "../../api/oauth";
+import { useAuth } from "../../context/AuthContext";
 import { useAction } from "../../hooks/useAction";
-import { useLoad } from "../../hooks/useLoad";
 import ProviderMark from "../auth/ProviderMark";
 import Notice from "../ui/Notice";
 
-/** 간편 로그인 연결. 이메일이 같아도 저절로 연결하지 않고, 여기서 직접 연결할 때만 연결된다. */
-export default function LinkedAccounts({ identities, onChanged }: { identities: OAuthIdentities; onChanged: () => void }) {
-  const providers = useLoad("oauth-providers", oauthApi.providers).data?.providers ?? [];
-  /** 연결하려고 비밀번호를 묻는 중인 제공자 */
-  const [asking, setAsking] = useState<string | null>(null);
-  const [password, setPassword] = useState("");
-  const { busy, error, setError, run } = useAction();
+interface Props {
+  providers: OAuthProviderItem[];
+  identities: OAuthIdentities;
+  onChanged: () => void;
+}
 
-  const linked = new Set(identities.items.map(item => item.provider));
-  const linkable = providers.filter(provider => provider.status === "AVAILABLE" && !linked.has(provider.id));
-  if (identities.items.length === 0 && linkable.length === 0) return null;
+/** 간편 로그인 연결. 이메일이 같아도 저절로 연결하지 않고, 여기서 직접 연결할 때만 연결된다. */
+export default function LinkedAccounts({ providers, identities, onChanged }: Props) {
+  const { user } = useAuth();
+  const { busy, error, run } = useAction();
+  const [done, setDone] = useState<string | null>(null);
+
+  const linkedAt = new Map(identities.items.map(item => [item.provider, item.linkedAt]));
+  // 운영진은 비밀번호와 2단계 인증으로만 로그인한다. 서버도 연결을 거절한다.
+  const isStaff = user?.role !== "USER";
+  // 연결하거나 끊어도 줄의 자리가 바뀌지 않게 제공자 순서를 그대로 쓴다.
+  const rows = [
+    ...providers.filter(provider => linkedAt.has(provider.id) || (provider.status === "AVAILABLE" && !isStaff)),
+    ...identities.items.filter(item => !providers.some(provider => provider.id === item.provider)).map(item => ({ id: item.provider, label: item.label })),
+  ];
+  if (rows.length === 0) return null;
   const isLastMethod = !identities.hasPassword && identities.items.length === 1;
 
-  const link = (event: FormEvent, provider: string) => {
-    event.preventDefault();
-    void run(() => oauthApi.link(provider, password));
+  const unlink = (id: string, label: string) => {
+    setDone(null);
+    void run(async () => {
+      await oauthApi.unlink(id);
+      // 카카오는 서버가 카카오 쪽 연결까지 끊지만, 나머지는 끊는 주소가 없어 본인이 지워야 한다.
+      setDone(id === "kakao" ? `${label} 연결을 끊었어요.` : `${label} 연결을 끊었어요. ${label} 계정의 설정에서도 나란을 지워야 완전히 끊겨요.`);
+      onChanged();
+    });
   };
 
   return (
     <section className="set-row" aria-busy={busy}>
-      <h2>간편 로그인</h2>
+      <h3>간편 로그인</h3>
       <div className="set-body">
         <ul className="set-links">
-          {identities.items.map(item => (
-            <li key={item.provider}>
-              <ProviderMark id={item.provider} />
-              <div>
-                <strong>{item.label}</strong>
-                <span>{new Date(item.linkedAt).toLocaleDateString("ko-KR")}에 연결했어요</span>
-              </div>
-              <button
-                type="button"
-                className="btn btn-secondary btn-small"
-                disabled={busy || isLastMethod}
-                aria-label={`${item.label} 연결 끊기`}
-                onClick={() => void run(async () => {
-                  await oauthApi.unlink(item.provider);
-                  onChanged();
-                })}
-              >
-                연결 끊기
-              </button>
-            </li>
-          ))}
-          {linkable.map(provider => (
-            <li key={provider.id}>
-              <ProviderMark id={provider.id} />
-              <div>
-                <strong>{provider.label}</strong>
-                <span>연결하지 않음</span>
-              </div>
-              {asking !== provider.id && (
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-small"
-                  disabled={busy}
-                  aria-label={`${provider.label} 연결하기`}
-                  onClick={() => {
-                    setError(null);
-                    setPassword("");
-                    if (identities.hasPassword) setAsking(provider.id);
-                    else void run(() => oauthApi.link(provider.id, ""));
-                  }}
-                >
-                  연결하기
-                </button>
-              )}
-              {asking === provider.id && (
-                <form className="set-form" onSubmit={event => link(event, provider.id)}>
-                  <label>
-                    <span className="field-label">본인 확인을 위해 현재 비밀번호를 적어 주세요</span>
-                    <input className="field-input" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} autoFocus required />
-                  </label>
-                  <div className="set-actions">
-                    <button className="btn btn-primary btn-small" type="submit" disabled={busy || !password}>{provider.label}로 이동</button>
-                    <button className="btn btn-secondary btn-small" type="button" onClick={() => setAsking(null)}>취소</button>
-                  </div>
-                </form>
-              )}
-            </li>
-          ))}
+          {rows.map(({ id, label }) => {
+            const since = linkedAt.get(id);
+            return (
+              <li key={id}>
+                <ProviderMark id={id} />
+                <div>
+                  <strong>{label}</strong>
+                  <span>{since ? `${new Date(since).toLocaleDateString("ko-KR")}에 연결했어요` : "연결하지 않음"}</span>
+                </div>
+                {since ? (
+                  <button type="button" className="btn btn-secondary btn-small" disabled={busy || isLastMethod} aria-label={`${label} 연결 끊기`} onClick={() => unlink(id, label)}>연결 끊기</button>
+                ) : (
+                  <button type="button" className="btn btn-secondary btn-small" disabled={busy} aria-label={`${label} 연결하기`} onClick={() => void run(() => oauthApi.link(id))}>연결하기</button>
+                )}
+              </li>
+            );
+          })}
         </ul>
-        {isLastMethod && <Notice>로그인할 방법이 이것뿐이라 끊을 수 없어요. 비밀번호를 만들거나 다른 간편 로그인을 먼저 연결해 주세요.</Notice>}
+        {done && <Notice tone="good">{done}</Notice>}
+        {isLastMethod && <Notice>로그인할 방법이 이것뿐이라 끊을 수 없어요. {user?.email ? "비밀번호를 만들거나 다른" : "다른"} 간편 로그인을 먼저 연결해 주세요.</Notice>}
         {error && <Notice tone="danger">{error}</Notice>}
         <p className="set-hint">회원 번호와 별명, 동의한 경우 이메일만 받아요.</p>
       </div>
