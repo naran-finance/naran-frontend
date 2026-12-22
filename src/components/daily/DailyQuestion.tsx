@@ -4,6 +4,7 @@ import { ApiError } from "../../api/client";
 import type { DailyQuestion as Question } from "../../api/daily";
 import { messageOf } from "../../hooks/useDaily";
 import { scrollBehavior } from "../../lib/motion";
+import References from "../cert/References";
 import "../../styles/daily.css";
 
 const KIND_LABEL: Record<Question["kind"], string> = { TERM: "용어", CONCEPT: "개념", CERT: "투운사" };
@@ -106,7 +107,7 @@ export default function DailyQuestion({ question, last, onAnswer, onNext, onRelo
               {result.note && <p><strong>고른 보기</strong> {result.note}</p>}
               <p>{result.explanation}</p>
               {result.takeaway && <p><strong>기억할 점</strong> {result.takeaway}</p>}
-              {result.basis && <p className="daily-basis">근거: {result.basis}</p>}
+              <References items={result.references} open />
             </section>
           )}
         </div>

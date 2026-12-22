@@ -1,0 +1,13 @@
+/* 해설 아래의 근거 목록. 접으면 이름만, 펼치면 조문과 요약이 보인다. */
+.refs { margin-top: 14px; color: var(--text); font-size: var(--fs-small); line-height: 1.7; }
+.refs summary { padding: 8px 0; cursor: pointer; }
+.refs summary strong { margin-right: 8px; font-weight: 600; }
+.refs summary span { color: var(--text-muted); overflow-wrap: anywhere; }
+.refs[open] summary span { display: none; }
+.refs ul { display: grid; gap: 14px; margin: 4px 0 12px; padding: 14px 16px; border-radius: 10px; background: var(--surface-soft); list-style: none; }
+.refs li { min-width: 0; }
+.refs li a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.refs li p { margin: 4px 0 2px; font-size: inherit; line-height: inherit; }
+.refs q { quotes: "“" "”"; }
+.refs small { color: var(--text-muted); font-size: var(--fs-caption); }
+.refs > p:last-child { margin: 0; color: var(--text-muted); font-size: inherit; }

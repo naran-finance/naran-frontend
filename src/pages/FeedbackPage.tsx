@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useLocation } from "react-router-dom";
 import LoadError from "../components/LoadError";
+import { aboutQuestion } from "../components/cert/certText";
 import { PageSkeleton } from "../components/Skeleton";
 import Notice from "../components/ui/Notice";
 import PageHead from "../components/ui/PageHead";
@@ -29,7 +30,7 @@ const HINTS: Record<FeedbackKind, string> = {
 
 export default function FeedbackPage() {
   const { isAuthenticated } = useAuth();
-  const from = (useLocation().state as { from?: string } | null)?.from;
+  const { from, question } = (useLocation().state ?? {}) as { from?: string; question?: string };
   const [kind, setKind] = useState<FeedbackKind>("BUG");
   const [page, setPage] = useState(() => (from && locate(from)?.page.to) || "");
   const [message, setMessage] = useState("");
@@ -43,7 +44,7 @@ export default function FeedbackPage() {
     setSent(false);
     const ok = await run(() => feedbackApi.send({
       kind,
-      message: message.trim(),
+      message: question ? aboutQuestion(question, message.trim()) : message.trim(),
       pagePath: page || undefined,
       senderEmail: (!isAuthenticated && email.trim()) || undefined,
     }));
@@ -71,9 +72,9 @@ export default function FeedbackPage() {
         </label>
         <label>
           <span className="field-label">내용</span>
-          <textarea className="field-input" value={message} onChange={e => setMessage(e.target.value)} rows={6} maxLength={4000} aria-describedby="fb-hint" required />
+          <textarea className="field-input" value={message} onChange={e => setMessage(e.target.value)} rows={6} maxLength={3900} aria-describedby="fb-hint" required />
         </label>
-        <p id="fb-hint">{HINTS[kind]}</p>
+        <p id="fb-hint">{question ? `투운사 문항 ${question}에 대한 의견으로 보낼게요. 어디가 왜 이상한지 적어 주세요.` : HINTS[kind]}</p>
         {!isAuthenticated && (
           <label>
             <span className="field-label">답장 받을 이메일(선택)</span>

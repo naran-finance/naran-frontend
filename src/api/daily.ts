@@ -1,4 +1,5 @@
 import { request, type RequestOptions } from "./client";
+import type { CertReference } from "./types";
 
 /** 오늘의 학습 계약: omf-docs/contracts/daily-learning.md */
 export type DailyTrack = "BASIC" | "CERT";
@@ -12,8 +13,8 @@ export interface DailyResult {
   note: string | null;
   explanation: string;
   takeaway: string;
-  /** 법령 근거 */
-  basis: string | null;
+  /** 투운사 문제의 근거. 용어와 개념 문제면 빈 배열 */
+  references: CertReference[];
   link: { label: string; to: string };
 }
 
