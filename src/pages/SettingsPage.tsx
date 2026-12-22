@@ -3,10 +3,12 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import Icon from "../components/Icon";
 import LinkedAccountsCard from "../components/LinkedAccountsCard";
+import { accountApi } from "../api/account";
 import { ApiError, api } from "../api/client";
 import { oauthApi, type OAuthIdentities } from "../api/oauth";
 import { useAuth } from "../context/AuthContext";
 import "../styles/oauth-auth.css";
+import "../styles/account-recovery.css";
 
 /**
  * 계정 설정(FR-36). 비밀번호 변경, 간편 로그인 연결, 탈퇴.
@@ -76,6 +78,7 @@ export default function SettingsPage() {
         )}
         {identities && (
           <>
+            <EmailCard />
             <PasswordForm hasPassword={identities.hasPassword} onChanged={load} />
             <LinkedAccountsCard identities={identities} onChanged={load} />
             <WithdrawForm hasPassword={identities.hasPassword} />
@@ -83,6 +86,49 @@ export default function SettingsPage() {
         )}
       </main>
     </div>
+  );
+}
+
+/** 이메일 확인 상태. 확인해 두면 비밀번호를 잊어도 메일로 다시 정할 수 있다. */
+function EmailCard() {
+  const { user, refreshUser } = useAuth();
+  const [sending, setSending] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // 다른 탭이나 휴대폰에서 링크를 열었을 수 있으므로 들어올 때 한 번 새로 받는다.
+  useEffect(() => { void refreshUser(); }, [refreshUser]);
+
+  if (!user?.email) return null;
+
+  const send = async () => {
+    setSending(true);
+    setMessage(null);
+    try {
+      await accountApi.requestEmailVerification();
+      setMessage({ ok: true, text: "확인 메일을 보냈습니다. 24시간 안에 메일의 링크를 열어 주세요." });
+    } catch (e) {
+      setMessage({ ok: false, text: e instanceof ApiError ? e.message : "메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요." });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <section className="card settings-card">
+      <h2>이메일</h2>
+      <div className="email-status">
+        <div className="email-status-text">
+          <strong className="break-anywhere">{user.email}</strong>
+          <span>{user.emailVerified ? "확인을 마친 이메일입니다." : "아직 확인하지 않았습니다. 확인해 두면 비밀번호를 잊어도 다시 정할 수 있습니다."}</span>
+        </div>
+        {!user.emailVerified && (
+          <button type="button" className="btn btn-secondary btn-small" disabled={sending} onClick={() => void send()}>
+            {sending ? "보내는 중…" : "확인 메일 보내기"}
+          </button>
+        )}
+      </div>
+      {message && <p className={message.ok ? "settings-done" : "error-text"} role={message.ok ? "status" : "alert"}>{message.text}</p>}
+    </section>
   );
 }
 

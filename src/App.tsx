@@ -18,6 +18,9 @@ const LearnPage = lazy(() => import("./pages/LearnPage"));
 const PracticePage = lazy(() => import("./pages/PracticePage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const OAuthCallbackPage = lazy(() => import("./pages/OAuthCallbackPage"));
+const ForgotPasswordPage = lazy(() => import("./pages/AccountRecoveryPages").then(m => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import("./pages/AccountRecoveryPages").then(m => ({ default: m.ResetPasswordPage })));
+const VerifyEmailPage = lazy(() => import("./pages/AccountRecoveryPages").then(m => ({ default: m.VerifyEmailPage })));
 const StartPage = lazy(() => import("./pages/StartPage"));
 const QuestionPage = lazy(() => import("./pages/QuestionPage"));
 const ResultPage = lazy(() => import("./pages/ResultPage"));
@@ -131,6 +134,9 @@ export default function App() {
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/verify-email" element={<VerifyEmailPage />} />
                 <Route path="/glossary" element={<GlossaryPage />} />
                 <Route path="/glossary/:slug" element={<GlossaryDetailPage />} />
                 <Route path="/learn" element={<LearnPage />} />

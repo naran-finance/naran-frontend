@@ -234,6 +234,9 @@ export default function LoginPage() {
                 minLength={8}
                 required
               />
+              {tab === "login" && (
+                <Link className="login-forgot" to="/forgot-password" state={{ email }}>비밀번호를 잊으셨나요?</Link>
+              )}
             </div>
           </div>
 

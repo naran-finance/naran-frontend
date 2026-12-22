@@ -1,0 +1,24 @@
+/* 비밀번호 찾기, 재설정, 이메일 확인. 한 가지 일만 하는 화면이라 좁은 한 단으로 둔다. */
+.recovery-main { width: min(100% - 64px, 520px); margin: 0 auto; padding: 56px 0 88px; word-break: keep-all; overflow-wrap: break-word; }
+.recovery-head { display: grid; gap: 8px; margin-bottom: 24px; }
+.recovery-head h1 { margin: 0; color: var(--text); font-size: 28px; font-weight: 720; line-height: 1.35; letter-spacing: -.01em; }
+.recovery-head p { margin: 0; color: var(--text-muted); font-size: var(--fs-body); line-height: 1.65; }
+.recovery-card { display: grid; gap: 18px; padding: 28px; }
+.recovery-card p { margin: 0; color: var(--text); font-size: var(--fs-body); line-height: 1.7; }
+.recovery-card .field-label { display: grid; gap: 8px; margin: 0; color: var(--text); font-size: var(--fs-small); font-weight: 600; }
+.recovery-card .field-input { width: 100%; min-height: 48px; }
+.recovery-notes { display: grid; gap: 6px; margin: 0; padding-left: 18px; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.65; }
+.recovery-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.recovery-card .recovery-error { display: flex; align-items: flex-start; gap: 8px; color: var(--danger-text); font-size: var(--fs-small); line-height: 1.6; }
+.recovery-error svg { flex: none; margin-top: 3px; }
+.email-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.email-status-text { min-width: 0; display: grid; gap: 2px; }
+.settings-card .email-status-text strong { color: var(--text); font-size: 15px; font-weight: 650; }
+.settings-card .email-status-text span { color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+
+@media (max-width: 740px) {
+  .recovery-main { width: min(100% - 32px, 520px); padding: 32px 0 64px; }
+  .recovery-head h1 { font-size: 24px; }
+  .recovery-card { padding: 22px 18px; }
+  .recovery-actions .btn { flex: 1 1 100%; }
+}
