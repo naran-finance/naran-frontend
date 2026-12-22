@@ -13,15 +13,20 @@ import type {
   CertSubjectCode,
   CertWrongNoteItem,
 } from "../api/types";
+import MockExamPanel from "./cert/MockExamPanel";
+import { readSavedExam } from "./cert/examStorage";
 import "../styles/cert-lab.css";
 
-type LabMode = "OX" | "MOCK" | "WRONG";
+type LabMode = "OX" | "MOCK" | "EXAM" | "WRONG";
 type SubjectFilter = "ALL" | CertSubjectCode;
 type LimitOption = 10 | 20 | "ALL";
 type GradeStyle = "IMMEDIATE" | "BATCH";
 type MockMix = "CHOICE" | "ALL";
 
 const GUEST_WRONG_NOTES_KEY = "naran.cert.am.wrongNotes.v1";
+const GUEST_WRONG_NOTES_MAX = 60;
+/** 문항 조회 API가 한 번에 주는 최대 문항 수 */
+const MAX_SET_SIZE = 100;
 
 const DIFFICULTY_LABEL: Record<CertQuestionItem["difficulty"], string> = {
   BASIC: "기초",
@@ -32,8 +37,8 @@ const DIFFICULTY_LABEL: Record<CertQuestionItem["difficulty"], string> = {
 const SUBJECT_SHORT: Record<SubjectFilter, string> = {
   ALL: "전체 3과목",
   S1: "1과목 금융상품과 세제",
-  S2: "2과목 투자운용과 파생",
-  S3: "3과목 직무윤리와 법규",
+  S2: "2과목 대안, 해외투자와 분석",
+  S3: "3과목 법규와 투자운용",
 };
 
 function readGuestWrongNotes(): CertGradedItem[] {
@@ -49,7 +54,7 @@ function readGuestWrongNotes(): CertGradedItem[] {
 
 function writeGuestWrongNotes(items: CertGradedItem[]) {
   try {
-    localStorage.setItem(GUEST_WRONG_NOTES_KEY, JSON.stringify(items.slice(0, 60)));
+    localStorage.setItem(GUEST_WRONG_NOTES_KEY, JSON.stringify(items));
   } catch {
     /* 저장소를 사용할 수 없는 환경에서는 무시한다. */
   }
@@ -67,14 +72,16 @@ export default function CertStudyLabPage() {
   const [overviewLoading, setOverviewLoading] = useState(true);
   const [overviewError, setOverviewError] = useState<string | null>(null);
 
-  const [mode, setMode] = useState<LabMode>("OX");
+  const [mode, setMode] = useState<LabMode>(() => (readSavedExam() ? "EXAM" : "OX"));
+  const [examOpened, setExamOpened] = useState(mode === "EXAM");
+  const [examRunning, setExamRunning] = useState(false);
+  const practicing = mode === "OX" || mode === "MOCK";
   const [subject, setSubject] = useState<SubjectFilter>("ALL");
   const [limit, setLimit] = useState<LimitOption>(10);
   const [mockMix, setMockMix] = useState<MockMix>("CHOICE");
   const [gradeStyle, setGradeStyle] = useState<GradeStyle>("IMMEDIATE");
   const [seed, setSeed] = useState<number>(() => Math.floor(Math.random() * 1_000_000) + 1);
-  const totalBankCount = overview?.totalQuestions ?? 60;
-  const effectiveLimit = limit === "ALL" ? Math.max(1, totalBankCount) : limit;
+  const effectiveLimit = limit === "ALL" ? MAX_SET_SIZE : limit;
 
   const [questions, setQuestions] = useState<CertQuestionItem[]>([]);
   const [questionsLoading, setQuestionsLoading] = useState(false);
@@ -129,7 +136,7 @@ export default function CertStudyLabPage() {
   }, []);
 
   useEffect(() => {
-    if (mode === "WRONG") return;
+    if (!practicing) return;
     let alive = true;
     const format = mode === "OX" ? "OX" : mockMix;
     api.getCertQuestions({ subject, format, limit: effectiveLimit, seed })
@@ -151,7 +158,7 @@ export default function CertStudyLabPage() {
         if (alive) setQuestionsLoading(false);
       });
     return () => { alive = false; };
-  }, [mode, subject, effectiveLimit, mockMix, seed, questionsNonce]);
+  }, [mode, practicing, subject, effectiveLimit, mockMix, seed, questionsNonce]);
 
   const loadWrongNotes = useCallback(() => {
     setWrongLoading(true);
@@ -183,13 +190,11 @@ export default function CertStudyLabPage() {
       const nextMap = new Map<string, CertGradedItem>();
       prev.forEach(item => nextMap.set(item.questionId, item));
       items.forEach(item => {
-        if (item.correct) {
-          nextMap.delete(item.questionId);
-        } else {
-          nextMap.set(item.questionId, item);
-        }
+        // 다시 틀린 문항은 맨 뒤로 옮겨, 보관 한도를 넘을 때 오래된 오답부터 지운다.
+        nextMap.delete(item.questionId);
+        if (!item.correct) nextMap.set(item.questionId, item);
       });
-      const merged = Array.from(nextMap.values());
+      const merged = Array.from(nextMap.values()).slice(-GUEST_WRONG_NOTES_MAX);
       writeGuestWrongNotes(merged);
       return merged;
     });
@@ -277,12 +282,17 @@ export default function CertStudyLabPage() {
     }
   };
 
+  const handleExamSubmitted = useCallback((items: CertGradedItem[]) => {
+    if (isAuthenticated) loadOverview();
+    else syncGuestWrongNotes(items);
+  }, [isAuthenticated, loadOverview, syncGuestWrongNotes]);
+
   const handleNewSet = () => {
     setSeed(Math.floor(Math.random() * 1_000_000) + 1);
   };
 
   useEffect(() => {
-    if (mode === "WRONG" || !currentQuestion || batchResult) return;
+    if (!practicing || !currentQuestion || batchResult) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
@@ -325,7 +335,7 @@ export default function CertStudyLabPage() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [mode, currentQuestion, batchResult, questions.length, handleSelectChoice]);
+  }, [practicing, currentQuestion, batchResult, questions.length, handleSelectChoice]);
 
   const answeredCount = useMemo(
     () => questions.filter(q => Boolean(selectedAnswers[q.id])).length,
@@ -361,7 +371,7 @@ export default function CertStudyLabPage() {
             <span className="cert-kicker">자격 스터디 랩</span>
             <h1 id="cert-hero-title">투자자산운용사 스터디 랩</h1>
             <p>
-              제1과목 금융상품과 세제, 제2과목 투자운용과 전략, 제3과목 직무윤리와 법규의 핵심 원리를 OX 퀴즈와 응용 4지선다로 집중 훈련하고, 해설과 함께 나란 시뮬레이터로 바로 이어서 확인합니다.
+              금융상품과 세제, 대안투자와 투자분석, 직무윤리와 법규, 투자운용의 핵심 원리를 OX 퀴즈와 4지선다로 훈련하고 실전 모의고사로 점검합니다. 해설을 읽은 뒤 나란 시뮬레이터로 이어서 확인할 수 있습니다.
             </p>
             <div className="cert-copyright-pill">
               <strong>저작권 안내</strong>
@@ -431,7 +441,7 @@ export default function CertStudyLabPage() {
                   className={`cert-subject-card${selected ? " is-selected" : ""}`}
                   onClick={() => {
                     setSubject(prev => (prev === sub.code ? "ALL" : sub.code));
-                    if (mode === "WRONG") setMode("OX");
+                    if (!practicing) setMode("OX");
                   }}
                 >
                   <div className="cert-subject-head">
@@ -483,6 +493,18 @@ export default function CertStudyLabPage() {
               <button
                 type="button"
                 role="tab"
+                aria-selected={mode === "EXAM"}
+                className={`cert-tab-btn${mode === "EXAM" ? " is-active" : ""}`}
+                onClick={() => {
+                  setExamOpened(true);
+                  setMode("EXAM");
+                }}
+              >
+                실전 모의고사{examRunning ? " (진행 중)" : ""}
+              </button>
+              <button
+                type="button"
+                role="tab"
                 aria-selected={mode === "WRONG"}
                 className={`cert-tab-btn${mode === "WRONG" ? " is-active" : ""}`}
                 onClick={() => setMode("WRONG")}
@@ -491,7 +513,7 @@ export default function CertStudyLabPage() {
               </button>
             </div>
 
-            {mode !== "WRONG" && (
+            {practicing && (
               <div className="cert-seg-group">
                 <button
                   type="button"
@@ -520,7 +542,7 @@ export default function CertStudyLabPage() {
             )}
           </div>
 
-          {mode !== "WRONG" && (
+          {practicing && (
             <div className="cert-filter-row">
               <div className="cert-filter-group">
                 <span className="cert-filter-label">과목</span>
@@ -564,7 +586,7 @@ export default function CertStudyLabPage() {
                     className={`cert-chip-btn${limit === cnt ? " is-active" : ""}`}
                     onClick={() => setLimit(cnt)}
                   >
-                    {cnt === "ALL" ? `전체 (${totalBankCount}문항)` : `${cnt}문항`}
+                    {cnt === "ALL" ? `최대 ${MAX_SET_SIZE}문항` : `${cnt}문항`}
                   </button>
                 ))}
               </div>
@@ -572,7 +594,7 @@ export default function CertStudyLabPage() {
           )}
         </section>
 
-        {mode !== "WRONG" && (
+        {practicing && (
           <>
             {questionsError && (
               <div className="cert-notice-banner" role="alert">
@@ -809,6 +831,16 @@ export default function CertStudyLabPage() {
               </div>
             )}
           </>
+        )}
+
+        {examOpened && (
+          <MockExamPanel
+            active={mode === "EXAM"}
+            isAuthenticated={isAuthenticated}
+            onSubmitted={handleExamSubmitted}
+            onRunningChange={setExamRunning}
+            onOpenWrongNotes={() => setMode("WRONG")}
+          />
         )}
 
         {mode === "WRONG" && (
