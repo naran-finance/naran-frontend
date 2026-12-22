@@ -41,7 +41,7 @@ export const PRIVACY_VERSION = "draft-2026-12-22";
 export const SIGNUP_PRIVACY_SUMMARY = {
   items: "이름, 이메일, 비밀번호(암호화 저장), 가입 동의, 진단/학습/시험 계획/복기/보유 자산/커뮤니티/전략/차트 작도 기록",
   purpose: "계정 관리, 진단 결과, 학습 및 커뮤니티 기능 제공",
-  retention: "탈퇴하면 바로 삭제(로그인하지 않고 보낸 의견은 1년 뒤 삭제)",
+  retention: "탈퇴하면 바로 삭제(백업은 14일 뒤, 로그인하지 않고 보낸 의견은 1년 뒤 삭제)",
 };
 
 /** 간편 로그인으로 처음 가입할 때의 요약. 비밀번호는 받지 않고 제공자 식별자를 받는다. */
@@ -115,8 +115,8 @@ export const PRIVACY_POLICY: LegalDocument = {
             ["의견과 문의(선택)", "종류, 내용, 답장 받을 이메일(선택), 의견을 보낸 화면의 주소, 로그인한 경우 회원 계정, 답장 내용, 접수/처리 시각", "의견 보내기 화면의 양식을 제출할 때(로그인하지 않아도 가능)"],
             // learning/LearningAiService.java:25-56 (저장 코드 없음)
             ["AI 학습 질문(선택)", "개념 학습 화면에 입력한 질문 문장(300자 이내). 서비스 서버에는 저장하지 않고 답변 생성을 위해 6항의 국외 이전 대상에게 보냅니다", "질문을 보낼 때(로그인하지 않아도 가능)"],
-            // common/RequestLoggingFilter.java, omf-infra/terraform/aws-standard/ecs.tf
-            ["자동 생성 정보", "서버 요청 기록(요청 방식, 경로, 응답 상태, 처리 시간, 요청 ID). 요청 본문과 쿼리 문자열은 기록하지 않습니다. AWS CloudFront, ALB, ECS 기반 시설에서 IP 주소, 브라우저 정보 등 접속 기록이 생성될 수 있습니다. CloudWatch 로그 보관 기간은 AWS 표준 구성 기준 기본 7일로 설정되어 있습니다 [상시 운영 확정 후 최종 확인]", "서비스 이용 중"],
+            // common/RequestLoggingFilter.java, auth/AuthController.withdraw, Cloud Logging 기본 보관 기간(30일)
+            ["자동 생성 정보", "서버 요청 기록(요청 방식, 경로, 응답 상태, 처리 시간, 요청 ID)과 탈퇴 기록(무작위로 만든 회원 번호와 시각). 요청 본문과 쿼리 문자열은 기록하지 않습니다. 6항의 Google 기반 시설에서 IP 주소, 브라우저 정보 등 접속 기록이 만들어질 수 있습니다", "서비스에 접속하거나 탈퇴할 때"],
           ],
         },
       ],
@@ -154,7 +154,9 @@ export const PRIVACY_POLICY: LegalDocument = {
             "메일로 보낸 확인 링크의 기록은 링크가 만료되고 하루가 지나면 삭제하고, 서비스 알림은 받은 지 90일이 지나면 삭제합니다.",
             "로그인하지 않고 보낸 의견은 계정과 연결되지 않아 탈퇴할 때 함께 삭제되지 않으며, 보낸 지 1년이 지나면 삭제합니다.",
             "AI 학습 질문과 진단 자유 서술의 원문은 서비스 서버에 보관하지 않습니다.",
-            "데이터베이스 자동 백업 보관 기간은 AWS 표준 구성 기준 기본 7일로 설정되어 있습니다 [상시 운영 확정 후 최종 확인].",
+            // omf-infra/terraform/gcp-cloudrun/backup.tf, omf-docs operations/backup-restore.md
+            "서버 요청 기록과 탈퇴 기록은 30일이 지나면 삭제합니다.",
+            "장애에 대비해 데이터베이스를 하루 한 번 백업하고, 백업은 14일이 지나면 자동으로 삭제합니다. 탈퇴한 회원의 정보도 그동안 백업에 남아 있을 수 있으나 장애를 복구할 때만 쓰며, 복구한 뒤에는 탈퇴한 회원의 정보를 다시 삭제합니다.",
             "관계 법령에 따라 보존해야 하는 정보가 생기면 해당 법령이 정한 기간 동안만 분리해 보관합니다. 현재 유료 결제 기능은 없습니다.",
           ],
         },
@@ -171,15 +173,17 @@ export const PRIVACY_POLICY: LegalDocument = {
       id: "outsourcing",
       title: "6. 처리위탁과 국외 이전",
       blocks: [
-        { kind: "p", text: "서비스 운영을 위해 아래 업체에 처리를 맡기거나 정보를 보냅니다. AWS에서 운영하는 구성을 기준으로 적었으며, 운영 환경이 확정되면 표를 최종 확인합니다." },
+        { kind: "p", text: "서비스 운영을 위해 아래 업체에 처리를 맡기거나 정보를 보냅니다." },
         {
           kind: "table",
-          caption: "처리위탁(AWS 표준 구성 기준, 상시 운영 확정 후 확인)",
+          caption: "처리위탁",
           head: ["수탁 업체", "맡기는 업무", "처리 위치"],
           rows: [
-            ["Amazon Web Services, Inc. (Amazon S3, Amazon CloudFront)", "정적 웹 화면 저장 및 배포(CDN), 보안 응답 헤더 적용", "대한민국 서울 리전(ap-northeast-2) 및 CloudFront 엣지(PriceClass_200, 한국 포함) [배포 확정 후 확인]"],
-            ["Amazon Web Services, Inc. (Application Load Balancer, Amazon ECS Fargate, Amazon CloudWatch Logs)", "API 서버 실행, 요청 전달, 서버 로그 보관(기본 7일 설정)", "대한민국 서울 리전(ap-northeast-2) [배포 확정 후 확인]"],
-            ["Amazon Web Services, Inc. (Amazon RDS for PostgreSQL 16, AWS Secrets Manager)", "데이터베이스 보관(2항 표에서 서버에 저장한다고 적은 정보) 및 DB 자격 증명 관리", "대한민국 서울 리전(ap-northeast-2) [배포 확정 후 확인]"],
+            // omf-infra/terraform/gcp-cloudrun. 업체와 보관 기간의 근거: firebase.google.com/support/privacy, cloud.google.com/terms/google-entity, supabase.com/terms
+            ["Google (Firebase Hosting) [계약 상대 법인 확인 후 기입]", "웹 화면 저장과 배포, 이용자의 요청을 API 서버로 전달. 접속 IP 주소를 부정 이용 탐지와 사용량 분석에 쓰고 수개월 동안 보관", "Google의 전 세계 시설 [국외 처리위탁 고지 범위 법률 검토]"],
+            ["Google Cloud Korea LLC (Cloud Run, Cloud Logging, Secret Manager)", "API 서버 실행, 서버 기록 보관(30일), 접속 정보 같은 비밀값 보관", "대한민국 서울 리전(asia-northeast3) [서버 기록의 저장 위치는 배포 후 확인]"],
+            ["Google Cloud Korea LLC (Cloud Storage)", "데이터베이스 백업 보관(14일)", "대한민국 서울 리전(asia-northeast3)"],
+            ["Supabase Pte. Ltd. (싱가포르 법인)", "데이터베이스 보관(2항 표에서 서버에 저장한다고 적은 정보)", "대한민국 서울 리전(ap-northeast-2) [배포할 때 고른 리전 확인]"],
             // mail/SmtpMailer.java: SMTP 업체는 환경 변수(FINMATE_MAIL_*)로 정한다.
             ["[메일 발송 업체]", "비밀번호 재설정, 이메일 확인, 학습 알림, 의견 답장 메일 발송(받는 이메일과 메일 내용)", "[메일 발송 업체 확정 후 기입]"],
           ],
@@ -202,7 +206,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         { kind: "note", text: "AI 기능은 운영 환경에 API 키가 설정된 경우에만 동작합니다. 설정되지 않았거나 호출에 실패하면 국외 이전 없이 서버에 준비된 기본 설명을 보여 줍니다. 성향 등급과 탐색 카테고리는 서버의 규칙으로 먼저 정해지며 AI가 바꾸지 않습니다." },
         // components/market/ForeignChart.tsx, components/TradingViewChart.tsx
         { kind: "note", text: "시장 지표 화면에서 '외부 차트 열기'를 누른 경우에만 TradingView(미국)의 차트 위젯을 불러옵니다. 이때 이용자의 브라우저가 TradingView 서버에 직접 접속하므로 IP 주소, 브라우저 정보 등이 TradingView에 전달될 수 있으며, TradingView의 정책이 적용됩니다. 서비스는 계정 정보를 TradingView에 보내지 않습니다." },
-        // index.html (Pretendard CDN), omf-infra/terraform/aws-standard/frontend.tf (CSP)
+        // index.html (Pretendard CDN), firebase.json (CSP)
         { kind: "note", text: "서비스 화면은 웹 글꼴(Pretendard)을 외부 CDN(cdn.jsdelivr.net)에서 불러옵니다. 이 과정에서 이용자 브라우저가 해당 CDN 서버에 직접 접속하므로 IP 주소, 브라우저 정보 등이 전달될 수 있습니다 [외부 글꼴 자체 호스팅 여부 및 고지 범위 법률 검토]." },
       ],
     },
@@ -254,9 +258,9 @@ export const PRIVACY_POLICY: LegalDocument = {
           items: [
             "비밀번호는 BCrypt로 일방향 암호화해 저장하며, 운영자도 원문을 알 수 없습니다.",
             "로그인 토큰은 서버에 SHA-256 해시값만 저장하고 30일 뒤 만료되며, 비밀번호를 바꾸면 다른 기기의 로그인을 끊습니다.",
-            "이용자 브라우저와 서비스(CloudFront) 간 통신은 HTTPS로 암호화하고(HSTS), 콘텐츠 보안 정책 등 보안 헤더를 적용합니다. AWS 표준 구성의 CloudFront와 ALB 내부 구간은 도메인 및 인증서 적용 전까지 HTTP로 연결되며 [상시 운영 전환 시 HTTPS 적용 확인], RDS 데이터베이스 연결은 SSL(sslmode=require, rds.force_ssl=1)을 강제합니다.",
+            "이용자 브라우저와 서비스 사이의 통신은 HTTPS로 암호화하고(HSTS), 콘텐츠 보안 정책 등 보안 헤더를 적용합니다. 서버와 데이터베이스 사이도 암호화한 연결만 씁니다(sslmode=require).",
             "서버 요청 기록에는 요청 본문과 쿼리 문자열을 남기지 않습니다.",
-            "관리 기능은 관리자 권한이 있는 계정만 사용할 수 있고(AWS 표준 구성의 공개 운영 환경에서는 관리자 API 비활성화 설정), API 키 등 비밀값은 코드와 분리해 AWS Secrets Manager 또는 SSM SecureString으로 보관합니다.",
+            "관리 기능은 관리자 권한이 있는 계정만 사용할 수 있고 공개 운영 환경에서는 꺼 둡니다. API 키 같은 비밀값은 코드와 분리해 Secret Manager에 보관합니다.",
             "로그인 토큰은 이용자 브라우저 저장소에 보관되므로, 공용 기기에서는 이용 후 반드시 로그아웃해 주세요.",
           ],
         },
