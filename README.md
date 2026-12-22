@@ -1,12 +1,14 @@
-# oh-my-finance / front
+# omf-frontend
 
-증권업을 이해하기 위한 FinMATE 학습 서비스의 React 19 + TypeScript + Vite 프런트엔드입니다. 이 디렉터리 전체가 독립 `front` 저장소의 루트가 됩니다.
+금융 학습 서비스 나란(naran)의 화면입니다. React 19, TypeScript, Vite를 씁니다.
 
-홈·로그인 디자인 고도화의 As-is / To-be, 화면 비교, 사용 기술과 원리, 전용 로컬 실행 방법은 [프런트 고도화 문서](docs/frontend-upgrade.md)에 정리했습니다.
+- 화면을 만들거나 고칠 때: [화면을 만드는 규칙](docs/ui-guide.md)
+- 어떤 화면이 있는지: omf-docs의 [화면 지도](https://github.com/oh-my-finance/omf-docs/blob/main/product/screens.md)
+- 2026년 10월 디자인 작업의 기록: [프런트 고도화 문서](docs/frontend-upgrade.md)
 
 ## 개발
 
-Node.js는 `.nvmrc` 기준입니다. API는 별도로 `back` 저장소에서 실행합니다.
+Node.js는 `.nvmrc` 기준입니다. API는 `omf-backend` 저장소에서 따로 실행합니다.
 
 ```powershell
 npm ci
@@ -32,10 +34,9 @@ npm run build
 
 변수 값은 omf-infra Terraform 출력입니다. `VITE_` 변수는 브라우저 번들에 들어가므로 비밀값을 넣지 않습니다. `netlify.toml`은 채택하지 않은 대안 D의 기록입니다(ADR-020).
 
-## 경계와 다음 단계
+## 경계
 
 - 이 저장소는 화면·상호작용·API 호출·프런트 빌드 설정을 소유합니다.
-- DB 접근과 업무 규칙은 `back`, 배포 운영은 `infra`, UR/FR/NFR과 학습 로드맵은 `docs`가 소유합니다.
-- 현재 구현은 성향 진단·용어·개념·퀴즈·시뮬레이션·복습·콘텐츠 운영·차트 복기(합성 데이터)입니다. 증권업 입문 과정과 경량 모델 실험은 계획입니다.
+- DB 접근과 업무 규칙은 `omf-backend`, 배포 운영은 `omf-infra`, 요구사항과 계약은 `omf-docs`가 소유합니다.
 
-조직 저장소 대상: [back](https://github.com/oh-my-finance/omf-backend), [infra](https://github.com/oh-my-finance/omf-infra), [docs](https://github.com/oh-my-finance/omf-docs). 원격 생성·권한·기본 브랜치는 이 작업에서 확인되지 않았습니다.
+함께 쓰는 저장소: [omf-backend](https://github.com/oh-my-finance/omf-backend), [omf-infra](https://github.com/oh-my-finance/omf-infra), [omf-docs](https://github.com/oh-my-finance/omf-docs), [omf-e2e](https://github.com/oh-my-finance/omf-e2e).
