@@ -1,0 +1,114 @@
+/* 차트 복기. 맨 위 rp-plot은 예측 챌린지와 편향 리포트도 함께 쓰는 선 그림이다. */
+.rp-plot { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; }
+.rp-plot-read { grid-column: 1 / -1; min-width: 0; margin: 0 0 14px; overflow: hidden; color: var(--text-muted); font-size: var(--fs-small); text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rp-plot-y, .rp-plot-x { position: relative; color: var(--text-faint); font-size: var(--fs-caption); line-height: 1; font-variant-numeric: tabular-nums; }
+.rp-plot-y span { position: absolute; right: 0; transform: translateY(-50%); white-space: nowrap; }
+.rp-plot-y .rp-plot-gauge { position: static; visibility: hidden; transform: none; }
+.rp-plot-x { grid-column: 2; height: 24px; }
+.rp-plot-x span { position: absolute; top: 9px; transform: translateX(-50%); white-space: nowrap; }
+.rp-plot-x .is-start { transform: none; }
+.rp-plot-x .is-end { transform: translateX(-100%); }
+.rp-plot-area { position: relative; min-width: 0; height: var(--rp-height, 300px); border-bottom: 1px solid var(--border-strong); touch-action: pan-y; }
+.rp-plot-area svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rp-plot-area svg > * { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.rp-plot-area .rp-hide { fill: var(--surface-soft); }
+.rp-grid { stroke: var(--border); }
+.rp-base { stroke: var(--text-faint); stroke-dasharray: 4 4; }
+.rp-mark { stroke: var(--text-faint); }
+.rp-line { stroke: var(--text); stroke-width: 2; }
+.rp-line.is-soft { stroke: var(--text-faint); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.rp-line.is-up { stroke: var(--up-text); }
+.rp-line.is-down { stroke: var(--down-text); }
+.rp-mark-label { position: absolute; top: 0; padding: 0 4px; color: var(--text-muted); font-size: var(--fs-caption); font-weight: 600; line-height: 1.4; }
+.rp-cursor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--text-faint); }
+.rp-spot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 2px solid var(--surface); border-radius: 50%; background: var(--text); }
+.rp-spot.is-event { border-color: var(--text-muted); background: var(--surface); }
+.rp-spot.is-past { border-color: var(--text-faint); background: var(--surface); }
+
+.rp-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; padding: 0; color: var(--text-muted); font-size: var(--fs-small); list-style: none; }
+.rp-key li { display: flex; align-items: center; gap: 6px; }
+.rp-key i { flex: none; width: 16px; border-top: 2px solid var(--text); }
+.rp-key .is-soft { border-top: 2px dashed var(--text-faint); }
+.rp-key .is-mark { width: 1px; height: 13px; border: 0; background: var(--text-faint); }
+.rp-key .is-event { width: 10px; height: 10px; border: 2px solid var(--text-muted); border-radius: 50%; }
+.rp-key .is-hide { height: 12px; border: 0; border-radius: 2px; background: var(--surface-soft); }
+
+/* 시나리오와 내 기록 */
+.rp-tagged .tag { margin-left: 4px; letter-spacing: 0; vertical-align: 2px; }
+.rp-inline a { font-size: inherit; }
+.rp-list p + p { margin-top: 6px; }
+.rp-list p strong { color: var(--text); font-weight: 600; }
+/* 목록의 링크 글자색이 주 단추의 글자색을 덮지 않게 한다. */
+.rp-list a.btn-primary { color: var(--on-primary); }
+.rp-costs { margin-top: 48px; }
+
+/* 진행 화면 */
+.rp-now { margin-bottom: 24px; }
+.rp-now h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.rp-now h2:focus { outline: none; }
+.rp-now > p { margin: 4px 0 0; color: var(--text-muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.rp-told { margin: 14px 0 0; padding: 14px 18px; border-radius: 10px; background: var(--surface-soft); font-variant-numeric: tabular-nums; }
+.rp-told .chg { font-weight: 700; }
+.rp-market { min-width: 0; }
+.rp-market-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.rp-market-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.rp-table { max-height: 400px; border-radius: 8px; overflow: auto; }
+.rp-table thead th { position: sticky; top: 0; background: var(--surface); }
+.rp-table tbody th span { margin-left: 6px; color: var(--text-muted); font-size: var(--fs-caption); font-weight: 500; }
+.rp-events { margin-top: 32px; }
+.rp-side .rp-events { margin-top: 0; }
+
+.rp-form { display: grid; gap: 24px; }
+.rp-form h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.rp-form fieldset, .rp-review fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.rp-form legend, .rp-review legend { margin-bottom: 8px; padding: 0; font-size: 15px; font-weight: 600; }
+.rp-form legend span { display: block; color: var(--text-muted); font-size: var(--fs-small); font-weight: 400; }
+.rp-form .field-label { font-size: 15px; }
+.rp-choices { display: grid; gap: 8px; }
+.rp-choices.is-wrap { display: flex; flex-wrap: wrap; }
+.rp-choice { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 7px 12px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: 15px; line-height: 1.4; cursor: pointer; }
+.rp-choice:hover { border-color: var(--text-faint); }
+.rp-choice:has(input:checked) { border-color: var(--text); }
+.rp-choice:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.rp-choice input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--text); }
+.rp-hint { margin: 6px 0 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; font-variant-numeric: tabular-nums; }
+.rp-submit .btn { width: 100%; }
+.rp-submit .rp-hint { margin-top: 8px; text-align: center; }
+.rp-submit .error-text { margin: 0 0 12px; }
+
+.rp-history { margin-top: 24px; }
+.rp-quote { overflow-wrap: anywhere; white-space: pre-line; }
+.rp-history .rp-quote { color: var(--text); font-size: 15px; }
+
+/* 끝난 뒤 돌아보기 */
+.rp-lesson { max-width: 760px; margin-bottom: 24px; }
+.rp-lesson h3 { margin: 0 0 6px; font-size: var(--fs-body); font-weight: 700; }
+.rp-lesson p { margin: 0; line-height: 1.75; }
+.rp-cross { max-width: 460px; margin-bottom: 24px; }
+.rp-cross caption { padding: 14px 16px 6px; color: var(--text-muted); font-size: var(--fs-small); text-align: left; }
+.rp-cross th, .rp-cross td { padding: 11px 14px; }
+.rp-reviews { display: grid; gap: 14px; }
+.rp-review { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 40px; }
+.rp-review h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.5; }
+.rp-review .rp-quote { margin: 10px 0 0; line-height: 1.7; }
+.rp-review .facts { margin-top: 12px; }
+.rp-review form { display: grid; gap: 18px; align-content: start; }
+.rp-review textarea.field-input { min-height: 76px; font-size: 15px; }
+.rp-verdict { margin: 0; font-weight: 600; line-height: 1.6; }
+.rp-save { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.rp-save span { color: var(--text-muted); font-size: var(--fs-small); }
+.rp-save .error-text { flex-basis: 100%; margin: 0; }
+.rp-concepts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 0; font-size: 15px; }
+.rp-concepts strong { font-weight: 600; }
+.rp-concepts a { padding: 8px 0; }
+
+@media (max-width: 960px) {
+  .rp-review { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 720px) {
+  .rp-plot-area { height: var(--rp-height, 200px); }
+  .rp-plot-read { margin-bottom: 12px; }
+  .rp-list > li { flex-direction: column; align-items: stretch; gap: 14px; }
+  .rp-page .panel { padding: 18px 16px; }
+}

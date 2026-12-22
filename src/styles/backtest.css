@@ -1,0 +1,47 @@
+/* 전략 백테스트: 왼쪽에서 규칙을 정하고 오른쪽에서 결과를 본다 */
+.notice + .bt-bench { margin-top: 16px; }
+.bt-bench { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 44px; align-items: start; }
+
+/* 결과를 내려 읽는 동안에도 설정을 바로 고칠 수 있게 붙여 둔다. 안쪽 여백은 초점 테두리가 잘리지 않을 만큼이다. */
+.bt-form { position: sticky; top: calc(var(--header-height) + 16px); display: grid; gap: 28px; min-width: 0; max-height: calc(100vh - var(--header-height) - 32px); margin: -4px -8px; padding: 4px 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.bt-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.bt-form legend { margin-bottom: 8px; padding: 0; font-size: 17px; font-weight: 700; }
+.bt-form select.field-input { min-height: 42px; padding: 8px 12px; font-size: 15px; }
+.bt-form p { margin: 8px 0 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+.bt-form .error-text { margin-top: -16px; color: var(--danger-text); }
+.bt-form .cl-field + .fold { margin-top: 14px; }
+.bt-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; margin-top: 12px; }
+.fold > .bt-fields { margin-top: 0; }
+
+.bt-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; min-width: 0; }
+.bt-result h2 { margin: 0 0 12px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.bt-result .notice + section { margin-top: -20px; }
+.bt-answer { margin: 0; font-size: var(--fs-lead); font-weight: 700; line-height: 1.6; }
+.bt-text { margin: 10px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.65; }
+.bt-text a { font-weight: 600; }
+.bt-result section > .notice { margin-top: 16px; }
+.bt-result section > .stats { margin-top: 24px; }
+.bt-result .stats + .bt-text { margin-top: 18px; }
+.bt-result section > .fold { margin-top: 18px; }
+.bt-result .table-wrap + .btn { margin-top: 12px; }
+.bt-result > .bt-text { margin: 0; }
+
+.bt-chart { padding: 14px 18px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.bt-plot .cl-cursor { min-height: 21px; margin: 0 0 8px; }
+.bt-plot svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.bt-plot + .cl-key { margin-top: 10px; }
+
+.bt-acts { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; }
+.bt-result .toolbar { margin-bottom: 0; }
+.bt-result .toolbar .field-input { flex: 1 1 200px; }
+.bt-code { max-height: 320px; margin: 14px 0 0; padding: 14px 16px; border-radius: 10px; background: var(--surface-soft); color: var(--text); font-size: var(--fs-small); line-height: 1.6; overflow: auto; }
+
+@media (max-width: 960px) {
+  .bt-bench { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .bt-form { position: static; max-height: none; margin: 0; padding: 0; overflow: visible; }
+}
+
+@media (max-width: 720px) {
+  .bt-chart { padding: 12px 10px 14px; }
+  .rows.bt-saved > li { flex-wrap: wrap; }
+}

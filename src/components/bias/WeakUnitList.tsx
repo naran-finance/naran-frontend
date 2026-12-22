@@ -1,71 +1,47 @@
 import { Link } from "react-router-dom";
-import type { BiasReport } from "../../api/bias";
+import type { BiasReport, BiasWeakUnit } from "../../api/bias";
+import { pageLabel } from "../../content/nav";
+import Tag from "../ui/Tag";
 
-/** 취약 단원과 이어서 공부할 화면. */
+/** 투운사는 과목을 골라 둔 화면으로, 개념은 그 개념으로 바로 보낸다. */
+function target(unit: BiasWeakUnit) {
+  if (unit.track === "CONCEPT") return { to: unit.path, label: "다시 보기" };
+  return { to: `/academy/cert-lab?subject=${encodeURIComponent(unit.key.replace(/^cert:am-/, "").toUpperCase())}`, label: "문제 풀기" };
+}
+
+/** 문제 풀이 기록에서 고른 약한 단원 */
 export default function WeakUnitList({ units }: { units: BiasReport["weakUnits"] }) {
-  if (units.items.length === 0) {
-    return (
-      <div className="bias-weak-empty">
-        <p>
-          {units.judgedUnits === 0
-            ? "판단할 풀이 기록이 아직 부족합니다. 확인 문제나 스터디 랩 문제를 풀면 약한 단원을 알려 드립니다."
-            : "지금 기준으로 다시 볼 약한 단원이 없습니다. 새 문제를 풀면 기준에 따라 자동으로 갱신됩니다."}
-        </p>
-        <div className="bias-weak-empty-actions">
-          <Link className="btn btn-secondary btn-small" to="/academy/cert-lab">투자자산운용사 스터디 랩</Link>
-          <Link className="btn btn-secondary btn-small" to="/learn">개념 학습</Link>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="bias-weak-grid">
-      {units.items.map(unit => {
-        const pct = Math.max(0, Math.min(100, unit.accuracyPct));
-        return (
-          <article key={unit.key} className="bias-weak-card" aria-labelledby={`weak-${unit.key}`}>
-            <div className="bias-weak-top">
-              <div className="bias-weak-badges">
-                <span className="bias-badge is-market">{unit.track === "CERT" ? "투운사" : "개념"}</span>
-                {unit.lowSample && (
-                  <span className="bias-badge is-insufficient">표본 적음 참고용</span>
-                )}
-              </div>
-              <span className="bias-weak-accuracy">{unit.accuracyPct}%</span>
-            </div>
-
-            <h3 id={`weak-${unit.key}`}>{unit.title}</h3>
-
-            <div className="bias-weak-bar-wrap">
-              <div className="bias-weak-bar-track" aria-hidden="true">
-                <span className="bias-weak-bar-fill" style={{ width: `${pct}%` }} />
-              </div>
-              <div className="bias-weak-stats">
-                <span>정답 {unit.correctCount} / {unit.questionCount}문항</span>
-                <span>오답 {unit.wrongCount}문항</span>
-                {unit.recentAccuracyPct !== null && (
-                  <span>최근 정답률 {unit.recentAccuracyPct}%</span>
-                )}
-              </div>
-            </div>
-
-            <p className="bias-weak-reason">{unit.reason}</p>
-
-            {unit.wrongTopics.length > 0 && (
-              <div className="bias-weak-topics" aria-label="틀린 주제">
-                {unit.wrongTopics.map(topic => (
-                  <span key={topic} className="bias-topic-chip">{topic}</span>
-                ))}
-              </div>
-            )}
-
-            <div className="bias-weak-foot">
-              <Link className="btn btn-secondary btn-small" to={unit.path}>{unit.linkLabel}</Link>
-            </div>
-          </article>
-        );
-      })}
-    </div>
+    <>
+      {units.items.length === 0 ? (
+        <div className="empty">
+          <p>{units.judgedUnits === 0 ? "아직 약한 단원을 찾을 만큼 푼 문제가 없어요. 확인 문제를 풀면 여기에 나와요." : "지금은 다시 볼 단원이 없어요. 새 문제를 풀면 다시 골라 드려요."}</p>
+          <Link className="btn btn-secondary btn-small" to="/learn">{pageLabel("/learn")}</Link>
+        </div>
+      ) : (
+        <ul className="rows br-weak">
+          {units.items.map(unit => {
+            const { to, label } = target(unit);
+            return (
+              <li key={unit.key}>
+                <div>
+                  <h3>{unit.title} {unit.lowSample && <Tag>푼 문제 적음</Tag>}</h3>
+                  <p>
+                    {unit.questionCount}문제 중 {unit.correctCount}개를 맞혀 정답률 {unit.accuracyPct}%예요.
+                    {unit.recentAccuracyPct !== null && ` 최근 풀이에서는 ${unit.recentAccuracyPct}%예요.`}
+                  </p>
+                  {unit.wrongTopics.length > 0 && <p>틀린 주제: {unit.wrongTopics.join(", ")}</p>}
+                </div>
+                <Link className="btn btn-secondary btn-small" to={to} aria-label={`${unit.title} ${label}`}>{label}</Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <details className="fold br-rule">
+        <summary>어떤 단원을 고르나요?</summary>
+        <p>{units.criteria}</p>
+      </details>
+    </>
   );
 }

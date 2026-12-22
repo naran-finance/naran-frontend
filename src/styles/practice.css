@@ -1,0 +1,92 @@
+/* 시장 충격 실험 */
+.px-import { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 20px; color: var(--text-muted); font-size: 15px; }
+p.px-import { display: block; }
+.px-import p { margin: 0; }
+.px-import a { font-weight: 600; }
+
+.px-budget { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; margin-bottom: 14px; }
+.px-budget > div { flex: 0 1 220px; min-width: 0; }
+.px-budget > p { flex: 1 1 260px; margin: 0; padding-bottom: 11px; color: var(--text-muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.px-budget > p.is-over { color: var(--danger-text); }
+.px-budget > .btn { margin-bottom: 4px; }
+
+/* 단위가 붙은 숫자 칸 */
+.px-num { position: relative; display: block; }
+.px-num .field-input { padding-right: 34px; text-align: right; font-variant-numeric: tabular-nums; appearance: textfield; }
+.px-num .field-input::-webkit-inner-spin-button, .px-num .field-input::-webkit-outer-spin-button { margin: 0; appearance: none; }
+.px-num .field-input:last-child { padding-right: 14px; }
+.px-num em { position: absolute; top: 0; right: 12px; bottom: 0; display: flex; align-items: center; color: var(--text-muted); font-size: var(--fs-small); font-style: normal; pointer-events: none; }
+
+.px-items > li { display: grid; grid-template-columns: minmax(0, 1fr) 272px auto; gap: 4px 14px; padding: 14px 20px 8px; }
+.px-items .field-input { min-height: 40px; padding-top: 6px; padding-bottom: 6px; font-size: 15px; }
+.px-size { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px; }
+.px-items details { grid-column: 1 / -1; min-width: 0; }
+.px-items summary { padding: 8px 0; color: var(--text-muted); font-size: var(--fs-small); }
+.px-items summary:hover { color: var(--text); }
+.px-items details > p { margin: 0 0 12px; }
+.px-items details a { font-weight: 600; }
+
+.px-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px 16px; padding-bottom: 12px; }
+.px-fields small { display: block; margin-top: 6px; color: var(--text-muted); font-size: var(--fs-caption); line-height: 1.5; }
+
+.px-add { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 16px; }
+.px-add .field-label { flex-basis: 100%; }
+.px-add .field-input { flex: 0 1 320px; min-width: 0; }
+
+.px-shocks { min-width: 0; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.px-shocks label { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; padding: 12px 16px; line-height: 1.5; cursor: pointer; }
+.px-shocks label + label { border-top: 1px solid var(--border); }
+.px-shocks label:hover { background: var(--surface-paper); }
+.px-shocks label:has(input:checked) { background: var(--surface-soft); }
+.px-shocks label:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: -2px; }
+.px-shocks input { margin-top: 3px; }
+.px-shocks span { font-weight: 600; }
+.px-shocks small { display: block; color: var(--text-muted); font-size: var(--fs-small); font-weight: 400; }
+
+.px-own { margin-top: 12px; }
+.px-own .px-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.px-own .field-input { padding-left: 10px; }
+.px-own-now { margin: 12px 0 0; color: var(--text-muted); font-size: var(--fs-small); }
+
+/* 고칠 점을 알리는 첫 줄은 비어 있어도 자리를 지킨다. 나중에 끼워 넣으면 화면 낭독기가 읽지 못한다. */
+.px-run { display: grid; gap: 8px; margin-top: 12px; }
+.px-run p { margin: 0; color: var(--text-muted); font-size: var(--fs-small); }
+.px-run .error-text { color: var(--danger-text); }
+
+.px-result h3 { margin: 0 0 10px; font-size: 17px; font-weight: 700; }
+.px-result > p { margin: 0 0 16px; line-height: 1.7; }
+.px-result > .notice, .px-result > .table-wrap { margin-bottom: 20px; }
+.px-result > .stats { margin-bottom: 24px; }
+.px-basis { margin: 0 0 16px; color: var(--text-muted); font-size: 15px; }
+.px-result > section { margin-top: 36px; }
+
+.px-why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; margin-top: 36px; }
+.px-why p { margin: 0; color: var(--text-muted); }
+/* 금액이 길어도 줄마다 가운데 선이 같은 자리에 오도록 칸 너비를 함께 쓴다. */
+.px-impact { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 0 16px; margin: 0; padding: 0; border-top: 1px solid var(--border-strong); list-style: none; }
+.px-impact li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; row-gap: 4px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 15px; line-height: 1.4; }
+.px-impact small { display: block; color: var(--text-muted); font-size: var(--fs-caption); font-weight: 400; }
+.px-impact strong { min-width: 108px; font-weight: 600; text-align: right; }
+.px-impact div { position: relative; height: 100%; min-height: 10px; }
+.px-impact div::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--border-strong); }
+.px-impact i { position: absolute; top: calc(50% - 5px); height: 10px; }
+.px-impact .is-loss { right: 50%; border-radius: 4px 0 0 4px; background: var(--down-text); }
+.px-impact .is-gain { left: 50%; border-radius: 0 4px 4px 0; background: var(--up-text); }
+
+.px-lessons ul { display: grid; gap: 8px; margin: 0; padding-left: 20px; line-height: 1.7; }
+.px-result .fold li strong { color: var(--text); font-weight: 600; }
+
+@media (max-width: 960px) {
+  .px-why { grid-template-columns: minmax(0, 1fr); }
+  .px-own .px-fields { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .px-items > li { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 16px 6px; }
+  .px-size { grid-row: 2; grid-column: 1 / -1; }
+  .px-budget > div { flex-basis: 100%; }
+  .px-budget > p { padding-bottom: 0; }
+  .px-add .field-input { flex: 1 1 0; }
+  .px-impact { grid-template-columns: minmax(0, 1fr) auto; }
+  .px-impact div { grid-row: 2; grid-column: 1 / -1; height: 14px; }
+}
