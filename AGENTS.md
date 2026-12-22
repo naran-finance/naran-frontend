@@ -17,7 +17,8 @@ FinMATE 웹. React 19 + Vite + TypeScript, react-router. API 클라이언트는 
 ## 협업 규칙
 
 - 작업 묶음(WP)과 담당은 [omf-docs/project/work-plan.md](https://github.com/oh-my-finance/omf-docs/blob/main/project/work-plan.md)를 따른다. 맡지 않은 WP의 파일은 고치지 않는다.
-- 브랜치 `wp<번호>-<이름>`에서 작업하고 `main`에는 PR로 합친다. force push 금지.
+- 브랜치 `wp<번호>-<이름>`을 반드시 통합 브랜치(`feat-v2.00`)에서 분기해 작업한다. **`main` 브랜치는 직접 수정·직접 커밋·무단 병합·force push를 절대 금지한다.**
+- 작업 검증 완료 후에는 `feat-v2.00`까지만 병합하고, **`main` 대상 PR 생성(`gh pr create`) 및 `main` 병합(`gh pr merge` / `git merge`)은 오직 사용자가 명시적으로 지시("PR 올리고 main에 merge해")했을 때만 수행한다.**
 - API·환경변수·상태 확인 경로를 바꾸면 먼저 omf-docs/contracts/를 고친다([runtime.md](https://github.com/oh-my-finance/omf-docs/blob/main/contracts/runtime.md)).
 - 커밋 메시지는 `feat(scope): 한국어 요약` 형식. 주석·문서는 한국어.
 - 커밋·PR·병합 메시지에 AI 도구 공동 작성자 트레일러(`Co-Authored-By`, 세션 링크)나 생성 문구(`Generated with ...`)를 넣지 않는다. squash 병합 메시지도 직접 적는다. 문서에 작업자를 AI 도구 이름으로 적지 않는다.
