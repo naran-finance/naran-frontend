@@ -10,7 +10,7 @@ export default function SettingRow({ title, value, note, action, children }: {
 }) {
   return (
     <section className="set-row">
-      <h2>{title}</h2>
+      <h3>{title}</h3>
       <div className="set-body">
         <div className="set-now">
           <div>

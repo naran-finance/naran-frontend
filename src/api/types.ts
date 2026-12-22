@@ -1,19 +1,40 @@
 // 백엔드 DTO(com.finmate.*.Dtos)와 1:1로 맞춘 타입.
 // 필드 이름을 바꿀 때는 반드시 backend의 해당 record도 함께 확인할 것.
 
+export type UserRole = "USER" | "REVIEWER" | "EDITOR" | "MODERATOR" | "ADMIN";
+
+/** 운영 화면에서 할 수 있는 일. 화면을 가리는 데만 쓰고 실제 확인은 서버가 한다. */
+export type Permission =
+  | "OVERVIEW_READ" | "MEMBER_READ" | "MEMBER_MANAGE" | "INQUIRY_HANDLE" | "COMMUNITY_MODERATE"
+  | "CONTENT_EDIT" | "CERT_REVIEW" | "DATA_INGEST" | "AUDIT_READ";
+
 export interface UserResponse {
   id: string;
   /** 이메일을 받지 않은 간편 로그인 계정은 null이다. */
   email: string | null;
   name: string;
-  role?: "USER" | "ADMIN";
-  /** 메일의 링크로 확인한 이메일인지. 예전에 저장된 로그인 정보에는 없을 수 있다. */
-  emailVerified?: boolean;
+  role: UserRole;
+  /** 메일의 링크로 확인한 이메일인지 */
+  emailVerified: boolean;
+  /** 회원은 빈 목록이다. */
+  permissions: Permission[];
 }
 
-export interface LoginResponse {
-  accessToken: string;
-  user: UserResponse;
+/** 비밀번호나 간편 로그인은 통과했고 인증 앱의 코드를 기다리는 상태 */
+export interface MfaTicket {
+  ticket: string;
+  expiresAt: string;
+}
+
+/** 세션 값은 HttpOnly 쿠키로 온다. MFA_REQUIRED면 아직 로그인한 것이 아니다. */
+export type LoginResponse =
+  | { status: "LOGGED_IN"; expiresAt: string; user: UserResponse }
+  | { status: "MFA_REQUIRED"; mfa: MfaTicket };
+
+export interface SessionResponse {
+  authenticated: boolean;
+  expiresAt?: string;
+  user?: UserResponse;
 }
 
 export interface ChoiceResponse {
@@ -471,8 +492,10 @@ export interface AdminMember {
   id: string;
   email: string | null;
   name: string;
-  role: "USER" | "ADMIN";
+  role: UserRole;
   planTier: "FREE" | "PRO_QA_SANDBOX";
+  emailVerified: boolean;
+  mfaEnabled: boolean;
   createdAt: string;
   assessmentCount: number;
   quizCount: number;

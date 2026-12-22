@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { AdminGlossaryTerm } from "../api/types";
-import AdminOnly from "../components/admin/AdminOnly";
+import StaffOnly from "../components/admin/StaffOnly";
 import EditorList from "../components/admin/EditorList";
 import Loaded from "../components/admin/Loaded";
 import NewTerm from "../components/admin/NewTerm";
@@ -16,7 +16,7 @@ import { useLoad } from "../hooks/useLoad";
 import "../styles/admin.css";
 
 export default function AdminGlossaryPage() {
-  return <AdminOnly><Glossary /></AdminOnly>;
+  return <StaffOnly need="CONTENT_EDIT"><Glossary /></StaffOnly>;
 }
 
 /** 왼쪽에서 용어를 고르고 오른쪽에서 고친다. 고른 용어는 주소에 남는다. */

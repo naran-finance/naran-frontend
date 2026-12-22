@@ -1,14 +1,16 @@
-/* 계정 설정. 한 줄에 항목 하나, 바꾸는 칸은 그 줄 아래에 펼친다. */
-.set-notice { margin-bottom: 20px; }
-.set-rows { max-width: 840px; border-top: 1px solid var(--border-strong); }
+/* 계정 설정. 비슷한 항목을 묶고, 한 줄에 항목 하나씩, 바꾸는 칸은 그 줄 아래에 펼친다. */
+.set-notice { max-width: 840px; margin-bottom: 20px; }
+.set-group { max-width: 840px; scroll-margin-top: 8px; }
+.set-group + .set-group { margin-top: 56px; }
+.set-group > h2 { margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--border-strong); font-size: 22px; font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
 .set-row { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 8px 32px; padding: 24px 0; border-bottom: 1px solid var(--border); }
-.set-row h2 { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.6; }
+.set-row h3 { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.6; }
 .set-body { display: grid; gap: 16px; min-width: 0; }
 .set-now { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
 .set-now > div { min-width: 0; }
 .set-now strong { font-weight: 600; line-height: 1.6; }
 .set-now p { margin: 2px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.6; }
-.set-now .btn { flex: none; }
+.set-now .btn, .set-now > .set-actions { flex: none; }
 
 .set-form { display: grid; gap: 16px; max-width: 460px; }
 .set-form > p { margin: 0; color: var(--text-muted); font-size: 15px; line-height: 1.7; }
@@ -26,12 +28,23 @@
 .set-links li > div { display: grid; flex: 1; min-width: 0; line-height: 1.5; }
 .set-links strong { font-weight: 600; }
 .set-links span:not(.field-label) { color: var(--text-muted); font-size: var(--fs-small); }
-.set-links .set-form { flex: 1 0 100%; }
-/* 제공자 표시는 정해진 바탕색 위에서만 쓴다. */
-.set-links li > svg { flex: none; padding: 2px; border-radius: 5px; background: #fff; box-shadow: 0 0 0 1px var(--border); }
-.set-links li > svg[fill="#000"] { background: #fee500; box-shadow: none; }
+.set-links .tag { margin-left: 4px; }
+
+.set-activity { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.set-activity li { display: grid; line-height: 1.5; }
+.set-activity strong { font-weight: 600; }
+.set-activity span { color: var(--text-muted); font-size: var(--fs-small); }
+
+/* 2단계 인증 켜기 */
+.mfa-guide { display: grid; gap: 18px; margin: 0; padding-left: 22px; font-size: 15px; line-height: 1.65; }
+.mfa-guide li::marker { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.mfa-guide .set-hint { display: block; }
+.qr { display: block; width: 200px; height: 200px; margin: 14px 0; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.mfa-secret { display: inline-block; margin-top: 6px; padding: 8px 12px; border-radius: 8px; background: var(--surface-soft); font-size: 15px; line-height: 1.7; letter-spacing: .04em; overflow-wrap: anywhere; user-select: all; }
+.set-form .mfa-codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; padding: 18px 20px; border-radius: 10px; background: var(--surface-soft); font-size: var(--fs-body); font-variant-numeric: tabular-nums; list-style: none; user-select: all; }
 
 @media (max-width: 720px) {
   .set-row { grid-template-columns: minmax(0, 1fr); padding: 20px 0; }
-  .set-row h2 { color: var(--text-muted); font-size: var(--fs-small); }
+  .set-row h3 { color: var(--text-muted); font-size: var(--fs-small); }
+  .set-now:has(> .set-actions) { flex-wrap: wrap; }
 }

@@ -59,7 +59,6 @@ export default function PasswordSetting({ hasPassword, onChanged }: { hasPasswor
       {done && <Notice tone="good">새 비밀번호를 저장했어요. 다른 기기에서는 로그아웃했어요.</Notice>}
       {open && (
         <form className="set-form" onSubmit={submit} noValidate aria-busy={busy}>
-          {!hasPassword && <p>로그인한 지 10분이 지났다면 다시 로그인한 뒤 만들어 주세요.</p>}
           {hasPassword && (
             <label>
               <span className="field-label">현재 비밀번호</span>

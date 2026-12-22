@@ -29,14 +29,20 @@
 .login-tabs button[aria-pressed="true"] { color: var(--text); font-weight: 700; }
 .login-tabs button[aria-pressed="true"]::after { content: ""; position: absolute; right: 0; bottom: -1px; left: 0; height: 1px; background: var(--text); box-shadow: 0 -1px 0 var(--text); }
 
-/* 간편 로그인 단추. 색과 문구는 카카오와 Google의 안내를 따르므로 테마 색으로 바꾸지 않는다. */
+/* 간편 로그인 단추. 색과 문구는 카카오, 네이버, Google의 안내를 따르므로 테마 색으로 바꾸지 않는다. */
 .social-login { display: grid; gap: 8px; }
 .social-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; padding: 0 16px; border: 1px solid transparent; border-radius: 12px; font-size: 15px; font-weight: 600; transition: filter .15s; }
 .social-btn:not(:disabled):hover { filter: brightness(.96); }
 .social-btn:disabled { cursor: default; opacity: .6; }
 .social-btn[data-provider="kakao"] { background: #fee500; color: rgba(0, 0, 0, .85); }
+.social-btn[data-provider="naver"] { background: #03c75a; color: #fff; }
 .social-btn[data-provider="google"] { border-color: #747775; background: #fff; color: #1f1f1f; }
 :root[data-theme="dark"] .social-btn[data-provider="google"] { border-color: #8e918f; background: #131314; color: #e3e3e3; }
+/* 제공자 표시는 정해진 바탕색 위에서만 쓴다. 로그인 단추는 단추가 그 색이다. */
+.provider-mark { flex: none; padding: 2px; border-radius: 5px; background: #fff; box-shadow: 0 0 0 1px var(--border); }
+.provider-mark[data-provider="kakao"] { background: #fee500; box-shadow: none; }
+.provider-mark[data-provider="naver"] { background: #03c75a; box-shadow: none; }
+.social-btn .provider-mark { padding: 0; background: none; box-shadow: none; }
 .login-divider { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--text-muted); font-size: var(--fs-small); }
 .login-divider::before, .login-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 .social-dev-note { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--surface-soft); color: var(--text-muted); font-size: var(--fs-caption); line-height: 1.6; }
@@ -57,6 +63,20 @@
 .consent li a:hover { color: var(--text); }
 .consent li p { grid-column: 1 / -1; margin: 2px 0 0 28px; color: var(--text-muted); font-size: var(--fs-caption); line-height: 1.55; word-break: keep-all; }
 .consent-hint, .guest-choice p { margin: 12px 0 0; color: var(--text-muted); font-size: var(--fs-caption); line-height: 1.55; word-break: keep-all; }
+
+/* 로그인의 두 번째 단계 */
+.mfa-step { display: grid; gap: 16px; }
+.mfa-step > p { margin: 0; color: var(--text-muted); font-size: 15px; line-height: 1.65; }
+.mfa-code { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .3em; }
+.mfa-other { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
+.mfa-other button, .confirm-switch { min-height: 38px; padding: 0; border: 0; background: none; color: var(--text-muted); font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 4px; }
+.mfa-other button:hover, .confirm-switch:hover { color: var(--text); }
+
+/* 본인 확인 창 */
+.confirm-switch { justify-self: start; }
+.confirm-providers { display: grid; gap: 8px; }
+.confirm-providers .btn { gap: 8px; }
+.confirm-providers p { margin: 4px 0 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
 
 /* 비회원 기록 옮기기 */
 .guest-choice { padding: 14px 16px; border-radius: 10px; background: var(--surface-soft); }

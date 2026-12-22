@@ -3,8 +3,8 @@ import { oauthApi, type OAuthProviderItem } from "../../api/oauth";
 import Spinner from "../ui/Spinner";
 import ProviderMark from "./ProviderMark";
 
-/** 카카오와 Google이 정한 단추 문구 */
-const LABELS: Record<string, string> = { kakao: "카카오 로그인", google: "Google 계정으로 로그인" };
+/** 제공자가 정한 단추 문구 */
+const LABELS: Record<string, string> = { kakao: "카카오 로그인", naver: "네이버 로그인", google: "Google 계정으로 로그인" };
 
 /**
  * 서버에 키가 있는 간편 로그인만 보여 준다. 쓸 수 없는 단추를 흐리게 걸어 두지 않는다.

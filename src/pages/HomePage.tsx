@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { certPlanApi, type CertPlanToday } from "../api/certPlan";
 import { api } from "../api/client";
 import { dailyApi, type DailyQuestion as Question, type DailySummary, type DailyToday } from "../api/daily";
@@ -18,10 +18,8 @@ import "../styles/home.css";
 /** 회원에게는 오늘 할 일을, 처음 온 사람에게는 바로 풀어 볼 문제를 먼저 보여 준다. */
 export default function HomePage() {
   const { isAuthenticated } = useAuth();
-  const notice = (useLocation().state as { notice?: string } | null)?.notice;
   return (
     <main className="page home">
-      {notice && <div className="home-notice"><Notice tone="good">{notice}</Notice></div>}
       {isAuthenticated ? <MemberHome /> : <VisitorHome />}
       <MarketLine />
       <Ways />

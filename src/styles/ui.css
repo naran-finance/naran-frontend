@@ -278,3 +278,16 @@ a.tile:hover, button.tile:hover { border-color: var(--text-faint); color: var(--
   .page-head { margin-bottom: 20px; }
   .page-head h1 { font-size: 24px; }
 }
+
+/* 하던 일을 잠깐 멈추고 묻는 창(Modal) */
+.modal { width: min(calc(100% - 32px), 440px); max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: 0 24px 60px rgba(0, 0, 0, .24); }
+.modal::backdrop { background: rgba(12, 12, 12, .5); }
+.modal form { display: grid; gap: 18px; padding: 26px 28px 28px; word-break: keep-all; }
+.modal h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+.modal h2 + p { margin: -10px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.65; }
+.modal .field-input { min-height: 48px; }
+.modal-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 560px) {
+  .modal form { padding: 22px 20px 24px; }
+  .modal-actions .btn { flex: 1 1 100%; }
+}

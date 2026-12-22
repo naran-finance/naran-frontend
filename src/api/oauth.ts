@@ -18,7 +18,8 @@ export interface OAuthPendingSignup {
 }
 
 export interface OAuthExchangeResponse {
-  status: "LOGGED_IN" | "CONSENT_REQUIRED" | "LINKED";
+  /** REAUTHENTICATED는 되돌리기 어려운 일을 하기 전의 본인 확인을 마친 것이다. */
+  status: "LOGGED_IN" | "MFA_REQUIRED" | "CONSENT_REQUIRED" | "LINKED" | "REAUTHENTICATED";
   provider: string;
   returnTo: string;
   login: LoginResponse | null;
@@ -35,10 +36,12 @@ interface OAuthStartResponse {
   expiresAt: string;
 }
 
+export type FlowMode = "login" | "link" | "reauth";
+
 /** 이 탭이 시작한 흐름. verifier는 교환 요청 본문으로만 나가며 주소에는 싣지 않는다. */
 interface PendingFlow {
   verifier: string;
-  mode: "login" | "link";
+  mode: FlowMode;
 }
 
 const PENDING_KEY = "naran.oauth.pending.v1";
@@ -53,7 +56,7 @@ function base64Url(bytes: Uint8Array): string {
 }
 
 /** 이 탭만 아는 난수를 저장하고 서버에는 S256 값만 보낸다. 콜백 주소가 새어 나가도 다른 브라우저에서는 쓸 수 없다. */
-async function createPendingFlow(mode: PendingFlow["mode"]): Promise<string> {
+async function createPendingFlow(mode: FlowMode): Promise<string> {
   if (!window.crypto?.subtle) throw new Error("이 브라우저 환경에서는 간편 로그인을 쓸 수 없어요. 이메일로 이용해 주세요.");
   const verifier = base64Url(crypto.getRandomValues(new Uint8Array(32)));
   const challenge = base64Url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
@@ -69,7 +72,7 @@ export function readPendingFlow(): PendingFlow | null {
   try {
     const parsed = JSON.parse(sessionStorage.getItem(PENDING_KEY) ?? "null") as Partial<PendingFlow> | null;
     if (typeof parsed?.verifier !== "string") return null;
-    return { verifier: parsed.verifier, mode: parsed.mode === "link" ? "link" : "login" };
+    return { verifier: parsed.verifier, mode: parsed.mode === "link" || parsed.mode === "reauth" ? parsed.mode : "login" };
   } catch {
     return null;
   }
@@ -109,12 +112,22 @@ export const oauthApi = {
     }));
   },
 
-  /** 로그인한 계정에 연결한다. 비밀번호가 있는 계정은 비밀번호를 함께 보낸다. */
-  link: async (provider: string, currentPassword: string) => {
+  /** 로그인한 계정에 연결한다. 본인 확인을 한 지 오래됐으면 서버가 먼저 확인하라고 답한다. */
+  link: async (provider: string) => {
     const handoffChallenge = await createPendingFlow("link");
     goToProvider(await request<OAuthStartResponse>(`/auth/oauth/${encodeURIComponent(provider)}/link`, {
       method: "POST",
-      body: JSON.stringify({ handoffChallenge, returnTo: "/settings", currentPassword: currentPassword || null }),
+      body: JSON.stringify({ handoffChallenge, returnTo: "/settings#security" }),
+    }));
+  },
+
+  /** 연결해 둔 간편 로그인으로 본인 확인을 다시 한다. 돌아오면 returnTo 화면이 열린다. */
+  reauth: async (provider: string, returnTo: string) => {
+    const handoffChallenge = await createPendingFlow("reauth");
+    goToProvider(await request<OAuthStartResponse>(`/auth/oauth/${encodeURIComponent(provider)}/reauth`, {
+      method: "POST",
+      body: JSON.stringify({ handoffChallenge, returnTo }),
+      skipAuthHandler: true,
     }));
   },
 

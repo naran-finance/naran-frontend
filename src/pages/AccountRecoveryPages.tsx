@@ -51,7 +51,7 @@ export function ForgotPasswordPage() {
       <NarrowPage title="메일을 확인해 주세요">
         <section className="panel narrow-card">
           <p role="status">
-            <strong className="break-anywhere">{sentTo}</strong>(으)로 가입한 계정이 있다면 몇 분 안에 비밀번호를 다시 정하는 링크가 도착해요.
+            <strong className="break-anywhere">{sentTo}</strong> 주소로 가입한 계정이 있다면 몇 분 안에 비밀번호를 다시 정하는 링크가 도착해요.
           </p>
           <ul className="narrow-list">
             <li>링크는 30분 동안 한 번만 쓸 수 있어요.</li>
@@ -100,7 +100,7 @@ export function ForgotPasswordPage() {
 
 /** 메일의 링크로 들어와 새 비밀번호를 정한다. */
 export function ResetPasswordPage() {
-  const { logout } = useAuth();
+  const { forgetSession } = useAuth();
   const [token] = useState(readLinkToken);
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -121,7 +121,7 @@ export function ResetPasswordPage() {
     try {
       await accountApi.confirmPasswordReset(token, next);
       // 서버가 모든 세션을 끊었으므로 이 브라우저에 남은 로그인 표시도 지운다.
-      await logout().catch(() => undefined);
+      forgetSession();
       setDone(true);
     } catch (e) {
       if (e instanceof ApiError && e.code === "ACCOUNT_LINK_INVALID") setExpired(true);

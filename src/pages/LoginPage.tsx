@@ -1,24 +1,26 @@
 import { useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import Brand from "../components/Brand";
 import DoranCampusScene from "../components/DoranCampusScene";
 import GuestSyncChoiceFields from "../components/GuestSyncChoiceFields";
 import Icon from "../components/Icon";
 import LiveChart from "../components/LiveChart";
 import SignupConsentFields, { NO_CONSENT, isAllAgreed } from "../components/SignupConsentFields";
+import MfaStep from "../components/auth/MfaStep";
 import SocialLogin from "../components/auth/SocialLogin";
 import Notice from "../components/ui/Notice";
 import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../api/client";
 import { readGuestSummary, saveGuestSyncChoice, type GuestSyncChoice } from "../api/guestSync";
 import { oauthApi, type OAuthProviderItem } from "../api/oauth";
+import type { MfaTicket } from "../api/types";
 import { getSafeRedirectPath } from "../lib/safeRedirect";
 import { SIGNUP_PRIVACY_SUMMARY } from "../content/legal";
 import "../styles/auth.css";
 
 export default function LoginPage() {
   const location = useLocation();
-  const state = location.state as { from?: string; tab?: string; sessionExpired?: boolean } | null;
+  const state = location.state as { from?: string; tab?: string } | null;
   // 상단의 회원가입 버튼으로 들어오면 가입 탭부터 연다.
   const [tab, setTab] = useState<"login" | "signup">(state?.tab === "signup" ? "signup" : "login");
   const [email, setEmail] = useState("");
@@ -31,7 +33,9 @@ export default function LoginPage() {
   const allAgreed = isAllAgreed(consent);
   const [guestSummary] = useState(readGuestSummary);
   const [guestChoice, setGuestChoice] = useState<GuestSyncChoice>({ daily: guestSummary.daily > 0, wrongNotes: guestSummary.wrongNotes > 0, holdings: false });
-  const { login, signup } = useAuth();
+  /** 비밀번호는 맞았고 인증 앱의 코드를 기다리는 중 */
+  const [mfa, setMfa] = useState<MfaTicket | null>(null);
+  const { login, signup, notice, isAuthenticated, checkingSession } = useAuth();
   const navigate = useNavigate();
   // 보호된 화면이나 401에서 넘어왔다면 로그인 후 그 화면으로 돌려보낸다. 외부 주소나 /login 재귀 이동은 차단한다.
   const next = getSafeRedirectPath(state?.from);
@@ -63,7 +67,11 @@ export default function LoginPage() {
     try {
       saveGuestSyncChoice(guestChoice);
       if (tab === "login") {
-        await login(email, password);
+        const ticket = await login(email, password);
+        if (ticket) {
+          setPassword("");
+          return setMfa(ticket);
+        }
       } else {
         // 서버가 동의 항목을 약관, 처리방침 버전, 동의 시각과 함께 기록한다(user_consents). 하나라도 빠지면 400이다.
         await signup(email, password, name, consent);
@@ -76,6 +84,9 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
+  // 이미 로그인했으면 로그인 칸을 보여 주지 않는다.
+  if (isAuthenticated && !checkingSession) return <Navigate to={next} replace />;
 
   return (
     <div className="login-shell">
@@ -93,83 +104,92 @@ export default function LoginPage() {
           <div className="login-mobile-brand"><Brand /></div>
           <Link to="/" className="login-back"><Icon name="prev" size={18} />홈으로</Link>
         </div>
-        <form className="login-form" onSubmit={submit} aria-busy={loading}>
-          <div className="login-form-heading">
-            <LiveChart className="login-chart" />
-            <h1>{tab === "login" ? "다시 만나 반가워요" : "첫 공부를 함께해요"}</h1>
-            <p>{tab === "login" ? "배우던 내용을 이어서 살펴봐요." : "이메일과 별명이면 충분해요. 실명과 계좌번호는 묻지 않아요."}</p>
+        {mfa ? (
+          <div className="login-form">
+            <div className="login-form-heading">
+              <h1>한 번 더 확인할게요</h1>
+            </div>
+            <MfaStep ticket={mfa} onDone={() => navigate(next, { replace: true })} onRestart={message => { setMfa(null); setError(message); }} />
           </div>
+        ) : (
+          <form className="login-form" onSubmit={submit} aria-busy={loading}>
+            <div className="login-form-heading">
+              <LiveChart className="login-chart" />
+              <h1>{tab === "login" ? "다시 만나 반가워요" : "첫 공부를 함께해요"}</h1>
+              <p>{tab === "login" ? "배우던 내용을 이어서 살펴봐요." : "이메일과 별명이면 충분해요. 실명과 계좌번호는 묻지 않아요."}</p>
+            </div>
 
-          <div className="login-tabs" aria-label="계정 접속 방법">
-            <button type="button" aria-pressed={tab === "login"} onClick={() => selectTab("login")}>로그인</button>
-            <button type="button" aria-pressed={tab === "signup"} onClick={() => selectTab("signup")}>회원가입</button>
-          </div>
+            <div className="login-tabs" aria-label="계정 접속 방법">
+              <button type="button" aria-pressed={tab === "login"} onClick={() => selectTab("login")}>로그인</button>
+              <button type="button" aria-pressed={tab === "signup"} onClick={() => selectTab("signup")}>회원가입</button>
+            </div>
 
-          {state?.sessionExpired && !error && tab === "login" && <Notice tone="warn">로그인한 지 오래되어 로그아웃됐어요. 다시 로그인해 주세요.</Notice>}
+            {notice?.signIn && !error && tab === "login" && <Notice tone="warn">{notice.text}</Notice>}
 
-          <SocialLogin disabled={loading} onStart={startSocial} />
+            <SocialLogin disabled={loading} onStart={startSocial} />
 
-          <div className="login-fields">
-            {tab === "signup" && (
+            <div className="login-fields">
+              {tab === "signup" && (
+                <label>
+                  <span className="field-label">이름</span>
+                  <input
+                    className="field-input"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    onFocus={() => setFocusField("curious")}
+                    onBlur={() => setFocusField("idle")}
+                    placeholder="부를 이름 또는 별명"
+                    autoComplete="nickname"
+                    required
+                  />
+                </label>
+              )}
               <label>
-                <span className="field-label">이름</span>
+                <span className="field-label">이메일</span>
                 <input
                   className="field-input"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   onFocus={() => setFocusField("curious")}
                   onBlur={() => setFocusField("idle")}
-                  placeholder="부를 이름 또는 별명"
-                  autoComplete="nickname"
+                  placeholder="you@example.com"
+                  autoComplete="username"
                   required
                 />
               </label>
+              <label>
+                <span className="field-label">비밀번호</span>
+                <input
+                  className="field-input"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onFocus={() => setFocusField("shy")}
+                  onBlur={() => setFocusField("idle")}
+                  placeholder="8자 이상"
+                  autoComplete={tab === "login" ? "current-password" : "new-password"}
+                  minLength={8}
+                  required
+                />
+              </label>
+            </div>
+
+            {tab === "signup" && (
+              <SignupConsentFields value={consent} onChange={setConsent} privacySummary={SIGNUP_PRIVACY_SUMMARY} />
             )}
-            <label>
-              <span className="field-label">이메일</span>
-              <input
-                className="field-input"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                onFocus={() => setFocusField("curious")}
-                onBlur={() => setFocusField("idle")}
-                placeholder="you@example.com"
-                autoComplete="username"
-                required
-              />
-            </label>
-            <label>
-              <span className="field-label">비밀번호</span>
-              <input
-                className="field-input"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                onFocus={() => setFocusField("shy")}
-                onBlur={() => setFocusField("idle")}
-                placeholder="8자 이상"
-                autoComplete={tab === "login" ? "current-password" : "new-password"}
-                minLength={8}
-                required
-              />
-            </label>
-          </div>
 
-          {tab === "signup" && (
-            <SignupConsentFields value={consent} onChange={setConsent} privacySummary={SIGNUP_PRIVACY_SUMMARY} />
-          )}
+            <GuestSyncChoiceFields summary={guestSummary} value={guestChoice} onChange={setGuestChoice} />
 
-          <GuestSyncChoiceFields summary={guestSummary} value={guestChoice} onChange={setGuestChoice} />
+            {error && <Notice tone="danger">{error}</Notice>}
 
-          {error && <Notice tone="danger">{error}</Notice>}
+            <button className="btn btn-primary btn-block" type="submit" disabled={loading || (tab === "signup" && !allAgreed)}>
+              {loading ? "처리하는 중…" : tab === "login" ? "로그인" : "가입하기"}
+            </button>
 
-          <button className="btn btn-primary btn-block" type="submit" disabled={loading || (tab === "signup" && !allAgreed)}>
-            {loading ? "처리하는 중…" : tab === "login" ? "로그인" : "가입하기"}
-          </button>
-
-          {tab === "login" && <Link className="login-forgot" to="/forgot-password" state={{ email }}>비밀번호를 잊으셨나요?</Link>}
-        </form>
+            {tab === "login" && <Link className="login-forgot" to="/forgot-password" state={{ email }}>비밀번호를 잊으셨나요?</Link>}
+          </form>
+        )}
       </main>
     </div>
   );

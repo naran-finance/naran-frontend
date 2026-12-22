@@ -26,6 +26,14 @@
 .table .ad-left { text-align: left; }
 .ad-plan-note { margin-bottom: 12px; }
 .ad-members tbody th .tag { margin-left: 4px; }
+.ad-unverified { color: var(--text-muted); font-size: var(--fs-small); }
+.ad-member .ad-note { display: block; margin-top: 6px; }
+.ad-member-log { justify-self: start; margin-top: -8px; font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 3px; }
+.ad-log td { vertical-align: top; }
+.ad-log td > span { display: block; color: var(--text-muted); font-size: var(--fs-small); }
+.ad-log .ad-link { margin-left: -8px; }
+.ad-log .ad-log-what { min-width: 220px; white-space: normal; }
+.ad-log-what strong { font-weight: 600; }
 /* 줄 높이를 늘리지 않으면서 누를 자리는 38px로 둔다. */
 .ad-link { min-height: 38px; margin: -10px -8px -10px 2px; padding: 0 8px; border: 0; background: none; color: var(--link); font-size: var(--fs-small); font-weight: 600; }
 .ad-link:not(:disabled):hover { color: var(--primary-dark); text-decoration: underline; text-underline-offset: 3px; }

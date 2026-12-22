@@ -14,6 +14,7 @@ import type {
   CategoryRecommendationResponse,
   CategoryResponse,
   LoginResponse,
+  SessionResponse,
   ProductResponse,
   QuestionResponse,
   UserResponse,
@@ -32,7 +33,6 @@ import type {
   AdminOverview,
   AdminAnalytics,
   AdminInquiry,
-  AdminMember,
   AdminQuantIngest,
   AdminRevision,
   AdminConcept,
@@ -72,32 +72,42 @@ export type {
 };
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080/api";
-const TOKEN_KEY = "finmate.accessToken";
 export const DEFAULT_TIMEOUT_MS = 15_000;
 const READINESS_TIMEOUT_MS = 5_000;
 /** 답장은 메일 서버가 받아 줄 때까지 기다린 뒤 응답이 온다. */
 const MAIL_TIMEOUT_MS = 45_000;
-const AUTH_PUBLIC_PATHS = new Set(["/auth/login", "/auth/signup"]);
-
-type UnauthorizedHandler = () => void;
 
 export interface RequestOptions extends RequestInit {
   /** 요청 제한 시간(ms). 0 이하이면 타임아웃을 적용하지 않는다. */
   timeoutMs?: number;
-  /** true이면 401 응답 시 전역 세션 만료 처리를 건너뛴다. */
+  /** true이면 로그인이 끝났다는 응답과 본인 확인 요구를 화면 전체에서 처리하지 않고 그대로 돌려준다. */
   skipAuthHandler?: boolean;
 }
 
-let memoryToken: string | null = null;
-let unauthorizedHandler: UnauthorizedHandler | null = null;
+/**
+ * 화면이 알고 있는 로그인 상태. 세션 값은 HttpOnly 쿠키에 있어 스크립트가 읽을 수 없다(omf-docs/contracts/authentication.md).
+ * 로그인하거나 로그아웃할 때마다 turn이 하나씩 올라, 늦게 도착한 앞 사람의 응답을 가려낸다.
+ */
+const session = { signedIn: false, turn: 0 };
 
-export function setUnauthorizedHandler(handler: UnauthorizedHandler | null) {
-  unauthorizedHandler = handler;
+export function setSignedIn(signedIn: boolean) {
+  session.signedIn = signedIn;
+  session.turn += 1;
 }
 
-function isAuthPublicEndpoint(path: string): boolean {
-  const pathname = path.split(/[?#]/, 1)[0];
-  return AUTH_PUBLIC_PATHS.has(pathname);
+export const sessionTurn = () => session.turn;
+
+interface AuthHandlers {
+  /** 쓰던 로그인이 끝났을 때 */
+  onSessionEnded: () => void;
+  /** 되돌리기 어려운 일을 하기 전 본인 확인. 마치면 true */
+  confirmIdentity: () => Promise<boolean>;
+}
+
+let handlers: AuthHandlers | null = null;
+
+export function setAuthHandlers(next: AuthHandlers | null) {
+  handlers = next;
 }
 
 function timeoutError(): ApiError {
@@ -123,50 +133,32 @@ export class ApiError extends Error {
   }
 }
 
-export function getToken(): string | null {
-  if (memoryToken !== null) return memoryToken;
-  try {
-    return localStorage.getItem(TOKEN_KEY);
-  } catch {
-    return memoryToken;
-  }
-}
-
-export function setToken(token: string | null) {
-  if (!token) {
-    memoryToken = null;
-    try {
-      localStorage.removeItem(TOKEN_KEY);
-    } catch {
-      /* 저장소를 쓸 수 없는 환경에서는 메모리 상태만 비운다. */
-    }
-    return;
-  }
-  try {
-    localStorage.setItem(TOKEN_KEY, token);
-    memoryToken = null;
-  } catch {
-    /* 프라이빗 모드나 용량 초과 등 저장소 예외 시 현재 탭 메모리로 유지한다. */
-    memoryToken = token;
-  }
-}
-
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const {
-    timeoutMs = DEFAULT_TIMEOUT_MS,
-    skipAuthHandler = false,
-    signal: externalSignal,
-    headers: rawHeaders,
-    ...fetchOptions
-  } = options;
+  const { signedIn, turn } = session;
+  try {
+    return await send<T>(path, options);
+  } catch (error) {
+    if (options.skipAuthHandler || !handlers || !(error instanceof ApiError)) throw error;
+    if (error.status === 401) {
+      if (signedIn && session.turn === turn) handlers.onSessionEnded();
+      // 끝난 쿠키는 서버가 이 응답으로 지웠다. 조회는 비회원으로 한 번 다시 부른다. 저장하는 요청은 비회원 화면에서
+      // 보낸 것만 다시 부른다. 로그인한 줄 알고 저장한 사람에게는 저장되지 않았다고 알려야 한다.
+      const reading = !options.method || options.method === "GET";
+      if (error.code === "SESSION_ENDED" && (reading || !signedIn)) return send<T>(path, options);
+    }
+    if (error.code === "REAUTH_REQUIRED") {
+      if (await handlers.confirmIdentity()) return send<T>(path, options);
+      throw new ApiError(error.status, { code: error.code, message: "본인 확인을 마치지 않아 아무것도 바꾸지 않았어요." });
+    }
+    throw error;
+  }
+}
 
-  const token = getToken();
+async function send<T>(path: string, options: RequestOptions): Promise<T> {
+  const { timeoutMs = DEFAULT_TIMEOUT_MS, skipAuthHandler: _, signal: externalSignal, headers: rawHeaders, ...fetchOptions } = options;
   const headers = new Headers(rawHeaders);
   if (!headers.has("Content-Type") && !(fetchOptions.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
-  }
-  if (token && !headers.has("Authorization")) {
-    headers.set("Authorization", `Bearer ${token}`);
   }
 
   const controller = new AbortController();
@@ -193,12 +185,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   }
 
   try {
-    const res = await fetch(`${BASE_URL}${path}`, {
-      ...fetchOptions,
-      headers,
-      signal: controller.signal,
-    });
-
+    const res = await fetch(`${BASE_URL}${path}`, { ...fetchOptions, headers, credentials: "include", signal: controller.signal });
     if (!res.ok) {
       let body: ApiErrorBody;
       try {
@@ -206,16 +193,6 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       } catch {
         if (timedOut) throw timeoutError();
         body = { code: "UNKNOWN", message: "요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요." };
-      }
-      if (
-        res.status === 401
-        && !skipAuthHandler
-        && !isAuthPublicEndpoint(path)
-        && token
-        && getToken() === token
-      ) {
-        setToken(null);
-        unauthorizedHandler?.();
       }
       throw new ApiError(res.status, body);
     }
@@ -254,7 +231,12 @@ export const api = {
       skipAuthHandler: true,
     }),
 
-  getMe: (options?: RequestOptions) => request<UserResponse>("/auth/me", options),
+  /** 로그인의 두 번째 단계. code는 인증 앱의 여섯 자리 또는 복구 코드다. */
+  completeMfa: (ticket: string, code: string) =>
+    request<LoginResponse>("/auth/login/mfa", { method: "POST", body: JSON.stringify({ ticket, code }), skipAuthHandler: true }),
+
+  /** 화면이 뜰 때 한 번 묻는다. 로그인하지 않았어도 오류가 아니다. */
+  getSession: (options?: RequestOptions) => request<SessionResponse>("/auth/session", { ...options, skipAuthHandler: true }),
   logout: () => request<void>("/auth/logout", { method: "POST", skipAuthHandler: true }),
   changePassword: (currentPassword: string, newPassword: string) =>
     request<void>("/auth/password", { method: "PUT", body: JSON.stringify({ currentPassword, newPassword }) }),
@@ -401,9 +383,6 @@ export const api = {
     request<AdminInquiry>(`/admin/inquiries/${encodeURIComponent(id)}/reopen`, { method: "POST" }),
   deleteAdminInquiry: (id: string) =>
     request<void>(`/admin/inquiries/${encodeURIComponent(id)}`, { method: "DELETE" }),
-  getAdminMembers: () => request<{ items: AdminMember[] }>("/admin/users"),
-  setAdminMemberPlan: (id: string, planTier: AdminMember["planTier"]) =>
-    request<{ userId: string; planTier: AdminMember["planTier"] }>(`/admin/users/${encodeURIComponent(id)}/plan`, { method: "POST", body: JSON.stringify({ planTier }) }),
   ingestAdminQuant: () => request<AdminQuantIngest>("/admin/quant/ingest", { method: "POST" }),
   checkReadiness: async (): Promise<{ ok: boolean; status: string; latencyMs: number; checkedAt: string }> => {
     const start = performance.now();

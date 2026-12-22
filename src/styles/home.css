@@ -1,5 +1,4 @@
 /* 홈 */
-.home-notice { margin-bottom: 24px; }
 
 .home-hero { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); gap: 72px; align-items: center; padding: 20px 0 8px; }
 .home-chart { width: 176px; height: 71px; margin: 0 0 20px -4px; }
