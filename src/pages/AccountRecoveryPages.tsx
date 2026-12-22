@@ -13,6 +13,11 @@ function messageOf(error: unknown): string {
   return error instanceof ApiError ? error.message : "요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
 }
 
+/** 링크 없이 열었거나(새로고침해서 값이 사라진 때도) 서버가 거절한 링크 */
+type LinkProblem = "missing" | "rejected";
+
+const linkProblem = (error: unknown): LinkProblem | null => (error instanceof ApiError && error.code === "ACCOUNT_LINK_INVALID" ? "rejected" : null);
+
 /** 비밀번호를 잊은 사람에게 재설정 링크를 보낸다. 가입 여부는 화면에서도 알려 주지 않는다. */
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState((useLocation().state as { email?: string } | null)?.email ?? "");
@@ -56,7 +61,7 @@ export function ForgotPasswordPage() {
           <ul className="narrow-list">
             <li>링크는 30분 동안 한 번만 쓸 수 있어요.</li>
             <li>메일이 보이지 않으면 스팸함과 입력한 주소를 확인해 주세요.</li>
-            <li>카카오나 Google로만 가입했다면 간편 로그인으로 들어와 주세요.</li>
+            <li>간편 로그인으로만 가입했다면 비밀번호가 없어요. 로그인 화면에서 가입할 때 쓴 단추로 들어와 주세요.</li>
           </ul>
           {error && <Notice tone="danger">{error}</Notice>}
           <div className="narrow-actions">
@@ -106,7 +111,7 @@ export function ResetPasswordPage() {
   const [confirm, setConfirm] = useState("");
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
-  const [expired, setExpired] = useState(!token);
+  const [problem, setProblem] = useState<LinkProblem | null>(token ? null : "missing");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(clearLinkToken, []);
@@ -124,8 +129,8 @@ export function ResetPasswordPage() {
       forgetSession();
       setDone(true);
     } catch (e) {
-      if (e instanceof ApiError && e.code === "ACCOUNT_LINK_INVALID") setExpired(true);
-      else setError(messageOf(e));
+      setProblem(linkProblem(e));
+      setError(messageOf(e));
     } finally {
       setSaving(false);
     }
@@ -142,11 +147,15 @@ export function ResetPasswordPage() {
     );
   }
 
-  if (expired) {
+  if (problem) {
     return (
-      <NarrowPage title="쓸 수 없는 링크예요">
+      <NarrowPage title={problem === "missing" ? "메일의 링크를 열어 주세요" : "쓸 수 없는 링크예요"}>
         <section className="panel narrow-card">
-          <p role="alert">시간이 지났거나 이미 쓴 링크예요. 여러 번 요청했다면 가장 마지막에 온 메일의 링크를 열어 주세요.</p>
+          <p role="alert">
+            {problem === "missing"
+              ? "메일에 있는 링크로 들어와야 새 비밀번호를 정할 수 있어요. 화면을 새로고침했다면 메일에서 링크를 한 번 더 열어 주세요."
+              : "시간이 지났거나 이미 쓴 링크예요. 여러 번 요청했다면 가장 마지막에 온 메일의 링크를 열어 주세요."}
+          </p>
           <div className="narrow-actions">
             <Link className="btn btn-primary" to="/forgot-password">링크 다시 받기</Link>
             <Link className="btn btn-secondary" to="/login">로그인 화면으로</Link>
@@ -180,37 +189,42 @@ export function ResetPasswordPage() {
 
 /**
  * 메일의 링크로 들어와 이메일 확인을 마친다. 열기만 해도 끝나게 두면, 남이 내 이메일로 가입했을 때 메일을 열어 본 것만으로(또는 메일
- * 서비스가 링크를 미리 열어 보기만 해도) 그 계정이 내 것으로 확인된다. 그래서 단추를 눌러야 끝난다.
+ * 서비스가 링크를 미리 열어 보기만 해도) 그 계정이 내 것으로 확인된다. 그래서 단추를 눌러야 끝난다. 누르기 전에 새로고침하거나 주소를
+ * 다른 브라우저로 옮겨도 이어지도록, 링크의 값은 쓴 뒤에 지운다.
  */
 export function VerifyEmailPage() {
   const { isAuthenticated, refreshUser } = useAuth();
   const [token] = useState(readLinkToken);
-  const [view, setView] = useState<"ask" | "done" | "invalid" | "failed">(token ? "ask" : "invalid");
+  const [done, setDone] = useState(false);
+  const [problem, setProblem] = useState<LinkProblem | null>(token ? null : "missing");
   const [checking, setChecking] = useState(false);
-  const [error, setError] = useState("");
-
-  useEffect(clearLinkToken, []);
+  const [error, setError] = useState<string | null>(null);
 
   const confirm = async () => {
     if (!token) return;
     setChecking(true);
+    setError(null);
     try {
       await accountApi.confirmEmailVerification(token);
-      setView("done");
+      clearLinkToken();
+      setDone(true);
       await refreshUser();
     } catch (e) {
+      const rejected = linkProblem(e);
+      if (rejected) clearLinkToken();
+      setProblem(rejected);
       setError(messageOf(e));
-      setView(e instanceof ApiError && e.code === "ACCOUNT_LINK_INVALID" ? "invalid" : "failed");
     } finally {
       setChecking(false);
     }
   };
 
-  if (view === "ask") {
+  if (!done && !problem) {
     return (
       <NarrowPage title="나란에 직접 가입하셨나요?" lead="직접 가입했다면 아래 단추를 눌러 이메일 확인을 마쳐 주세요.">
         <section className="panel narrow-card" aria-busy={checking}>
           <p>가입한 적이 없다면 누르지 말고 이 창을 닫아 주세요. 다른 사람이 이 이메일로 가입한 것일 수 있어요.</p>
+          {error && <Notice tone="danger">{error}</Notice>}
           <div className="narrow-actions">
             <button type="button" className="btn btn-primary" disabled={checking} onClick={() => void confirm()}>
               {checking ? "확인하는 중…" : "이메일 확인 마치기"}
@@ -221,7 +235,7 @@ export function VerifyEmailPage() {
     );
   }
 
-  if (view === "done") {
+  if (done) {
     return (
       <NarrowPage title="이메일을 확인했어요">
         <section className="panel narrow-card">
@@ -237,12 +251,12 @@ export function VerifyEmailPage() {
   }
 
   return (
-    <NarrowPage title={view === "invalid" ? "쓸 수 없는 링크예요" : "이메일을 확인하지 못했어요"}>
+    <NarrowPage title={problem === "missing" ? "메일의 링크를 열어 주세요" : "쓸 수 없는 링크예요"}>
       <section className="panel narrow-card">
         <p role="alert">
-          {view === "invalid"
-            ? "시간이 지났거나 이미 쓴 링크예요. 이미 확인을 마쳤다면 그대로 쓰시면 돼요."
-            : error}
+          {problem === "missing"
+            ? "메일에 있는 링크로 들어와야 이메일을 확인할 수 있어요. 메일이 없다면 계정 설정에서 다시 보낼 수 있어요."
+            : "시간이 지났거나 이미 쓴 링크예요. 이미 확인을 마쳤다면 그대로 쓰시면 돼요."}
         </p>
         <div className="narrow-actions">
           <Link className="btn btn-primary" to="/settings">계정 설정에서 확인하기</Link>

@@ -84,7 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserResponse | null>(remembered);
   const [checkingSession, setCheckingSession] = useState(true);
   const [notice, setNotice] = useState<AccountNotice | null>(null);
-  const [answer, setAnswer] = useState<{ give: (confirmed: boolean) => void } | null>(null);
+  const [answer, setAnswer] = useState<{ give: (confirmed: boolean) => void; passwordOnly: boolean } | null>(null);
   const asking = useRef<Promise<boolean> | null>(null);
 
   const apply = useCallback((next: UserResponse | null) => {
@@ -95,8 +95,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   /** 여러 요청이 한꺼번에 본인 확인을 요구해도 창은 하나만 띄우고 답을 함께 쓴다. */
-  const confirmIdentity = useCallback(() => {
-    asking.current ??= new Promise<boolean>(resolve => setAnswer({ give: resolve })).finally(() => {
+  const confirmIdentity = useCallback((passwordOnly = false) => {
+    asking.current ??= new Promise<boolean>(resolve => setAnswer({ give: resolve, passwordOnly })).finally(() => {
       asking.current = null;
       setAnswer(null);
     });
@@ -213,7 +213,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider value={value}>
       {children}
-      {answer && <ConfirmIdentity onAnswer={answer.give} />}
+      {answer && <ConfirmIdentity passwordOnly={answer.passwordOnly} onAnswer={answer.give} />}
     </AuthContext.Provider>
   );
 }

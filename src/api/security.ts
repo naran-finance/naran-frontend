@@ -1,4 +1,4 @@
-import { request } from "./client";
+import { request, type RequestOptions } from "./client";
 
 /** 로그인과 보안 계약(omf-docs/contracts/authentication.md). */
 export interface SecurityStatus {
@@ -36,7 +36,10 @@ export interface MfaEnrollment {
   expiresAt: string;
 }
 
-const post = <T>(path: string, body?: unknown) => request<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
+const post = <T>(path: string, body?: unknown, options?: RequestOptions) =>
+  request<T>(path, { ...options, method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
+/** 코드가 실린 요청 */
+const withCode: RequestOptions = { confirmByPassword: true };
 
 export const securityApi = {
   status: () => request<SecurityStatus>("/auth/security"),
@@ -51,6 +54,6 @@ export const securityApi = {
 
   enrollMfa: () => post<MfaEnrollment>("/auth/mfa/enroll"),
   confirmMfa: (code: string) => post<{ codes: string[] }>("/auth/mfa/confirm", { code }).then(data => data.codes),
-  renewRecoveryCodes: (code: string) => post<{ codes: string[] }>("/auth/mfa/recovery-codes", { code }).then(data => data.codes),
-  disableMfa: (code: string) => post<void>("/auth/mfa/disable", { code }),
+  renewRecoveryCodes: (code: string) => post<{ codes: string[] }>("/auth/mfa/recovery-codes", { code }, withCode).then(data => data.codes),
+  disableMfa: (code: string) => post<void>("/auth/mfa/disable", { code }, withCode),
 };
