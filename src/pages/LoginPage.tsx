@@ -1,29 +1,25 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Brand from "../components/Brand";
 import DoranCampusScene from "../components/DoranCampusScene";
+import GuestSyncChoiceFields from "../components/GuestSyncChoiceFields";
 import Icon from "../components/Icon";
+import SignupConsentFields, { NO_CONSENT, isAllAgreed } from "../components/SignupConsentFields";
 import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../api/client";
+import { readGuestSummary, saveGuestSyncChoice, type GuestSyncChoice } from "../api/guestSync";
+import { oauthApi, type OAuthProviderItem } from "../api/oauth";
 import { getSafeRedirectPath } from "../lib/safeRedirect";
-import { SIGNUP_PRIVACY_SUMMARY, SIGNUP_TRANSFER_SUMMARY } from "../content/legal";
+import { SIGNUP_PRIVACY_SUMMARY } from "../content/legal";
 import "../styles/login-refinement.css";
 
-/**
- * 간편 로그인은 아직 목업이다. 실제 OAuth를 붙이기 전까지 누르기 전부터 "준비 중"임을 보여 주고(aria-disabled),
- * 누르면 이메일로 이용하라는 안내만 띄운다. 제공자 브랜드 로고, 색은 정식 연동 전까지 쓰지 않는다(출시 점검 P0-5).
- */
-const socialProviders: { id: string; label: string }[] = [
-  { id: "kakao", label: "카카오" },
-  { id: "naver", label: "네이버" },
-  { id: "google", label: "Google" },
-  { id: "apple", label: "Apple" },
+/** 제공자 목록을 받기 전이나 받지 못했을 때의 표시. 서버에 키가 있는 제공자만 사용할 수 있게 바뀐다. */
+const FALLBACK_PROVIDERS: OAuthProviderItem[] = [
+  { id: "kakao", label: "카카오", status: "COMING_SOON" },
+  { id: "google", label: "Google", status: "COMING_SOON" },
+  { id: "naver", label: "네이버", status: "COMING_SOON" },
+  { id: "apple", label: "Apple", status: "COMING_SOON" },
 ];
-
-/** 가입 필수 동의 항목. 하나라도 빠지면 가입 버튼을 막는다. */
-type ConsentKey = "terms" | "privacy" | "transfer" | "age";
-const CONSENT_KEYS: ConsentKey[] = ["terms", "privacy", "transfer", "age"];
-const NO_CONSENT: Record<ConsentKey, boolean> = { terms: false, privacy: false, transfer: false, age: false };
 
 export default function LoginPage() {
   const location = useLocation();
@@ -37,8 +33,12 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [focusField, setFocusField] = useState<"idle" | "curious" | "shy">("idle");
   const [socialNotice, setSocialNotice] = useState("");
-  const [consent, setConsent] = useState<Record<ConsentKey, boolean>>(NO_CONSENT);
-  const allAgreed = CONSENT_KEYS.every(key => consent[key]);
+  const [consent, setConsent] = useState(NO_CONSENT);
+  const allAgreed = isAllAgreed(consent);
+  const [providers, setProviders] = useState(FALLBACK_PROVIDERS);
+  const anyAvailable = providers.some(provider => provider.status === "AVAILABLE");
+  const [guestSummary] = useState(readGuestSummary);
+  const [guestChoice, setGuestChoice] = useState<GuestSyncChoice>({ wrongNotes: guestSummary.wrongNotes > 0, holdings: false });
   const { login, signup } = useAuth();
   const navigate = useNavigate();
   // 보호된 화면이나 401에서 넘어왔다면 로그인 후 그 화면으로 돌려보낸다. 외부 주소나 /login 재귀 이동은 차단한다.
@@ -50,8 +50,33 @@ export default function LoginPage() {
     setSocialNotice("");
   };
 
-  const toggleConsent = (key: ConsentKey, checked: boolean) => setConsent(prev => ({ ...prev, [key]: checked }));
-  const toggleAll = (checked: boolean) => setConsent({ terms: checked, privacy: checked, transfer: checked, age: checked });
+  useEffect(() => {
+    const controller = new AbortController();
+    oauthApi.providers(controller.signal)
+      .then(result => setProviders(result.providers))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+
+  const startSocial = async (provider: OAuthProviderItem) => {
+    setError(null);
+    if (provider.status !== "AVAILABLE") {
+      setSocialNotice(`${provider.label} 간편 로그인은 아직 준비 중입니다. 지금은 이메일로 로그인하거나 가입해 주세요.`);
+      return;
+    }
+    setLoading(true);
+    setSocialNotice(`${provider.label} 로그인 화면으로 이동하는 중…`);
+    try {
+      saveGuestSyncChoice(guestChoice);
+      await oauthApi.start(provider.id, next);
+    } catch (err) {
+      setSocialNotice("");
+      setError(err instanceof Error ? err.message : "간편 로그인을 시작하지 못했습니다.");
+    } finally {
+      // 이동에 성공해도 푼다. 제공자 화면에서 뒤로 오면 이 상태 그대로 복원될 수 있다.
+      setLoading(false);
+    }
+  };
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -62,16 +87,12 @@ export default function LoginPage() {
     }
     setLoading(true);
     try {
+      saveGuestSyncChoice(guestChoice);
       if (tab === "login") {
         await login(email, password);
       } else {
         // 서버가 동의 항목을 약관, 처리방침 버전, 동의 시각과 함께 기록한다(user_consents). 하나라도 빠지면 400이다.
-        await signup(email, password, name, {
-          terms: consent.terms,
-          privacy: consent.privacy,
-          overseasTransfer: consent.transfer,
-          ageOver14: consent.age,
-        });
+        await signup(email, password, name, consent);
       }
       navigate(next, { replace: true });
     } catch (err) {
@@ -174,48 +195,10 @@ export default function LoginPage() {
           </div>
 
           {tab === "signup" && (
-            <fieldset className="signup-consent" aria-describedby={allAgreed ? undefined : "consent-hint"}>
-              <legend className="sr-only">가입 동의(모두 필수)</legend>
-              <label className="consent-all">
-                <input type="checkbox" checked={allAgreed} onChange={(e) => toggleAll(e.target.checked)} />
-                <span>필수 항목에 모두 동의</span>
-              </label>
-              <ul className="consent-list">
-                <li>
-                  <label>
-                    <input type="checkbox" checked={consent.terms} onChange={(e) => toggleConsent("terms", e.target.checked)} required />
-                    <span><em>필수</em>이용약관 동의</span>
-                  </label>
-                  <Link to="/terms" target="_blank" rel="noopener" aria-label="이용약관 보기(새 창)">보기</Link>
-                </li>
-                <li>
-                  <label>
-                    <input type="checkbox" checked={consent.privacy} onChange={(e) => toggleConsent("privacy", e.target.checked)} aria-describedby="consent-privacy-desc" required />
-                    <span><em>필수</em>개인정보 수집, 이용 동의</span>
-                  </label>
-                  <Link to="/privacy" target="_blank" rel="noopener" aria-label="개인정보 처리방침 보기(새 창)">보기</Link>
-                  <p id="consent-privacy-desc" className="consent-desc">
-                    {SIGNUP_PRIVACY_SUMMARY.items}, {SIGNUP_PRIVACY_SUMMARY.purpose}, {SIGNUP_PRIVACY_SUMMARY.retention}
-                  </p>
-                </li>
-                <li>
-                  <label>
-                    <input type="checkbox" checked={consent.transfer} onChange={(e) => toggleConsent("transfer", e.target.checked)} aria-describedby="consent-transfer-desc" required />
-                    <span><em>필수</em>개인정보 국외 이전 동의</span>
-                  </label>
-                  <Link to="/privacy#outsourcing" target="_blank" rel="noopener" aria-label="국외 이전 내용 보기(새 창)">보기</Link>
-                  <p id="consent-transfer-desc" className="consent-desc">{SIGNUP_TRANSFER_SUMMARY}</p>
-                </li>
-                <li>
-                  <label>
-                    <input type="checkbox" checked={consent.age} onChange={(e) => toggleConsent("age", e.target.checked)} required />
-                    <span><em>필수</em>만 14세 이상입니다</span>
-                  </label>
-                </li>
-              </ul>
-              {!allAgreed && <p id="consent-hint" className="consent-hint">필수 항목에 모두 동의하면 가입할 수 있어요.</p>}
-            </fieldset>
+            <SignupConsentFields value={consent} onChange={setConsent} privacySummary={SIGNUP_PRIVACY_SUMMARY} />
           )}
+
+          <GuestSyncChoiceFields summary={guestSummary} value={guestChoice} onChange={setGuestChoice} />
 
           {state?.sessionExpired && !error && tab === "login" && (
             <div className="login-session-notice" role="status">로그인 세션이 만료되었어요. 다시 로그인해 주세요.</div>
@@ -232,25 +215,31 @@ export default function LoginPage() {
             아직 메이트가 아니신가요?{" "}
             <a href="#signup" onClick={(event) => { event.preventDefault(); selectTab("signup"); }}>회원가입</a>
           </p>}
-          {/* 가입 탭은 동의 항목이 늘어나 데스크톱 한 화면에 담기 위해 간편 가입 목업을 보여 주지 않는다. */}
+          {/* 가입 탭은 동의 항목이 늘어나 데스크톱 한 화면에 담기 위해 간편 로그인을 보여 주지 않는다. 처음 온 사람도 로그인 탭에서 시작한다. */}
           {tab === "login" && <section className="login-social" aria-labelledby="login-social-title">
             <p className="login-social-title" id="login-social-title">
-              간편 로그인<span className="soon-badge">준비 중</span>
-              <span className="login-social-caption">향후 최소 권한(식별자/별명만) 연동 예정</span>
+              간편 로그인{!anyAvailable && <span className="soon-badge">준비 중</span>}
+              <span className="login-social-caption">식별자와 별명, 동의한 경우 이메일만 받아요</span>
             </p>
             <div className="login-social-list">
-              {socialProviders.map((provider) => (
-                <button
-                  key={provider.id}
-                  type="button"
-                  data-provider={provider.id}
-                  aria-disabled="true"
-                  aria-label={`${provider.label} 로그인 (준비 중, 향후 최소 권한 연동 예정)`}
-                  onClick={() => setSocialNotice(`${provider.label} 간편 로그인은 향후 최소 권한(식별자/별명만)으로 연동될 예정입니다. 지금은 이메일로 로그인하거나 가입해 주세요.`)}
-                >
-                  {provider.label}
-                </button>
-              ))}
+              {providers.map((provider) => {
+                const available = provider.status === "AVAILABLE";
+                return (
+                  <button
+                    key={provider.id}
+                    type="button"
+                    data-provider={provider.id}
+                    aria-disabled={available ? undefined : "true"}
+                    aria-label={available ? `${provider.label}로 로그인` : `${provider.label} 로그인 (준비 중)`}
+                    // 공용 스타일은 준비 중 상태(점선, 금지 커서) 기준이라 사용 가능한 버튼만 최소로 바꾼다.
+                    style={available ? { borderStyle: "solid", color: "var(--text)", cursor: "pointer" } : undefined}
+                    disabled={loading}
+                    onClick={() => void startSocial(provider)}
+                  >
+                    {provider.label}
+                  </button>
+                );
+              })}
             </div>
             <p className="login-social-status" role="status">{socialNotice}</p>
           </section>}

@@ -6,6 +6,7 @@ import { ThemeProvider } from "./context/ThemeContext";
 import { MembershipProvider } from "./context/MembershipContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PageTitle from "./components/PageTitle";
+import GuestSyncNotice from "./components/GuestSyncNotice";
 import ScrollProgress from "./components/ScrollProgress";
 import Header from "./components/Header";
 import { PageSkeleton } from "./components/Skeleton";
@@ -16,6 +17,7 @@ const HistoryPage = lazy(() => import("./pages/HistoryPage"));
 const LearnPage = lazy(() => import("./pages/LearnPage"));
 const PracticePage = lazy(() => import("./pages/PracticePage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
+const OAuthCallbackPage = lazy(() => import("./pages/OAuthCallbackPage"));
 const StartPage = lazy(() => import("./pages/StartPage"));
 const QuestionPage = lazy(() => import("./pages/QuestionPage"));
 const ResultPage = lazy(() => import("./pages/ResultPage"));
@@ -106,6 +108,7 @@ export default function App() {
           <AuthProvider>
             <ScrollProgress />
             <PageTitle />
+            <GuestSyncNotice />
             <Suspense fallback={<RouteFallback />}>
               <Routes>
                 <Route path="/" element={<HomePage />} />
@@ -126,6 +129,7 @@ export default function App() {
                 <Route path="/guide/:slug" element={<GuideArticlePage />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
                 <Route path="/glossary" element={<GlossaryPage />} />
                 <Route path="/glossary/:slug" element={<GlossaryDetailPage />} />
                 <Route path="/learn" element={<LearnPage />} />

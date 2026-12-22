@@ -8,7 +8,7 @@ function hasControlChar(value: string): boolean {
 
 /**
  * 로그인 후 복귀할 내부 경로를 검증한다.
- * 단일 `/`로 시작하는 동일 origin 경로만 허용하고, 프로토콜 상대(`//`), 백슬래시, 제어문자, 외부 URL, `/login` 재귀 이동을 차단한다.
+ * 단일 `/`로 시작하는 동일 origin 경로만 허용하고, 프로토콜 상대(`//`), 백슬래시, 제어문자, 외부 URL, `/login`과 `/oauth` 재귀 이동을 차단한다.
  */
 export function getSafeRedirectPath(raw: unknown, fallback = "/start"): string {
   if (typeof raw !== "string" || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) {
@@ -25,6 +25,9 @@ export function getSafeRedirectPath(raw: unknown, fallback = "/start"): string {
     const base = "http://internal.invalid";
     const parsed = new URL(raw, base);
     if (parsed.origin !== base) return fallback;
+    // `/.//host`처럼 정규화한 뒤에 `//`로 시작하게 되는 경로도 막는다.
+    if (parsed.pathname.startsWith("//")) return fallback;
+    if (parsed.pathname === "/oauth" || parsed.pathname.startsWith("/oauth/")) return fallback;
     if (parsed.pathname === "/login" || parsed.pathname.startsWith("/login/")) return fallback;
     return `${parsed.pathname}${parsed.search}${parsed.hash}`;
   } catch {

@@ -3,7 +3,8 @@
 
 export interface UserResponse {
   id: string;
-  email: string;
+  /** 이메일을 받지 않은 간편 로그인 계정은 null이다. */
+  email: string | null;
   name: string;
   role?: "USER" | "ADMIN";
 }
