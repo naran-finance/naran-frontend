@@ -1,0 +1,9 @@
+/* 알림 */
+.nt-list { max-width: 840px; margin: 0; padding: 0; border-top: 1px solid var(--border-strong); list-style: none; }
+.nt-list li { border-bottom: 1px solid var(--border); }
+.nt-row { display: grid; gap: 3px; padding: 16px 8px; color: var(--text); }
+a.nt-row:hover { background: var(--surface-soft); color: var(--text); }
+.nt-row strong { font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.nt-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--text-muted); font-size: var(--fs-small); }
+.nt-meta b { color: var(--link); }
+.nt-body { color: var(--text-muted); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }

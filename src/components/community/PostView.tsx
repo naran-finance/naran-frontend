@@ -1,0 +1,132 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { api, type CommunityPostDetail } from "../../api/client";
+import { useAuth } from "../../context/AuthContext";
+import { useLoad } from "../../hooks/useLoad";
+import { whenLabel } from "../../lib/day";
+import { share } from "../../lib/share";
+import { DoranEmoticon } from "../DoranEmoticon";
+import LoadError from "../LoadError";
+import { PageSkeleton } from "../Skeleton";
+import Notice from "../ui/Notice";
+import PageHead from "../ui/PageHead";
+import Tag from "../ui/Tag";
+import AskTwice from "./AskTwice";
+import AttachedStrategy from "./AttachedStrategy";
+import BlockButton from "./BlockButton";
+import Comments from "./Comments";
+import { ReactionButton, ReactionList } from "./Reactions";
+import ReportForm from "./ReportForm";
+import { categoryName, commentPages, goneText, loadPost } from "./community";
+import { useReactions } from "./useReactions";
+
+/** 글 하나와 댓글. 목록에서 들어오면 제목은 먼저 보여 준다. */
+export default function PostView({ id, title, listUrl, editUrl, onChanged, onLeft, notify }: {
+  id: string;
+  title?: string;
+  listUrl: string;
+  editUrl: string;
+  /** 댓글이나 반응 수가 바뀌어 목록도 다시 읽어야 할 때 */
+  onChanged: () => void;
+  /** 지웠거나 신고, 차단해서 더 볼 수 없는 글이 됐을 때. 알릴 말을 함께 넘긴다. */
+  onLeft: (text: string) => void;
+  notify: (text: string) => void;
+}) {
+  const { user } = useAuth();
+  const [pages, setPages] = useState(1);
+  const [reporting, setReporting] = useState(false);
+  // 로그인하거나 나가면 내 글인지, 볼 수 있는 글인지가 달라져 다시 읽는다.
+  const { data, failed, reload } = useLoad(`${id}/${user?.id ?? ""}`, () => loadPost(id, pages));
+  const back = { to: listUrl, label: "글 목록" };
+
+  if (data === "missing") {
+    return (
+      <>
+        <PageHead title="볼 수 없는 글" back={back} />
+        <div className="empty">
+          <p>지워졌거나 가려진 글이에요. 내가 신고하거나 차단한 사람의 글도 보이지 않아요.</p>
+          <Link className="btn btn-primary" to={listUrl}>다른 글 보기</Link>
+        </div>
+      </>
+    );
+  }
+  if (!data) {
+    return (
+      <>
+        <PageHead title={title ?? "커뮤니티 글"} back={back} />
+        {failed ? <LoadError message="글을 불러오지 못했어요." onRetry={reload} /> : <PageSkeleton variant="article" label="글을 불러오는 중입니다" />}
+      </>
+    );
+  }
+
+  const { post, comments } = data;
+  const show = (count: number) => {
+    setPages(count);
+    reload();
+  };
+  const actions = !user || post.isDemo ? null : post.isMine ? (
+    <>
+      {!post.hidden && <Link className="cm-quiet" to={editUrl}>고치기</Link>}
+      <AskTwice label="삭제" question="글과 댓글이 모두 지워지고 되돌릴 수 없어요." onConfirm={async () => { await api.deleteCommunityPost(post.id); onLeft("글을 지웠어요."); }} />
+    </>
+  ) : (
+    <>
+      <button type="button" className="cm-quiet" aria-expanded={reporting} onClick={() => setReporting(!reporting)}>신고</button>
+      <BlockButton type="POST" id={post.id} onBlocked={() => onLeft(goneText("글을", "blocked"))} />
+    </>
+  );
+  return (
+    <article>
+      <PageHead
+        title={post.title}
+        back={back}
+        lead={
+          <span className="cm-meta">
+            {post.isMine && <Tag>내 글</Tag>}
+            {post.isDemo && <Tag>예시 글</Tag>}
+            <span>{categoryName(post.category)}</span>
+            <span>{post.authorName}</span>
+            <time dateTime={post.createdAt}>{whenLabel(post.createdAt)}</time>
+            {post.editedAt && <time dateTime={post.editedAt}>{whenLabel(post.editedAt)}에 고침</time>}
+          </span>
+        }
+        actions={actions}
+      />
+      {reporting && <ReportForm type="POST" id={post.id} onReported={blocked => onLeft(goneText("글을", blocked ? "both" : "reported"))} onCancel={() => setReporting(false)} />}
+      {post.hidden && (
+        <Notice tone="warn" action={<Link className="btn btn-secondary btn-small" to="/feedback">의견 보내기</Link>}>
+          신고가 들어왔거나 운영 원칙에 맞지 않아 가려진 글이에요. 지금은 나에게만 보이고 고칠 수 없어요. 잘못 가렸다면 알려 주세요.
+        </Notice>
+      )}
+      {post.stickerCode && <DoranEmoticon code={post.stickerCode} size={64} sticker />}
+      <p className="cm-text">{post.body}</p>
+      <PostReactions post={post} onChanged={onChanged} notify={notify} />
+      {post.attachedStrategy && <AttachedStrategy strategy={post.attachedStrategy} />}
+      <Comments
+        postId={post.id}
+        comments={comments}
+        total={post.totalComments}
+        failed={failed}
+        onRetry={reload}
+        onMore={() => show(pages + 1)}
+        onAdded={() => { show(commentPages(post.totalComments + 1)); onChanged(); }}
+        onChanged={reload}
+        onRemoved={() => { reload(); onChanged(); }}
+        notify={notify}
+      />
+    </article>
+  );
+}
+
+function PostReactions({ post, onChanged, notify }: { post: CommunityPostDetail; onChanged: () => void; notify: (text: string) => void }) {
+  const reactions = useReactions("POST", post.id, post.reactions, onChanged);
+  return (
+    <div className="cm-post-reactions">
+      <ReactionButton state={reactions} />
+      {!post.hidden && (
+        <button type="button" className="btn btn-secondary btn-small" onClick={() => void share(post.title, `/community/${post.id}`).then(text => { if (text) notify(text); })}>공유하기</button>
+      )}
+      <ReactionList state={reactions} />
+    </div>
+  );
+}
