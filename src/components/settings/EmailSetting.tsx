@@ -21,7 +21,7 @@ export default function EmailSetting() {
     <SettingRow
       title="이메일"
       value={user.email}
-      note={user.emailVerified ? "확인을 마쳤어요." : "아직 확인하지 않았어요. 확인해 두면 비밀번호를 잊어도 다시 정할 수 있어요."}
+      note={user.emailVerified ? "확인을 마쳤어요." : "아직 확인하지 않았어요. 확인해 두면 비밀번호를 잊어도 다시 정할 수 있고, 간편 로그인과 2단계 인증을 걸어 둘 수 있어요."}
       action={!user.emailVerified && (
         <button
           type="button"

@@ -51,6 +51,6 @@ export const securityApi = {
 
   enrollMfa: () => post<MfaEnrollment>("/auth/mfa/enroll"),
   confirmMfa: (code: string) => post<{ codes: string[] }>("/auth/mfa/confirm", { code }).then(data => data.codes),
-  renewRecoveryCodes: () => post<{ codes: string[] }>("/auth/mfa/recovery-codes").then(data => data.codes),
+  renewRecoveryCodes: (code: string) => post<{ codes: string[] }>("/auth/mfa/recovery-codes", { code }).then(data => data.codes),
   disableMfa: (code: string) => post<void>("/auth/mfa/disable", { code }),
 };

@@ -178,44 +178,45 @@ export function ResetPasswordPage() {
   );
 }
 
-/** 링크는 한 번만 쓸 수 있으므로 같은 값의 요청은 하나로 합친다(개발 모드의 이중 실행 포함). */
-let inflight: { token: string; result: Promise<void> } | null = null;
-
-function verifyOnce(token: string): Promise<void> {
-  if (inflight?.token !== token) inflight = { token, result: accountApi.confirmEmailVerification(token) };
-  return inflight.result;
-}
-
-/** 메일의 링크로 들어와 이메일 확인을 마친다. */
+/**
+ * 메일의 링크로 들어와 이메일 확인을 마친다. 열기만 해도 끝나게 두면, 남이 내 이메일로 가입했을 때 메일을 열어 본 것만으로(또는 메일
+ * 서비스가 링크를 미리 열어 보기만 해도) 그 계정이 내 것으로 확인된다. 그래서 단추를 눌러야 끝난다.
+ */
 export function VerifyEmailPage() {
   const { isAuthenticated, refreshUser } = useAuth();
   const [token] = useState(readLinkToken);
-  const [view, setView] = useState<"checking" | "done" | "invalid" | "failed">(token ? "checking" : "invalid");
+  const [view, setView] = useState<"ask" | "done" | "invalid" | "failed">(token ? "ask" : "invalid");
+  const [checking, setChecking] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    clearLinkToken();
-    if (!token) return;
-    let active = true;
-    verifyOnce(token)
-      .then(() => {
-        if (active) setView("done");
-        return refreshUser();
-      })
-      .catch(e => {
-        if (!active) return;
-        setError(messageOf(e));
-        setView(e instanceof ApiError && e.code === "ACCOUNT_LINK_INVALID" ? "invalid" : "failed");
-      });
-    return () => {
-      active = false;
-    };
-  }, [token, refreshUser]);
+  useEffect(clearLinkToken, []);
 
-  if (view === "checking") {
+  const confirm = async () => {
+    if (!token) return;
+    setChecking(true);
+    try {
+      await accountApi.confirmEmailVerification(token);
+      setView("done");
+      await refreshUser();
+    } catch (e) {
+      setError(messageOf(e));
+      setView(e instanceof ApiError && e.code === "ACCOUNT_LINK_INVALID" ? "invalid" : "failed");
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  if (view === "ask") {
     return (
-      <NarrowPage title="이메일 확인">
-        <section className="panel narrow-card" aria-busy="true"><p role="status">링크를 확인하는 중이에요.</p></section>
+      <NarrowPage title="나란에 직접 가입하셨나요?" lead="직접 가입했다면 아래 단추를 눌러 이메일 확인을 마쳐 주세요.">
+        <section className="panel narrow-card" aria-busy={checking}>
+          <p>가입한 적이 없다면 누르지 말고 이 창을 닫아 주세요. 다른 사람이 이 이메일로 가입한 것일 수 있어요.</p>
+          <div className="narrow-actions">
+            <button type="button" className="btn btn-primary" disabled={checking} onClick={() => void confirm()}>
+              {checking ? "확인하는 중…" : "이메일 확인 마치기"}
+            </button>
+          </div>
+        </section>
       </NarrowPage>
     );
   }
