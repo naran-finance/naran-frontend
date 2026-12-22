@@ -73,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setCheckingSession(false);
       const currentLocation = locationRef.current;
       if (currentLocation.pathname !== "/login") {
-        const from = formatReturnPath(currentLocation, "/start");
+        const from = formatReturnPath(currentLocation);
         navigate("/login", { replace: true, state: { from, sessionExpired: true } });
       }
     });
