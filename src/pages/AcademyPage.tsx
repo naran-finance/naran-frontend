@@ -446,6 +446,14 @@ export default function AcademyPage() {
             <p>
               종목 추천, 매매 자문이 아닌 <strong>교육용 시뮬레이션</strong>이며, 무료 퀴즈로 <strong>{PRO_UNLOCK_XP} XP</strong>를 모으면 Pro 심화 탭도 자동 해금됩니다.
             </p>
+            <div style={{ marginTop: "14px", display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
+              <Link to="/academy/cert-lab" className="btn btn-primary">
+                투자자산운용사 스터디 랩 바로가기 →
+              </Link>
+              <span style={{ fontSize: "13px", color: "var(--text-muted)" }}>
+                3과목 60문항 창작 OX, 응용 4지선다 및 오답 복습
+              </span>
+            </div>
           </div>
           <div className="academy-hero-mascot">
             <Mascot pose="reading" width={132} />
@@ -484,6 +492,7 @@ export default function AcademyPage() {
             <button type="button" role="tab" aria-selected={mode === "SIM"} className={`academy-mode-btn${mode === "SIM" ? " is-active" : ""}`} onClick={() => setMode("SIM")}>선물, 옵션, 레버리지 미니게임</button>
             <button type="button" role="tab" aria-selected={mode === "REG"} className={`academy-mode-btn${mode === "REG" ? " is-active" : ""}`} onClick={() => setMode("REG")}>금감원 규제 판정 게임</button>
           </div>
+          <Link to="/academy/cert-lab" className="academy-mode-btn" style={{ textDecoration: "none" }}>투자자산운용사 스터디 랩 →</Link>
           <Link to="/predict" className="academy-mode-btn" style={{ textDecoration: "none" }}>오를까요? 차트 예측 챌린지 →</Link>
           <button type="button" className="btn btn-secondary btn-small academy-reset-btn" onClick={resetProgress}>진행 초기화</button>
         </div>
