@@ -1,4 +1,4 @@
-import type { CertQuestionItem, CertSubjectCode } from "../../api/types";
+import type { CertQuestionItem, CertReference, CertSubjectCode } from "../../api/types";
 import { pageLabel } from "../../content/nav";
 
 export const DIFFICULTY_LABEL: Record<CertQuestionItem["difficulty"], string> = {
@@ -6,6 +6,10 @@ export const DIFFICULTY_LABEL: Record<CertQuestionItem["difficulty"], string> = 
   INTERMEDIATE: "보통",
   ADVANCED: "어려움",
 };
+
+/** 조문 원문과 시행일을 보여 주는 자료인지 */
+export const isLaw = ({ kind }: Pick<CertReference, "kind">) => kind === "LAW" || kind === "RULE";
+export const dayOf = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("ko-KR", { timeZone: "UTC", dateStyle: "long" });
 
 export const subjectNumber = (code: CertSubjectCode) => `${code.slice(1)}과목`;
 
@@ -26,7 +30,3 @@ export function relatedPage(link: string | null, hint: string | null): { to: str
   const game = link === "/academy" && GAMES.find(item => hint?.includes(item.word));
   return game ? { to: link + game.search, label: `${label}의 ${game.name}` } : { to: link, label };
 }
-
-/** 의견 앞에 문항 번호를 붙인다. 운영 화면은 같은 모양을 읽어 문항 검수로 잇는다. */
-export const aboutQuestion = (questionId: string, message: string) => `[문항 ${questionId}] ${message}`;
-export const questionIn = (message: string) => /^\[문항 ([\w-]+)\]/.exec(message)?.[1] ?? null;

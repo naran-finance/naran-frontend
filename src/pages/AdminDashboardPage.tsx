@@ -19,6 +19,7 @@ import PageHead from "../components/ui/PageHead";
 import Tabs from "../components/ui/Tabs";
 import { useAuth } from "../context/AuthContext";
 import { useLoad } from "../hooks/useLoad";
+import { useUnsaved } from "../hooks/useUnsaved";
 import "../styles/admin.css";
 
 type Tab = "inquiries" | "reports" | "activity" | "members" | "log" | "upkeep";
@@ -62,6 +63,7 @@ function Dashboard() {
   const health = useLoad(tab === "upkeep" ? "health" : null, api.checkReadiness);
   // 다른 탭을 보고 와도 적던 답이 남도록 화면이 들고 있는다.
   const [drafts, setDrafts] = useState<ReplyDrafts>({});
+  useUnsaved(Object.values(drafts).some(draft => draft?.body.trim()));
   const mail = trend.data?.mailProvider ?? null;
 
   const reloadReports = () => [waiting, settled, restrictions].forEach(source => source.reload());

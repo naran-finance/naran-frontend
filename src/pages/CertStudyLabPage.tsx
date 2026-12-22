@@ -4,6 +4,7 @@ import { api } from "../api/client";
 import type { CertGradedItem } from "../api/types";
 import LoadError from "../components/LoadError";
 import Practice from "../components/cert/Practice";
+import SourceList from "../components/cert/SourceList";
 import SourceNote from "../components/cert/SourceNote";
 import WrongNotes from "../components/cert/WrongNotes";
 import StudyStatus from "../components/cert/status/StudyStatus";
@@ -16,11 +17,11 @@ import MockExamPanel from "./cert/MockExamPanel";
 import { readSavedExam } from "./cert/examStorage";
 import "../styles/cert.css";
 
-const TABS = ["practice", "exam", "wrong", "status"] as const;
+const TABS = ["practice", "exam", "wrong", "status", "sources"] as const;
 type Tab = (typeof TABS)[number];
 const isTab = (value: string | null): value is Tab => TABS.some(tab => tab === value);
 
-/** 투자자산운용사 시험 준비: 문제 풀기, 실전 모의고사, 오답 복습, 내 현황. 보는 탭은 주소(?tab=)에 있다. */
+/** 투자자산운용사 시험 준비: 문제 풀기, 실전 모의고사, 오답 복습, 내 현황, 근거 자료. 보는 탭은 주소(?tab=)에 있다. */
 export default function CertStudyLabPage() {
   const { isAuthenticated } = useAuth();
   const [params, setParams] = useSearchParams();
@@ -58,6 +59,7 @@ export default function CertStudyLabPage() {
           { value: "exam", label: running ? "실전 모의고사 (진행 중)" : "실전 모의고사" },
           { value: "wrong", label: wrongCount > 0 ? `오답 복습 (${wrongCount})` : "오답 복습" },
           { value: "status", label: "내 현황" },
+          { value: "sources", label: "근거 자료" },
         ]}
         value={tab}
         onChange={open}
@@ -73,6 +75,7 @@ export default function CertStudyLabPage() {
         )}
         {tab === "wrong" && <WrongNotes isAuthenticated={isAuthenticated} guestItems={guest.items} onGraded={record} onPractice={() => jumpTo("practice")} />}
         {tab === "status" && <StudyStatus isAuthenticated={isAuthenticated} onOpenExam={() => jumpTo("exam")} />}
+        {tab === "sources" && <SourceList />}
       </Tabs>
     </main>
   );

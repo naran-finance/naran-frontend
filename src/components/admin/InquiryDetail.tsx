@@ -5,7 +5,7 @@ import type { AdminInquiry } from "../../api/types";
 import { pageLabel } from "../../content/nav";
 import { useAuth } from "../../context/AuthContext";
 import { useAction } from "../../hooks/useAction";
-import { questionIn } from "../cert/certText";
+import { targetIn } from "../../lib/feedbackTarget";
 import Notice from "../ui/Notice";
 import ConfirmButton from "./ConfirmButton";
 import InquiryTag from "./InquiryTag";
@@ -40,7 +40,7 @@ export default function InquiryDetail({ given, mail, draft, onDraft, nextUrl, on
   const [writing, setWriting] = useState(item.status === "PENDING" || draft !== undefined);
   const { busy, error, run } = useAction();
   const { can } = useAuth();
-  const question = questionIn(item.message);
+  const target = targetIn(item.message);
 
   const saved = (next: AdminInquiry, keepWriting: boolean) => {
     setChanged({ given, item: next });
@@ -87,7 +87,8 @@ export default function InquiryDetail({ given, mail, draft, onDraft, nextUrl, on
             <div><dt>이메일</dt><dd className="break-anywhere">{item.senderEmail ?? "없음"}</dd></div>
             <div><dt>종류</dt><dd>{kindName(item)}</dd></div>
             <div><dt>화면</dt><dd>{item.pagePath && pageLabel(item.pagePath) ? <Link to={item.pagePath}>{pageOf(item)}</Link> : pageOf(item) ?? "고르지 않음"}</dd></div>
-            {question && <div><dt>투운사 문항</dt><dd>{can("CERT_REVIEW") ? <Link to={`/admin/cert?status=all&question=${question}`}>{question}</Link> : question}</dd></div>}
+            {target?.kind === "question" && <div><dt>투운사 문항</dt><dd>{can("CERT_REVIEW") ? <Link to={`/admin/cert?status=all&question=${target.id}`}>{target.id}</Link> : target.id}</dd></div>}
+            {target?.kind === "post" && <div><dt>신고한 글</dt><dd><Link to={`/community?post=${target.id}`}>글 열기</Link></dd></div>}
             <div><dt>보낸 때</dt><dd>{stampLabel(item.createdAt)}</dd></div>
           </dl>
           <div className="ad-actions">

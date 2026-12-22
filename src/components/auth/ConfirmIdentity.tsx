@@ -19,8 +19,10 @@ const load = async () => {
 /**
  * 되돌리기 어려운 일을 하기 전의 본인 확인. 어느 화면에서든 서버가 요구하면 이 창이 뜨고, 마치면 하던 요청을 다시 보낸다.
  * 간편 로그인으로 확인하면 제공자 화면을 다녀오므로 하던 일을 한 번 더 눌러야 한다.
+ *
+ * @param passwordOnly 하던 요청에 인증 앱의 코드가 실려 있으면 비밀번호만 받는다. 코드는 한 번만 쓸 수 있다
  */
-export default function ConfirmIdentity({ onAnswer }: { onAnswer: (confirmed: boolean) => void }) {
+export default function ConfirmIdentity({ passwordOnly, onAnswer }: { passwordOnly: boolean; onAnswer: (confirmed: boolean) => void }) {
   const location = useLocation();
   const { data: ways, failed } = useLoad("identity", load);
   const [byApp, setByApp] = useState(false);
@@ -50,7 +52,7 @@ export default function ConfirmIdentity({ onAnswer }: { onAnswer: (confirmed: bo
               : <input key="password" className="field-input" type="password" autoComplete="current-password" value={value} onChange={event => setValue(event.target.value)} autoFocus required />}
           </label>
         )}
-        {ways?.hasPassword && ways.hasApp && (
+        {ways?.hasPassword && ways.hasApp && !passwordOnly && (
           <button type="button" className="confirm-switch" onClick={() => { setByApp(!byApp); setValue(""); setError(null); }}>
             {app ? "비밀번호로 확인하기" : "인증 앱으로 확인하기"}
           </button>

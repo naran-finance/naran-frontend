@@ -17,7 +17,7 @@ export default function Explanation({ item, alone }: {
       <p><strong>기억할 점</strong> {item.keyTakeaway}</p>
       {related && <p className="ct-basis">이어서 해 보기: <Link to={related.to}>{related.label}</Link></p>}
       <References items={item.references} open={alone} />
-      <p className="ct-basis">답이나 해설이 이상하면 <Link to="/feedback" state={{ from: pathname, question: item.questionId }}>알려 주세요</Link>.</p>
+      <p className="ct-basis">답이나 해설이 이상하면 <Link to="/feedback" state={{ from: pathname, target: { kind: "question", id: item.questionId } }}>알려 주세요</Link>.</p>
     </div>
   );
 }

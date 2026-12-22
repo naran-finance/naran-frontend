@@ -9,6 +9,7 @@ import PostView from "../components/community/PostView";
 import { CATEGORIES, HANDOVER, ROOMS, draftFrom, type Draft, type PostFilter } from "../components/community/community";
 import { usePosts } from "../components/community/usePosts";
 import { useReadingScroll } from "../hooks/useReadingScroll";
+import LeaveGuard from "../components/ui/LeaveGuard";
 import PageHead from "../components/ui/PageHead";
 import Tabs from "../components/ui/Tabs";
 import { useAuth } from "../context/AuthContext";
@@ -109,6 +110,7 @@ export default function CommunityPage() {
 
   return (
     <main className="page">
+      <LeaveGuard when={writing && edited !== null && (edited.title.trim() !== "" || edited.body.trim() !== "")} keptOnPage />
       {reading ? <div ref={body} className="cm-read" tabIndex={-1}>{reading}</div> : (
         <>
           <PageHead title="커뮤니티" lead="공부한 것을 기록하고, 막힌 문제를 묻고, 검증한 전략을 나눌 수 있어요." />

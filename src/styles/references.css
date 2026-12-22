@@ -11,3 +11,11 @@
 .refs q { quotes: "“" "”"; }
 .refs small { color: var(--text-muted); font-size: var(--fs-caption); }
 .refs > p:last-child { margin: 0; color: var(--text-muted); font-size: inherit; }
+
+/* 근거 자료 탭의 목록 */
+.fold > .source-list { display: block; padding: 0; list-style: none; }
+.source-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 11px 0; border-top: 1px solid var(--border); }
+.source-list li > div { min-width: 0; }
+.source-list a { color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.source-list small { display: block; margin-top: 2px; font-size: var(--fs-caption); overflow-wrap: anywhere; }
+.source-list li > span { flex: none; font-size: var(--fs-small); font-variant-numeric: tabular-nums; }

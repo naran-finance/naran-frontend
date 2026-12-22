@@ -4,7 +4,7 @@ import type { AdminGlossaryTerm } from "../../api/types";
 import { useAction } from "../../hooks/useAction";
 import Notice from "../ui/Notice";
 import Field from "./Field";
-import LeaveGuard from "./LeaveGuard";
+import LeaveGuard from "../ui/LeaveGuard";
 import TermFields from "./TermFields";
 import { BLANK_TERM, termContent, type Words } from "./termForm";
 

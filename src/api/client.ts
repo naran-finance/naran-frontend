@@ -52,11 +52,11 @@ import type {
   KoreanStockCatalog,
   KoreanStockHistory,
   LabExperimentType,
-  LabInsightEventPayload,
   LabInsightPattern,
   LabInsightTypeSummary,
   LabInsightSummaryResponse,
   CertOverviewResponse,
+  CertSourcesResponse,
   CertQuestionsResponse,
   CertGradeRequest,
   CertGradeResponse,
@@ -65,7 +65,6 @@ import type {
 
 export type {
   LabExperimentType,
-  LabInsightEventPayload,
   LabInsightPattern,
   LabInsightTypeSummary,
   LabInsightSummaryResponse,
@@ -82,6 +81,11 @@ export interface RequestOptions extends RequestInit {
   timeoutMs?: number;
   /** true이면 로그인이 끝났다는 응답과 본인 확인 요구를 화면 전체에서 처리하지 않고 그대로 돌려준다. */
   skipAuthHandler?: boolean;
+  /**
+   * 본인 확인 창에서 비밀번호만 받는다. 인증 앱의 코드가 실린 요청에 쓴다. 코드는 한 번만 통하므로 창에서 써 버리면
+   * 하던 요청을 다시 보낼 때 틀린 코드가 된다.
+   */
+  confirmByPassword?: boolean;
 }
 
 /**
@@ -101,7 +105,7 @@ interface AuthHandlers {
   /** 쓰던 로그인이 끝났을 때 */
   onSessionEnded: () => void;
   /** 되돌리기 어려운 일을 하기 전 본인 확인. 마치면 true */
-  confirmIdentity: () => Promise<boolean>;
+  confirmIdentity: (passwordOnly?: boolean) => Promise<boolean>;
 }
 
 let handlers: AuthHandlers | null = null;
@@ -147,7 +151,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       if (error.code === "SESSION_ENDED" && (reading || !signedIn)) return send<T>(path, options);
     }
     if (error.code === "REAUTH_REQUIRED") {
-      if (await handlers.confirmIdentity()) return send<T>(path, options);
+      if (await handlers.confirmIdentity(options.confirmByPassword)) return send<T>(path, options);
       throw new ApiError(error.status, { code: error.code, message: "본인 확인을 마치지 않아 아무것도 바꾸지 않았어요." });
     }
     throw error;
@@ -155,7 +159,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 }
 
 async function send<T>(path: string, options: RequestOptions): Promise<T> {
-  const { timeoutMs = DEFAULT_TIMEOUT_MS, skipAuthHandler: _, signal: externalSignal, headers: rawHeaders, ...fetchOptions } = options;
+  const { timeoutMs = DEFAULT_TIMEOUT_MS, skipAuthHandler: _, confirmByPassword: __, signal: externalSignal, headers: rawHeaders, ...fetchOptions } = options;
   const headers = new Headers(rawHeaders);
   if (!headers.has("Content-Type") && !(fetchOptions.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
@@ -572,19 +576,7 @@ export const api = {
   deleteChartLabSaved: (id: string) =>
     request<void>(`/chart-lab/saved/${encodeURIComponent(id)}`, { method: "DELETE" }),
 
-  // 투자 실험실 익명 인사이트 (wp39: 암묵지→형식지)
-  postInsightEvent: async (payload: LabInsightEventPayload): Promise<void> => {
-    try {
-      await request<unknown>("/insights/experiments/events", {
-        method: "POST",
-        body: JSON.stringify(payload),
-        timeoutMs: 5_000,
-        skipAuthHandler: true,
-      });
-    } catch {
-      /* 익명 인사이트 전송 실패가 실험 흐름을 중단시키지 않도록 조용히 무시한다. */
-    }
-  },
+  // 투자 실험실의 익명 집계. 기록은 서버가 채점하면서 남긴다.
   getInsightSummary: () =>
     request<LabInsightSummaryResponse>("/insights/experiments/summary", {
       timeoutMs: 8_000,
@@ -593,6 +585,7 @@ export const api = {
 
   // 투자자산운용사 스터디 랩 (wp46)
   getCertOverview: () => request<CertOverviewResponse>("/cert/asset-manager/overview"),
+  getCertSources: () => request<CertSourcesResponse>("/cert/asset-manager/sources"),
   getCertQuestions: (params: { subject?: string; format?: string; unit?: string; difficulty?: string; limit?: number; page?: number; seed?: number } = {}) => {
     const query = new URLSearchParams();
     if (params.subject) query.set("subject", params.subject);

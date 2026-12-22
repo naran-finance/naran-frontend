@@ -9,6 +9,7 @@ import SettingRow from "./SettingRow";
 type Step =
   | { kind: "enroll"; enrollment: MfaEnrollment }
   | { kind: "codes"; codes: string[]; first: boolean }
+  | { kind: "renew" }
   | { kind: "disable" };
 
 /** 2단계 인증. 비밀번호가 새어 나가도 휴대폰 없이는 로그인할 수 없게 한다. */
@@ -23,16 +24,17 @@ export default function MfaSetting({ status, onChanged }: { status: SecurityStat
     setCode("");
     setError(null);
   };
+  const open = (kind: "renew" | "disable") => {
+    setError(null);
+    setStep({ kind });
+  };
   const begin = () => run(async () => setStep({ kind: "enroll", enrollment: await securityApi.enrollMfa() }));
-  const renew = () => run(async () => {
-    setStep({ kind: "codes", codes: await securityApi.renewRecoveryCodes(), first: false });
-    onChanged();
-  });
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     void run(async () => {
       if (step?.kind === "enroll") setStep({ kind: "codes", codes: await securityApi.confirmMfa(code), first: true });
+      else if (step?.kind === "renew") setStep({ kind: "codes", codes: await securityApi.renewRecoveryCodes(code), first: false });
       else {
         await securityApi.disableMfa(code);
         setStep(null);
@@ -53,15 +55,15 @@ export default function MfaSetting({ status, onChanged }: { status: SecurityStat
       note={note}
       action={!step && (status.mfaEnabled ? (
         <div className="set-actions">
-          <button type="button" className="btn btn-secondary btn-small" disabled={busy} onClick={() => void renew()}>복구 코드 새로 만들기</button>
-          {!status.mfaRequired && <button type="button" className="btn btn-secondary btn-small" disabled={busy} onClick={() => { setError(null); setStep({ kind: "disable" }); }}>끄기</button>}
+          <button type="button" className="btn btn-secondary btn-small" onClick={() => open("renew")}>복구 코드 새로 만들기</button>
+          {!status.mfaRequired && <button type="button" className="btn btn-secondary btn-small" onClick={() => open("disable")}>끄기</button>}
         </div>
       ) : (
         <button type="button" className="btn btn-secondary btn-small" disabled={busy} onClick={() => void begin()}>{busy ? "준비하는 중…" : "켜기"}</button>
       ))}
     >
       {step?.kind === "codes" && <RecoveryCodes codes={step.codes} first={step.first} onDone={close} />}
-      {(step?.kind === "enroll" || step?.kind === "disable") && (
+      {step && step.kind !== "codes" && (
         <form className="set-form" onSubmit={submit} aria-busy={busy}>
           {step.kind === "enroll" ? (
             <>
@@ -76,15 +78,16 @@ export default function MfaSetting({ status, onChanged }: { status: SecurityStat
                 <li>앱에 보이는 여섯 자리를 넣으면 켜져요.</li>
               </ol>
             </>
-          ) : <p>끄면 {status.hasPassword ? "비밀번호" : "간편 로그인"}만으로 들어올 수 있게 돼요. 인증 앱의 코드나 복구 코드로 확인할게요.</p>}
+          ) : step.kind === "renew" ? <p>새로 만들면 전에 받은 복구 코드는 쓸 수 없어요. 인증 앱의 코드나 남은 복구 코드로 확인할게요.</p>
+            : <p>끄면 {status.hasPassword ? "비밀번호" : "간편 로그인"}만으로 들어올 수 있게 돼요. 인증 앱의 코드나 복구 코드로 확인할게요.</p>}
           <label>
             <span className="field-label">{step.kind === "enroll" ? "여섯 자리 코드" : "여섯 자리 코드 또는 복구 코드"}</span>
             <input className="field-input" inputMode={step.kind === "enroll" ? "numeric" : undefined} autoComplete="one-time-code" maxLength={32} value={code} onChange={event => setCode(event.target.value)} required />
           </label>
           {error && <Notice tone="danger">{error}</Notice>}
           <div className="set-actions">
-            <button type="submit" className={step.kind === "enroll" ? "btn btn-primary btn-small" : "btn btn-danger btn-small"} disabled={busy || !code.trim()}>
-              {busy ? "확인하는 중…" : step.kind === "enroll" ? "켜기" : "끄기"}
+            <button type="submit" className={step.kind === "disable" ? "btn btn-danger btn-small" : "btn btn-primary btn-small"} disabled={busy || !code.trim()}>
+              {busy ? "확인하는 중…" : { enroll: "켜기", renew: "새로 만들기", disable: "끄기" }[step.kind]}
             </button>
             <button type="button" className="btn btn-secondary btn-small" onClick={close}>취소</button>
           </div>

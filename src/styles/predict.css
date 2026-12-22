@@ -1,7 +1,6 @@
 /* 예측 챌린지: 차트 방향 맞히기, 파생상품 이해 문제 */
 .pr-game { --rp-height: 330px; --pr-wait: 392px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px 32px; margin-top: 20px; }
 .pr-chart { min-width: 0; }
-.pr-short { display: grid; place-content: center; min-height: var(--pr-wait); margin: 0; color: var(--text-muted); text-align: center; }
 .pr-side { display: grid; grid-row: 1 / span 2; grid-column: 2; gap: 16px; align-content: start; padding-left: 32px; border-left: 1px solid var(--border); scroll-margin-bottom: calc(var(--dock-height) + 16px); }
 .pr-side h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
 .pr-side h2:focus { outline: none; }

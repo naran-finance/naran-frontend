@@ -15,6 +15,7 @@ export default function SourceNote({ overview }: { overview: CertOverviewRespons
       </summary>
       {overview && <p>{overview.copyrightNotice}</p>}
       {overview && <p>{overview.lawStandardNotice}</p>}
+      <p>문제마다 근거를 붙였어요. 어떤 법령과 자료를 썼는지는 <Link to={{ search: "?tab=sources" }}>근거 자료</Link>에서 볼 수 있어요.</p>
       <p>답이나 해설이 이상하면 <Link to="/feedback" state={{ from: pathname }}>의견 보내기</Link>로 알려 주세요.</p>
     </details>
   );

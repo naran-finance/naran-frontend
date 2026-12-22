@@ -427,7 +427,7 @@ export interface AdminOverview {
   users: number;
   admins: number;
   completedAssessments: number;
-  quizAttempts: number;
+  answeredQuestions: number;
   publishedTerms: number;
   hiddenTerms: number;
   pendingDrafts: number;
@@ -472,12 +472,12 @@ export interface AdminInquiry {
   createdAt: string;
 }
 
-/** 한국 시간 하루의 개수. quizAttempts는 회원이 오늘의 학습과 확인 문제를 채점한 횟수다. */
+/** 한국 시간 하루의 개수. answeredQuestions는 회원이 답하고 채점받은 문제 수다. */
 export interface AdminDailyPoint {
   date: string;
   signups: number;
   assessments: number;
-  quizAttempts: number;
+  answeredQuestions: number;
   inquiries: number;
 }
 
@@ -485,7 +485,8 @@ export interface AdminAnalytics {
   days: number;
   /** 오래된 날부터 오늘까지 빠진 날 없이 온다. */
   series: AdminDailyPoint[];
-  mailProvider: "READY" | "NOT_CONFIGURED";
+  /** LOG_ONLY는 메일 서버 없이 켠 로컬. 보내는 대신 서버 로그에 적는다. */
+  mailProvider: "READY" | "LOG_ONLY" | "NOT_CONFIGURED";
 }
 
 export interface AdminMember {
@@ -498,7 +499,7 @@ export interface AdminMember {
   mfaEnabled: boolean;
   createdAt: string;
   assessmentCount: number;
-  quizCount: number;
+  answeredQuestions: number;
 }
 
 export interface AdminQuantIngest {
@@ -951,14 +952,6 @@ export type LabExperimentType =
   | "STRATEGY_STUDIO"
   | "WEALTH_CALC";
 
-export interface LabInsightEventPayload {
-  experimentType: LabExperimentType;
-  categoryKey: string;
-  subKey?: string;
-  success?: boolean;
-  warningFlag?: boolean;
-}
-
 export interface LabInsightPattern {
   key: string;
   count: number;
@@ -1076,6 +1069,25 @@ export interface CertOverviewResponse {
 }
 
 /** 문항의 정답을 뒷받침하는 조문이나 자료. 채점한 뒤에만 온다. */
+/** 문제를 만들 때 쓴 자료 하나 */
+export interface CertSourceItem {
+  title: string;
+  fullTitle: string;
+  publisher: string;
+  edition: string;
+  effective: string;
+  url: string;
+  /** 이 자료를 근거로 든 문제 수 */
+  questions: number;
+}
+
+/** GET /cert/asset-manager/sources */
+export interface CertSourcesResponse {
+  checkedOn: string;
+  questions: number;
+  groups: { kind: CertReference["kind"]; name: string; items: CertSourceItem[] }[];
+}
+
 export interface CertReference {
   kind: "LAW" | "RULE" | "SRO" | "OFFICIAL" | "STANDARD" | "TEXTBOOK" | "PAPER";
   /** 짧은 이름. 정식 이름은 fullTitle */

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useLoad } from "../../hooks/useLoad";
 import LoadError from "../LoadError";
 import { PageSkeleton } from "../Skeleton";
+import LeaveGuard from "../ui/LeaveGuard";
 import PageHead from "../ui/PageHead";
 import PostForm from "./PostForm";
 import { draftOf, loadPost, type Draft } from "./community";
@@ -14,7 +15,12 @@ export default function EditPost({ id, postUrl, onSave }: { id: string; postUrl:
   const back = { to: postUrl, label: "글로 돌아가기" };
 
   if (data && data !== "missing" && data.post.isMine && !data.post.hidden) {
-    return <PostForm editing draft={changed ?? draftOf(data.post)} onDraft={setChanged} back={back} onSave={onSave} />;
+    return (
+      <>
+        <LeaveGuard when={changed !== null} />
+        <PostForm editing draft={changed ?? draftOf(data.post)} onDraft={setChanged} back={back} onSave={onSave} />
+      </>
+    );
   }
   return (
     <>

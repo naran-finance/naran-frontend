@@ -68,7 +68,7 @@ export default function MemberTable({ items, onChanged }: { items: AdminMember[]
                 <th scope="col">이름</th>
                 <th scope="col" className="ad-left">이메일</th>
                 <th scope="col">가입일</th>
-                <th scope="col">문제 풀이</th>
+                <th scope="col">푼 문제</th>
                 <th scope="col">성향 진단</th>
                 <th scope="col">2단계 인증</th>
                 <th scope="col">등급</th>
@@ -81,7 +81,7 @@ export default function MemberTable({ items, onChanged }: { items: AdminMember[]
                   <th scope="row">{item.name} {item.role !== "USER" && <Tag>{roleName(item.role)}</Tag>}</th>
                   <td className="ad-left">{item.email ?? "없음"}{item.email && !item.emailVerified && <span className="ad-unverified"> 확인 전</span>}</td>
                   <td>{joined(item.createdAt)}</td>
-                  <td>{count(item.quizCount, "회")}</td>
+                  <td>{count(item.answeredQuestions, "개")}</td>
                   <td>{count(item.assessmentCount, "회")}</td>
                   <td>{item.mfaEnabled ? "켜짐" : "꺼짐"}</td>
                   <td>

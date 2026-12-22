@@ -32,7 +32,7 @@ export default function PostView({ id, title, listUrl, editUrl, onChanged, onLef
   onLeft: (text: string) => void;
   notify: (text: string) => void;
 }) {
-  const { user } = useAuth();
+  const { user, checkingSession } = useAuth();
   const [pages, setPages] = useState(1);
   const [reporting, setReporting] = useState(false);
   // 로그인하거나 나가면 내 글인지, 볼 수 있는 글인지가 달라져 다시 읽는다.
@@ -64,7 +64,9 @@ export default function PostView({ id, title, listUrl, editUrl, onChanged, onLef
     setPages(count);
     reload();
   };
-  const actions = !user || post.isDemo ? null : post.isMine ? (
+  const actions = post.isDemo || checkingSession ? null : !user ? (
+    <Link className="cm-quiet" to="/feedback" state={{ from: "/community", target: { kind: "post", id: post.id } }}>신고</Link>
+  ) : post.isMine ? (
     <>
       {!post.hidden && <Link className="cm-quiet" to={editUrl}>고치기</Link>}
       <AskTwice label="삭제" question="글과 댓글이 모두 지워지고 되돌릴 수 없어요." onConfirm={async () => { await api.deleteCommunityPost(post.id); onLeft("글을 지웠어요."); }} />
