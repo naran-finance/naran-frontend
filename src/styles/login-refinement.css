@@ -39,6 +39,8 @@
 .login-form .field-input { min-height: 50px; padding: 13px 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); font-size: var(--fs-body); line-height: 1.4; transition: border-color .15s, box-shadow .15s; }
 .login-form .field-input:hover { border-color: var(--text-faint); }
 .login-form .field-input:focus { border-color: var(--forest-strong); outline: 2px solid var(--primary); outline-offset: 0; }
+.login-forgot { display: inline-block; margin-top: 8px; padding: 4px 0; color: var(--text-muted); font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 4px; }
+.login-forgot:hover { color: var(--text); }
 .login-form > .btn { min-height: 52px; padding: 12px 20px; border-radius: 10px; font-size: var(--fs-body); }
 .login-switch { margin: -4px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.6; text-align: center; word-break: keep-all; overflow-wrap: break-word; }
 .login-switch > a { padding: 4px 0; color: var(--primary); font-size: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }

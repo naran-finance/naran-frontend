@@ -7,6 +7,8 @@ export interface UserResponse {
   email: string | null;
   name: string;
   role?: "USER" | "ADMIN";
+  /** 메일의 링크로 확인한 이메일인지. 예전에 저장된 로그인 정보에는 없을 수 있다. */
+  emailVerified?: boolean;
 }
 
 export interface LoginResponse {

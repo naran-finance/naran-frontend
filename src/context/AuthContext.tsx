@@ -26,6 +26,8 @@ interface AuthContextValue {
   /** 간편 로그인 교환이나 가입이 끝난 뒤 받은 로그인 응답으로 세션을 시작한다. */
   completeOAuthLogin: (login: LoginResponse) => Promise<void>;
   logout: () => Promise<void>;
+  /** 이메일 확인처럼 서버에서 바뀐 내 정보를 다시 받는다. 실패하면 지금 정보를 그대로 둔다. */
+  refreshUser: () => Promise<void>;
   /** 비회원 기록을 옮긴 결과 안내. 없으면 null. */
   guestSyncNotice: string | null;
   dismissGuestSyncNotice: () => void;
@@ -149,6 +151,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const refreshUser = useCallback(async () => {
+    const token = getToken();
+    if (!token) return;
+    const fresh = await api.getMe({ skipAuthHandler: true }).catch(() => null);
+    if (!fresh || getToken() !== token) return;
+    saveStoredUser(fresh);
+    setUser(fresh);
+  }, []);
+
   const dismissGuestSyncNotice = useCallback(() => setGuestSyncNotice(null), []);
 
   const value = useMemo(
@@ -160,10 +171,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signup,
       completeOAuthLogin: establishSession,
       logout,
+      refreshUser,
       guestSyncNotice,
       dismissGuestSyncNotice,
     }),
-    [user, checkingSession, login, signup, establishSession, logout, guestSyncNotice, dismissGuestSyncNotice],
+    [user, checkingSession, login, signup, establishSession, logout, refreshUser, guestSyncNotice, dismissGuestSyncNotice],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
