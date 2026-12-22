@@ -5,6 +5,7 @@ import MockExamIntro from "./MockExamIntro";
 import MockExamReport from "./MockExamReport";
 import MockExamRunner from "./MockExamRunner";
 import { useMockExam } from "./useMockExam";
+import "../../styles/cert-mock-exam.css";
 
 interface Props {
   /** 다른 탭을 보는 동안에도 시간은 흐르므로 숨겨 둘 뿐 지우지 않는다. */
@@ -25,9 +26,9 @@ export default function MockExamPanel({ active, isAuthenticated, onSubmitted, on
   }, [running, onRunningChange]);
 
   return (
-    <div hidden={!active}>
+    <div className="mex-root" hidden={!active}>
       {exam.error && (
-        <div className="cert-notice-banner" role="alert">
+        <div className="mex-alert is-danger" role="alert">
           <span>{exam.error}</span>
           {(exam.resumeFailed || !exam.blueprint) && !exam.loading && (
             <button type="button" className="btn btn-secondary btn-small" onClick={exam.reload}>다시 불러오기</button>

@@ -16,6 +16,7 @@ import type {
 import MockExamPanel from "./cert/MockExamPanel";
 import { readSavedExam } from "./cert/examStorage";
 import "../styles/cert-lab.css";
+import "../styles/cert-mock-exam.css";
 
 type LabMode = "OX" | "MOCK" | "EXAM" | "WRONG";
 type SubjectFilter = "ALL" | CertSubjectCode;
@@ -558,27 +559,28 @@ export default function CertStudyLabPage() {
                 ))}
               </div>
 
+              {mode === "MOCK" && (
+                <div className="cert-filter-group">
+                  <span className="cert-filter-label">유형</span>
+                  <button
+                    type="button"
+                    className={`cert-chip-btn${mockMix === "CHOICE" ? " is-active" : ""}`}
+                    onClick={() => setMockMix("CHOICE")}
+                  >
+                    4지선다 응용
+                  </button>
+                  <button
+                    type="button"
+                    className={`cert-chip-btn${mockMix === "ALL" ? " is-active" : ""}`}
+                    onClick={() => setMockMix("ALL")}
+                  >
+                    OX + 4지선다 종합
+                  </button>
+                </div>
+              )}
+
               <div className="cert-filter-group">
-                {mode === "MOCK" && (
-                  <>
-                    <span className="cert-filter-label">유형</span>
-                    <button
-                      type="button"
-                      className={`cert-chip-btn${mockMix === "CHOICE" ? " is-active" : ""}`}
-                      onClick={() => setMockMix("CHOICE")}
-                    >
-                      4지선다 응용
-                    </button>
-                    <button
-                      type="button"
-                      className={`cert-chip-btn${mockMix === "ALL" ? " is-active" : ""}`}
-                      onClick={() => setMockMix("ALL")}
-                    >
-                      OX + 4지선다 종합
-                    </button>
-                  </>
-                )}
-                <span className="cert-filter-label" style={{ marginLeft: mode === "MOCK" ? "8px" : "0" }}>문항 수</span>
+                <span className="cert-filter-label">문항 수</span>
                 {([10, 20, "ALL"] as LimitOption[]).map(cnt => (
                   <button
                     key={cnt}
@@ -793,7 +795,7 @@ export default function CertStudyLabPage() {
                 )}
 
                 <div className="cert-stage-actions">
-                  <div style={{ display: "flex", gap: "8px" }}>
+                  <div className="cert-nav-buttons">
                     <button
                       type="button"
                       className="btn btn-secondary"
