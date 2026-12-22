@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import Brand from "../components/Brand";
 import DoranCampusScene from "../components/DoranCampusScene";
 import GuestSyncChoiceFields from "../components/GuestSyncChoiceFields";
-import LoginLiveChart from "../components/LoginLiveChart";
+import Icon from "../components/Icon";
+import LiveChart from "../components/LiveChart";
 import SignupConsentFields, { NO_CONSENT, isAllAgreed } from "../components/SignupConsentFields";
 import SocialLogin from "../components/auth/SocialLogin";
 import Notice from "../components/ui/Notice";
@@ -47,7 +48,7 @@ export default function LoginPage() {
       saveGuestSyncChoice(guestChoice);
       await oauthApi.start(provider.id, next);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "간편 로그인을 시작하지 못했습니다.");
+      setError(err instanceof Error ? err.message : "간편 로그인을 시작하지 못했어요.");
     }
   };
 
@@ -70,7 +71,7 @@ export default function LoginPage() {
       navigate(next, { replace: true });
     } catch (err) {
       if (err instanceof ApiError) setError(err.message);
-      else setError("요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      else setError("요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
     } finally {
       setLoading(false);
     }
@@ -89,12 +90,12 @@ export default function LoginPage() {
 
       <main className="login-main">
         <div className="login-main-top">
-          <div className="login-mobile-brand"><Brand compact /></div>
-          <Link to="/" className="login-back">← 홈으로</Link>
+          <div className="login-mobile-brand"><Brand /></div>
+          <Link to="/" className="login-back"><Icon name="prev" size={18} />홈으로</Link>
         </div>
         <form className="login-form" onSubmit={submit} aria-busy={loading}>
           <div className="login-form-heading">
-            <LoginLiveChart />
+            <LiveChart className="login-chart" />
             <h1>{tab === "login" ? "다시 만나 반가워요" : "첫 공부를 함께해요"}</h1>
             <p>{tab === "login" ? "배우던 내용을 이어서 살펴봐요." : "이메일과 별명이면 충분해요. 실명과 계좌번호는 묻지 않아요."}</p>
           </div>
@@ -110,8 +111,8 @@ export default function LoginPage() {
 
           <div className="login-fields">
             {tab === "signup" && (
-              <label className="field-label">
-                이름
+              <label>
+                <span className="field-label">이름</span>
                 <input
                   className="field-input"
                   value={name}
@@ -124,8 +125,8 @@ export default function LoginPage() {
                 />
               </label>
             )}
-            <label className="field-label">
-              이메일
+            <label>
+              <span className="field-label">이메일</span>
               <input
                 className="field-input"
                 type="email"
@@ -138,8 +139,8 @@ export default function LoginPage() {
                 required
               />
             </label>
-            <label className="field-label">
-              비밀번호
+            <label>
+              <span className="field-label">비밀번호</span>
               <input
                 className="field-input"
                 type="password"

@@ -30,6 +30,10 @@ import type {
   AdminGlossaryTerm,
   AdminGlossaryDraft,
   AdminOverview,
+  AdminAnalytics,
+  AdminInquiry,
+  AdminMember,
+  AdminQuantIngest,
   AdminRevision,
   AdminConcept,
   AdminConceptContent,
@@ -71,6 +75,8 @@ const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080/api
 const TOKEN_KEY = "finmate.accessToken";
 export const DEFAULT_TIMEOUT_MS = 15_000;
 const READINESS_TIMEOUT_MS = 5_000;
+/** 답장은 메일 서버가 받아 줄 때까지 기다린 뒤 응답이 온다. */
+const MAIL_TIMEOUT_MS = 45_000;
 const AUTH_PUBLIC_PATHS = new Set(["/auth/login", "/auth/signup"]);
 
 type UnauthorizedHandler = () => void;
@@ -97,8 +103,13 @@ function isAuthPublicEndpoint(path: string): boolean {
 function timeoutError(): ApiError {
   return new ApiError(0, {
     code: "TIMEOUT",
-    message: "요청 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.",
+    message: "응답이 늦어지고 있어요. 잠시 뒤 다시 시도해 주세요.",
   });
+}
+
+/** 연결이 끊기면 브라우저가 영어 문장이 든 TypeError를 던진다. */
+function networkError(): ApiError {
+  return new ApiError(0, { code: "NETWORK", message: "연결하지 못했어요. 인터넷 상태를 확인하고 다시 시도해 주세요." });
 }
 
 export class ApiError extends Error {
@@ -194,7 +205,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
         body = await res.json();
       } catch {
         if (timedOut) throw timeoutError();
-        body = { code: "UNKNOWN", message: "요청을 처리하지 못했습니다." };
+        body = { code: "UNKNOWN", message: "요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요." };
       }
       if (
         res.status === 401
@@ -212,6 +223,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     return (await res.json()) as T;
   } catch (err) {
     if (timedOut) throw timeoutError();
+    if (err instanceof TypeError) throw networkError();
     throw err;
   } finally {
     if (timerId !== undefined) clearTimeout(timerId);
@@ -284,9 +296,11 @@ export const api = {
     }),
 
   // narrative는 선택 입력이다. 서버는 모델 추정 결과만 저장하고 원문은 버린다.
+  // 글을 함께 보내면 모델이 읽느라 오래 걸린다. 늦는다고 끊으면 서버에는 저장되고 화면만 실패한다.
   submitAssessment: (answers: AnswerItem[], narrative?: string) =>
     request<AssessmentResultResponse>("/assessments", {
       method: "POST",
+      timeoutMs: 45_000,
       body: JSON.stringify({ answers, narrative: narrative?.trim() ? narrative.trim() : null }),
     }),
 
@@ -353,6 +367,7 @@ export const api = {
   getWrongAnswers: () => request<{ items: WrongAnswerSummary[] }>("/me/wrong-answers"),
   getReviewSchedule: () => request<{ items: ReviewScheduleSummary[] }>("/me/review-schedule"),
   getAdminGlossaryTerms: () => request<{ items: AdminGlossaryTerm[] }>("/admin/glossary/terms"),
+  getAdminGlossaryTerm: (slug: string) => request<AdminGlossaryTerm>(`/admin/glossary/terms/${encodeURIComponent(slug)}`),
   saveAdminGlossaryTerm: (slug: string, draft: AdminGlossaryDraft) =>
     request<AdminGlossaryTerm>(`/admin/glossary/terms/${encodeURIComponent(slug)}`, {
       method: "PUT",
@@ -372,6 +387,24 @@ export const api = {
   getAdminGlossaryRevisions: (slug: string) =>
     request<{ slug: string; items: AdminRevision[] }>(`/admin/glossary/terms/${encodeURIComponent(slug)}/revisions`),
   getAdminOverview: () => request<AdminOverview>("/admin/overview"),
+  getAdminAnalytics: (days: number) => request<AdminAnalytics>(`/admin/analytics?days=${days}`),
+  getAdminInquiries: () => request<{ items: AdminInquiry[] }>("/admin/inquiries"),
+  replyAdminInquiry: (id: string, subject: string, body: string) =>
+    request<AdminInquiry>(`/admin/inquiries/${encodeURIComponent(id)}/reply`, {
+      method: "POST",
+      body: JSON.stringify({ subject, body }),
+      timeoutMs: MAIL_TIMEOUT_MS,
+    }),
+  archiveAdminInquiry: (id: string) =>
+    request<AdminInquiry>(`/admin/inquiries/${encodeURIComponent(id)}/archive`, { method: "POST" }),
+  reopenAdminInquiry: (id: string) =>
+    request<AdminInquiry>(`/admin/inquiries/${encodeURIComponent(id)}/reopen`, { method: "POST" }),
+  deleteAdminInquiry: (id: string) =>
+    request<void>(`/admin/inquiries/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  getAdminMembers: () => request<{ items: AdminMember[] }>("/admin/users"),
+  setAdminMemberPlan: (id: string, planTier: AdminMember["planTier"]) =>
+    request<{ userId: string; planTier: AdminMember["planTier"] }>(`/admin/users/${encodeURIComponent(id)}/plan`, { method: "POST", body: JSON.stringify({ planTier }) }),
+  ingestAdminQuant: () => request<AdminQuantIngest>("/admin/quant/ingest", { method: "POST" }),
   checkReadiness: async (): Promise<{ ok: boolean; status: string; latencyMs: number; checkedAt: string }> => {
     const start = performance.now();
     const checkedAt = new Date().toISOString();
@@ -454,17 +487,6 @@ export const api = {
       method: "PUT",
       body: JSON.stringify({ reflection, note }),
     }),
-  submitInquiry: (payload: {
-    kind: "INQUIRY" | "SUGGESTION" | "AD" | "BUG";
-    senderName: string;
-    senderEmail: string;
-    subject: string;
-    message: string;
-  }) =>
-    request<{ id: string; status: string; createdAt: string }>("/inquiries", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
   getQuantOverview: () => request<QuantOverviewResponse>("/quant/overview"),
   getWealthEntitlement: () => request<WealthEntitlementResponse>("/wealth/entitlement"),
   getWealthHoldings: () => request<{ items: WealthHoldingDto[] }>("/wealth/holdings"),
@@ -476,46 +498,32 @@ export const api = {
   diagnoseWealthPortfolio: () =>
     request<WealthDiagnosisResponse>("/wealth/portfolio/diagnose", { method: "POST" }),
 
-  // 커뮤니티 라운지 (게시판 + 폴링 대화방 + 도란 이모티콘 반응)
-  getCommunityPosts: (params: { category?: string; q?: string; sort?: "latest" | "reactions" } = {}) => {
-    const sp = new URLSearchParams();
-    if (params.category && params.category !== "ALL") sp.set("category", params.category);
-    if (params.q?.trim()) sp.set("q", params.q.trim());
-    if (params.sort) sp.set("sort", params.sort);
-    const qs = sp.toString();
-    return request<{ items: CommunityPostSummary[]; total: number }>(`/community/posts${qs ? `?${qs}` : ""}`);
-  },
-  getCommunityPost: (id: string) =>
-    request<CommunityPostDetail>(`/community/posts/${encodeURIComponent(id)}`),
-  createCommunityPost: (payload: {
-    category: PostCategory;
-    title: string;
-    body: string;
-    stickerCode?: string | null;
-    strategyRunId?: string | null;
-  }) =>
+  // 커뮤니티 글, 댓글, 대화, 반응. 목록 읽기는 components/community, 신고와 차단은 api/communitySafety에 있다.
+  createCommunityPost: (payload: CommunityPostInput & { strategyRunId?: string | null }) =>
     request<CommunityPostDetail>("/community/posts", {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  /** 붙인 전략은 바꿀 수 없다. */
+  editCommunityPost: (id: string, payload: CommunityPostInput) =>
+    request<CommunityPostDetail>(`/community/posts/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
   deleteCommunityPost: (id: string) =>
     request<void>(`/community/posts/${encodeURIComponent(id)}`, { method: "DELETE" }),
-  reportCommunityPost: (id: string) =>
-    request<{ id: string; reportCount: number; message: string }>(
-      `/community/posts/${encodeURIComponent(id)}/report`,
-      { method: "POST" },
-    ),
   createCommunityComment: (postId: string, payload: { body: string; stickerCode?: string | null }) =>
     request<CommunityCommentDto>(`/community/posts/${encodeURIComponent(postId)}/comments`, {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  editCommunityComment: (commentId: string, payload: { body: string; stickerCode?: string | null }) =>
+    request<CommunityCommentDto>(`/community/comments/${encodeURIComponent(commentId)}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
   deleteCommunityComment: (commentId: string) =>
     request<void>(`/community/comments/${encodeURIComponent(commentId)}`, { method: "DELETE" }),
-  getCommunityChat: (channel: ChatChannel) =>
-    request<{ channel: ChatChannel; channelLabel: string; pollIntervalMs: number; items: CommunityChatDto[] }>(
-      `/community/chat?channel=${encodeURIComponent(channel)}`,
-    ),
   postCommunityChat: (payload: { channel: ChatChannel; body: string; stickerCode?: string | null }) =>
     request<CommunityChatDto>("/community/chat", {
       method: "POST",
@@ -533,7 +541,7 @@ export const api = {
       { method: "POST", body: JSON.stringify(payload) },
     ),
 
-  // 전략 스튜디오 (매매봇 빌더 + 차트 예측 시뮬레이터)
+  // 전략 백테스트
   getStudioSymbols: () => request<{ items: StudioSymbolDto[] }>("/studio/symbols"),
   simulateStrategy: (payload: StudioSimulateRequest) =>
     request<StudioSimulationResult>("/studio/simulate", {
@@ -552,7 +560,6 @@ export const api = {
     request<StudioSavedRunDto>(`/studio/runs/${encodeURIComponent(id)}/public`),
 
   // 커스텀 차트 작도 전략 검증기 (회원 전용, 무료 3회 / Pro 무제한)
-  getChartLabStatus: () => request<ChartLabQuotaDto>("/chart-lab/status"),
   getChartLabSymbols: () =>
     request<{ items: { code: string; name: string; dataSource: string }[] }>("/chart-lab/symbols"),
   getChartLabBars: (symbol: string, timeframe: ChartTimeframe) =>
@@ -607,11 +614,14 @@ export const api = {
 
   // 투자자산운용사 스터디 랩 (wp46)
   getCertOverview: () => request<CertOverviewResponse>("/cert/asset-manager/overview"),
-  getCertQuestions: (params: { subject?: string; format?: string; limit?: number; seed?: number } = {}) => {
+  getCertQuestions: (params: { subject?: string; format?: string; unit?: string; difficulty?: string; limit?: number; page?: number; seed?: number } = {}) => {
     const query = new URLSearchParams();
     if (params.subject) query.set("subject", params.subject);
     if (params.format) query.set("format", params.format);
+    if (params.unit) query.set("unit", params.unit);
+    if (params.difficulty) query.set("difficulty", params.difficulty);
     if (params.limit !== undefined) query.set("limit", String(params.limit));
+    if (params.page !== undefined) query.set("page", String(params.page));
     if (params.seed !== undefined) query.set("seed", String(params.seed));
     const qs = query.toString();
     return request<CertQuestionsResponse>(`/cert/asset-manager/questions${qs ? `?${qs}` : ""}`);
@@ -759,65 +769,57 @@ export interface AttachedStrategySummary {
   metricsJson: string;
 }
 
-export interface CommunityPostSummary {
-  id: string;
+export interface CommunityPostInput {
   category: PostCategory;
-  categoryLabel: string;
   title: string;
-  excerpt: string;
-  authorId: string;
+  body: string;
+  stickerCode?: string | null;
+}
+
+/** 글, 댓글, 대화가 함께 갖는 것. 쓴 사람의 회원 번호는 서버가 보내지 않는다. */
+interface CommunityContent {
+  id: string;
   authorName: string;
-  isDemo: boolean;
   isMine: boolean;
   stickerCode: string | null;
+  reactions: CommunityReactionItem[];
+  createdAt: string;
+  /** 신고나 운영 원칙 때문에 가려진 것. 쓴 사람에게만 true로 온다. */
+  hidden: boolean;
+}
+
+export interface CommunityPostSummary extends CommunityContent {
+  category: PostCategory;
+  title: string;
+  excerpt: string;
+  isDemo: boolean;
   strategyRunId: string | null;
   commentCount: number;
   totalReactions: number;
-  reactions: CommunityReactionItem[];
-  createdAt: string;
+  editedAt: string | null;
 }
 
-export interface CommunityCommentDto {
-  id: string;
+export interface CommunityCommentDto extends CommunityContent {
   postId: string;
-  authorId: string;
-  authorName: string;
-  isMine: boolean;
   body: string;
-  stickerCode: string | null;
-  reactions: CommunityReactionItem[];
-  createdAt: string;
+  editedAt: string | null;
 }
 
-export interface CommunityPostDetail {
-  id: string;
+export interface CommunityPostDetail extends CommunityContent {
   category: PostCategory;
-  categoryLabel: string;
   title: string;
   body: string;
-  authorId: string;
-  authorName: string;
   isDemo: boolean;
-  isMine: boolean;
-  stickerCode: string | null;
   attachedStrategy: AttachedStrategySummary | null;
-  reportCount: number;
-  reactions: CommunityReactionItem[];
   comments: CommunityCommentDto[];
-  createdAt: string;
+  totalComments: number;
+  editedAt: string | null;
 }
 
-export interface CommunityChatDto {
-  id: string;
+export interface CommunityChatDto extends CommunityContent {
   channel: ChatChannel;
-  authorId: string;
-  authorName: string;
   isDemo: boolean;
-  isMine: boolean;
   body: string;
-  stickerCode: string | null;
-  reactions: CommunityReactionItem[];
-  createdAt: string;
 }
 
 export type StrategyType = "MA_CROSS" | "RSI_MEAN_REV" | "VOL_BREAKOUT" | "DUAL_MOMENTUM";

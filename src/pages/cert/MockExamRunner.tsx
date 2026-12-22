@@ -1,5 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
-import type { MockExamPaper } from "../../api/certExam";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import type { MockExamPaper, MockExamQuestion } from "../../api/certExam";
+import Choices from "../../components/cert/Choices";
+import NumberBoard from "../../components/cert/NumberBoard";
+import { useAnswerKeys, useQuestionFocus } from "../../components/cert/questionHooks";
+import Notice from "../../components/ui/Notice";
+import { scrollBehavior } from "../../lib/motion";
 
 const WARNING_MS = 10 * 60 * 1000;
 
@@ -12,6 +17,10 @@ interface Props {
   timeUp: boolean;
   submitting: boolean;
   saveFailed: boolean;
+  /** 제출에 실패했을 때 보여 줄 알림. 다시 누를 단추 가까이에 둔다. */
+  problem: ReactNode;
+  /** 방금 시작한 시험이면 첫 문제로 화면을 옮긴다. */
+  jump: RefObject<boolean>;
   onSelect: (questionId: string, choiceId: string) => void;
   onGoTo: (idx: number) => void;
   onSubmit: () => void;
@@ -22,279 +31,120 @@ function formatRemaining(ms: number) {
   return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+/** 이어진 같은 과목 문제끼리 묶는다. 답안 표시판을 과목마다 나눠 그린다. */
+function groupBySubject(questions: MockExamQuestion[]) {
+  const groups: { name: string; first: number; questions: MockExamQuestion[] }[] = [];
+  questions.forEach((question, index) => {
+    const last = groups.at(-1);
+    if (last?.name === question.subjectName) last.questions.push(question);
+    else groups.push({ name: question.subjectName, first: index, questions: [question] });
+  });
+  return groups;
+}
+
+/** 시험을 보는 화면. 문제, 남은 시간, 답안 표시판만 둔다. */
 export default function MockExamRunner({
-  active, paper, answers, currentIdx, remainingMs, timeUp, submitting, saveFailed, onSelect, onGoTo, onSubmit,
+  active, paper, answers, currentIdx, remainingMs, timeUp, submitting, saveFailed, problem, jump, onSelect, onGoTo, onSubmit,
 }: Props) {
   const [confirming, setConfirming] = useState(false);
-  const question = paper.questions[currentIdx];
+  const { questions } = paper;
+  const question = questions[currentIdx];
+  const groups = useMemo(() => groupBySubject(questions), [questions]);
   const locked = submitting || timeUp;
-  const unanswered = useMemo(
-    () => paper.questions.flatMap((q, idx) => (answers[q.id] ? [] : [idx])),
-    [paper.questions, answers],
-  );
-  const answeredCount = paper.questions.length - unanswered.length;
-  const progressPct = paper.questions.length > 0 ? Math.round((answeredCount / paper.questions.length) * 100) : 0;
-  const isWarningTime = remainingMs <= WARNING_MS;
+  const answered = questions.filter(item => answers[item.id]).length;
+  const firstOpen = questions.findIndex(item => !answers[item.id]);
+  const left = questions.length - answered;
+  const last = currentIdx === questions.length - 1;
+  const short = remainingMs <= WARNING_MS;
 
-  const subjectGroups = useMemo(() => {
-    const groups: { key: string; code: string; name: string; items: { id: string; idx: number }[] }[] = [];
-    paper.questions.forEach((q, idx) => {
-      const last = groups[groups.length - 1];
-      if (last && last.code === q.subject) {
-        last.items.push({ id: q.id, idx });
-      } else {
-        groups.push({ key: `${q.subject}-${idx}`, code: q.subject, name: q.subjectName, items: [{ id: q.id, idx }] });
-      }
-    });
-    return groups;
-  }, [paper.questions]);
-
+  const head = useQuestionFocus<HTMLDivElement>(currentIdx, jump);
+  const confirmBox = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!active || locked || confirming) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-      const target = e.target as HTMLElement | null;
-      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
-      const choice = /^[1-4]$/.test(e.key) ? question.choices[Number(e.key) - 1] : undefined;
-      if (choice) onSelect(question.id, choice.id);
-      else if (e.key === "ArrowRight") onGoTo(currentIdx + 1);
-      else if (e.key === "ArrowLeft") onGoTo(currentIdx - 1);
-      else return;
-      e.preventDefault();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [active, locked, confirming, question, currentIdx, onSelect, onGoTo]);
+    if (!confirming) return;
+    confirmBox.current?.focus({ preventScroll: true });
+    confirmBox.current?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
+  }, [confirming]);
+
+  useAnswerKeys({
+    enabled: active && !locked && !confirming,
+    question,
+    onChoose: choiceId => onSelect(question.id, choiceId),
+    onMove: by => onGoTo(currentIdx + by),
+  });
 
   return (
-    <section className="mex-runner" aria-label="실전 모의고사 응시">
-      <header className="mex-topbar">
-        <div className="mex-topbar-main">
-          <div className="mex-topbar-info">
-            <span className="mex-q-counter">문항 {currentIdx + 1} / {paper.questions.length}</span>
-            <span className="cert-pill is-accent">{question.subjectName}</span>
-            <span className="cert-pill">{question.unitName}</span>
+    <section aria-label="실전 모의고사">
+      <div className="ct-exam-bar">
+        <p><strong>{currentIdx + 1} / {questions.length}</strong> {answered}문제 답함</p>
+        <p className={short ? "is-short" : undefined} role="timer" aria-label="남은 시간">남은 시간 <strong>{formatRemaining(remainingMs)}</strong></p>
+      </div>
+      {short && !timeUp && <Notice tone="warn">10분도 남지 않았어요. 시간이 끝나면 자동으로 제출돼요.</Notice>}
+      {saveFailed && <Notice tone="danger">이 브라우저에 답안을 저장하지 못했어요. 새로고침하거나 창을 닫으면 답안이 사라져요.</Notice>}
+
+      <div className="split ct-stage">
+        <article>
+          <div ref={head} className="ct-question-head" tabIndex={-1}>
+            <p className="ct-meta"><strong>{question.subjectName}</strong><span>{question.unitName}</span></p>
+            <h2>{currentIdx + 1}. {question.prompt}</h2>
           </div>
+          <Choices
+            format={question.format}
+            choices={question.choices}
+            selected={answers[question.id] ?? null}
+            disabled={locked}
+            onChoose={choiceId => onSelect(question.id, choiceId)}
+          />
 
-          <div className="mex-topbar-right">
-            <div className="mex-answer-tally">
-              <span>응답 <strong>{answeredCount} / {paper.questions.length}</strong></span>
-              <span>미응답 <strong>{unanswered.length}</strong></span>
-            </div>
-
-            <div className={`mex-timer${isWarningTime ? " is-warn" : ""}`} role="timer" aria-label="남은 시간">
-              <span className="mex-timer-label">남은 시간</span>
-              <strong className="mex-timer-value">{formatRemaining(remainingMs)}</strong>
-              {timeUp ? (
-                <span className="mex-timer-state">종료</span>
-              ) : isWarningTime ? (
-                <span className="mex-timer-state">10분 미만</span>
-              ) : null}
-            </div>
-          </div>
-        </div>
-
-        <div
-          className="cert-bar-track"
-          role="progressbar"
-          aria-label="모의고사 응답 진행률"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={progressPct}
-        >
-          <i style={{ width: `${progressPct}%` }} />
-        </div>
-      </header>
-
-      {isWarningTime && !timeUp && (
-        <div className="mex-alert is-danger" role="status">
-          <span>시험 종료까지 10분이 남지 않았습니다. 시간이 끝나면 자동으로 제출합니다.</span>
-        </div>
-      )}
-      {saveFailed && (
-        <div className="mex-alert is-danger" role="alert">
-          <span>이 브라우저에 답안을 저장하지 못했습니다. 새로고침하거나 창을 닫으면 답안이 사라집니다.</span>
-        </div>
-      )}
-
-      <div className="mex-runner-grid">
-        <div className="mex-question-pane">
-          <div className="mex-question-meta">
-            <div className="cert-stage-badges">
-              <span className="cert-pill is-accent">Q{currentIdx + 1}</span>
-              <span className="cert-pill">{question.subject}</span>
-              <span className={`cert-pill${answers[question.id] ? " is-good" : ""}`}>
-                {answers[question.id] ? "응답 완료" : "미응답"}
-              </span>
-            </div>
-          </div>
-
-          <p className="cert-question-prompt">Q{currentIdx + 1}. {question.prompt}</p>
-
-          <div className="cert-choice-grid" role="group" aria-label="보기">
-            {question.choices.map((choice, idx) => {
-              const selected = answers[question.id] === choice.id;
-              return (
-                <button
-                  key={choice.id}
-                  type="button"
-                  className={`cert-choice-btn mex-choice-btn${selected ? " is-selected" : ""}`}
-                  aria-pressed={selected}
-                  disabled={locked}
-                  onClick={() => onSelect(question.id, choice.id)}
-                >
-                  <span className="cert-choice-key">{idx + 1}</span>
-                  <span>{choice.text}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="cert-shortcut-hint">
-            단축키 안내: 숫자 1~4 키로 보기 선택, 같은 보기를 다시 누르면 선택 취소, 좌우 화살표 키로 문항 이동
-          </div>
-
-          {confirming && !timeUp && (
-            <div className="mex-confirm-panel" role="group" aria-label="제출 확인">
-              <div className="mex-confirm-head">
-                <h3>답안을 제출할까요?</h3>
-                <span className={`cert-pill ${unanswered.length > 0 ? "is-warn" : "is-good"}`}>
-                  {unanswered.length > 0 ? `미응답 ${unanswered.length}문항` : "전 문항 응답 완료"}
-                </span>
-              </div>
-
-              <div className="mex-confirm-stats">
-                <div className="mex-confirm-stat">
-                  <span>응답 문항</span>
-                  <strong>{answeredCount} / {paper.questions.length}</strong>
-                </div>
-                <div className="mex-confirm-stat">
-                  <span>미응답 문항</span>
-                  <strong className={unanswered.length > 0 ? "is-warn" : undefined}>{unanswered.length}문항</strong>
-                </div>
-                <div className="mex-confirm-stat">
-                  <span>남은 시간</span>
-                  <strong>{formatRemaining(remainingMs)}</strong>
-                </div>
-              </div>
-
-              <p className="mex-confirm-copy">
-                {unanswered.length > 0
-                  ? `아직 답하지 않은 문항이 ${unanswered.length}개 있습니다. 미응답은 오답으로 채점합니다.`
-                  : "모든 문항에 답했습니다."}
-                {" "}제출하면 답안을 바꿀 수 없습니다.
+          {problem}
+          {timeUp ? (
+            <Notice tone="danger" action={<button type="button" className="btn btn-primary btn-small" disabled={submitting} onClick={onSubmit}>답안 제출하기</button>}>
+              {submitting ? "시간이 끝나 답안을 제출하고 있어요." : "시험 시간이 끝났어요."}
+            </Notice>
+          ) : confirming && (
+            <div ref={confirmBox} className="panel ct-confirm" role="group" aria-labelledby="ct-confirm-title" tabIndex={-1}>
+              <h3 id="ct-confirm-title">답안을 제출할까요?</h3>
+              <p>
+                {left > 0 ? `아직 답하지 않은 문제가 ${left}개 있어요. 답하지 않은 문제는 틀린 것으로 채점해요.` : "모든 문제에 답했어요."}
+                {" "}제출하면 답을 바꿀 수 없어요.
               </p>
-
-              <div className="mex-confirm-actions">
-                {unanswered.length > 0 && (
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-small"
-                    disabled={submitting}
-                    onClick={() => { setConfirming(false); onGoTo(unanswered[0]); }}
-                  >
-                    첫 미응답 문항({unanswered[0] + 1}번)으로
+              <div className="ct-actions">
+                <button type="button" className="btn btn-primary" disabled={submitting} onClick={onSubmit}>{submitting ? "채점하는 중" : "제출하기"}</button>
+                <button type="button" className="btn btn-secondary" disabled={submitting} onClick={() => setConfirming(false)}>계속 풀기</button>
+                {left > 0 && (
+                  <button type="button" className="btn btn-secondary" disabled={submitting} onClick={() => { setConfirming(false); onGoTo(firstOpen); }}>
+                    안 푼 {firstOpen + 1}번으로 가기
                   </button>
                 )}
-                <button type="button" className="btn btn-secondary btn-small" disabled={submitting} onClick={() => setConfirming(false)}>
-                  계속 풀기
-                </button>
-                <button type="button" className="btn btn-primary btn-small" disabled={submitting} onClick={onSubmit}>
-                  {submitting ? "채점 중..." : "이대로 제출"}
-                </button>
               </div>
             </div>
           )}
 
-          {timeUp && (
-            <div className="mex-alert is-danger" role="status">
-              <span>{submitting ? "시간이 끝나 답안을 제출하고 있습니다." : "시험 시간이 끝났습니다."}</span>
-              <button type="button" className="btn btn-primary btn-small" disabled={submitting} onClick={onSubmit}>답안 제출</button>
+          {!confirming && !timeUp && (
+            <div className="ct-actions">
+              <button type="button" className="btn btn-secondary" disabled={currentIdx === 0} onClick={() => onGoTo(currentIdx - 1)}>이전 문제</button>
+              {!last && <button type="button" className={`btn ${left > 0 ? "btn-primary" : "btn-secondary"}`} onClick={() => onGoTo(currentIdx + 1)}>다음 문제</button>}
+              <button type="button" className={`btn ct-submit ${last || left === 0 ? "btn-primary" : "btn-secondary"}`} disabled={submitting} onClick={() => setConfirming(true)}>제출하기</button>
             </div>
           )}
+        </article>
 
-          <div className="cert-stage-actions">
-            <div className="cert-nav-buttons">
-              <button type="button" className="btn btn-secondary" disabled={currentIdx === 0} onClick={() => onGoTo(currentIdx - 1)}>
-                이전 문항
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                disabled={currentIdx >= paper.questions.length - 1}
-                onClick={() => onGoTo(currentIdx + 1)}
-              >
-                다음 문항
-              </button>
+        <aside className="ct-side" aria-label="답안 표시판">
+          {groups.map(group => (
+            <div key={group.first} className="ct-exam-group">
+              <h3>{group.name}<span>{group.questions.filter(item => answers[item.id]).length} / {group.questions.length}</span></h3>
+              <NumberBoard
+                label={`${group.name} 문제 번호`}
+                cells={group.questions.map(item => (answers[item.id] ? "answered" : "open"))}
+                current={currentIdx}
+                first={group.first}
+                onPick={index => { setConfirming(false); onGoTo(index); }}
+              />
             </div>
-            <button type="button" className="btn btn-primary" disabled={locked || confirming} onClick={() => setConfirming(true)}>
-              제출하기
-            </button>
-          </div>
-        </div>
-
-        <aside className="mex-omr-pane" aria-label="답안 표시판">
-          <div className="mex-omr-head">
-            <h3>답안 표시판</h3>
-            <span className="mex-omr-ratio">{answeredCount} / {paper.questions.length}</span>
-          </div>
-
-          <div className="mex-omr-legend" aria-hidden="true">
-            <span className="mex-legend-item">
-              <i className="mex-legend-swatch is-current" />
-              현재
-            </span>
-            <span className="mex-legend-item">
-              <i className="mex-legend-swatch is-answered" />
-              응답
-            </span>
-            <span className="mex-legend-item">
-              <i className="mex-legend-swatch" />
-              미응답
-            </span>
-          </div>
-
-          {unanswered.length > 0 && (
-            <button
-              type="button"
-              className="btn btn-secondary btn-small mex-omr-jump"
-              onClick={() => onGoTo(unanswered[0])}
-            >
-              첫 미응답 ({unanswered[0] + 1}번) 이동
-            </button>
+          ))}
+          {left > 0 && (
+            <button type="button" className="btn btn-secondary btn-small" onClick={() => { setConfirming(false); onGoTo(firstOpen); }}>안 푼 {firstOpen + 1}번으로 가기</button>
           )}
-
-          <div className="mex-omr-scroll" role="group" aria-label="문항 번호 선택">
-            {subjectGroups.map(group => {
-              const groupAnswered = group.items.filter(item => Boolean(answers[item.id])).length;
-              return (
-                <div key={group.key} className="mex-omr-group">
-                  <div className="mex-omr-group-head">
-                    <strong>{group.code} {group.name}</strong>
-                    <span>{groupAnswered}/{group.items.length}</span>
-                  </div>
-                  <div className="mex-omr-grid">
-                    {group.items.map(({ id, idx }) => {
-                      const answered = Boolean(answers[id]);
-                      const current = idx === currentIdx;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          className={`mex-omr-cell${current ? " is-current" : ""}${answered ? " is-answered" : ""}`}
-                          aria-current={current ? "true" : undefined}
-                          aria-label={`${idx + 1}번 문항, ${answered ? "응답함" : "미응답"}`}
-                          onClick={() => onGoTo(idx)}
-                        >
-                          {idx + 1}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <p className="ct-keys">숫자 키로 답을 고르고, 같은 답을 한 번 더 누르면 지워져요. 좌우 화살표로 문제를 옮길 수 있어요.</p>
         </aside>
       </div>
     </section>

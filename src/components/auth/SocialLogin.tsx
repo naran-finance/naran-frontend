@@ -28,7 +28,7 @@ export default function SocialLogin({ disabled, onStart }: {
   if (!providers) return null;
   if (providers.length === 0) {
     return import.meta.env.DEV
-      ? <p className="social-dev-note">간편 로그인 키가 없어 단추를 숨겼습니다. 넣는 방법은 omf-docs의 operations/oauth-setup.md에 있습니다. 이 안내는 개발 화면에만 보입니다.</p>
+      ? <p className="social-dev-note">간편 로그인 키가 없어서 단추를 숨겼어요. 넣는 방법은 omf-docs의 operations/oauth-setup.md에 있어요. 이 안내는 개발 화면에만 보여요.</p>
       : null;
   }
 

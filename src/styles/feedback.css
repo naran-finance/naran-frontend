@@ -1,0 +1,13 @@
+/* 의견 보내기 */
+.fb-form { display: grid; gap: 18px; justify-items: start; max-width: 640px; }
+.fb-form > label { width: 100%; }
+.fb-form > p { margin: -8px 0 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+.fb-form .notice { width: 100%; }
+.fb-form .seg { max-width: 100%; overflow-x: auto; }
+
+.fb-list { max-width: 840px; margin: 0; padding: 0; border-top: 1px solid var(--border-strong); list-style: none; }
+.fb-list > li { padding: 18px 0; border-bottom: 1px solid var(--border); }
+.fb-list p { margin: 6px 0 0; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+.fb-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; color: var(--text-muted); font-size: var(--fs-small); }
+.fb-reply { margin-top: 14px; padding: 14px 16px; border-radius: 10px; background: var(--surface-soft); }
+.fb-reply strong { font-size: var(--fs-small); }

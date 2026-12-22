@@ -12,7 +12,7 @@ export default function StreakCalendar({ stats, today }: { stats: DailyStats; to
   const studied = cells.filter(day => byDate.has(day)).length;
 
   return (
-    <div className="streak">
+    <div>
       {stats.completedDays === 0 ? <>
         <p className="streak-now">오늘이 첫날이에요</p>
         <p className="streak-meta">다섯 문제를 모두 풀면 오늘 칸이 채워져요.</p>

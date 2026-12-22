@@ -1,960 +1,321 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import Header from "../components/Header";
-import Icon from "../components/Icon";
-import SiteFooter from "../components/SiteFooter";
-import DailyCard from "../components/daily/DailyCard";
-import { Skeleton } from "../components/Skeleton";
+import { certPlanApi, type CertPlanToday } from "../api/certPlan";
 import { api } from "../api/client";
-import { fundsApi, type FundRow, type Meta, type SortKey } from "../api/funds";
-import type { KoreanStock, KoreanStockHistory } from "../api/types";
-import { useShelf } from "../context/ShelfContext";
-import { bigWon, date, leverageLabel, pct, price, signedPct, tone } from "../lib/format";
+import { dailyApi, type DailyQuestion as Question, type DailySummary, type DailyToday } from "../api/daily";
+import type { CourseProgress, GlossaryTermSummary, MarketIndicator, ReplaySessionSummary } from "../api/types";
+import DailyQuestion from "../components/daily/DailyQuestion";
+import StreakCalendar from "../components/daily/StreakCalendar";
+import LiveChart from "../components/LiveChart";
+import { Skeleton } from "../components/Skeleton";
+import Notice from "../components/ui/Notice";
+import PageHead from "../components/ui/PageHead";
+import { useAuth } from "../context/AuthContext";
+import { firstOpen, useDaily } from "../hooks/useDaily";
+import { dayLabel, todayKst } from "../lib/day";
+import "../styles/home.css";
 
-const SUGGESTED_TERMS = [
-  { slug: "per", label: "PER" },
-  { slug: "etf", label: "ETF" },
-  { slug: "compound-interest", label: "복리" },
-  { slug: "short-selling", label: "공매도" },
-];
-
-const ETF_TABS: { key: SortKey; dir: "asc" | "desc"; label: string }[] = [
-  { key: "tradeValue", dir: "desc", label: "거래대금 순" },
-  { key: "netAssets", dir: "desc", label: "순자산 순" },
-  { key: "change", dir: "desc", label: "기준일 상승" },
-  { key: "fee", dir: "asc", label: "보수 낮은 순" },
-];
-
-interface LabWorkflowStep {
-  step: string;
-  to: string;
-  title: string;
-  badge: string;
-  summary: string;
-}
-
-const LAB_WORKFLOW_STEPS: LabWorkflowStep[] = [
-  {
-    step: "01",
-    to: "/predict",
-    title: "편향 실험",
-    badge: "무료",
-    summary: "방향 감각과 레버리지 착시 점검",
-  },
-  {
-    step: "02",
-    to: "/chart-lab",
-    title: "차트 작도",
-    badge: "3회 체험",
-    summary: "추세선 승률과 과거 패턴 확인",
-  },
-  {
-    step: "03",
-    to: "/studio",
-    title: "전략 백테스트",
-    badge: "OOS",
-    summary: "수수료와 표본 외 과적합 검증",
-  },
-  {
-    step: "04",
-    to: "/wealth",
-    title: "비용/배분",
-    badge: "로컬",
-    summary: "자산 집중도와 10년 보수 계산",
-  },
-];
-
-type SpotlightMode = "tradeValue" | "popular" | "watch";
-
-const SPOTLIGHT_STORAGE_KEY = "naran.spotlight.v1";
-
-function readSpotlightPref(): { mode: SpotlightMode; pinnedCode: string | null } {
-  try {
-    const raw = localStorage.getItem(SPOTLIGHT_STORAGE_KEY);
-    if (!raw) return { mode: "tradeValue", pinnedCode: null };
-    const parsed = JSON.parse(raw) as { mode?: string; pinnedCode?: string | null };
-    const mode: SpotlightMode =
-      parsed.mode === "popular" || parsed.mode === "watch" || parsed.mode === "tradeValue"
-        ? parsed.mode
-        : "tradeValue";
-    return { mode, pinnedCode: typeof parsed.pinnedCode === "string" ? parsed.pinnedCode : null };
-  } catch {
-    return { mode: "tradeValue", pinnedCode: null };
-  }
-}
-
-const OVERSEAS_STOCKS = [
-  { symbol: "NASDAQ:AAPL", name: "Apple", market: "NASDAQ" },
-  { symbol: "NASDAQ:MSFT", name: "Microsoft", market: "NASDAQ" },
-  { symbol: "NYSE:KO", name: "Coca-Cola", market: "NYSE" },
-  { symbol: "AMEX:SPY", name: "SPDR S&P 500", market: "AMEX" },
-];
-
-/** 토스증권 / 키움 영웅문 WTS 스타일의 나란 메인 워크스페이스 (증권 기본기 및 투자 실험실). */
+/** 회원에게는 오늘 할 일을, 처음 온 사람에게는 바로 풀어 볼 문제를 먼저 보여 준다. */
 export default function HomePage() {
+  const { isAuthenticated } = useAuth();
   const notice = (useLocation().state as { notice?: string } | null)?.notice;
   return (
-    <div className="app-page wts-page">
-      <Header />
-      <MarketTickerStrip />
-      {notice && <p className="home-notice" role="status">{notice}</p>}
-      <main className="wts-main">
-        <HomeTopBar />
-        <div className="wts-workspace">
-          <div className="wts-col-main">
-            <DailyCard />
-            <InvestmentLabWorkflowPanel />
-            <SecuritiesPrimaryBoard />
-            <LearningShortcutStrip />
-          </div>
-          <aside className="wts-col-side" aria-label="주목 종목">
-            <SpotlightFocusCard />
-          </aside>
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
+    <main className="page home">
+      {notice && <div className="home-notice"><Notice tone="good">{notice}</Notice></div>}
+      {isAuthenticated ? <MemberHome /> : <VisitorHome />}
+      <MarketLine />
+      <Ways />
+      <Terms />
+    </main>
   );
 }
 
-interface TickerItem {
-  key: string;
-  label: string;
-  value: string;
-  badge?: string;
-  badgeTone?: "up" | "down" | "flat";
-  to: string;
-  external?: boolean;
-}
-
-interface TickerGroup {
-  id: string;
-  title: string;
-  items: TickerItem[];
-}
-
-const TICKER_INTERVAL_MS = 4000;
-
-/** 상단 롤링 티커 바: 4초 주기로 거래대금, 상승률, 저보수, 거시/국내외 증권 그룹을 부드럽게 전환한다. */
-function MarketTickerStrip() {
-  const [groups, setGroups] = useState<TickerGroup[] | null>(null);
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(
-    () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
-  );
-  const [holding, setHolding] = useState(false);
-
-  useEffect(() => {
-    let alive = true;
-    Promise.allSettled([
-      api.getMarketIndicators(),
-      fundsApi.list({ sort: "tradeValue", dir: "desc", page: 0, size: 4 }),
-      fundsApi.list({ sort: "change", dir: "desc", page: 0, size: 4 }),
-      fundsApi.list({ sort: "fee", dir: "asc", page: 0, size: 4 }),
-      api.getKoreanStocks(),
-    ]).then(([macroRes, tradeRes, riseRes, feeRes, stockRes]) => {
-      if (!alive) return;
-      const built: TickerGroup[] = [];
-
-      if (macroRes.status === "fulfilled") {
-        const available = macroRes.value.indicators.filter(ind => ind.value !== null).slice(0, 4);
-        if (available.length > 0) {
-          built.push({
-            id: "macro",
-            title: "금리/환율",
-            items: available.map(ind => {
-              const digits = ind.id === "DEXUSEU" ? 4 : 2;
-              const val = ind.value?.toLocaleString("ko-KR", { minimumFractionDigits: digits, maximumFractionDigits: digits }) ?? "-";
-              const badgeTone: "up" | "down" | "flat" =
-                ind.change === null || Math.abs(ind.change) < 0.0001 ? "flat" : ind.change > 0 ? "up" : "down";
-              const badge = ind.change === null
-                ? undefined
-                : `${ind.change > 0 ? "+" : ""}${ind.change.toLocaleString("ko-KR", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
-              return { key: ind.id, label: ind.name, value: val, badge, badgeTone, to: "/market" };
-            }),
-          });
-        }
-      }
-
-      if (tradeRes.status === "fulfilled" && tradeRes.value.items.length > 0) {
-        const isSample = tradeRes.value.items.some(item => item.sample);
-        built.push({
-          id: "tradeValue",
-          title: isSample ? "거래대금 (예시)" : "거래대금 상위",
-          items: tradeRes.value.items.map(item => ({
-            key: item.code,
-            label: item.name,
-            value: price(item.close),
-            badge: signedPct(item.changeRate),
-            badgeTone: tone(item.changeRate),
-            to: `/funds/${item.code}`,
-          })),
-        });
-      }
-
-      if (riseRes.status === "fulfilled" && riseRes.value.items.length > 0) {
-        const isSample = riseRes.value.items.some(item => item.sample);
-        built.push({
-          id: "rise",
-          title: isSample ? "기준일 상승 (예시)" : "기준일 상승",
-          items: riseRes.value.items.map(item => ({
-            key: item.code,
-            label: item.name,
-            value: price(item.close),
-            badge: signedPct(item.changeRate),
-            badgeTone: tone(item.changeRate),
-            to: `/funds/${item.code}`,
-          })),
-        });
-      }
-
-      if (feeRes.status === "fulfilled" && feeRes.value.items.length > 0) {
-        const isSample = feeRes.value.items.some(item => item.sample);
-        built.push({
-          id: "fee",
-          title: isSample ? "저보수 ETF (예시)" : "저보수 ETF",
-          items: feeRes.value.items.map(item => ({
-            key: item.code,
-            label: item.name,
-            value: item.totalExpenseRatio === null ? "-" : `보수 ${pct(item.totalExpenseRatio, 3)}`,
-            badge: bigWon(item.netAssets),
-            badgeTone: "flat",
-            to: `/funds/${item.code}`,
-          })),
-        });
-      }
-
-      if (built.every(g => g.id !== "macro")) {
-        const krStocks = stockRes.status === "fulfilled" ? stockRes.value.stocks.slice(0, 2) : [];
-        const stockItems: TickerItem[] = [
-          ...krStocks.map(s => ({
-            key: s.symbol,
-            label: s.name,
-            value: s.market,
-            badge: "API 대기",
-            badgeTone: "flat" as const,
-            to: "/market",
-          })),
-          {
-            key: "AAPL",
-            label: "Apple",
-            value: "NASDAQ",
-            badge: "원문 ↗",
-            badgeTone: "flat",
-            to: "https://www.tradingview.com/symbols/NASDAQ-AAPL/",
-            external: true,
-          },
-          {
-            key: "SPY",
-            label: "SPDR S&P 500",
-            value: "AMEX",
-            badge: "원문 ↗",
-            badgeTone: "flat",
-            to: "https://www.tradingview.com/symbols/AMEX-SPY/",
-            external: true,
-          },
-        ];
-        built.push({ id: "stocks", title: "국내/해외 증권", items: stockItems });
-      }
-
-      setGroups(built);
-    });
-
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!groups || groups.length < 2 || paused || holding) return;
-    const timer = window.setTimeout(() => {
-      setIndex(prev => (prev + 1) % groups.length);
-    }, TICKER_INTERVAL_MS);
-    return () => window.clearTimeout(timer);
-  }, [groups, index, paused, holding]);
-
-  const active = groups && groups.length > 0 ? groups[index % groups.length] : null;
-  const move = (step: number) => {
-    if (!groups || groups.length === 0) return;
-    setIndex(prev => (prev + step + groups.length) % groups.length);
-  };
-
+function VisitorHome() {
+  const { today, error, answer } = useDaily();
   return (
-    <div
-      className="wts-ticker"
-      aria-label="시장 주요 지표"
-      onMouseEnter={() => setHolding(true)}
-      onMouseLeave={() => setHolding(false)}
-      onFocus={() => setHolding(true)}
-      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setHolding(false); }}
-    >
-      <div className="wts-ticker-in">
-        <span className="wts-ticker-label">{active ? active.title : "기준일 요약"}</span>
-        <div key={active?.id ?? "loading"} className="wts-ticker-items">
-          {!groups && (
-            <>
-              <Skeleton width={120} height={14} />
-              <Skeleton width={120} height={14} />
-              <Skeleton width={120} height={14} />
-            </>
-          )}
-          {active && active.items.map(item =>
-            item.external ? (
-              <a
-                key={item.key}
-                href={item.to}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="wts-ticker-item"
-              >
-                <span>{item.label}</span>
-                <strong>{item.value}</strong>
-                {item.badge && <span className={`wts-ticker-chg is-${item.badgeTone ?? "flat"}`}>{item.badge}</span>}
-              </a>
-            ) : (
-              <Link key={item.key} to={item.to} className="wts-ticker-item">
-                <span>{item.label}</span>
-                <strong>{item.value}</strong>
-                {item.badge && <span className={`wts-ticker-chg is-${item.badgeTone ?? "flat"}`}>{item.badge}</span>}
-              </Link>
-            ),
-          )}
-          {groups && groups.length === 0 && (
-            <span className="wts-ticker-item">
-              <span>금리, 환율, 국내주식 일봉은 증권/시장 화면에서 확인할 수 있습니다.</span>
-            </span>
-          )}
+    <section className="home-hero">
+      <div className="home-copy">
+        <LiveChart className="home-chart" />
+        <h1>하루 5문제로<br />배우는 금융</h1>
+        <p>용어와 개념을 문제로 익히고, 가려진 차트로 내 판단을 시험해 봐요. 지금은 베타라서 모든 기능이 무료예요.</p>
+        <div className="home-actions">
+          <Link className="btn btn-primary" to="/login" state={{ tab: "signup" }}>무료로 시작하기</Link>
+          <Link className="btn btn-secondary" to="/course">처음부터 배우기</Link>
         </div>
-        {groups && groups.length > 1 && (
-          <div className="wts-ticker-ctrl" aria-label="티커 전환 컨트롤">
-            <span>{(index % groups.length) + 1}/{groups.length}</span>
-            <button type="button" onClick={() => move(-1)} aria-label="이전 지표"><Icon name="prev" size={12} /></button>
-            <button type="button" onClick={() => setPaused(prev => !prev)} aria-label={paused ? "자동 전환 시작" : "자동 전환 멈춤"}>
-              <Icon name={paused ? "play" : "pause"} size={11} />
-            </button>
-            <button type="button" onClick={() => move(1)} aria-label="다음 지표"><Icon name="next" size={12} /></button>
-          </div>
-        )}
-        <Link to="/market" className="wts-ticker-more">증권/시장 →</Link>
       </div>
-    </div>
+      <div className="home-try">
+        {today ? <TryToday key={`${today.date}:${today.track}`} today={today} onAnswer={answer} />
+          : error ? <p className="home-try-error" role="alert">오늘의 문제를 불러오지 못했어요. {error}</p>
+          : <TrySkeleton />}
+      </div>
+    </section>
   );
 }
 
-/** 상단 커맨드 헤더: 핵심 포지셔닝 + 빠른 진입 CTA 2개 + 통합 검색. */
-function HomeTopBar() {
+/** 오늘의 문제 가운데 아직 안 푼 첫 문제. 이어 푸는 것은 오늘의 학습 화면에서 한다. */
+function TryToday({ today, onAnswer }: {
+  today: DailyToday;
+  onAnswer: (question: Question, choiceId: string | null) => Promise<void>;
+}) {
   const navigate = useNavigate();
-  const [value, setValue] = useState("");
+  const [index] = useState(() => firstOpen(today.questions));
+  const question = today.questions[index];
+  const total = today.questions.length;
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const q = value.trim();
-    navigate(q ? `/glossary?q=${encodeURIComponent(q)}` : "/glossary");
-  };
-
+  if (!question) {
+    const correct = today.questions.filter(item => item.result?.correct).length;
+    return (
+      <div className="home-try-done">
+        <h2>오늘 학습을 마쳤어요</h2>
+        <p>{total}문제 중 {correct}개를 맞혔어요. 가입하면 기록이 남고, 틀린 문제를 잊을 때쯤 다시 내 드려요.</p>
+        <div className="home-actions">
+          <Link className="btn btn-primary" to="/login" state={{ from: "/today", tab: "signup" }}>가입하고 기록 남기기</Link>
+          <Link className="btn btn-secondary" to="/today">해설 다시 보기</Link>
+        </div>
+      </div>
+    );
+  }
   return (
-    <section className="wts-top" aria-label="서비스 소개와 검색">
-      <div className="wts-headline">
-        <div className="wts-kicker-row">
-          <span className="wts-kicker-base">기본 증권 시세 및 비교</span>
-        </div>
-        <h1>감으로 매매하기 전에, 숫자로 먼저 검증</h1>
-        <p className="wts-positioning">
-          국내외 시세와 ETF를 비교하고 가설, 편향, 비용을 먼저 점검합니다.
-        </p>
-        <div className="wts-hero-actions">
-          <Link to="/predict" className="btn btn-primary btn-small">1단계 편향 실험 →</Link>
-          <Link to="/etf" className="btn btn-secondary btn-small">ETF 비교</Link>
-        </div>
-      </div>
-      <div className="wts-search-wrap">
-        <form className="wts-search-form" role="search" onSubmit={submit}>
-          <Icon name="search" size={18} />
-          <label className="sr-only" htmlFor="wts-search-input">금융 용어나 궁금한 내용</label>
-          <input
-            id="wts-search-input"
-            type="search"
-            value={value}
-            onChange={event => setValue(event.target.value)}
-            placeholder="용어 검색 (예: PER, 공매도, HHI)"
-          />
-          <button type="submit" className="wts-search-submit">검색</button>
-        </form>
-        <div className="wts-search-chips" aria-label="추천 용어 빠른 진입">
-          <span className="wts-chips-label">추천</span>
-          {SUGGESTED_TERMS.map(term => (
-            <Link key={term.slug} to={`/glossary/${term.slug}`} className="wts-chip">{term.label}</Link>
-          ))}
-        </div>
-      </div>
-    </section>
+    <>
+      <p className="home-try-head"><strong>오늘의 문제</strong><span>{index + 1} / {total}</span></p>
+      <DailyQuestion
+        question={question}
+        last={index === total - 1}
+        onAnswer={choiceId => onAnswer(question, choiceId)}
+        onNext={() => navigate("/today")}
+        onReload={() => navigate("/today")}
+      />
+    </>
   );
 }
 
-/** 좌측 최상단 차별화 허브: 매매 전 4단계 투자 실험실 워크플로우. */
-function InvestmentLabWorkflowPanel() {
+function TrySkeleton() {
   return (
-    <section className="wts-panel wts-lab-panel" aria-labelledby="wts-lab-title">
-      <div className="wts-panel-head">
-        <div>
-          <div className="wts-panel-title-row">
-            <h2 id="wts-lab-title">매매 전 4단계 검증</h2>
-          </div>
-          <p className="wts-panel-sub">주문 전 편향, 차트, 전략, 비용을 순서대로 점검합니다.</p>
-        </div>
-        <Link to="/quant" className="wts-more-link">5개 실험실 허브 →</Link>
-      </div>
-
-      <div className="wts-lab-grid" role="list" aria-label="매매 전 4단계 실험실 목록">
-        {LAB_WORKFLOW_STEPS.map(item => (
-          <Link key={item.step} to={item.to} className="wts-lab-step" role="listitem">
-            <div className="wts-lab-step-top">
-              <div className="wts-lab-step-head">
-                <span className="wts-lab-num">{item.step}</span>
-                <strong className="wts-lab-title">{item.title}</strong>
-              </div>
-              <span className="wts-lab-badge">{item.badge}</span>
-            </div>
-            <p className="wts-lab-desc">{item.summary}</p>
-            <span className="wts-lab-cta">시작 →</span>
-          </Link>
-        ))}
-      </div>
-
-      <div className="wts-table-foot">
-        <span>교육용 검증 도구이며 투자 권유가 아닙니다.</span>
-        <Link to="/quant" className="wts-more-link">5단계 레짐 모니터 →</Link>
-      </div>
-    </section>
+    <div role="status" aria-busy="true" aria-label="오늘의 문제를 불러오는 중입니다">
+      <Skeleton width={110} height={18} />
+      <Skeleton width="80%" height={26} style={{ marginTop: 18 }} />
+      {Array.from({ length: 4 }, (_, index) => <Skeleton key={index} height={52} style={{ marginTop: 10 }} />)}
+    </div>
   );
 }
 
-/** 좌측 기본 보드: 국내/해외 증권(KRX/TradingView)과 ETF/펀드 비교 보드. */
-function SecuritiesPrimaryBoard() {
-  const [stocks, setStocks] = useState<KoreanStock[] | null>(null);
-  const [histories, setHistories] = useState<Record<string, KoreanStockHistory>>({});
-  const [stockError, setStockError] = useState(false);
+interface MemberData {
+  daily: DailySummary;
+  course: CourseProgress | null;
+  due: number | null;
+  replay: ReplaySessionSummary | null;
+  cert: CertPlanToday | null;
+}
+
+const valueOf = <T,>(result: PromiseSettledResult<T>): T | null => (result.status === "fulfilled" ? result.value : null);
+
+function MemberHome() {
+  const { user } = useAuth();
+  const [data, setData] = useState<MemberData | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
-    let alive = true;
-    api.getKoreanStocks()
-      .then(cat => {
-        if (!alive) return;
-        setStocks(cat.stocks);
-        cat.stocks.forEach(stock => {
-          api.getKoreanStockHistory(stock.symbol)
-            .then(hist => {
-              if (alive) setHistories(prev => ({ ...prev, [stock.symbol]: hist }));
-            })
-            .catch(() => undefined);
-        });
-      })
-      .catch(() => { if (alive) setStockError(true); });
-    return () => { alive = false; };
-  }, []);
+    let current = true;
+    void Promise.allSettled([
+      dailyApi.summary(), api.getCourseProgress("securities-intro"), api.getReviewSchedule(), api.getReplaySessions(), certPlanApi.today(),
+    ]).then(([daily, course, schedule, replays, cert]) => {
+      if (!current) return;
+      if (daily.status === "rejected") { setFailed(true); return; }
+      setData({
+        daily: daily.value,
+        course: valueOf(course)?.progress ?? null,
+        due: valueOf(schedule)?.items.filter(item => item.dueNow).length ?? null,
+        replay: valueOf(replays)?.find(session => session.status === "IN_PROGRESS") ?? null,
+        cert: valueOf(cert),
+      });
+    });
+    return () => { current = false; };
+  }, [retry]);
 
+  const daily = data?.daily;
+  const next = data?.course?.next;
   return (
-    <div className="wts-board-wrap">
-      <section className="wts-panel" aria-labelledby="wts-stock-title">
-        <div className="wts-panel-head">
-          <div>
-            <div className="wts-panel-title-row">
-              <span className="wts-section-tag">기본 증권</span>
-              <h2 id="wts-stock-title">국내 주요 증권 (KRX)</h2>
-            </div>
-            <p className="wts-panel-sub">KRX 일별 종가 기준 (재배포 제한 준수)</p>
-          </div>
-          <Link to="/market" className="wts-more-link">일봉/시장 지표 →</Link>
-        </div>
-
-        {stockError ? (
-          <div className="wts-account-row">
-            <p>국내 종목 목록을 불러오지 못했습니다.</p>
-            <Link to="/market" className="btn btn-secondary btn-small">증권/시장 열기</Link>
+    <section>
+      <PageHead title={`${user?.name ?? ""} 님, 오늘 할 일이에요`} lead={dayLabel(todayKst(), true)} />
+      <div className="home-member-grid">
+        {failed ? (
+          <Notice tone="danger" action={<button type="button" className="btn btn-secondary btn-small" onClick={() => { setFailed(false); setRetry(value => value + 1); }}>다시 시도</button>}>
+            학습 기록을 불러오지 못했어요.
+          </Notice>
+        ) : !daily ? (
+          <div className="home-todo" role="status" aria-busy="true" aria-label="오늘 할 일을 불러오는 중입니다">
+            {Array.from({ length: 3 }, (_, index) => <Skeleton key={index} height={76} style={{ marginBottom: 10 }} />)}
           </div>
         ) : (
-          <div className="wts-table-scroll">
-            <table className="wts-table">
-              <thead>
-                <tr>
-                  <th scope="col">#</th>
-                  <th scope="col">종목명</th>
-                  <th scope="col">기준 종가</th>
-                  <th scope="col">등락률</th>
-                  <th scope="col" className="wts-hide-sm">거래대금</th>
-                  <th scope="col">차트</th>
-                </tr>
-              </thead>
-              <tbody>
-                {!stocks && Array.from({ length: 4 }).map((_, idx) => (
-                  <tr key={idx}>
-                    <td><Skeleton width={18} height={14} /></td>
-                    <td><Skeleton width="60%" height={15} /></td>
-                    <td><Skeleton width={60} height={15} /></td>
-                    <td><Skeleton width={58} height={22} /></td>
-                    <td className="wts-hide-sm"><Skeleton width={52} height={14} /></td>
-                    <td><Skeleton width={46} height={22} /></td>
-                  </tr>
-                ))}
-                {stocks && stocks.map((stock, idx) => {
-                  const hist = histories[stock.symbol];
-                  const bars = hist?.status !== "UNAVAILABLE" ? hist?.bars ?? [] : [];
-                  const last = bars.length > 0 ? bars[bars.length - 1] : null;
-                  const prev = bars.length > 1 ? bars[bars.length - 2] : null;
-                  const chgPct = last && prev && prev.close > 0 ? ((last.close - prev.close) / prev.close) * 100 : null;
-                  const tradeVal = last ? Math.round(last.close * last.volume) : null;
-                  return (
-                    <tr key={stock.symbol}>
-                      <td className="wts-td-rank">{idx + 1}</td>
-                      <td className="wts-td-name">
-                        <Link to="/market" className="wts-fund-link">{stock.name}</Link>
-                        <span className="wts-fund-meta">
-                          <span className="type-pill is-stock">{stock.market}</span>{" "}
-                          {stock.symbol}
-                        </span>
-                      </td>
-                      <td>{last ? `${price(last.close)}원` : "API 키 대기"}</td>
-                      <td>
-                        {chgPct !== null ? (
-                          <span className={`wts-rate-pill is-${tone(chgPct)}`}>{signedPct(chgPct)}</span>
-                        ) : (
-                          <span className="wts-status-pill">연동 전</span>
-                        )}
-                      </td>
-                      <td className="wts-hide-sm">{tradeVal !== null ? bigWon(tradeVal) : "-"}</td>
-                      <td>
-                        <a
-                          href={`https://kr.tradingview.com/symbols/KRX-${stock.symbol}/`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="wts-more-link"
-                        >
-                          외부 ↗
-                        </a>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        <div className="wts-global-strip" aria-label="해외 주요 증권">
-          <div className="wts-global-head">
-            <strong>해외 증권</strong>
-            <span>TradingView 원문 연결</span>
-          </div>
-          <div className="wts-global-grid">
-            {OVERSEAS_STOCKS.map(item => (
-              <a
-                key={item.symbol}
-                href={`https://www.tradingview.com/symbols/${item.symbol.replace(":", "-")}/`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="wts-global-item"
-              >
-                <strong>{item.name}</strong>
-                <span>{item.market} ↗</span>
-              </a>
-            ))}
-          </div>
-        </div>
-
-        <div className="wts-table-foot">
-          <span>API 키 연동 시 T+1 일별 종가로 자동 갱신됩니다.</span>
-          <a href="#wts-etf-title" className="wts-more-link">ETF 비교 ↓</a>
-        </div>
-      </section>
-      <LiveEtfBoard />
-    </div>
-  );
-}
-
-/** 좌측: 실제 백엔드 ETF/펀드 목록을 거래대금/순자산/상승률/보수 순으로 정렬해 보여 주는 보드. */
-function LiveEtfBoard() {
-  const { basket, inBasket, toggleBasket, isWatched, toggleWatch } = useShelf();
-  const [tab, setTab] = useState(ETF_TABS[0]);
-  const [meta, setMeta] = useState<Meta | null>(null);
-  const [rows, setRows] = useState<FundRow[] | null>(null);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    let alive = true;
-    fundsApi.meta().then(m => { if (alive) setMeta(m); }).catch(() => undefined);
-    return () => { alive = false; };
-  }, []);
-
-  useEffect(() => {
-    let alive = true;
-    setRows(null);
-    setError(false);
-    fundsApi
-      .list({ sort: tab.key, dir: tab.dir, page: 0, size: 8 })
-      .then(res => { if (alive) setRows(res.items); })
-      .catch(() => { if (alive) setError(true); });
-    return () => { alive = false; };
-  }, [tab]);
-
-  return (
-    <section className="wts-panel" aria-labelledby="wts-etf-title">
-      <div className="wts-panel-head">
-        <div>
-          <div className="wts-panel-title-row">
-            <span className="wts-section-tag">기본 증권</span>
-            <h2 id="wts-etf-title">ETF/펀드 비교</h2>
-          </div>
-          <p className="wts-panel-sub">
-            {meta ? `기준일 ${date(meta.asOf)}, ETF ${meta.etfCount}개${meta.fundCount > 0 ? `, 펀드 ${meta.fundCount}개` : ""}${meta.sample ? " (예시)" : ""}` : "거래대금, 기준가, 보수, 순자산 비교"}
-          </p>
-        </div>
-        <div className="wts-seg" role="tablist" aria-label="ETF/펀드 정렬">
-          {ETF_TABS.map(item => (
-            <button
-              key={item.key}
-              type="button"
-              role="tab"
-              aria-selected={tab.key === item.key}
-              className={tab.key === item.key ? "is-active" : ""}
-              onClick={() => setTab(item)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {error ? (
-        <div className="wts-account-row">
-          <p>상품 목록을 불러오지 못했습니다.</p>
-          <Link to="/funds" className="btn btn-secondary btn-small">상품 찾기</Link>
-        </div>
-      ) : (
-        <div className="wts-table-scroll">
-          <table className="wts-table">
-            <thead>
-              <tr>
-                <th scope="col">#</th>
-                <th scope="col">상품명</th>
-                <th scope="col">기준가</th>
-                <th scope="col">등락률</th>
-                <th scope="col" className="wts-hide-sm">거래대금</th>
-                <th scope="col" className="wts-hide-sm">총보수</th>
-                <th scope="col">비교</th>
-              </tr>
-            </thead>
-            <tbody>
-              {!rows && Array.from({ length: 6 }).map((_, idx) => (
-                <tr key={idx}>
-                  <td><Skeleton width={18} height={14} /></td>
-                  <td><Skeleton width="70%" height={15} /></td>
-                  <td><Skeleton width={56} height={15} /></td>
-                  <td><Skeleton width={58} height={22} /></td>
-                  <td className="wts-hide-sm"><Skeleton width={48} height={14} /></td>
-                  <td className="wts-hide-sm"><Skeleton width={44} height={14} /></td>
-                  <td><Skeleton width={42} height={24} /></td>
-                </tr>
-              ))}
-              {rows && rows.map((row, idx) => {
-                const dir = tone(row.changeRate);
-                const lev = leverageLabel(row.leverage);
-                const active = inBasket(row.code);
-                const fav = isWatched(row.code);
-                return (
-                  <tr key={row.code}>
-                    <td className="wts-td-rank">{idx + 1}</td>
-                    <td className="wts-td-name">
-                      <div className="wts-name-cell">
-                        <button
-                          type="button"
-                          className={`wts-heart-btn${fav ? " is-on" : ""}`}
-                          aria-pressed={fav}
-                          aria-label={fav ? `${row.name} 즐겨찾기 해제` : `${row.name} 즐겨찾기 추가`}
-                          onClick={() => toggleWatch({ code: row.code, name: row.name })}
-                        >
-                          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-                            <path
-                              d="M12 21s-7.2-4.6-9.5-9A5.4 5.4 0 0 1 12 6.4 5.4 5.4 0 0 1 21.5 12c-2.3 4.4-9.5 9-9.5 9Z"
-                              fill={fav ? "currentColor" : "none"}
-                              stroke="currentColor"
-                              strokeWidth="2"
-                            />
-                          </svg>
-                        </button>
-                        <div>
-                          <Link to={`/funds/${row.code}`} className="wts-fund-link">{row.name}</Link>
-                          <span className="wts-fund-meta">
-                            <span className={`type-pill is-${(row.type ?? "ETF").toLowerCase()}`}>{row.type === "FUND" ? "펀드" : "ETF"}</span>{" "}
-                            {[row.manager, row.category.label].filter(Boolean).join(", ")}
-                            {lev ? ` (${lev})` : ""}
-                          </span>
-                        </div>
-                      </div>
-                    </td>
-                    <td>{price(row.close)}</td>
-                    <td><span className={`wts-rate-pill is-${dir}`}>{signedPct(row.changeRate)}</span></td>
-                    <td className="wts-hide-sm">{bigWon(row.tradeValue)}</td>
-                    <td className="wts-hide-sm">{row.totalExpenseRatio === null ? "-" : pct(row.totalExpenseRatio, 3)}</td>
-                    <td>
-                      <button
-                        type="button"
-                        className={`wts-cmp-btn${active ? " is-on" : ""}`}
-                        aria-pressed={active}
-                        onClick={() => toggleBasket({ code: row.code, name: row.name })}
-                      >
-                        {active ? "담김" : "담기"}
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <div className="wts-table-foot">
-        <span>기준일 데이터이며 투자 권유가 아닙니다.</span>
-        <div className="wts-foot-links">
-          <Link to="/compare" className="wts-more-link">비교함{basket.length > 0 ? ` (${basket.length})` : ""} →</Link>
-          <Link to="/funds" className="wts-more-link">전체 보기 →</Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** 우측 상단 Spotlight 위젯: 거래대금(기본) / 인기종목 랜덤 / 즐겨찾기 랜덤 + 고정(pin) 저장. */
-function SpotlightFocusCard() {
-  const { watch, isWatched, toggleWatch } = useShelf();
-  const [pref, setPref] = useState(readSpotlightPref);
-  const [byTrade, setByTrade] = useState<FundRow[] | null>(null);
-  const [byPop, setByPop] = useState<FundRow[] | null>(null);
-  const [rollSeed, setRollSeed] = useState(0);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(SPOTLIGHT_STORAGE_KEY, JSON.stringify(pref));
-    } catch {
-      /* 저장소를 못 써도 화면은 동작한다 */
-    }
-  }, [pref]);
-
-  useEffect(() => {
-    let alive = true;
-    fundsApi.list({ sort: "tradeValue", dir: "desc", page: 0, size: 24 })
-      .then(res => { if (alive) setByTrade(res.items); })
-      .catch(() => { if (alive) setByTrade([]); });
-    fundsApi.list({ sort: "netAssets", dir: "desc", page: 0, size: 12 })
-      .then(res => { if (alive) setByPop(res.items); })
-      .catch(() => { if (alive) setByPop([]); });
-    return () => { alive = false; };
-  }, []);
-
-  const allPool = byTrade ?? [];
-  const watchPool = allPool.filter(item => watch.some(w => w.code === item.code));
-  const popularPool = byPop ?? [];
-
-  const pickItem = (): FundRow | null => {
-    if (pref.pinnedCode) {
-      const pinned = allPool.find(item => item.code === pref.pinnedCode);
-      if (pinned) return pinned;
-    }
-    if (pref.mode === "tradeValue") return allPool[0] ?? null;
-    if (pref.mode === "popular") {
-      if (popularPool.length === 0) return null;
-      const idx = Math.abs(rollSeed * 7 + 3) % popularPool.length;
-      return popularPool[idx];
-    }
-    if (watchPool.length === 0) return null;
-    const idx = Math.abs(rollSeed * 5 + 1) % watchPool.length;
-    return watchPool[idx];
-  };
-
-  const current = pickItem();
-  const isPinned = Boolean(current && pref.pinnedCode === current.code);
-  const loading = byTrade === null || byPop === null;
-
-  const setMode = (mode: SpotlightMode) => {
-    setPref({ mode, pinnedCode: null });
-    setRollSeed(prev => prev + 1);
-  };
-
-  const togglePin = () => {
-    if (!current) return;
-    setPref(prev => ({
-      ...prev,
-      pinnedCode: prev.pinnedCode === current.code ? null : current.code,
-    }));
-  };
-
-  return (
-    <section className="wts-panel" aria-label="주목 종목 위젯">
-      <div className="wts-spot-head">
-        <div className="wts-seg" role="tablist" aria-label="주목 종목 기준">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={pref.mode === "tradeValue"}
-            className={pref.mode === "tradeValue" ? "is-active" : ""}
-            onClick={() => setMode("tradeValue")}
-          >
-            거래대금
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={pref.mode === "popular"}
-            className={pref.mode === "popular" ? "is-active" : ""}
-            onClick={() => setMode("popular")}
-          >
-            인기종목
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={pref.mode === "watch"}
-            className={pref.mode === "watch" ? "is-active" : ""}
-            onClick={() => setMode("watch")}
-          >
-            즐겨찾기{watch.length > 0 ? ` (${watch.length})` : ""}
-          </button>
-        </div>
-        <button
-          type="button"
-          className={`wts-pin-btn${isPinned ? " is-pinned" : ""}`}
-          aria-pressed={isPinned}
-          disabled={!current}
-          onClick={togglePin}
-        >
-          <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
-            <path
-              d="M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6Zm3 11v5"
-              fill={isPinned ? "currentColor" : "none"}
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+          <ul className="home-todo">
+            <Todo
+              done={daily.completed}
+              title="오늘의 학습"
+              note={daily.completed ? `${daily.total}문제 중 ${daily.correct}개를 맞혔어요.`
+                : daily.answered > 0 ? `${daily.total}문제 중 ${daily.answered}개를 풀었어요.` : `${daily.total}문제, 3분이면 끝나요.`}
+              to="/today"
+              action={daily.completed ? "결과 보기" : daily.answered > 0 ? "이어서 풀기" : "시작하기"}
+              primary={!daily.completed}
             />
-          </svg>
-          {isPinned ? "고정됨" : "고정"}
-        </button>
-      </div>
-
-      {loading && (
-        <div className="sk-stack">
-          <Skeleton width="60%" height={20} />
-          <Skeleton width="45%" height={30} />
-          <Skeleton height={52} />
-        </div>
-      )}
-
-      {!loading && pref.mode === "watch" && !current && (
-        <div className="wts-empty-spot">
-          아직 즐겨찾기한 상품이 없습니다. 왼쪽 표에서 <strong>♡</strong>를 눌러 담아 보세요.
-        </div>
-      )}
-
-      {!loading && current && (
-        <>
-          <div className="wts-spot-title-row">
-            <div className="wts-spot-heading">
-              <Link to={`/funds/${current.code}`} className="wts-spot-name">{current.name}</Link>
-              <div className="wts-spot-meta">
-                <span className={`type-pill is-${(current.type ?? "ETF").toLowerCase()}`}>{current.type === "FUND" ? "펀드" : "ETF"}</span>
-                <span>{current.manager}</span>
-                <span>{current.category.label}</span>
-              </div>
-            </div>
-            <button
-              type="button"
-              className={`wts-heart-btn${isWatched(current.code) ? " is-on" : ""}`}
-              aria-pressed={isWatched(current.code)}
-              aria-label={isWatched(current.code) ? `${current.name} 즐겨찾기 해제` : `${current.name} 즐겨찾기 추가`}
-              onClick={() => toggleWatch({ code: current.code, name: current.name })}
-            >
-              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
-                <path
-                  d="M12 21s-7.2-4.6-9.5-9A5.4 5.4 0 0 1 12 6.4 5.4 5.4 0 0 1 21.5 12c-2.3 4.4-9.5 9-9.5 9Z"
-                  fill={isWatched(current.code) ? "currentColor" : "none"}
-                  stroke="currentColor"
-                  strokeWidth="2"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <div className="wts-spot-price-row">
-            <span className="wts-spot-price">{price(current.close)}원</span>
-            <span className={`wts-rate-pill is-${tone(current.changeRate)}`}>{signedPct(current.changeRate)}</span>
-          </div>
-
-          <dl className="wts-spot-stats">
-            <div>
-              <dt>거래대금</dt>
-              <dd>{bigWon(current.tradeValue)}</dd>
-            </div>
-            <div>
-              <dt>거래량</dt>
-              <dd>{current.volume !== null ? `${current.volume.toLocaleString("ko-KR")}주` : "-"}</dd>
-            </div>
-            <div>
-              <dt>순자산</dt>
-              <dd>{bigWon(current.netAssets)}</dd>
-            </div>
-            <div>
-              <dt>총보수</dt>
-              <dd>{current.totalExpenseRatio === null ? "-" : pct(current.totalExpenseRatio, 3)}</dd>
-            </div>
-          </dl>
-
-          <div className="wts-spot-actions">
-            {pref.mode !== "tradeValue" && !isPinned ? (
-              <button
-                type="button"
-                className="btn btn-secondary btn-small"
-                onClick={() => setRollSeed(prev => prev + 1)}
-              >
-                다른 종목 뽑기
-              </button>
-            ) : (
-              <span className="wts-panel-sub">
-                {current.sample ? "예시 (기준일)" : "기준일 관측"}
-              </span>
+            {data.due !== null && data.due > 0 && (
+              <Todo title="다시 볼 것" note={`틀렸던 내용 ${data.due}개를 복습할 때가 됐어요.`} to="/me?tab=review" action="복습하기" primary={daily.completed} />
             )}
-            <Link to={`/funds/${current.code}`} className="wts-more-link">상세 보기 →</Link>
-          </div>
-
-          {pref.mode === "tradeValue" && allPool.length > 1 && (
-            <ol className="wts-spot-mini" aria-label="거래대금 상위 3">
-              {allPool.slice(0, 3).map((item, idx) => (
-                <li key={item.code}>
-                  <Link to={`/funds/${item.code}`}>
-                    <span className="wts-spot-mini-rank">{idx + 1}</span>
-                    <span className="wts-spot-mini-name">{item.name}</span>
-                    <span className="wts-spot-mini-val">{bigWon(item.tradeValue)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          )}
-        </>
-      )}
+            {data.cert?.saved && <CertTodo plan={data.cert} />}
+            {next && (
+              <Todo title={next.title} note={`학습 과정, ${next.stageTitle}. ${data.course!.total}개 중 ${data.course!.passed}개 통과`} to={`/learn?concept=${encodeURIComponent(next.slug)}`} action="이어서 배우기" />
+            )}
+            {data.replay && (
+              <Todo title={data.replay.scenarioTitle} note={`차트 복기, 판단 ${data.replay.step}/${data.replay.totalSteps}`} to={`/replay/${data.replay.id}`} action="이어서 하기" />
+            )}
+          </ul>
+        )}
+        {daily && <aside aria-label="연속 학습일"><StreakCalendar stats={daily.stats} today={daily.date} /></aside>}
+      </div>
     </section>
   );
 }
 
-/** 좌측 하단: 전용 학습/사전/모의투자 화면으로 연결하는 간결한 1줄 링크 스트립. */
-function LearningShortcutStrip() {
+/** 투운사 시험 계획을 세운 사람에게만 보인다. */
+function CertTodo({ plan }: { plan: CertPlanToday }) {
+  const done = plan.solvedToday >= plan.dailyGoal;
   return (
-    <nav className="wts-learn-strip" aria-label="기초 학습 바로가기">
-      <span className="wts-learn-strip-label">기초 학습</span>
-      <div className="wts-learn-strip-links">
-        <Link to="/academy">증권 아카데미 →</Link>
-        <Link to="/course">입문 과정 →</Link>
-        <Link to="/glossary">용어 사전 →</Link>
-        <Link to="/practice">모의투자 →</Link>
+    <Todo
+      done={done}
+      title={plan.daysLeft === null ? "투운사 시험" : plan.daysLeft === 0 ? "오늘이 투운사 시험일" : `투운사 시험 D-${plan.daysLeft}`}
+      note={done ? `오늘 ${plan.solvedToday}문제를 풀어 목표를 채웠어요.` : `오늘 ${plan.solvedToday}문제를 풀었어요. 목표는 ${plan.dailyGoal}문제예요.`}
+      to={done ? "/academy/cert-lab?tab=status" : "/academy/cert-lab"}
+      action={done ? "내 현황 보기" : "문제 풀기"}
+    />
+  );
+}
+
+function Todo({ title, note, to, action, primary, done }: {
+  title: string; note: string; to: string; action: string; primary?: boolean; done?: boolean;
+}) {
+  return (
+    <li className={done ? "is-done" : undefined}>
+      <div>
+        <h2>{title}{done && <span className="home-done">마침</span>}</h2>
+        <p>{note}</p>
       </div>
-    </nav>
+      <Link className={`btn ${primary ? "btn-primary" : "btn-secondary"}`} to={to} aria-label={`${title}, ${action}`}>{action}</Link>
+    </li>
+  );
+}
+
+const DIGITS: Record<string, number> = { DEXUSEU: 4 };
+
+/** 실제로 받은 금리와 환율이 있을 때만 한 줄로 보여 준다. 빈 표는 만들지 않는다. */
+function MarketLine() {
+  const [items, setItems] = useState<MarketIndicator[]>([]);
+  useEffect(() => {
+    let current = true;
+    api.getMarketIndicators()
+      .then(data => { if (current) setItems(data.indicators.filter(item => item.status === "AVAILABLE" && item.value !== null).slice(0, 4)); })
+      .catch(() => undefined);
+    return () => { current = false; };
+  }, []);
+  if (items.length === 0) return null;
+  return (
+    <section className="home-market" aria-labelledby="home-market-title">
+      <h2 id="home-market-title">시장 지표</h2>
+      <dl>
+        {items.map(item => {
+          const digits = DIGITS[item.id] ?? 2;
+          const format = (value: number) => value.toLocaleString("ko-KR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+          return (
+            <div key={item.id}>
+              <dt>{item.name}</dt>
+              <dd>
+                {format(item.value!)}
+                {item.change !== null && item.change !== 0 && <span className={item.change > 0 ? "is-up" : "is-down"}>{item.change > 0 ? "+" : ""}{format(item.change)}</span>}
+              </dd>
+              <dd className="home-market-date">{item.asOf ? dayLabel(item.asOf) : ""}</dd>
+            </div>
+          );
+        })}
+      </dl>
+      <Link to="/market">시장 지표 모두 보기</Link>
+    </section>
+  );
+}
+
+const WAYS: { title: string; body: string; links: { to: string; label: string }[] }[] = [
+  {
+    title: "금융이 처음이에요",
+    body: "증권 시장이 어떻게 돌아가는지부터 순서대로 읽고, 개념마다 확인 문제를 풀어요.",
+    links: [{ to: "/course", label: "학습 과정 따라가기" }, { to: "/glossary", label: "모르는 용어 찾기" }],
+  },
+  {
+    title: "투운사 시험을 준비해요",
+    body: "세 과목 문제를 해설과 함께 풀고, 실제 시험처럼 120분 모의고사로 점검해요.",
+    links: [{ to: "/academy/cert-lab", label: "투운사 문제 풀기" }],
+  },
+  {
+    title: "내 투자 판단을 시험해 볼래요",
+    body: "뒤를 가린 차트로 방향을 맞히고, 지난 장면에서 근거를 적어 판단하고, 전략을 비용까지 빼고 검증해요.",
+    links: [{ to: "/predict", label: "예측 챌린지" }, { to: "/replay", label: "차트 복기" }, { to: "/studio", label: "전략 백테스트" }],
+  },
+  {
+    title: "ETF를 고르려고 해요",
+    body: "이름이 비슷한 상품의 보수와 구성을 한 표에 놓고, 가진 자산이 어디로 쏠렸는지 계산해요.",
+    links: [{ to: "/compare", label: "나란히 비교" }, { to: "/wealth", label: "보유 자산 점검" }, { to: "/guide", label: "ETF 가이드 읽기" }],
+  },
+];
+
+function Ways() {
+  return (
+    <section className="home-ways" aria-labelledby="home-ways-title">
+      <h2 id="home-ways-title">어디서 시작할까요</h2>
+      <ul>
+        {WAYS.map(way => (
+          <li key={way.title}>
+            <h3>{way.title}</h3>
+            <p>{way.body}</p>
+            <div>{way.links.map(link => <Link key={link.to} to={link.to}>{link.label}</Link>)}</div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const TERM_COUNT = 3;
+
+/** 날마다 바뀌는 기초 용어 세 개. 같은 날에는 누구에게나 같은 용어가 나온다. */
+function Terms() {
+  const [terms, setTerms] = useState<GlossaryTermSummary[]>([]);
+  useEffect(() => {
+    let current = true;
+    api.getGlossaryTerms({ level: "BASIC" })
+      .then(data => {
+        if (!current || data.terms.length === 0) return;
+        const day = Math.floor(Date.parse(`${todayKst()}T00:00:00Z`) / 86_400_000);
+        const step = Math.min(TERM_COUNT, data.terms.length);
+        setTerms(Array.from({ length: step }, (_, index) => data.terms[(day * step + index) % data.terms.length]));
+      })
+      .catch(() => undefined);
+    return () => { current = false; };
+  }, []);
+  if (terms.length === 0) return null;
+  return (
+    <section className="home-terms" aria-labelledby="home-terms-title">
+      <div className="home-section-head">
+        <h2 id="home-terms-title">오늘의 용어</h2>
+        <Link to="/glossary">용어 사전</Link>
+      </div>
+      <ul>
+        {terms.map(term => (
+          <li key={term.slug}>
+            <Link to={`/glossary/${term.slug}`}>
+              <strong>{term.term}</strong>
+              {term.english && <span>{term.english}</span>}
+              <p>{term.definition}</p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

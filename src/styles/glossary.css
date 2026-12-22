@@ -1,0 +1,69 @@
+/* 용어 사전: 찾기와 목록, 용어 설명, 확인 문제 */
+.gl { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; align-items: start; margin-top: 24px; }
+.gl-wait { margin-top: 24px; }
+
+.gl-side { position: sticky; top: calc(var(--header-height) + 20px); display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - var(--header-height) - 40px); }
+.gl-filters { display: grid; flex: none; gap: 10px; }
+.gl-filters .field-input { min-height: 42px; padding: 8px 12px; font-size: 15px; }
+.gl-filters .seg { display: flex; }
+.gl-filters .seg button { flex: 1; padding: 0 8px; }
+.gl-filters .btn { justify-self: start; }
+.gl-about, .gl-count { margin: 0; color: var(--text-muted); font-size: var(--fs-small); }
+.gl-count { font-variant-numeric: tabular-nums; }
+
+.gl-pane { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.gl-group { position: sticky; top: 0; margin: 0; padding: 12px 10px 6px; background: var(--bg); color: var(--text-muted); font-size: var(--fs-small); font-weight: 700; }
+.gl-list { margin: 0; padding: 0; list-style: none; }
+.gl-list a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: baseline; padding: 9px 10px; border-radius: 8px; color: var(--text); }
+.gl-list a:hover, .gl-list a[aria-current] { background: var(--surface-soft); }
+.gl-list a:focus-visible { outline-offset: -2px; }
+.gl-list strong { font-size: 15px; font-weight: 600; }
+.gl-list a[aria-current] strong { font-weight: 700; }
+.gl-list small { color: var(--text-faint); font-size: var(--fs-caption); }
+.gl-list span { grid-column: 1 / -1; overflow: hidden; color: var(--text-muted); font-size: var(--fs-small); text-overflow: ellipsis; white-space: nowrap; }
+.gl-more { margin-top: 10px; }
+
+.gl-body, .gl-page { max-width: 760px; min-width: 0; }
+.gl-body { outline: none; }
+.gl .gl-back { display: none; }
+.gl-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 24px; margin-bottom: 14px; }
+.gl-head > div:first-child { flex: 1 1 220px; min-width: 0; }
+.gl-head h2 { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; }
+.gl-head p:not(.error-text) { margin: 8px 0 0; color: var(--text-muted); font-size: var(--fs-lead); line-height: 1.65; }
+
+.gl-names { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 0; font-size: var(--fs-small); }
+.gl-names > div { display: flex; gap: 6px; min-width: 0; }
+.gl-names dt { flex: none; color: var(--text-faint); }
+.gl-names dd { min-width: 0; margin: 0; color: var(--text-muted); }
+.gl-text section { margin-top: 32px; }
+.gl-text :is(h2, h3) { margin: 0 0 8px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.gl-text section > p { margin: 0; font-size: 17px; line-height: 1.8; }
+.gl-text section > .gl-formula { padding: 14px 18px; border-radius: 10px; background: var(--surface-soft); font-weight: 600; }
+
+.gl-quiz { max-width: 760px; margin-top: 24px; }
+.gl-quiz .quiz { padding-top: 8px; }
+.gl-quiz-pick { display: flex; align-items: center; gap: 10px; font-size: var(--fs-small); font-weight: 600; }
+.gl-quiz-pick .field-input { font-weight: 400; }
+.gl-quiz-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.gl-quiz-error { margin: 0 0 14px; }
+
+@media (max-width: 960px) {
+  .gl { grid-template-columns: minmax(0, 1fr); }
+  .gl:not(.is-reading) .gl-body, .gl.is-reading .gl-side { display: none; }
+  .gl-side { position: static; max-height: none; }
+  .gl-pane { overflow: visible; }
+  .gl-group { position: static; padding: 20px 2px 4px; }
+  .gl-list li + li { border-top: 1px solid var(--border); }
+  .gl-list a { padding: 12px 2px; border-radius: 0; }
+  .gl-list a:hover, .gl-list a[aria-current] { background: none; }
+  .gl-list a[aria-current] strong { font-weight: 600; }
+  .gl-list span { display: -webkit-box; line-height: 1.55; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .gl-body { max-width: none; }
+  .gl .gl-back { display: inline-flex; margin-bottom: 12px; }
+}
+
+@media (max-width: 720px) {
+  .gl, .gl-wait, .gl-quiz { margin-top: 18px; }
+  .gl-head h2 { font-size: 25px; }
+  .gl-head p:not(.error-text), .gl-text section > p { font-size: var(--fs-body); }
+}

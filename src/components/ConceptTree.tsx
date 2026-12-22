@@ -1,154 +1,57 @@
-import { useMemo } from "react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import type { LearningTreeNode } from "../api/types";
+import Icon from "./Icon";
 
-/**
- * 좌측 개념 트리.
- *
- * 두 가지 방식으로 하위를 제어한다.
- * 1) 노드별 캐럿: 그 가지만 펼치고 접는다.
- * 2) 상단 토글: 3단계 세부 개념을 트리 전체에서 보이거나 감춘다.
- *
- * 검색어가 있으면 일치하는 노드와 그 조상만 남기고, 이때는 접힘 상태를 무시해 전부 펼친다.
- * 검색 결과가 접혀 있어 보이지 않는 것이 가장 흔한 트리 UI 실패이기 때문이다.
- */
-export default function ConceptTree({
-  roots,
-  selected,
-  expanded,
-  showDeep,
-  query,
-  onSelect,
-  onToggle,
-}: {
-  roots: LearningTreeNode[];
-  selected: string;
-  expanded: Set<string>;
-  showDeep: boolean;
-  query: string;
-  onSelect: (slug: string) => void;
-  onToggle: (slug: string) => void;
-}) {
-  const keyword = query.trim().toLowerCase();
+const matches = (node: LearningTreeNode, word: string): boolean =>
+  node.title.toLowerCase().includes(word) || node.summary.toLowerCase().includes(word) || node.children.some(child => matches(child, word));
 
-  // 검색어에 걸리는 노드의 조상까지 모아 둔다. 트리를 그릴 때 이 집합으로 가지치기한다.
-  const visible = useMemo(() => {
-    if (!keyword) return null;
-    const keep = new Set<string>();
-    const walk = (node: LearningTreeNode, ancestors: string[]): boolean => {
-      const selfHit =
-        node.title.toLowerCase().includes(keyword) || node.summary.toLowerCase().includes(keyword);
-      const childHit = node.children.map(child => walk(child, [...ancestors, node.slug])).some(Boolean);
-      if (selfHit || childHit) {
-        keep.add(node.slug);
-        ancestors.forEach(slug => keep.add(slug));
-        return true;
-      }
-      return false;
-    };
-    roots.forEach(root => walk(root, []));
-    return keep;
-  }, [roots, keyword]);
+const holds = (node: LearningTreeNode, slug: string): boolean =>
+  node.slug === slug || node.children.some(child => holds(child, slug));
 
-  const empty = visible !== null && visible.size === 0;
-
+/** 개념 목록. 읽는 개념이 든 가지는 저절로 펼치고, 찾는 말이 있으면 맞는 가지만 펼쳐 보여 준다. */
+export default function ConceptTree({ roots, selected }: { roots: LearningTreeNode[]; selected: string }) {
+  const [query, setQuery] = useState("");
+  const word = query.trim().toLowerCase();
+  const shown = word ? roots.filter(root => matches(root, word)) : roots;
   return (
-    <nav className="concept-tree" aria-label="학습 개념 목록">
-      {empty && <p className="tree-empty">‘{query}’와 일치하는 개념이 없습니다.</p>}
-      <ul className="tree-list">
-        {roots.map(root => (
-          <TreeBranch
-            key={root.slug}
-            node={root}
-            selected={selected}
-            expanded={expanded}
-            showDeep={showDeep}
-            visible={visible}
-            searching={Boolean(keyword)}
-            onSelect={onSelect}
-            onToggle={onToggle}
-          />
-        ))}
-      </ul>
-    </nav>
+    <>
+      <input
+        className="field-input"
+        type="search"
+        value={query}
+        onChange={event => setQuery(event.target.value)}
+        placeholder="개념 찾기"
+        aria-label="개념 찾기"
+      />
+      <nav aria-label="개념 목록">
+        {shown.length === 0 && <p className="tree-none">‘{query.trim()}’에 맞는 개념이 없어요.</p>}
+        <ul className="tree">
+          {shown.map(root => <Branch key={root.slug} node={root} selected={selected} word={word} />)}
+        </ul>
+      </nav>
+    </>
   );
 }
 
-function TreeBranch({
-  node,
-  selected,
-  expanded,
-  showDeep,
-  visible,
-  searching,
-  onSelect,
-  onToggle,
-}: {
-  node: LearningTreeNode;
-  selected: string;
-  expanded: Set<string>;
-  showDeep: boolean;
-  visible: Set<string> | null;
-  searching: boolean;
-  onSelect: (slug: string) => void;
-  onToggle: (slug: string) => void;
-}) {
-  if (visible && !visible.has(node.slug)) return null;
-
-  // 3단계는 상단 토글이 켜져 있을 때만 노출한다. 검색 중에는 토글과 무관하게 보여준다.
-  const children = node.children.filter(child => showDeep || searching || child.level <= 2);
-  const hasChildren = children.length > 0;
-  const open = searching || expanded.has(node.slug);
-  const isSelected = node.slug === selected;
-
+function Branch({ node, selected, word }: { node: LearningTreeNode; selected: string; word: string }) {
+  // 사용자가 직접 접거나 편 것만 기억하고, 그 전에는 읽는 개념이 있는 가지를 편다.
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const open = word !== "" || (choice ?? (node.level === 1 || holds(node, selected)));
+  const children = word ? node.children.filter(child => matches(child, word)) : node.children;
+  const here = node.slug === selected;
   return (
-    <li className={`tree-item level-${node.level}`}>
-      <div className={`tree-row${isSelected ? " is-selected" : ""}`}>
-        {hasChildren ? (
-          <button
-            type="button"
-            className="tree-caret"
-            aria-expanded={open}
-            aria-label={`${node.title} 하위 개념 ${open ? "접기" : "펼치기"}`}
-            onClick={() => onToggle(node.slug)}
-          >
-            <span aria-hidden="true">{open ? "▾" : "▸"}</span>
+    <li>
+      <div className={`tree-row${here ? " is-here" : ""}`}>
+        <Link to={`/learn?concept=${encodeURIComponent(node.slug)}`} aria-current={here ? "page" : undefined}>{node.title}</Link>
+        {children.length > 0 && (
+          <button type="button" aria-expanded={open} aria-label={`${node.title}에 딸린 개념 ${open ? "접기" : "펼치기"}`} onClick={() => setChoice(!open)}>
+            <Icon name="down" size={18} />
           </button>
-        ) : (
-          <span className="tree-caret tree-caret-empty" aria-hidden="true" />
         )}
-        <button
-          type="button"
-          className="tree-label"
-          aria-current={isSelected ? "true" : undefined}
-          onClick={() => onSelect(node.slug)}
-        >
-          <span className="tree-title">{node.title}</span>
-          <span className="tree-meta">
-            {node.descendantCount > 0 && <span className="tree-count">{node.descendantCount}</span>}
-            {node.hasSimulation && (
-              <span className="tree-dot" title="모의투자 있음" aria-label="모의투자 있음">
-                ◈
-              </span>
-            )}
-          </span>
-        </button>
       </div>
-      {hasChildren && open && (
-        <ul className="tree-list">
-          {children.map(child => (
-            <TreeBranch
-              key={child.slug}
-              node={child}
-              selected={selected}
-              expanded={expanded}
-              showDeep={showDeep}
-              visible={visible}
-              searching={searching}
-              onSelect={onSelect}
-              onToggle={onToggle}
-            />
-          ))}
-        </ul>
+      {open && children.length > 0 && (
+        <ul>{children.map(child => <Branch key={child.slug} node={child} selected={selected} word={word} />)}</ul>
       )}
     </li>
   );

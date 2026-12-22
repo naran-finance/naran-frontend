@@ -1,94 +1,75 @@
 import { Link } from "react-router-dom";
-import type { FundRow } from "../../api/funds";
+import type { FundRow, SortKey } from "../../api/funds";
 import { useShelf } from "../../context/ShelfContext";
 import { bigWon, leverageLabel, pct, price } from "../../lib/format";
-import { HeartButton, RateBadge, Skeleton } from "./ui";
+import { ChangeText, HeartButton } from "./ui";
+import { useBasketToggle } from "./useBasketToggle";
+import "../../styles/etf.css";
 
-interface Props {
+/** 운용사와 분류. 배수가 있는 상품은 이름만 보고 지나치지 않게 함께 적는다. */
+const about = (row: FundRow) => [
+  row.manager,
+  row.type === "FUND" && "펀드",
+  row.category.label + (row.classificationInferred ? "(추정)" : ""),
+  leverageLabel(row.leverage),
+].filter(Boolean).join(", ");
+
+/** 상품 목록 표. 왼쪽 칸에 표시한 상품이 비교함에 담긴다. */
+export default function FundTable({ rows, label, sort }: {
   rows: FundRow[];
-  loading?: boolean;
-  onBasketFull?: () => void;
-  compact?: boolean;
-  /** compact에서도 총보수 열을 보여 준다 */
-  withFee?: boolean;
-}
-
-/**
- * 목록 행: 하트, 이름, 현재가, 등락률 배지, 순자산, 총보수, 비교 담기.
- * 링크는 이름 하나뿐이고, 행 전체 클릭은 ::after로 넓힌다. 버튼을 링크 안에 넣지 않는다.
- */
-export default function FundTable({ rows, loading, onBasketFull, compact, withFee }: Props) {
-  const { isWatched, toggleWatch, inBasket, toggleBasket } = useShelf();
-
-  if (loading) {
-    return (
-      <div className="fund-table">
-        {Array.from({ length: compact ? 3 : 8 }).map((_, i) => (
-          <div className="ft-row" key={i}>
-            <Skeleton h={18} w="40%" />
-            <Skeleton h={18} w="20%" />
-          </div>
-        ))}
-      </div>
-    );
-  }
+  label: string;
+  /** 지금 줄 세운 기준. 그 칸의 제목을 진하게 보여 준다. */
+  sort?: { key: SortKey; dir: "asc" | "desc" };
+}) {
+  const { inBasket } = useShelf();
+  const { toggle, toast } = useBasketToggle();
+  const order = (key: SortKey) => sort?.key !== key ? undefined : sort.dir === "asc" ? "ascending" : "descending";
 
   return (
-    <div className={`fund-table ${compact ? "compact" : ""} ${withFee ? "with-fee" : ""}`} role="table" aria-label="상품 목록">
-      {!compact && (
-        <div className="ft-head" role="row">
-          <span role="columnheader" className="c-name">상품</span>
-          <span role="columnheader" className="c-num">현재가</span>
-          <span role="columnheader" className="c-num">등락률</span>
-          <span role="columnheader" className="c-num hide-sm">순자산</span>
-          <span role="columnheader" className="c-num hide-sm">총보수</span>
-          <span role="columnheader" className="c-act">
-            <span className="sr-only">비교</span>
-          </span>
-        </div>
-      )}
-      {rows.map((r) => {
-        const lev = leverageLabel(r.leverage);
-        const basketOn = inBasket(r.code);
-        return (
-          <div className="ft-row" role="row" key={r.code}>
-            <span className="c-name" role="cell">
-              <HeartButton on={isWatched(r.code)} label={r.name} onClick={() => toggleWatch({ code: r.code, name: r.name })} />
-              <span className="nm">
-                <Link to={`/funds/${r.code}`} className="row-link">
-                  {r.name}
-                </Link>
-                <small>
-                  <span className={`type-pill is-${(r.type ?? "ETF").toLowerCase()}`}>{r.type === "FUND" ? "펀드" : "ETF"}</span>{" "}
-                  {[r.manager, r.category.label + (r.classificationInferred ? "(추정)" : "")].filter(Boolean).join(", ")}
-                  {lev && <span className="lev-flag">{lev}</span>}
-                </small>
-              </span>
-            </span>
-            <span className="c-num" role="cell">{price(r.close)}</span>
-            <span className="c-num" role="cell">
-              <RateBadge value={r.changeRate} />
-            </span>
-            <span className="c-num hide-sm" role="cell">{bigWon(r.netAssets)}</span>
-            <span className="c-num hide-sm fee-cell" role="cell">{r.totalExpenseRatio === null ? "공시 확인" : pct(r.totalExpenseRatio, 3)}</span>
-            {!compact && (
-              <span className="c-act" role="cell">
-                <button
-                  type="button"
-                  className={`add-cmp ${basketOn ? "on" : ""}`}
-                  aria-pressed={basketOn}
-                  aria-label={basketOn ? `${r.name} 비교에서 빼기` : `${r.name} 비교에 담기`}
-                  onClick={() => {
-                    if (toggleBasket({ code: r.code, name: r.name }) === "full") onBasketFull?.();
-                  }}
-                >
-                  {basketOn ? "담김" : "비교"}
-                </button>
-              </span>
-            )}
-          </div>
-        );
-      })}
-    </div>
+    <>
+      <div className="table-wrap">
+        <table className="table ef-funds" aria-label={label}>
+          <thead>
+            <tr>
+              <th scope="col">비교</th>
+              <th scope="col" aria-sort={order("name")}>상품</th>
+              <th scope="col" aria-sort={order("fee")}>총보수(연)</th>
+              <th scope="col" aria-sort={order("netAssets")}>순자산</th>
+              <th scope="col" aria-sort={order("tradeValue")}>거래대금</th>
+              <th scope="col">종가</th>
+              <th scope="col" aria-sort={order("change")}>등락률</th>
+              <th scope="col">관심</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(row => {
+              const item = { code: row.code, name: row.name };
+              return (
+                <tr key={row.code}>
+                  <td>
+                    <label className="ef-pick">
+                      <input type="checkbox" checked={inBasket(row.code)} onChange={() => toggle(item)} aria-label={`${row.name} 비교함에 담기`} />
+                    </label>
+                  </td>
+                  <th scope="row">
+                    <Link to={`/funds/${row.code}`}>
+                      <strong>{row.name}</strong>
+                      <span>{about(row)}</span>
+                    </Link>
+                  </th>
+                  <td>{row.totalExpenseRatio === null ? "공시 확인" : pct(row.totalExpenseRatio, 3)}</td>
+                  <td>{bigWon(row.netAssets)}</td>
+                  <td>{bigWon(row.tradeValue)}</td>
+                  <td>{price(row.close)}</td>
+                  <td><ChangeText value={row.changeRate} /></td>
+                  <td><HeartButton item={item} /></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {toast}
+    </>
   );
 }

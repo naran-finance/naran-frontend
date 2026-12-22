@@ -1,0 +1,148 @@
+/* 관리자: 운영 현황, 용어 관리, 학습 개념 관리 */
+.ad-note { margin: 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+.ad-notice { margin-bottom: 16px; }
+.ad-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ad-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.ad-count { color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.ad-more { margin-top: 12px; }
+.ad-facts { max-width: 640px; }
+.ad-facts + .ad-note { margin: 8px 0 20px; }
+
+.ad-refresh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ad-refresh > span { color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.ad-refresh .field-input { width: auto; min-height: 38px; padding: 6px 10px; font-size: var(--fs-small); }
+
+.ad-confirm { display: flex; flex: 1 0 100%; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 10px; background: var(--danger-bg); }
+.ad-confirm p { flex: 1 1 220px; margin: 0; font-size: var(--fs-small); line-height: 1.6; }
+
+/* 운영 현황 */
+.ad-glance { display: grid; gap: 16px; margin-bottom: 32px; }
+.ad-glance .stats { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.ad-panel { padding-top: 24px; }
+.ad-panel > .section:first-child, .ad-notice + .section { margin-top: 0; }
+.ad-panel .seg { flex-wrap: wrap; }
+.ad-panel .toolbar.ad-queue-tools { margin-top: 24px; }
+.ad-panel .rows .ad-tags { justify-content: flex-end; }
+.table .ad-left { text-align: left; }
+.ad-plan-note { margin-bottom: 12px; }
+.ad-members tbody th .tag { margin-left: 4px; }
+/* 줄 높이를 늘리지 않으면서 누를 자리는 38px로 둔다. */
+.ad-link { min-height: 38px; margin: -10px -8px -10px 2px; padding: 0 8px; border: 0; background: none; color: var(--link); font-size: var(--fs-small); font-weight: 600; }
+.ad-link:not(:disabled):hover { color: var(--primary-dark); text-decoration: underline; text-underline-offset: 3px; }
+.ad-link:disabled { color: var(--text-faint); }
+
+/* 의견 읽기와 답장 */
+.ad-read, .ad-work { outline: none; }
+.ad-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 20px; }
+.ad-head h2 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.ad-head .ad-note { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 0 16px; }
+.ad-head .ad-note a { font-weight: 600; }
+.ad-letter h3 { margin: 0 0 8px; font-size: 17px; font-weight: 700; }
+.ad-letter > * { min-width: 0; }
+.ad-letter > div > .ad-actions { margin-top: 24px; }
+.ad-letter aside .ad-actions { margin-top: 16px; }
+.ad-letter aside .notice { margin-top: 12px; }
+.ad-text { margin: 0; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
+.ad-sent, .ad-reply { display: grid; gap: 14px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
+.ad-sent h3, .ad-reply h3 { margin: 0; }
+
+/* 신고 처리 */
+.ad-one-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-details { display: grid; gap: 10px; margin: 0; padding-left: 20px; }
+.ad-letter .facts p { margin: 0; }
+.ad-open { margin-top: 16px; }
+.fold > .ad-restrict { display: grid; gap: 14px; color: var(--text); }
+.ad-restrict .btn { justify-self: start; }
+
+/* 날짜별 막대. 오른쪽에 가장 큰 수와 0을 적고, 아래에 처음 날과 오늘을 적는다. */
+.ad-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 32px 40px; margin-bottom: 28px; }
+.ad-chart { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; margin: 0; }
+.ad-chart figcaption { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin-bottom: 8px; }
+.ad-chart figcaption span { color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.ad-plot { display: flex; height: 120px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border-strong); }
+.ad-plot > span { display: flex; flex: 1; align-items: flex-end; justify-content: center; }
+.ad-plot i { width: calc(100% - 2px); max-width: 24px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--text-faint); }
+.ad-plot .is-here i { background: var(--text); }
+.ad-scale, .ad-dates { display: flex; justify-content: space-between; color: var(--text-faint); font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
+.ad-scale { flex-direction: column; line-height: 1; }
+
+/* 용어와 개념 고치기: 왼쪽 목록, 오른쪽 폼 */
+.ad-two { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; align-items: start; }
+.ad-side { position: sticky; top: calc(var(--header-height) + 20px); display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - var(--header-height) - 40px); }
+.ad-side .field-input { flex: none; min-height: 42px; padding: 8px 12px; font-size: 15px; }
+.ad-pane { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.ad-pane ul { margin: 0; padding: 0; list-style: none; }
+.ad-pane a { display: block; padding: 9px 10px; border-radius: 8px; color: var(--text); }
+.ad-pane a:hover, .ad-pane a[aria-current] { background: var(--surface-soft); }
+.ad-pane a:focus-visible { outline-offset: -2px; }
+.ad-pane strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.5; }
+.ad-pane a[aria-current] strong { font-weight: 700; }
+.ad-pane a > span:not(.ad-tags) { display: block; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.5; }
+.ad-pane .ad-tags { margin-top: 4px; }
+.ad-pane a:is(:hover, [aria-current]) .tag { background: var(--surface); }
+.ad-pane .is-level-2 a { padding-left: 24px; }
+.ad-pane .is-level-3 a { padding-left: 38px; }
+.ad-work { max-width: 760px; min-width: 0; }
+.ad-two .ad-back { display: none; }
+
+.ad-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; align-items: start; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ad-form .is-wide { grid-column: 1 / -1; }
+.ad-form .field-input { scroll-margin-bottom: 150px; }
+.ad-form textarea.field-input { min-height: 120px; field-sizing: content; }
+.ad-form textarea.is-short { min-height: 74px; }
+.ad-form :is(label, div) > .ad-note { display: block; margin-top: 6px; }
+.ad-form .seg { display: flex; }
+.ad-form .seg button { flex: 1; min-height: 40px; padding: 0 8px; }
+
+.ad-picks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
+.ad-picks li { display: flex; align-items: center; min-width: 0; padding-left: 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); font-size: 15px; }
+.ad-picks button, .ad-option > button { display: grid; flex: none; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--text-muted); }
+.ad-picks button:hover, .ad-option > button:not(:disabled):hover { color: var(--text); }
+.ad-option > button:disabled { color: var(--border-strong); }
+.ad-adder { display: flex; gap: 8px; }
+.ad-adder .field-input { flex: 1; min-width: 0; }
+.ad-adder .btn { flex: none; min-height: 46px; }
+.ad-diagram .concept-diagram { margin: 0; }
+
+.ad-quizzes { margin-top: 16px; padding-top: 28px; border-top: 1px solid var(--border-strong); }
+.ad-quizzes h3 { margin: 0; font-size: 18px; font-weight: 700; }
+.ad-quizzes > .ad-note { margin-top: 4px; }
+.ad-quizzes > .btn { margin-top: 20px; }
+.ad-quiz { display: grid; gap: 18px; padding: 22px 0 28px; border-bottom: 1px solid var(--border); }
+.ad-quiz header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ad-quiz header .btn { margin-left: auto; }
+.ad-quiz header .ad-confirm .btn { margin-left: 0; }
+.ad-quiz h4 { margin: 0; font-size: var(--fs-body); }
+.ad-option { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 10px; align-items: center; }
+.ad-option + .ad-option { margin-top: 16px; }
+.ad-option > label { display: flex; align-items: center; gap: 8px; min-height: 38px; font-size: var(--fs-small); font-weight: 600; cursor: pointer; }
+.ad-option textarea { grid-column: 2; }
+.ad-option ~ .btn { margin-top: 12px; }
+
+.ad-bar { position: sticky; z-index: 2; bottom: 0; display: grid; gap: 10px; margin-top: 28px; padding: 14px 0 16px; border-top: 1px solid var(--border-strong); background: var(--bg); }
+.ad-bar p { margin: 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+
+.ad-history { margin-top: 36px; }
+.ad-history h3 { margin: 0 0 8px; font-size: var(--fs-body); font-weight: 700; }
+.ad-history ul { margin: 0; padding: 0; list-style: none; }
+.ad-history li { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 8px 0; color: var(--text-muted); font-size: var(--fs-small); }
+.ad-history li + li { border-top: 1px solid var(--border); }
+.ad-history strong { min-width: 64px; color: var(--text); font-weight: 600; }
+
+.page-notice .ad-actions { margin-top: 10px; }
+
+@media (max-width: 960px) {
+  .ad-two { grid-template-columns: minmax(0, 1fr); }
+  .ad-two:not(.is-open) .ad-work, .ad-two.is-open .ad-side { display: none; }
+  .ad-two .ad-back { display: inline-flex; }
+  .ad-side { position: static; max-height: none; }
+  .ad-pane { overflow: visible; }
+  .ad-pane li + li { border-top: 1px solid var(--border); }
+  .ad-pane a { padding-block: 12px; border-radius: 0; }
+  .ad-bar { position: static; }
+}
+
+@media (max-width: 560px) {
+  .ad-form { grid-template-columns: minmax(0, 1fr); }
+  .ad-option textarea { grid-column: 1 / -1; }
+}

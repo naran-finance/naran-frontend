@@ -1,7 +1,7 @@
 /**
  * 투자 로드맵 정적 콘텐츠. 공부 순서와 점검 기준만 담는다.
  * 수익률, 성과 수치, 종목명은 넣지 않는다(교육 서비스, 투자 권유 금지).
- * 연습 경로는 App.tsx에 실제로 있는 화면만 가리킨다.
+ * 연습 경로는 App.tsx에 실제로 있는 화면만 가리키고, 이름은 content/nav.ts와 같게 쓴다.
  */
 
 export type PracticeLink = {
@@ -14,10 +14,10 @@ export type PracticeLink = {
 
 export type RoadmapStage = {
   level: number;
-  /** 단계 탭에 쓰는 짧은 이름. */
+  /** 단계 목록에 쓰는 짧은 이름. */
   short: string;
   title: string;
-  /** 다루는 주제를 가운뎃점으로 이은 한 줄. */
+  /** 다루는 주제 한 줄. */
   topics: string;
   summary: string;
   learn: string[];
@@ -37,9 +37,6 @@ export type InvestingTechnique = {
   /** 주로 배우는 로드맵 단계. 첫 값으로 이동한다. */
   stages: number[];
 };
-
-export const ROADMAP_DISCLAIMER =
-  "이 로드맵은 투자 공부의 순서를 안내하는 교육 자료입니다. 특정 종목, 상품, 전략을 권유하지 않으며, 과거 성과는 미래 수익을 보장하지 않습니다. 실제 투자 판단과 그 결과는 본인의 몫입니다.";
 
 export const ROADMAP_STAGES: RoadmapStage[] = [
   {
@@ -66,8 +63,8 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
       "곧 써야 할 돈을 가격 변동이 큰 자산에 넣는 경우",
     ],
     practice: [
-      { to: "/course", label: "증권업 입문 과정", note: "계좌, 상품, 위험 등급 같은 기본 구조를 순서대로 읽습니다." },
-      { to: "/roadmap", label: "성향별 학습 로드맵", note: "성향 진단 결과에 맞춘 개념 학습 순서를 확인합니다." },
+      { to: "/course", label: "학습 과정", note: "계좌, 상품, 위험 등급 같은 기본 구조를 순서대로 읽습니다." },
+      { to: "/roadmap", label: "학습 과정, 내 성향 맞춤", note: "성향 진단 결과에 맞춘 개념 학습 순서를 확인합니다." },
       { to: "/glossary?q=복리", label: "용어 사전, 복리", note: "출처가 표시된 정의로 기본 용어를 확인합니다." },
     ],
     nextCriteria: "비상금과 투자금이 분리되어 있고, 고금리 부채의 상환 계획이 있으며, 목표마다 쓸 시점을 설명할 수 있으면 다음 단계로 넘어갑니다.",
@@ -96,7 +93,7 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
       "레버리지, 인버스 ETF를 일반 인덱스 ETF와 같은 상품으로 여기는 경우",
     ],
     practice: [
-      { to: "/practice", label: "모의투자 연습기", note: "자산 비중과 보수를 바꾸고 금리, 가격 충격에서 결과를 비교합니다." },
+      { to: "/practice", label: "시장 충격 실험", note: "자산 비중과 보수를 바꾸고 금리, 가격 충격에서 결과를 비교합니다." },
       { to: "/glossary?q=ETF", label: "용어 사전, ETF", note: "ETF, 추적 오차, 총보수 같은 용어를 찾아봅니다." },
       { to: "/learn", label: "개념 학습", note: "위험과 수익, 분산 같은 개념을 확인 문제와 함께 읽습니다." },
     ],
@@ -127,7 +124,7 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
     ],
     practice: [
       { to: "/glossary?q=PER", label: "용어 사전, PER", note: "PER, PBR, ROE 정의와 출처를 확인합니다." },
-      { to: "/market", label: "시장 관찰", note: "국내 주식 차트에서 가격 흐름과 기준 시각을 읽습니다." },
+      { to: "/market", label: "시장 지표", note: "국내 주식 차트에서 가격 흐름과 기준 시각을 읽습니다." },
       { to: "/learn", label: "개념 학습", note: "주식과 기업 가치 관련 개념을 확인 문제로 점검합니다." },
     ],
     nextCriteria: "기업 한 곳의 사업 구조, 재무 상태, 가격 수준을 한 장으로 정리하고, 그 판단이 틀릴 수 있는 조건까지 적을 수 있으면 다음 단계로 넘어갑니다.",
@@ -156,8 +153,8 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
       "손절 기준 없이 다시 오르기를 기다리며 버티는 경우",
     ],
     practice: [
-      { to: "/replay", label: "차트 복기", note: "합성 차트에서 판단과 근거를 기록하고 결과와 비교합니다." },
-      { to: "/market", label: "시장 관찰", note: "실제 주식 차트에서 추세와 거래량을 관찰합니다." },
+      { to: "/replay", label: "차트 복기", note: "예시 데이터로 만든 차트에서 판단과 근거를 기록하고 결과와 비교합니다." },
+      { to: "/market", label: "시장 지표", note: "실제 주식 차트에서 추세와 거래량을 관찰합니다." },
       { to: "/glossary?q=이동평균", label: "용어 사전, 이동평균", note: "차트 용어의 정의를 확인합니다." },
     ],
     nextCriteria: "내 규칙을 다른 사람이 그대로 따라 할 수 있을 만큼 구체적으로 적고, 기록한 판단을 적중 여부가 아니라 규칙 준수 여부로 복기할 수 있으면 다음 단계로 넘어갑니다.",
@@ -186,7 +183,9 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
       "거래 비용, 세금, 실제 체결 가능성을 빼고 계산하는 경우",
     ],
     practice: [
-      { to: "/replay", label: "차트 복기", note: "규칙을 먼저 정하고 지켰는지 복기합니다. 규칙 기반 백테스트는 전략 스튜디오와 차트 작도 랩에서 연습할 수 있습니다." },
+      { to: "/studio", label: "전략 백테스트", note: "규칙 하나를 정해 거래 비용까지 뺀 과거 결과로 검증합니다." },
+      { to: "/chart-lab", label: "차트 작도", note: "직접 그은 추세선 규칙이 과거에 맞았는지 확인합니다." },
+      { to: "/replay", label: "차트 복기", note: "규칙을 먼저 정하고 지켰는지 복기합니다." },
       { to: "/models", label: "모델 실험실", note: "모델 카드에서 기준선, 평가 지표, 한계를 함께 읽는 법을 봅니다." },
       { to: "/glossary?q=팩터", label: "용어 사전, 팩터", note: "퀀트 관련 용어의 정의를 확인합니다." },
     ],
@@ -216,7 +215,7 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
       "만기와 시간가치 감소를 고려하지 않고 옵션을 들고 있는 경우",
     ],
     practice: [
-      { to: "/practice", label: "모의투자 연습기", note: "선물 배수, 콜/풋 행사가, 프리미엄을 바꿔 손익을 비교합니다." },
+      { to: "/practice", label: "시장 충격 실험", note: "선물 배수, 콜/풋 행사가, 프리미엄을 바꿔 손익을 비교합니다." },
       { to: "/glossary?q=옵션", label: "용어 사전, 옵션", note: "옵션, 선물, 증거금 용어를 확인합니다." },
       { to: "/glossary?q=증거금", label: "용어 사전, 증거금", note: "마진콜과 레버리지 관련 정의를 찾아봅니다." },
     ],

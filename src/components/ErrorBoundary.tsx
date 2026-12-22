@@ -22,15 +22,12 @@ export default class ErrorBoundary extends Component<Props, State> {
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <main className="app-error" role="alert" aria-live="assertive">
-        <div className="app-error-card">
-          <span className="eyebrow">일시적인 문제</span>
-          <h1>화면을 표시하지 못했어요</h1>
-          <p>잠시 문제가 생겼습니다. 새로고침하면 대부분 다시 볼 수 있어요. 계속되면 홈에서 다시 시작해 주세요. 입력하던 내용은 저장되지 않았을 수 있습니다.</p>
-          <div className="app-error-actions">
-            <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>새로고침</button>
-            <a className="btn btn-secondary" href="/">홈으로</a>
-          </div>
+      <main className="page lost" role="alert">
+        <h1>화면을 보여 드리지 못했어요</h1>
+        <p>새로고침하면 대부분 다시 볼 수 있어요. 그래도 안 되면 홈에서 다시 시작해 주세요. 입력하던 내용은 저장되지 않았을 수 있어요.</p>
+        <div className="btn-row">
+          <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>새로고침</button>
+          <a className="btn btn-secondary" href="/">홈으로</a>
         </div>
       </main>
     );

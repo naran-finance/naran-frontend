@@ -201,28 +201,6 @@
   font-size: 13px;
 }
 
-/* 홈에서 들어가는 자리 */
-.daily-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 32px;
-  padding: 22px 24px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
-}
-
-.daily-card h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
-.daily-card-text { flex: 1 1 320px; }
-.daily-card-text p { margin: 4px 0 0; color: var(--text-muted); line-height: 1.6; }
-.daily-card-side { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.daily-card-streak { color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; font-variant-numeric: tabular-nums; }
-.daily-dots { display: flex; gap: 5px; margin: 0; padding: 0; list-style: none; }
-.daily-dots li { width: 18px; height: 6px; border-radius: 2px; background: var(--border-strong); }
-.daily-dots .is-done { background: var(--primary); }
-
 @media (max-width: 960px) {
   .daily-layout { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .daily-aside { padding-top: 28px; border-top: 1px solid var(--border); }
@@ -235,6 +213,4 @@
   .daily-recap li { grid-template-columns: 36px minmax(0, 1fr); }
   .daily-recap a { grid-column: 2; }
   .daily-next .btn { flex: 1 1 100%; }
-  .daily-card { padding: 18px; }
-  .daily-card-side .btn { flex: 1 1 100%; }
 }

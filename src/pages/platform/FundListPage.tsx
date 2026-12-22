@@ -1,315 +1,185 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { fundsApi, type FundRow, type Meta, type SortKey } from "../../api/funds";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
+import { fundsApi, type FundRow, type SortKey } from "../../api/funds";
+import LoadError from "../../components/LoadError";
+import { PageSkeleton } from "../../components/Skeleton";
 import AdSlot from "../../components/platform/AdSlot";
 import FundTable from "../../components/platform/FundTable";
-import Mascot from "../../components/platform/Mascot";
-import Shell, { useToast } from "../../components/platform/Shell";
-import { ErrorBox, SampleBanner } from "../../components/platform/ui";
+import ShelfLayout from "../../components/platform/ShelfLayout";
+import { SampleNotice } from "../../components/platform/ui";
+import PageHead from "../../components/ui/PageHead";
+import { pageLabel } from "../../content/nav";
+import { MAX_COMPARE } from "../../context/ShelfContext";
+import { useAction } from "../../hooks/useAction";
+import { useLoad } from "../../hooks/useLoad";
 import { date } from "../../lib/format";
 
-const SORTS: { key: SortKey; label: string; dir: "asc" | "desc" }[] = [
-  { key: "tradeValue", label: "거래대금", dir: "desc" },
-  { key: "netAssets", label: "순자산 큰", dir: "desc" },
-  { key: "change", label: "기준일 상승률", dir: "desc" },
-  { key: "change", label: "기준일 하락률", dir: "asc" },
-  { key: "fee", label: "보수 낮은", dir: "asc" },
-  { key: "name", label: "이름", dir: "asc" },
+const SORTS: { key: SortKey; dir: "asc" | "desc"; label: string }[] = [
+  { key: "tradeValue", dir: "desc", label: "거래대금 많은 순" },
+  { key: "netAssets", dir: "desc", label: "순자산 큰 순" },
+  { key: "fee", dir: "asc", label: "총보수 낮은 순" },
+  { key: "change", dir: "desc", label: "많이 오른 순" },
+  { key: "change", dir: "asc", label: "많이 내린 순" },
+  { key: "name", dir: "asc", label: "이름 순" },
 ];
-
-const TYPE_FILTERS: { key: "ALL" | "ETF" | "FUND"; label: string }[] = [
-  { key: "ALL", label: "전체" },
-  { key: "ETF", label: "ETF" },
-  { key: "FUND", label: "펀드" },
-];
-
 const PAGE_SIZE = 20;
+/** 서버가 받는 검색어 길이 */
+const MAX_QUERY = 50;
+
+/** 주소에 적힌 정렬. 방향이 없으면 그 기준의 첫 방향을 쓰고, 모르는 값이면 거래대금 순으로 본다. */
+function sortOf(params: URLSearchParams) {
+  const dir = params.get("dir");
+  return SORTS.find(sort => sort.key === params.get("sort") && (!dir || sort.dir === dir)) ?? SORTS[0];
+}
+
+function typeOf(params: URLSearchParams): "ETF" | "FUND" | undefined {
+  const type = params.get("type")?.toUpperCase();
+  return type === "ETF" || type === "FUND" ? type : undefined;
+}
 
 export default function FundListPage() {
   const [params, setParams] = useSearchParams();
-  const typeParam = (params.get("type")?.toUpperCase() || "ALL") as "ALL" | "ETF" | "FUND";
+  const type = typeOf(params);
   const category = params.get("category") ?? "";
   const theme = params.get("theme") ?? "";
-  const q = params.get("q") ?? "";
-  const sort = (params.get("sort") as SortKey) || "tradeValue";
-  const dir = (params.get("dir") as "asc" | "desc") || (sort === "fee" || sort === "name" ? "asc" : "desc");
+  const q = (params.get("q") ?? "").slice(0, MAX_QUERY);
+  const sort = sortOf(params);
+  const filtered = Boolean(type || category || theme || q);
 
-  const [meta, setMeta] = useState<Meta | null>(null);
-  const [rows, setRows] = useState<FundRow[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [searchText, setSearchText] = useState(q);
-  const toast = useToast();
-  const [retry, setRetry] = useState(0);
-  const [loadingMore, setLoadingMore] = useState(false);
+  const query = { type, category, theme, q, sort: sort.key, dir: sort.dir };
+  const key = JSON.stringify(query);
+  const meta = useLoad("fund-meta", fundsApi.meta);
+  const list = useLoad(key, () => fundsApi.list({ ...query, page: 0, size: PAGE_SIZE }));
 
-  useEffect(() => {
-    setSearchText(q);
-  }, [q]);
+  // 처음 20개 뒤에 이어 붙인 상품. 조건이 바뀌면 key가 달라져 저절로 버려진다.
+  const [extra, setExtra] = useState<{ key: string; page: number; rows: FundRow[] }>({ key, page: 0, rows: [] });
+  const more = extra.key === key ? extra : { key, page: 0, rows: [] };
+  const { busy, error, setError, run } = useAction();
+  const latestKey = useRef(key);
+  useEffect(() => { latestKey.current = key; }, [key]);
 
-  useEffect(() => {
-    fundsApi.meta().then(setMeta).catch(() => undefined);
-  }, []);
+  const rows = [...new Map([...(list.data?.items ?? []), ...more.rows].map(row => [row.code, row])).values()];
+  const total = list.data?.totalElements ?? 0;
+  const none = list.data !== null && total === 0;
+  const sample = meta.data?.sample || rows.some(row => row.sample);
 
-  const key = `${typeParam}|${category}|${theme}|${q}|${sort}|${dir}|${retry}`;
-  const keyRef = useRef(key);
-  keyRef.current = key;
-  useEffect(() => {
-    let alive = true;
-    setLoading(true);
-    setError(null);
-    setPage(0);
-    fundsApi
-      .list({ type: typeParam === "ALL" ? undefined : typeParam, category: category || undefined, theme: theme || undefined, q: q || undefined, sort, dir, page: 0, size: PAGE_SIZE })
-      .then((r) => {
-        if (!alive) return;
-        setRows(r.items);
-        setTotal(r.totalElements);
-      })
-      .catch((e: Error) => alive && setError(e.message))
-      .finally(() => alive && setLoading(false));
-    return () => {
-      alive = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  const loadMore = () => run(async () => {
+    const next = await fundsApi.list({ ...query, page: more.page + 1, size: PAGE_SIZE });
+    // 읽는 사이 조건이 바뀌었으면 앞 조건의 결과를 붙이지 않는다.
+    if (latestKey.current === key) setExtra({ key, page: more.page + 1, rows: [...more.rows, ...next.items] });
+  });
 
-  const loadMore = () => {
-    if (loadingMore) return;
-    const next = page + 1;
-    const requestKey = key;
-    setLoadingMore(true);
-    fundsApi
-      .list({ type: typeParam === "ALL" ? undefined : typeParam, category: category || undefined, theme: theme || undefined, q: q || undefined, sort, dir, page: next, size: PAGE_SIZE })
-      .then((r) => {
-        // 요청 중에 필터가 바뀌었으면 이전 조건의 결과를 버린다.
-        if (keyRef.current !== requestKey) return;
-        setRows((prev) => {
-          const seen = new Set(prev.map((x) => x.code));
-          return [...prev, ...r.items.filter((x) => !seen.has(x.code))];
-        });
-        setPage(next);
-      })
-      .catch((e: Error) => toast.show(e.message))
-      .finally(() => setLoadingMore(false));
-  };
+  // 찾기를 누르기 전까지 적고 있는 글자. 주소의 검색어가 바뀌면 그 값으로 돌아간다.
+  const [draft, setDraft] = useState({ q, text: q });
+  const text = draft.q === q ? draft.text : q;
+  const setText = (value: string) => setDraft({ q, text: value });
 
-  const set = (patch: Record<string, string | null>) => {
+  const change = (patch: Record<string, string>) => {
     const next = new URLSearchParams(params);
-    for (const [k, v] of Object.entries(patch)) {
-      if (v === null || v === "") next.delete(k);
-      else next.set(k, v);
+    // 검색어를 적어 두고 다른 조건을 바꿔도 적은 글자가 함께 적용된다.
+    for (const [name, value] of Object.entries({ q: text.trim(), ...patch })) {
+      if (value) next.set(name, value);
+      else next.delete(name);
     }
+    setError(null);
     setParams(next, { replace: true });
   };
-
-  const submitSearch = (e: FormEvent) => {
-    e.preventDefault();
-    set({ q: searchText.trim() || null });
+  const clear = () => {
+    setText("");
+    change({ q: "", type: "", category: "", theme: "" });
+  };
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    change({});
   };
 
-  const hasFilters = typeParam !== "ALL" || Boolean(category) || Boolean(theme) || Boolean(q);
-
-  const title = useMemo(() => {
-    if (q) return `“${q}” 검색 결과`;
-    if (theme) return `#${theme}`;
-    const c = meta?.categories.find((x) => x.key === category);
-    if (c) return c.label;
-    if (typeParam === "ETF") return "ETF 찾기";
-    if (typeParam === "FUND") return "공모펀드 찾기";
-    return "전체 ETF/펀드";
-  }, [q, theme, category, typeParam, meta]);
-
   return (
-    <Shell>
-      <div className="screener-head-row">
-        <div className="list-head">
-          <div className="list-title-wrap">
-            <h1>{title}</h1>
-            <span className="screener-count-pill num">{loading ? "조회 중" : `${total.toLocaleString("ko-KR")}개`}</span>
-          </div>
-          <p>
-            {meta ? `기준일 ${date(meta.asOf)}` : "기준일 확인 중"}
-            {meta?.source === "DATA_GO_KR" ? ", 공공데이터포털 시세 기준" : ""}
-          </p>
-        </div>
-        <form className="screener-search" role="search" onSubmit={submitSearch}>
+    <ShelfLayout>
+      <PageHead
+        title={pageLabel("/funds")}
+        lead={`조건으로 좁힌 뒤 견주고 싶은 상품을 비교 칸에 표시하면, ${MAX_COMPARE}개까지 한 표로 볼 수 있어요.`}
+      />
+      <form className="toolbar ef-tools" role="search" onSubmit={submit}>
+        <div className="ef-search">
           <input
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-            placeholder="상품명, 운용사, 지수 검색"
-            aria-label="목록 내 검색"
-          />
-          {searchText && (
-            <button
-              type="button"
-              className="screener-search-clear"
-              aria-label="검색어 지우기"
-              onClick={() => {
-                setSearchText("");
-                if (q) set({ q: null });
-              }}
-            >
-              ×
-            </button>
-          )}
-          <button type="submit" className="screener-search-btn">
-            적용
-          </button>
-        </form>
-      </div>
-      {meta?.sample && <SampleBanner asOf={meta.asOf} />}
-
-      <section className="screener-panel" aria-label="스크리너 필터 및 정렬">
-        <div className="screener-top-bar">
-          <div className="wts-seg" role="group" aria-label="상품 유형">
-            {TYPE_FILTERS.map((t) => {
-              const count = meta ? (t.key === "ALL" ? meta.total : t.key === "ETF" ? meta.etfCount : meta.fundCount) : null;
-              return (
-                <button
-                  key={t.key}
-                  type="button"
-                  className={typeParam === t.key ? "is-active" : ""}
-                  onClick={() => set({ type: t.key === "ALL" ? null : t.key })}
-                >
-                  {t.label}
-                  {count !== null ? ` (${count})` : ""}
-                </button>
-              );
-            })}
-          </div>
-          <div className="screener-top-actions">
-            {hasFilters && (
-              <button
-                type="button"
-                className="screener-reset-btn"
-                onClick={() => {
-                  setSearchText("");
-                  setParams(new URLSearchParams(), { replace: true });
-                }}
-              >
-                필터 초기화
-              </button>
-            )}
-            <Link to="/compare" className="screener-bridge-link">
-              비교함 바로가기 →
-            </Link>
-          </div>
-        </div>
-
-        <div className="chips" role="group" aria-label="분류">
-          <button type="button" className={`chip ${!category ? "on" : ""}`} onClick={() => set({ category: null })}>
-            전체
-          </button>
-          {meta?.categories.map((c) => (
-            <button
-              key={c.key}
-              type="button"
-              className={`chip ${category === c.key ? "on" : ""}`}
-              onClick={() => set({ category: category === c.key ? null : c.key })}
-            >
-              {c.label}
-            </button>
-          ))}
-        </div>
-
-        {meta && meta.themes.length > 0 && (
-          <div className="screener-themes" role="group" aria-label="테마 빠른 선택">
-            <span className="screener-themes-lbl">테마</span>
-            {meta.themes.slice(0, 8).map((t) => {
-              const active = theme === t.tag;
-              return (
-                <button
-                  key={t.tag}
-                  type="button"
-                  className={`theme-pill ${active ? "on" : ""}`}
-                  aria-pressed={active}
-                  onClick={() => set({ theme: active ? null : t.tag })}
-                >
-                  #{t.tag}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {(theme || q) && (
-          <div className="active-filters">
-            {theme && (
-              <button type="button" className="hash on" onClick={() => set({ theme: null })}>
-                선택 테마: #{theme} ×
-              </button>
-            )}
-            {q && (
-              <button
-                type="button"
-                className="hash on"
-                onClick={() => {
-                  setSearchText("");
-                  set({ q: null });
-                }}
-              >
-                검색어: {q} ×
-              </button>
-            )}
-          </div>
-        )}
-
-        <div className="sort-tabs" role="tablist" aria-label="정렬">
-          {SORTS.map((s) => {
-            const on = s.key === sort && s.dir === dir;
-            return (
-              <button
-                key={`${s.key}-${s.dir}`}
-                role="tab"
-                aria-selected={on}
-                type="button"
-                className={on ? "on" : ""}
-                onClick={() => set({ sort: s.key, dir: s.dir })}
-              >
-                {s.label} 순
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {error ? (
-        <ErrorBox message={error} onRetry={() => setRetry((n) => n + 1)} />
-      ) : !loading && rows.length === 0 ? (
-        <div className="empty">
-          <Mascot pose="inspect" />
-          <p>
-            {typeParam === "FUND" && (!meta || meta.fundCount === 0)
-              ? "공모펀드 비교 데이터는 준비 중입니다. 현재는 ETF 24종을 먼저 비교할 수 있습니다."
-              : "조건에 맞는 상품이 없습니다."}
-          </p>
-          <button
-            type="button"
-            className="text-btn"
-            onClick={() => {
-              setSearchText("");
-              setParams(new URLSearchParams(), { replace: true });
+            className="field-input"
+            type="search"
+            aria-label="상품 이름, 운용사, 지수로 찾기"
+            placeholder="상품 이름, 운용사, 지수"
+            value={text}
+            maxLength={MAX_QUERY}
+            onChange={event => {
+              setText(event.target.value);
+              if (!event.target.value && q) change({ q: "" });
             }}
-          >
-            {typeParam === "FUND" ? "전체 상품 보기" : "필터 초기화"}
-          </button>
+          />
+          <button type="submit" className="btn btn-primary">찾기</button>
         </div>
-      ) : (
+        {((meta.data?.fundCount ?? 0) > 0 || type) && (
+          <select className={type ? "field-input is-on" : "field-input"} aria-label="상품 종류" value={type ?? ""} onChange={event => change({ type: event.target.value })}>
+            <option value="">ETF와 펀드</option>
+            <option value="ETF">ETF만</option>
+            <option value="FUND">펀드만</option>
+          </select>
+        )}
+        <select className={category ? "field-input is-on" : "field-input"} aria-label="분류" value={category} onChange={event => change({ category: event.target.value })}>
+          <option value="">모든 분류</option>
+          {meta.data?.categories.map(item => <option key={item.key} value={item.key}>{item.label} ({item.count})</option>)}
+        </select>
+        <select className={theme ? "field-input is-on" : "field-input"} aria-label="테마" value={theme} onChange={event => change({ theme: event.target.value })}>
+          <option value="">모든 테마</option>
+          {meta.data?.themes.map(item => <option key={item.tag} value={item.tag}>{item.tag} ({item.count})</option>)}
+        </select>
+        <select
+          className="field-input"
+          aria-label="정렬"
+          value={SORTS.indexOf(sort)}
+          onChange={event => {
+            const picked = SORTS[Number(event.target.value)];
+            change({ sort: picked.key, dir: picked.dir });
+          }}
+        >
+          {SORTS.map((item, index) => <option key={item.label} value={index}>{item.label}</option>)}
+        </select>
+      </form>
+      <div className="ef-notes">{sample && <SampleNotice />}</div>
+
+      {(list.failed || meta.failed) && (
+        <LoadError
+          message={list.failed ? "상품을 불러오지 못했어요." : "분류와 테마 목록을 불러오지 못했어요."}
+          onRetry={() => { list.reload(); meta.reload(); }}
+        />
+      )}
+      <div className="ef-count">
+        <p role="status">{list.data ? <strong>상품 {total.toLocaleString("ko-KR")}개</strong> : !list.failed && "찾고 있어요"}</p>
+        {filtered && !none && <button type="button" className="ef-text" onClick={clear}>조건 모두 지우기</button>}
+        {meta.data && <span>{date(meta.data.asOf)} 종가 기준</span>}
+      </div>
+
+      {!list.data && !list.failed && <PageSkeleton rows={8} label="상품을 찾는 중입니다" />}
+      {none && (
+        <div className="empty">
+          <p>
+            {!filtered ? "아직 등록된 상품이 없어요."
+              : type === "FUND" && meta.data?.fundCount === 0 ? "공모펀드는 아직 준비하고 있어요. 지금은 ETF만 볼 수 있어요."
+              : "조건에 맞는 상품이 없어요. 검색어를 줄이거나 조건을 지워 보세요."}
+          </p>
+          {filtered && <button type="button" className="btn btn-secondary" onClick={clear}>조건 모두 지우기</button>}
+        </div>
+      )}
+      {rows.length > 0 && (
         <>
-          <FundTable rows={rows} loading={loading} onBasketFull={() => toast.show("비교는 4개까지 담을 수 있어요")} />
-          {!loading && rows.length < total && (
-            <button type="button" className="more-btn" onClick={loadMore} disabled={loadingMore || loading}>
-              {loadingMore ? "불러오는 중" : `더 보기 (${rows.length}/${total})`}
+          <FundTable rows={rows} label="상품 목록" sort={sort} />
+          {error && <p className="error-text" role="alert">{error}</p>}
+          {rows.length < total && (
+            <button type="button" className="btn btn-secondary ef-more" disabled={busy} onClick={() => void loadMore()}>
+              {busy ? "불러오는 중…" : `더 보기 (${rows.length}/${total})`}
             </button>
           )}
-          <p className="list-note">정렬은 표시된 숫자 기준이며 추천 순서가 아닙니다. 등락률은 기준일 종가 기준입니다.</p>
+          <p className="ef-fine">고른 기준대로 줄 세운 순서이고 추천 순서가 아니에요.</p>
         </>
       )}
       <AdSlot id="list-bottom" />
-      {toast.node}
-    </Shell>
+    </ShelfLayout>
   );
 }

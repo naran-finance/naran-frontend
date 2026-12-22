@@ -1,0 +1,37 @@
+/* 계정 설정. 한 줄에 항목 하나, 바꾸는 칸은 그 줄 아래에 펼친다. */
+.set-notice { margin-bottom: 20px; }
+.set-rows { max-width: 840px; border-top: 1px solid var(--border-strong); }
+.set-row { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 8px 32px; padding: 24px 0; border-bottom: 1px solid var(--border); }
+.set-row h2 { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.6; }
+.set-body { display: grid; gap: 16px; min-width: 0; }
+.set-now { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
+.set-now > div { min-width: 0; }
+.set-now strong { font-weight: 600; line-height: 1.6; }
+.set-now p { margin: 2px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.6; }
+.set-now .btn { flex: none; }
+
+.set-form { display: grid; gap: 16px; max-width: 460px; }
+.set-form > p { margin: 0; color: var(--text-muted); font-size: 15px; line-height: 1.7; }
+.set-form ul { display: grid; gap: 4px; margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.6; }
+.set-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.set-check { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.6; cursor: pointer; }
+.set-check input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--primary); }
+.set-hint { margin: 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+
+.set-links { margin: 0; padding: 0; list-style: none; }
+.set-links li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 0; }
+.set-links li:first-child { padding-top: 0; }
+.set-links li:last-child { padding-bottom: 0; }
+.set-links li + li { border-top: 1px solid var(--border); }
+.set-links li > div { display: grid; flex: 1; min-width: 0; line-height: 1.5; }
+.set-links strong { font-weight: 600; }
+.set-links span:not(.field-label) { color: var(--text-muted); font-size: var(--fs-small); }
+.set-links .set-form { flex: 1 0 100%; }
+/* 제공자 표시는 정해진 바탕색 위에서만 쓴다. */
+.set-links li > svg { flex: none; padding: 2px; border-radius: 5px; background: #fff; box-shadow: 0 0 0 1px var(--border); }
+.set-links li > svg[fill="#000"] { background: #fee500; box-shadow: none; }
+
+@media (max-width: 720px) {
+  .set-row { grid-template-columns: minmax(0, 1fr); padding: 20px 0; }
+  .set-row h2 { color: var(--text-muted); font-size: var(--fs-small); }
+}

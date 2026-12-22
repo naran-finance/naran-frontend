@@ -2,26 +2,37 @@ import type { CSSProperties } from "react";
 import type { RemixiconComponentType } from "@remixicon/react";
 import {
   RiAddLine,
+  RiArrowDownSLine,
   RiArrowLeftSLine,
   RiArrowRightLine,
   RiArrowRightSLine,
   RiBarChartLine,
   RiBook2Line,
+  RiCalendarCheckLine,
   RiCheckLine,
+  RiCloseLine,
   RiCompass3Line,
   RiErrorWarningLine,
+  RiFlaskLine,
   RiHistoryLine,
   RiInboxLine,
+  RiLineChartLine,
   RiListUnordered,
+  RiMenuLine,
+  RiMoonLine,
+  RiMoreFill,
+  RiNotification3Line,
   RiPauseLine,
   RiPlayFill,
   RiSearchLine,
   RiStockLine,
+  RiSunLine,
   RiTimeLine,
   RiUserLine,
 } from "@remixicon/react";
 
-export type IconName = "arrow" | "book" | "compass" | "chart" | "replay" | "check" | "stock" | "search" | "pause" | "play" | "prev" | "next" | "plus" | "user" | "list" | "time" | "alert" | "inbox";
+export type IconName = "arrow" | "book" | "compass" | "chart" | "replay" | "check" | "stock" | "search" | "pause" | "play" | "prev" | "next" | "plus" | "user" | "list" | "time" | "alert" | "inbox"
+  | "calendar" | "flask" | "line" | "menu" | "close" | "down" | "sun" | "moon" | "bell" | "more";
 
 const icons: Record<IconName, RemixiconComponentType> = {
   arrow: RiArrowRightLine,
@@ -42,6 +53,16 @@ const icons: Record<IconName, RemixiconComponentType> = {
   time: RiTimeLine,
   alert: RiErrorWarningLine,
   inbox: RiInboxLine,
+  calendar: RiCalendarCheckLine,
+  flask: RiFlaskLine,
+  line: RiLineChartLine,
+  menu: RiMenuLine,
+  close: RiCloseLine,
+  down: RiArrowDownSLine,
+  sun: RiSunLine,
+  moon: RiMoonLine,
+  bell: RiNotification3Line,
+  more: RiMoreFill,
 };
 
 /** Remix Icon 기반 공통 아이콘. 색은 글자색(currentColor)을 따른다. */

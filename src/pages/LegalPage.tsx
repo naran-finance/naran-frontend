@@ -1,93 +1,77 @@
-import { Fragment, useEffect, type ReactNode } from "react";
-import { useLocation } from "react-router-dom";
-import Header from "../components/Header";
-import Icon from "../components/Icon";
-import SiteFooter from "../components/SiteFooter";
-import SubPageHeader from "../components/SubPageHeader";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useLocation, useNavigationType } from "react-router-dom";
+import Notice from "../components/ui/Notice";
+import PageHead from "../components/ui/PageHead";
 import { LEGAL_DRAFT_NOTICE, type LegalBlock, type LegalDocument } from "../content/legal";
+import "../styles/legal.css";
 
-/** [운영자 이름] 같은 미정 자리표시를 강조해, 시행 전에 빠짐없이 채웠는지 눈으로 확인할 수 있게 한다. */
-function withPlaceholders(text: string): ReactNode {
-  const parts = text.split(/(\[[^\]]+\])/g);
-  if (parts.length === 1) return text;
-  return parts.map((part, index) =>
-    /^\[[^\]]+\]$/.test(part) ? <mark key={index} className="legal-placeholder">{part}</mark> : <Fragment key={index}>{part}</Fragment>,
+/** 이용약관과 개인정보 처리방침. 내용은 content/legal.ts의 문서를 그대로 그린다. */
+export default function LegalPage({ doc }: { doc: LegalDocument }) {
+  const { hash, key } = useLocation();
+  const action = useNavigationType();
+  // 좁은 화면에서는 목차를 접어 두어 본문이 먼저 보이게 한다.
+  const [wide] = useState(() => window.matchMedia("(min-width: 961px)").matches);
+
+  // 목차를 누르면 그 항목으로 옮긴다. 공용 스크롤 처리는 같은 화면 안에서 주소만 바뀌면 보던 자리를 지킨다.
+  useEffect(() => {
+    if (action === "POP" || !hash) return;
+    const section = document.getElementById(hash.slice(1));
+    section?.scrollIntoView({ block: "start", behavior: "instant" });
+    section?.focus({ preventScroll: true });
+  }, [key, hash, action]);
+
+  return (
+    <main className="page">
+      <PageHead title={doc.title} lead={doc.summary} />
+      <div className="lg">
+        <nav className="lg-toc" aria-label="목차">
+          <details open={wide}>
+            <summary>목차</summary>
+            <ol>{doc.sections.map(section => <li key={section.id}><Link to={`#${section.id}`}>{section.title}</Link></li>)}</ol>
+          </details>
+        </nav>
+        <article className="lg-body">
+          <Notice tone="warn">{withBlanks(LEGAL_DRAFT_NOTICE)}</Notice>
+          <p className="lg-date">시행일 {withBlanks(doc.effectiveDate)}</p>
+          {doc.sections.map(section => (
+            <section key={section.id} id={section.id} tabIndex={-1} aria-labelledby={`${section.id}-title`}>
+              <h2 id={`${section.id}-title`}>{section.title}</h2>
+              {section.blocks.map((block, index) => <Block key={index} block={block} />)}
+            </section>
+          ))}
+        </article>
+      </div>
+    </main>
   );
+}
+
+/** 아직 정하지 않은 [대괄호] 자리를 표시해, 시행 전에 빠짐없이 채웠는지 눈으로 확인할 수 있게 한다. */
+function withBlanks(text: string): ReactNode {
+  return text.split(/(\[[^\]]+\])/).map((part, index) => (index % 2 === 1 ? <mark key={index} className="lg-blank">{part}</mark> : part));
 }
 
 function Block({ block }: { block: LegalBlock }) {
-  switch (block.kind) {
-    case "p":
-      return <p>{withPlaceholders(block.text)}</p>;
-    case "note":
-      return <p className="legal-note">{withPlaceholders(block.text)}</p>;
-    case "list": {
-      const items = block.items.map((item, index) => <li key={index}>{withPlaceholders(item)}</li>);
-      return block.ordered ? <ol>{items}</ol> : <ul>{items}</ul>;
-    }
-    case "table":
-      return (
-        <div className="legal-table-wrap">
-          <table className="legal-table">
-            <caption>{block.caption}</caption>
-            <thead><tr>{block.head.map(cell => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
-            <tbody>
-              {block.rows.map((row, rowIndex) => (
-                <tr key={rowIndex}>
-                  {row.map((cell, cellIndex) => cellIndex === 0
-                    ? <th key={cellIndex} scope="row">{withPlaceholders(cell)}</th>
-                    : <td key={cellIndex}>{withPlaceholders(cell)}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      );
+  if (block.kind === "list") {
+    const items = block.items.map(item => <li key={item}>{withBlanks(item)}</li>);
+    return block.ordered ? <ol>{items}</ol> : <ul>{items}</ul>;
   }
-}
-
-/** 개인정보 처리방침, 이용약관 공통 화면. 내용은 content/legal.ts의 정적 문서를 그대로 그린다. */
-export default function LegalPage({ doc }: { doc: LegalDocument }) {
-  const { hash } = useLocation();
-  // 가입 화면, 고지의 "/terms#education-only" 같은 링크로 들어오면 해당 조항으로 이동한다(라우터는 해시로 스크롤하지 않는다).
-  useEffect(() => {
-    if (!hash) return;
-    document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ behavior: "instant", block: "start" });
-  }, [hash, doc.path]);
-
-  return (
-    <div className="app-page">
-      <Header />
-      <SubPageHeader
-        section="legal"
-        current={doc.path}
-        title={doc.title}
-        description={doc.summary}
-        meta={<>문서 버전 {doc.version}, 시행일 {withPlaceholders(doc.effectiveDate)}</>}
-      />
-      <main className="practice-main legal-main">
-        <p className="legal-draft" role="note">
-          <Icon name="alert" size={18} />
-          <span><strong>{LEGAL_DRAFT_NOTICE}</strong> 이 문서는 현재 서비스 코드가 처리하는 정보를 기준으로 작성한 초안입니다. 강조 표시한 [대괄호] 항목은 시행 전에 채워야 합니다.</span>
-        </p>
-        <div className="legal-layout">
-          <nav className="legal-toc" aria-label={`${doc.title} 목차`}>
-            <strong>목차</strong>
-            <ol>
-              {doc.sections.map(section => <li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>)}
-            </ol>
-          </nav>
-          <article className="legal-body">
-            {doc.sections.map(section => (
-              <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`}>
-                <h2 id={`${section.id}-title`}>{section.title}</h2>
-                {section.blocks.map((block, index) => <Block key={index} block={block} />)}
-              </section>
+  if (block.kind === "table") {
+    return (
+      <div className="table-wrap">
+        <table className={`table lg-table${block.head.length > 2 ? " is-wide" : ""}`}>
+          <caption>{block.caption}</caption>
+          <thead><tr>{block.head.map(cell => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
+          <tbody>
+            {block.rows.map(([name, ...cells]) => (
+              <tr key={name}>
+                <th scope="row">{withBlanks(name)}</th>
+                {cells.map((cell, index) => <td key={index}>{withBlanks(cell)}</td>)}
+              </tr>
             ))}
-          </article>
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
-  );
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+  return <p className={block.kind === "note" ? "lg-note" : undefined}>{withBlanks(block.text)}</p>;
 }
