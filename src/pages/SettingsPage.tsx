@@ -50,7 +50,7 @@ export default function SettingsPage() {
             <PasswordSetting hasPassword={data.security.hasPassword} onChanged={reload} />
             <LinkedAccounts providers={data.providers} identities={data.identities} onChanged={reload} />
             <MfaSetting status={data.security} onChanged={reload} />
-            <DevicesSetting devices={data.devices} onChanged={reload} />
+            <DevicesSetting devices={data.devices} hasPassword={data.security.hasPassword} onChanged={reload} />
             <ActivitySetting items={data.activity} />
           </SettingGroup>
           <SettingGroup id="more" title="알림과 그 밖의 설정">

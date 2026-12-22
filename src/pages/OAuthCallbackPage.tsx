@@ -51,10 +51,13 @@ export default function OAuthCallbackPage() {
     return { kind: "loading" };
   });
   const mode = flow?.mode ?? "login";
+  const cancelled = hash.get("error") === "OAUTH_CANCELLED";
   /** 그만두거나 실패했을 때 돌아갈 곳 */
   const back = mode === "login" ? { to: "/login", label: "로그인 화면으로" } : { to: "/settings#security", label: "계정 설정으로" };
 
   useEffect(() => {
+    // 취소했으면 이미 다른 화면으로 옮긴 뒤라 그 화면의 주소를 건드리지 않는다.
+    if (cancelled) return;
     // 티켓이 주소와 방문 기록에 남지 않게 바로 지운다.
     if (window.location.hash) window.history.replaceState(window.history.state, "", window.location.pathname);
     const ticket = hash.get("ticket");
@@ -88,7 +91,7 @@ export default function OAuthCallbackPage() {
     return () => {
       active = false;
     };
-  }, [hash, flow, completeOAuthLogin, navigate]);
+  }, [hash, cancelled, flow, completeOAuthLogin, navigate]);
 
   if (view.kind === "consent") return <OAuthSignupForm signup={view.signup} verifier={view.verifier} returnTo={view.returnTo} />;
 
@@ -107,7 +110,7 @@ export default function OAuthCallbackPage() {
   }
 
   // 본인이 취소한 것은 오류가 아니다. 시작한 화면으로 바로 돌려보낸다.
-  if (hash.get("error") === "OAUTH_CANCELLED") return <Navigate to={back.to} replace />;
+  if (cancelled) return <Navigate to={back.to} replace />;
 
   if (view.kind === "error") {
     return (

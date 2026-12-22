@@ -6,7 +6,7 @@ import Notice from "../ui/Notice";
 import Tag from "../ui/Tag";
 
 /** 로그인한 기기. 모르는 기기가 있으면 여기서 끊는다. */
-export default function DevicesSetting({ devices, onChanged }: { devices: DeviceItem[]; onChanged: () => void }) {
+export default function DevicesSetting({ devices, hasPassword, onChanged }: { devices: DeviceItem[]; hasPassword: boolean; onChanged: () => void }) {
   const [done, setDone] = useState<string | null>(null);
   const { busy, error, run } = useAction();
   // 지금 쓰는 기기를 맨 위에 둔다.
@@ -63,7 +63,7 @@ export default function DevicesSetting({ devices, onChanged }: { devices: Device
         )}
         {done && <Notice tone="good">{done}</Notice>}
         {error && <Notice tone="danger">{error}</Notice>}
-        <p className="set-hint">모르는 기기가 있으면 로그아웃하고 비밀번호를 바꿔 주세요. 기기 종류와 마지막으로 쓴 때만 남기고 접속 주소는 남기지 않아요.</p>
+        <p className="set-hint">모르는 기기가 있으면 로그아웃하고 {hasPassword ? "비밀번호를" : "연결한 간편 로그인 계정의 비밀번호를"} 바꿔 주세요. 기기 종류와 마지막으로 쓴 때만 남기고 접속 주소는 남기지 않아요.</p>
       </div>
     </section>
   );

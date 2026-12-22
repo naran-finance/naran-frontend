@@ -87,9 +87,9 @@ export function clearPendingFlow() {
 }
 
 function goToProvider({ authorizationUrl }: OAuthStartResponse) {
-  // 개발 화면에서만 로컬 시험용 제공자(http)를 허용한다.
+  // 이 PC에서 띄운 화면에서만 로컬 시험용 제공자(http)를 허용한다. 실제 도메인에서는 https만 연다.
   const allowed = authorizationUrl.startsWith("https://")
-    || (import.meta.env.DEV && authorizationUrl.startsWith("http://localhost:"));
+    || (window.location.hostname === "localhost" && authorizationUrl.startsWith("http://localhost:"));
   if (!allowed) throw new Error("간편 로그인 주소가 올바르지 않습니다.");
   window.location.assign(authorizationUrl);
 }
