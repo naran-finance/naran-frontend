@@ -34,6 +34,7 @@ const MyPage = lazy(() => import("./pages/MyPage"));
 const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage"));
 const AdminGlossaryPage = lazy(() => import("./pages/AdminGlossaryPage"));
 const AdminLearningPage = lazy(() => import("./pages/AdminLearningPage"));
+const AdminCertPage = lazy(() => import("./pages/AdminCertPage"));
 const ReplayListPage = lazy(() => import("./pages/ReplayListPage"));
 const CoursePage = lazy(() => import("./pages/CoursePage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
@@ -158,6 +159,7 @@ export default function App() {
                       <Route path="/admin" element={<ProtectedRoute><AdminDashboardPage /></ProtectedRoute>} />
                       <Route path="/admin/glossary" element={<ProtectedRoute><AdminGlossaryPage /></ProtectedRoute>} />
                       <Route path="/admin/learning" element={<ProtectedRoute><AdminLearningPage /></ProtectedRoute>} />
+                      <Route path="/admin/cert" element={<ProtectedRoute><AdminCertPage /></ProtectedRoute>} />
                     </>
                   )}
                   <Route path="*" element={<NotFoundPage />} />

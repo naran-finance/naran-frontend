@@ -20,6 +20,7 @@ const TITLES: [string, string][] = [
   ["/verify-email", "이메일 확인"],
   ["/admin/glossary", "용어 관리"],
   ["/admin/learning", "학습 개념 관리"],
+  ["/admin/cert", "투운사 문항 검수"],
   ["/admin/*", "운영 현황"],
 ];
 
