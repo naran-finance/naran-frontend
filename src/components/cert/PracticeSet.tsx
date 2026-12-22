@@ -1,0 +1,210 @@
+import { useEffect, useRef, useState, type RefObject } from "react";
+import type { CertGradedItem, CertQuestionItem, CertQuestionsResponse, CertSubjectCode } from "../../api/types";
+import { scrollBehavior } from "../../lib/motion";
+import Notice from "../ui/Notice";
+import Segmented from "../ui/Segmented";
+import Choices from "./Choices";
+import Explanation from "./Explanation";
+import NumberBoard from "./NumberBoard";
+import SetResult, { type SetLink } from "./SetResult";
+import { DIFFICULTY_LABEL } from "./certText";
+import type { Grading, PracticeQuery } from "./practiceQuery";
+import { useAnswerKeys, useGrading, useQuestionFocus } from "./questionHooks";
+
+export interface SetProgress {
+  index: number;
+  answers: Record<string, string>;
+  graded: Record<string, CertGradedItem>;
+  /** 결과를 보고 있는지 */
+  finished: boolean;
+  /** 서버가 계정에 기록했다고 답했는지 */
+  saved: boolean;
+}
+
+const GRADING: { value: Grading; label: string }[] = [
+  { value: "each", label: "바로 채점" },
+  { value: "end", label: "한꺼번에 채점" },
+];
+
+interface Props {
+  set: CertQuestionsResponse;
+  query: PracticeQuery;
+  active: boolean;
+  /** 이 묶음을 풀다가 나갔다 왔으면 그때까지의 답 */
+  kept: SetProgress | undefined;
+  onKeep: (progress: SetProgress) => void;
+  /** 단추를 눌러 연 묶음이면 문제 자리로 화면을 옮긴다 */
+  jump: RefObject<boolean>;
+  nextSet: SetLink | null;
+  linkToUnit: (unit: { code: string; subject: CertSubjectCode }) => SetLink;
+  onGradingChange: (grading: Grading) => void;
+  onGraded: (items: CertGradedItem[]) => void;
+  onShuffle: () => void;
+  onOpenWrongNotes: () => void;
+}
+
+/** 문제 한 묶음. 한 문제씩 풀고 끝나면 같은 자리에서 결과를 본다. */
+export default function PracticeSet({ set, query, active, kept, onKeep, jump, nextSet, linkToUnit, onGradingChange, onGraded, onShuffle, onOpenWrongNotes }: Props) {
+  const { questions } = set;
+  const [progress, setProgress] = useState<SetProgress>(() => kept ?? { index: 0, answers: {}, graded: {}, finished: false, saved: false });
+  const { index, answers, graded, finished } = progress;
+  const { busy, error, grade } = useGrading(onGraded);
+  const head = useQuestionFocus<HTMLDivElement>(index, jump);
+  const after = useRef<HTMLDivElement>(null);
+  const forward = useRef<HTMLButtonElement>(null);
+  const justAnswered = useRef(false);
+
+  const update = (changes: Partial<SetProgress>) => setProgress(before => ({ ...before, ...changes }));
+  useEffect(() => { onKeep(progress); });
+
+  const question = questions[index];
+  const result = graded[question.id];
+  const each = query.grading === "each";
+  const isDone = (item: CertQuestionItem) => !!graded[item.id] || (!each && !!answers[item.id]);
+  const doneCount = questions.filter(isDone).length;
+  const firstOpen = questions.findIndex(item => !isDone(item));
+  const last = index === questions.length - 1;
+
+  async function send(targets: CertQuestionItem[], chosen: Record<string, string>) {
+    const response = await grade(query.subject, targets.map(item => ({ questionId: item.id, choiceId: chosen[item.id] ?? null })));
+    if (!response) return false;
+    const fresh = Object.fromEntries(response.items.map(item => [item.questionId, item]));
+    setProgress(before => ({ ...before, graded: { ...before.graded, ...fresh }, saved: response.persisted }));
+    return true;
+  }
+
+  async function choose(choiceId: string) {
+    if (result || busy) return;
+    const chosen = { ...answers, [question.id]: choiceId };
+    update({ answers: chosen });
+    if (!each) return;
+    justAnswered.current = true;
+    if (!(await send([question], chosen))) justAnswered.current = false;
+  }
+
+  function changeGrading(grading: Grading) {
+    onGradingChange(grading);
+    // 바로 채점으로 바꾸면 골라 두기만 한 답도 지금 채점한다.
+    const waiting = questions.filter(item => answers[item.id] && !graded[item.id]);
+    if (grading === "each" && waiting.length > 0) void send(waiting, answers);
+  }
+
+  async function finish() {
+    const left = questions.filter(item => !graded[item.id]);
+    if (!each && left.length > 0 && !(await send(left, answers))) return;
+    update({ finished: true });
+  }
+
+  function goTo(next: number) {
+    justAnswered.current = false;
+    update({ index: Math.min(questions.length - 1, Math.max(0, next)) });
+  }
+
+  useAnswerKeys({ enabled: active && !finished && !busy, question, onChoose: id => void choose(id), onMove: by => goTo(index + by) });
+
+  // 답을 고르면 Enter로 바로 넘어갈 수 있게 다음 단추에 초점을 두고, 해설이 보이는 만큼만 화면을 내린다.
+  useEffect(() => {
+    if (!result || !justAnswered.current) return;
+    justAnswered.current = false;
+    forward.current?.focus({ preventScroll: true });
+    after.current?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
+  }, [result]);
+
+  const place = `전체 ${set.totalMatched}문제, ${set.totalPages}묶음 중 ${set.page + 1}번째`;
+  if (finished) {
+    return (
+      <>
+        <div className="ct-set-head"><p>{place}</p></div>
+        <SetResult
+          questions={questions}
+          graded={graded}
+          saved={progress.saved}
+          unit={query.unit}
+          nextSet={nextSet}
+          linkToUnit={linkToUnit}
+          onResume={() => update({ finished: false, index: Math.max(0, firstOpen) })}
+          onShuffle={onShuffle}
+          onOpenWrongNotes={onOpenWrongNotes}
+        />
+      </>
+    );
+  }
+
+  const nextLabel = firstOpen === -1 ? (each ? "결과 보기" : busy ? "채점하는 중" : "채점하기")
+    : !last ? "다음 문제"
+    : firstOpen !== index ? `안 푼 ${firstOpen + 1}번 풀기`
+    : null;
+  const proceed = () => {
+    if (firstOpen === -1) void finish();
+    else goTo(last ? firstOpen : index + 1);
+  };
+
+  return (
+    <>
+      <div className="ct-set-head">
+        <p><strong>{index + 1} / {questions.length}</strong> {place}</p>
+        <Segmented label="채점 방식" options={GRADING} value={query.grading} onChange={changeGrading} disabled={busy} />
+      </div>
+      <div className="split ct-stage">
+        <article aria-busy={busy}>
+          <div ref={head} className="ct-question-head" tabIndex={-1}>
+            <p className="ct-meta">
+              <strong>{question.unitName}</strong>
+              <span>{question.topic}</span>
+              <span>{DIFFICULTY_LABEL[question.difficulty]}</span>
+            </p>
+            <h2>{question.prompt}</h2>
+          </div>
+          <Choices
+            format={question.format}
+            choices={question.choices}
+            selected={answers[question.id] ?? null}
+            correct={result?.correctChoiceId}
+            disabled={busy}
+            onChoose={id => void choose(id)}
+          />
+          {error && <Notice tone="danger">{error}</Notice>}
+          <div ref={after} className="ct-after">
+            <div aria-live="polite">
+              {result && (
+                <section className={`ct-outcome ${result.correct ? "is-correct" : "is-wrong"}`}>
+                  <h3>{result.correct ? "맞았어요" : "다른 답이에요"}</h3>
+                  <Explanation item={result} />
+                </section>
+              )}
+            </div>
+            <div className="ct-actions">
+              <button type="button" className="btn btn-secondary" disabled={index === 0} onClick={() => goTo(index - 1)}>이전 문제</button>
+              {firstOpen === -1 && !last && <button type="button" className="btn btn-secondary" onClick={() => goTo(index + 1)}>다음 문제</button>}
+              {nextLabel && (
+                <button ref={forward} type="button" className={`btn ${isDone(question) ? "btn-primary" : "btn-secondary"}`} disabled={busy} onClick={proceed}>
+                  {nextLabel}
+                </button>
+              )}
+            </div>
+          </div>
+        </article>
+
+        <aside className="ct-side" aria-label="문제 번호와 진행">
+          <NumberBoard
+            label="문제 번호"
+            cells={questions.map(item => (graded[item.id] ? (graded[item.id].correct ? "correct" : "wrong") : answers[item.id] ? "answered" : "open"))}
+            current={index}
+            onPick={goTo}
+          />
+          <p>
+            {doneCount}문제를 풀었어요.
+            {each && doneCount > 0 && ` 그중 ${questions.filter(item => graded[item.id]?.correct).length}문제를 맞혔어요.`}
+            {!each && doneCount > 0 && firstOpen !== -1 && ` 지금 채점하면 안 푼 ${questions.length - doneCount}문제는 틀린 것으로 세요.`}
+          </p>
+          {doneCount > 0 && firstOpen !== -1 && (
+            <button type="button" className="btn btn-secondary btn-small" disabled={busy} onClick={() => void finish()}>
+              {each ? "여기까지 결과 보기" : "여기까지 채점하기"}
+            </button>
+          )}
+          <p className="ct-keys">숫자 키로 답을 고르고 좌우 화살표로 문제를 옮길 수 있어요.</p>
+        </aside>
+      </div>
+    </>
+  );
+}

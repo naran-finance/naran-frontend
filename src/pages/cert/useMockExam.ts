@@ -42,6 +42,9 @@ export function useMockExam({ onSubmitted }: Options) {
   /** 이 기기의 시계로 나타낸 종료 시각(ms) */
   const [localEndsAt, setLocalEndsAt] = useState(0);
   const submittingRef = useRef(false);
+  // 화면이 다시 그려져도 제출 함수와 자동 제출 대기 시간이 바뀌지 않게 최신 콜백만 따로 둔다.
+  const report = useRef(onSubmitted);
+  useEffect(() => { report.current = onSubmitted; });
 
   const openPaper = useCallback((next: MockExamPaper, savedAnswers: Record<string, string>, savedIdx: number) => {
     const onPaper = new Set(next.questions.map(q => q.id));
@@ -66,7 +69,7 @@ export function useMockExam({ onSubmitted }: Options) {
         setBlueprint(info);
         setError(null);
       } catch (err) {
-        if (alive) setError(messageOf(err, "모의고사 안내를 불러오지 못했습니다."));
+        if (alive) setError(messageOf(err, "모의고사 안내를 불러오지 못했어요."));
       }
       if (!saved) return;
       try {
@@ -78,7 +81,7 @@ export function useMockExam({ onSubmitted }: Options) {
         if (!alive) return;
         if (isDeadExam(err)) clearSavedExam();
         else setResumeFailed(true);
-        setError(messageOf(err, "진행 중이던 모의고사를 불러오지 못했습니다. 답안은 이 브라우저에 남아 있습니다."));
+        setError(messageOf(err, "진행 중이던 모의고사를 불러오지 못했어요. 답안은 이 브라우저에 남아 있어요."));
       }
     };
     void load().finally(() => {
@@ -102,7 +105,7 @@ export function useMockExam({ onSubmitted }: Options) {
       setResumeFailed(false);
       openPaper(next, {}, 0);
     } catch (err) {
-      setError(messageOf(err, "모의고사를 시작하지 못했습니다."));
+      setError(messageOf(err, "모의고사를 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요."));
     } finally {
       setStarting(false);
     }
@@ -144,18 +147,18 @@ export function useMockExam({ onSubmitted }: Options) {
       clearSavedExam();
       setResult(graded);
       setPaper(null);
-      onSubmitted(graded.items);
+      report.current(graded.items);
     } catch (err) {
       if (isDeadExam(err)) {
         clearSavedExam();
         setPaper(null);
       }
-      setError(messageOf(err, "답안을 제출하지 못했습니다. 답안은 그대로 있으니 다시 제출해 주세요."));
+      setError(messageOf(err, "답안을 제출하지 못했어요. 답안은 그대로 있으니 다시 제출해 주세요."));
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
     }
-  }, [answers, onSubmitted, paper]);
+  }, [answers, paper]);
 
   useEffect(() => {
     if (!paper) return;
