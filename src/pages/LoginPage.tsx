@@ -4,6 +4,7 @@ import Brand from "../components/Brand";
 import DoranCampusScene from "../components/DoranCampusScene";
 import GuestSyncChoiceFields from "../components/GuestSyncChoiceFields";
 import Icon from "../components/Icon";
+import LoginLiveChart from "../components/LoginLiveChart";
 import SignupConsentFields, { NO_CONSENT, isAllAgreed } from "../components/SignupConsentFields";
 import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../api/client";
@@ -171,7 +172,7 @@ export default function LoginPage() {
         </div>
         <form className={`login-form${tab === "signup" ? " is-signup" : ""}`} onSubmit={submit} aria-busy={loading}>
           <div className="login-form-heading">
-            <span className="login-form-emblem"><Icon name="stock" size={26} /></span>
+            <LoginLiveChart />
             <h1>{tab === "login" ? "다시 만나 반가워요" : "첫 공부를 함께해요"}</h1>
             <p>{tab === "login" ? "배우던 내용을 이어서 살펴봐요." : "계정을 만들고 나만의 학습 기록을 남겨요."}</p>
           </div>
