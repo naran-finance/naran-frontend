@@ -261,6 +261,7 @@ a.tile:hover, button.tile:hover { border-color: var(--text-faint); color: var(--
 /* 화면 아래에 떠서 닫을 때까지 남는 알림 */
 .page-notice { position: fixed; z-index: 60; right: 0; bottom: calc(20px + var(--dock-height, 0px)); left: 0; width: min(100% - 32px, 560px); margin: 0 auto; }
 .page-notice .notice { border: 1px solid var(--border-strong); background: var(--surface); box-shadow: var(--shadow-pop); }
+.page-notice-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 
 .spinner { flex: none; animation: spin .85s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

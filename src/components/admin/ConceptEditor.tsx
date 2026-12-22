@@ -5,7 +5,7 @@ import ConceptFields, { type ConceptChoices } from "./ConceptFields";
 import { conceptContent, conceptForm, problemIn } from "./conceptForm";
 import EditorBar from "./EditorBar";
 import EditorHead from "./EditorHead";
-import LeaveGuard from "./LeaveGuard";
+import LeaveGuard from "../ui/LeaveGuard";
 import QuizFields from "./QuizFields";
 import RevisionList from "./RevisionList";
 import { useEditor } from "./useEditor";

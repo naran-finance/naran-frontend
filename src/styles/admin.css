@@ -145,7 +145,6 @@
 .ad-history li + li { border-top: 1px solid var(--border); }
 .ad-history strong { min-width: 64px; color: var(--text); font-weight: 600; }
 
-.page-notice .ad-actions { margin-top: 10px; }
 
 @media (max-width: 960px) {
   .ad-two { grid-template-columns: minmax(0, 1fr); }

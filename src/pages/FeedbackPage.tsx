@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useLocation } from "react-router-dom";
 import LoadError from "../components/LoadError";
-import { aboutQuestion } from "../components/cert/certText";
 import { PageSkeleton } from "../components/Skeleton";
+import LeaveGuard from "../components/ui/LeaveGuard";
 import Notice from "../components/ui/Notice";
 import PageHead from "../components/ui/PageHead";
 import Segmented from "../components/ui/Segmented";
@@ -12,6 +12,7 @@ import { ACCOUNT, SECTIONS, SERVICE, locate, pageLabel } from "../content/nav";
 import { useAuth } from "../context/AuthContext";
 import { useAction } from "../hooks/useAction";
 import { useLoad } from "../hooks/useLoad";
+import { withTarget, type FeedbackTarget } from "../lib/feedbackTarget";
 import "../styles/feedback.css";
 
 const KINDS: { value: FeedbackKind; label: string }[] = [
@@ -28,9 +29,13 @@ const HINTS: Record<FeedbackKind, string> = {
   AD: "학교, 동아리, 회사 이름과 함께하고 싶은 일을 적어 주세요.",
 };
 
+const targetHint = ({ kind, id }: FeedbackTarget) => (kind === "question"
+  ? `투운사 문항 ${id}에 대한 의견으로 보낼게요. 어디가 왜 이상한지 적어 주세요.`
+  : "보던 글에 대한 신고로 보낼게요. 글이나 댓글의 무엇이 문제인지 적어 주세요.");
+
 export default function FeedbackPage() {
   const { isAuthenticated } = useAuth();
-  const { from, question } = (useLocation().state ?? {}) as { from?: string; question?: string };
+  const { from, target } = (useLocation().state ?? {}) as { from?: string; target?: FeedbackTarget };
   const [kind, setKind] = useState<FeedbackKind>("BUG");
   const [page, setPage] = useState(() => (from && locate(from)?.page.to) || "");
   const [message, setMessage] = useState("");
@@ -44,7 +49,7 @@ export default function FeedbackPage() {
     setSent(false);
     const ok = await run(() => feedbackApi.send({
       kind,
-      message: question ? aboutQuestion(question, message.trim()) : message.trim(),
+      message: target ? withTarget(target, message.trim()) : message.trim(),
       pagePath: page || undefined,
       senderEmail: (!isAuthenticated && email.trim()) || undefined,
     }));
@@ -57,6 +62,7 @@ export default function FeedbackPage() {
   return (
     <main className="page">
       <PageHead title="의견 보내기" lead="베타라서 고칠 곳이 많아요. 보내 주신 의견은 모두 읽고 다음에 고칠 것을 정하는 데 써요." />
+      <LeaveGuard when={message.trim() !== "" && !busy} />
       <form className="fb-form" onSubmit={submit} aria-busy={busy}>
         <Segmented label="의견 종류" options={KINDS} value={kind} onChange={setKind} />
         <label>
@@ -74,7 +80,7 @@ export default function FeedbackPage() {
           <span className="field-label">내용</span>
           <textarea className="field-input" value={message} onChange={e => setMessage(e.target.value)} rows={6} maxLength={3900} aria-describedby="fb-hint" required />
         </label>
-        <p id="fb-hint">{question ? `투운사 문항 ${question}에 대한 의견으로 보낼게요. 어디가 왜 이상한지 적어 주세요.` : HINTS[kind]}</p>
+        <p id="fb-hint">{target ? targetHint(target) : HINTS[kind]}</p>
         {!isAuthenticated && (
           <label>
             <span className="field-label">답장 받을 이메일(선택)</span>

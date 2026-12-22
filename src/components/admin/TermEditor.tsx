@@ -3,7 +3,7 @@ import { api } from "../../api/client";
 import type { AdminGlossaryTerm } from "../../api/types";
 import EditorBar from "./EditorBar";
 import EditorHead from "./EditorHead";
-import LeaveGuard from "./LeaveGuard";
+import LeaveGuard from "../ui/LeaveGuard";
 import RevisionList from "./RevisionList";
 import TermFields from "./TermFields";
 import { termContent, termForm, type Words } from "./termForm";
