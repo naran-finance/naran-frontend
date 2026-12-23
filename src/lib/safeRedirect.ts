@@ -6,9 +6,12 @@ function hasControlChar(value: string): boolean {
   return false;
 }
 
+/** 로그인한 뒤에 돌아가지 않을 화면. 로그인 화면은 되풀이되고, 계정을 되찾는 화면은 이미 끝난 일을 다시 하라고 안내한다. */
+const NOT_A_DESTINATION = ["/login", "/oauth", "/forgot-password", "/reset-password", "/verify-email"];
+
 /**
  * 로그인 후 복귀할 내부 경로를 검증한다.
- * 단일 `/`로 시작하는 동일 origin 경로만 허용하고, 프로토콜 상대(`//`), 백슬래시, 제어문자, 외부 URL, `/login`과 `/oauth` 재귀 이동을 차단한다.
+ * 단일 `/`로 시작하는 동일 origin 경로만 허용하고, 프로토콜 상대(`//`), 백슬래시, 제어문자, 외부 URL과 로그인 뒤에 갈 곳이 아닌 화면을 차단한다.
  */
 export function getSafeRedirectPath(raw: unknown, fallback = "/today"): string {
   if (typeof raw !== "string" || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) {
@@ -27,8 +30,7 @@ export function getSafeRedirectPath(raw: unknown, fallback = "/today"): string {
     if (parsed.origin !== base) return fallback;
     // `/.//host`처럼 정규화한 뒤에 `//`로 시작하게 되는 경로도 막는다.
     if (parsed.pathname.startsWith("//")) return fallback;
-    if (parsed.pathname === "/oauth" || parsed.pathname.startsWith("/oauth/")) return fallback;
-    if (parsed.pathname === "/login" || parsed.pathname.startsWith("/login/")) return fallback;
+    if (NOT_A_DESTINATION.some(path => parsed.pathname === path || parsed.pathname.startsWith(`${path}/`))) return fallback;
     return `${parsed.pathname}${parsed.search}${parsed.hash}`;
   } catch {
     return fallback;
