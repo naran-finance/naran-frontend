@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { reminderApi, type Reminder } from "../../api/reminder";
+import { useAuth } from "../../context/AuthContext";
 import { useAction } from "../../hooks/useAction";
 import { useLoad } from "../../hooks/useLoad";
 import Notice from "../ui/Notice";
@@ -12,6 +13,7 @@ const hourLabel = (hour: number) => (hour < 12 ? `오전 ${hour}시` : `오후 $
 
 /** 오늘의 학습을 아직 안 한 날에만 보내는 메일. 메일을 보낼 수 없는 서버에서는 항목을 숨긴다. */
 export default function ReminderSetting() {
+  const { user } = useAuth();
   const { data, reload } = useLoad("reminder", reminderApi.get);
   const [open, setOpen] = useState(false);
   const { busy, error, setError, run } = useAction();
@@ -28,13 +30,17 @@ export default function ReminderSetting() {
     void change(() => reminderApi.turnOn(hour));
   };
 
+  const usable = data.emailVerified || data.hour !== null;
+  const note = usable ? "오늘의 학습을 아직 안 한 날에만 메일을 한 통 보내요. 광고는 보내지 않아요."
+    : user?.email ? "이메일을 확인하면 켤 수 있어요."
+    : "이 계정에는 이메일이 없어서 알림 메일을 받을 수 없어요.";
+
   return (
     <SettingRow
       title="학습 알림"
       value={data.hour === null ? "꺼짐" : `매일 ${hourLabel(data.hour)}`}
-      note={!data.emailVerified && data.hour === null ? "이메일을 확인하면 켤 수 있어요."
-        : "오늘의 학습을 아직 안 한 날에만 메일을 한 통 보내요. 광고는 보내지 않아요."}
-      action={!open && (data.emailVerified || data.hour !== null) && (
+      note={note}
+      action={!open && usable && (
         <button type="button" className="btn btn-secondary btn-small" onClick={() => { setError(null); setOpen(true); }}>
           {data.hour === null ? "켜기" : "바꾸기"}
         </button>
