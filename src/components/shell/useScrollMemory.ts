@@ -5,6 +5,15 @@ import { useLocation, useNavigationType } from "react-router-dom";
 const positions = new Map<string, number>();
 const GIVE_UP_MS = 3000;
 
+/** 주소의 # 뒤에 적힌 항목. 주소가 잘려 % 표기가 깨져 있어도 화면은 떠야 한다. */
+function anchorOf(hash: string): HTMLElement | null {
+  try {
+    return document.getElementById(decodeURIComponent(hash.slice(1)));
+  } catch {
+    return null;
+  }
+}
+
 /**
  * 새 화면은 맨 위에서, 뒤로 가기는 보던 자리에서, #이 붙은 주소는 그 항목에서 시작한다.
  * 화면과 자료가 늦게 그려지므로 내용 높이가 바뀔 때마다 다시 맞추고, 사용자가 먼저 움직이면 멈춘다.
@@ -29,7 +38,7 @@ export function useScrollMemory(content: RefObject<HTMLElement | null>) {
     const saved = action === "POP" ? positions.get(key) : undefined;
     const reach = (): boolean => {
       if (saved === undefined && hash) {
-        const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+        const target = anchorOf(hash);
         target?.scrollIntoView({ behavior: "instant", block: "start" });
         return !!target;
       }

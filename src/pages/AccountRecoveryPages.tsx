@@ -5,7 +5,7 @@ import Notice from "../components/ui/Notice";
 import { accountApi } from "../api/account";
 import { ApiError } from "../api/client";
 import { useAuth } from "../context/AuthContext";
-import { clearLinkToken, readLinkToken } from "../lib/linkToken";
+import { useLinkToken } from "../lib/linkToken";
 
 const RESEND_SECONDS = 60;
 
@@ -103,18 +103,21 @@ export function ForgotPasswordPage() {
   );
 }
 
-/** 메일의 링크로 들어와 새 비밀번호를 정한다. */
+/** 메일의 링크로 들어와 새 비밀번호를 정한다. 링크의 값은 열자마자 주소에서 지우고, 새 링크를 붙여 넣으면 처음부터 다시 시작한다. */
 export function ResetPasswordPage() {
+  const { token, clear } = useLinkToken();
+  useEffect(clear, [clear]);
+  return <ResetPassword key={token} token={token} />;
+}
+
+function ResetPassword({ token }: { token: string | null }) {
   const { forgetSession } = useAuth();
-  const [token] = useState(readLinkToken);
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
   const [problem, setProblem] = useState<LinkProblem | null>(token ? null : "missing");
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(clearLinkToken, []);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -153,7 +156,7 @@ export function ResetPasswordPage() {
         <section className="panel narrow-card">
           <p role="alert">
             {problem === "missing"
-              ? "메일에 있는 링크로 들어와야 새 비밀번호를 정할 수 있어요. 화면을 새로고침했다면 메일에서 링크를 한 번 더 열어 주세요."
+              ? "메일에 있는 링크로 들어와야 새 비밀번호를 정할 수 있어요. 이미 바꿨다면 새 비밀번호로 로그인하고, 바꾸기 전에 새로고침했다면 메일에서 링크를 한 번 더 열어 주세요."
               : "시간이 지났거나 이미 쓴 링크예요. 여러 번 요청했다면 가장 마지막에 온 메일의 링크를 열어 주세요."}
           </p>
           <div className="narrow-actions">
@@ -193,8 +196,12 @@ export function ResetPasswordPage() {
  * 다른 브라우저로 옮겨도 이어지도록, 링크의 값은 쓴 뒤에 지운다.
  */
 export function VerifyEmailPage() {
+  const { token, clear } = useLinkToken();
+  return <VerifyEmail key={token} token={token} onSpent={clear} />;
+}
+
+function VerifyEmail({ token, onSpent }: { token: string | null; onSpent: () => void }) {
   const { isAuthenticated, refreshUser } = useAuth();
-  const [token] = useState(readLinkToken);
   const [done, setDone] = useState(false);
   const [problem, setProblem] = useState<LinkProblem | null>(token ? null : "missing");
   const [checking, setChecking] = useState(false);
@@ -206,12 +213,12 @@ export function VerifyEmailPage() {
     setError(null);
     try {
       await accountApi.confirmEmailVerification(token);
-      clearLinkToken();
+      onSpent();
       setDone(true);
       await refreshUser();
     } catch (e) {
       const rejected = linkProblem(e);
-      if (rejected) clearLinkToken();
+      if (rejected) onSpent();
       setProblem(rejected);
       setError(messageOf(e));
     } finally {
@@ -255,7 +262,7 @@ export function VerifyEmailPage() {
       <section className="panel narrow-card">
         <p role="alert">
           {problem === "missing"
-            ? "메일에 있는 링크로 들어와야 이메일을 확인할 수 있어요. 메일이 없다면 계정 설정에서 다시 보낼 수 있어요."
+            ? "메일에 있는 링크로 들어와야 이메일을 확인할 수 있어요. 이미 확인을 마쳤다면 그대로 쓰시면 돼요. 메일이 없다면 계정 설정에서 다시 보낼 수 있어요."
             : "시간이 지났거나 이미 쓴 링크예요. 이미 확인을 마쳤다면 그대로 쓰시면 돼요."}
         </p>
         <div className="narrow-actions">
