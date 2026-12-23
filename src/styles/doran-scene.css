@@ -111,7 +111,7 @@
 
 .ds-hint {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-faint);
   letter-spacing: -0.01em;
   min-height: 18px;
@@ -120,7 +120,7 @@
 
 .doran-scene-wrap.is-surprised .ds-hint,
 .doran-scene-wrap.is-cheer .ds-hint {
-  color: var(--primary);
+  color: var(--link);
   font-weight: 600;
 }
 

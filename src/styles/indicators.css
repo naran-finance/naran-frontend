@@ -1,0 +1,72 @@
+/* 시장 지표: 금리와 환율, 해외 주식 차트, 국내 주식 일별 시세 */
+.section.mk-rates { margin-top: 0; }
+.mk-rates .section-head { align-items: center; }
+.mk-rates .notice { margin-bottom: 14px; }
+
+.rows.mk-list > li { display: grid; grid-template: "name now trend" auto "mean now trend" 1fr / minmax(0, 1fr) minmax(0, 290px) 260px; gap: 2px 32px; align-items: start; padding: 22px 24px; }
+.mk-list h3 { grid-area: name; }
+.mk-now { grid-area: now; }
+.mk-mean { grid-area: mean; }
+.mk-now p:first-child { margin-top: 0; }
+.mk-now .tag { margin-right: 4px; }
+.mk-list .mk-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
+.mk-links a { display: inline-flex; align-items: center; min-height: 38px; font-weight: 600; }
+
+.mk-value, .rows .mk-value { margin: 0; color: var(--text); font-size: 15px; line-height: 1.4; }
+.mk-value strong { font-size: 25px; font-weight: 700; letter-spacing: -0.02em; }
+
+.mk-trend { grid-area: trend; min-width: 0; margin: 0; }
+.mk-trend svg { display: block; width: 100%; max-width: 320px; height: auto; touch-action: pan-y; }
+.mk-trend polyline { fill: none; stroke: var(--text-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mk-trend line { stroke: var(--border-strong); }
+.mk-trend circle { fill: var(--text); stroke: var(--surface); stroke-width: 2; }
+.mk-trend figcaption, .mk-candles figcaption { margin-top: 6px; color: var(--text-muted); font-size: var(--fs-caption); line-height: 1.5; }
+.mk-trend figcaption strong, .mk-candles figcaption strong { color: var(--text); font-weight: 600; }
+
+.mk-next { margin: 16px 0 0; color: var(--text-muted); font-size: 15px; }
+.mk-next a { font-weight: 600; }
+
+/* 종목 고르기와 단추 줄 */
+.mk-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.mk-bar .seg { flex-wrap: wrap; max-width: 100%; }
+.mk-bar + .notice { margin-top: 14px; }
+.mk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.mk-actions a, .mk-names a { display: inline-flex; align-items: center; min-height: 38px; font-size: var(--fs-small); font-weight: 600; }
+.mk-text { margin: 0; color: var(--text-muted); font-size: 15px; }
+.mk-names { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 4px 0 0; padding: 0; list-style: none; }
+
+.mk-external { margin-top: 14px; }
+.mk-external p { margin: 0 0 10px; color: var(--text-muted); font-size: var(--fs-small); }
+.mk-frame { height: 520px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.mk-frame.is-blocked { height: 0; border: 0; }
+.mk-frame iframe { display: block; width: 100%; height: 518px; border: 0; }
+
+/* 국내 종목의 일별 가격 */
+.mk-history { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+.mk-history .table { color: var(--text); }
+.mk-small { margin: 0; color: var(--text-muted); font-size: var(--fs-small); }
+.mk-candles { margin: 0; }
+.mk-plot { position: relative; padding-right: 68px; }
+.mk-plot svg { display: block; width: 100%; height: 260px; touch-action: pan-y; }
+.mk-plot line { stroke-width: 1; vector-effect: non-scaling-stroke; }
+.mk-plot .mk-grid { stroke: var(--border); }
+.mk-plot .mk-here { fill: var(--surface-soft); }
+.mk-plot .mk-up { fill: var(--up-text); stroke: var(--up-text); }
+.mk-plot .mk-down { fill: var(--down-text); stroke: var(--down-text); }
+.mk-plot rect { stroke: none; }
+.mk-prices { position: absolute; top: 0; right: 0; width: 60px; height: 260px; }
+.mk-prices span { position: absolute; left: 0; transform: translateY(-50%); color: var(--text-muted); font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
+.mk-days { display: flex; justify-content: space-between; margin-top: 6px; color: var(--text-muted); font-size: var(--fs-caption); }
+
+@media (max-width: 960px) {
+  .rows.mk-list > li { grid-template: "name trend" auto "now trend" 1fr "mean mean" auto / minmax(0, 1fr) 260px; }
+  .mk-mean { margin-top: 8px; }
+}
+
+@media (max-width: 720px) {
+  .rows.mk-list > li { grid-template: "name" auto "now" auto "mean" auto "trend" auto / minmax(0, 1fr); padding: 18px; }
+  .mk-trend { margin-top: 8px; }
+  .mk-bar .seg button { flex: 1 0 auto; padding: 0 9px; }
+  .mk-frame { height: 440px; }
+  .mk-frame iframe { height: 438px; }
+}

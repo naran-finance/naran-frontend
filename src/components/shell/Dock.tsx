@@ -1,0 +1,87 @@
+import { useRef } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ACCOUNT, SECTIONS, SERVICE, locate, type NavSection } from "../../content/nav";
+import { useAuth } from "../../context/AuthContext";
+import { ADMIN_ENABLED } from "../../lib/adminEnabled";
+import Icon, { type IconName } from "../Icon";
+import ThemeButton from "./ThemeButton";
+
+const TABS: { id: NavSection["id"]; label: string; icon: IconName }[] = [
+  { id: "today", label: "오늘", icon: "calendar" },
+  { id: "learn", label: "배우기", icon: "book" },
+  { id: "lab", label: "실험실", icon: "flask" },
+  { id: "market", label: "ETF/시장", icon: "line" },
+];
+
+/** 좁은 화면 아래쪽 메뉴. 자주 쓰는 네 구역과, 나머지를 모두 펼치는 전체 단추. */
+export default function Dock() {
+  const { user, can, logout } = useAuth();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const sheet = useRef<HTMLDialogElement>(null);
+  const here = locate(pathname);
+  const close = () => sheet.current?.close();
+  const elsewhere = !!here && !TABS.some(tab => tab.id === here.section.id);
+
+  // 내 정보 화면에서 먼저 로그아웃하면 로그인 화면으로 밀려나므로 홈으로 옮긴 뒤에 끝낸다.
+  const signOut = async () => {
+    close();
+    navigate("/");
+    await logout();
+  };
+
+  return (
+    <>
+      <nav className="dock" aria-label="빠른 메뉴">
+        {TABS.map(tab => {
+          const section = SECTIONS.find(item => item.id === tab.id)!;
+          return (
+            <Link key={tab.id} to={section.pages[0].to} aria-current={here?.section === section ? "true" : undefined}>
+              <Icon name={tab.icon} size={22} />{tab.label}
+            </Link>
+          );
+        })}
+        <button type="button" aria-haspopup="dialog" className={elsewhere ? "is-here" : undefined} onClick={() => sheet.current?.showModal()}>
+          <Icon name="menu" size={22} />전체
+        </button>
+      </nav>
+
+      <dialog
+        ref={sheet}
+        className="sheet"
+        aria-label="전체 메뉴"
+        onClick={event => { if (event.target === sheet.current || (event.target as Element).closest("a")) close(); }}
+      >
+        <div className="sheet-in">
+          <div className="sheet-head">
+            <strong>{user ? `${user.name} 님` : "전체 메뉴"}</strong>
+            <div>
+              <ThemeButton />
+              <button type="button" className="gnb-icon" aria-label="메뉴 닫기" onClick={close}><Icon name="close" size={22} /></button>
+            </div>
+          </div>
+          {!user && (
+            <div className="sheet-auth">
+              <Link className="btn btn-primary" to="/login" state={{ tab: "signup" }}>회원가입</Link>
+              <Link className="btn btn-secondary" to="/login">로그인</Link>
+            </div>
+          )}
+          {[...(user ? [ACCOUNT] : []), ...SECTIONS, SERVICE].map(section => (
+            <section key={section.id} className="sheet-section">
+              {section.pages.length > 1 && <h2>{section.label}</h2>}
+              <ul>
+                {section.pages.map(page => (
+                  <li key={page.to}>
+                    <Link to={page.to} state={{ from: pathname }} aria-current={page === here?.page ? "page" : undefined}><strong>{page.label}</strong><span>{page.desc}</span></Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          {ADMIN_ENABLED && can("OVERVIEW_READ") && <Link className="btn btn-secondary btn-block" to="/admin">운영 화면</Link>}
+          {user && <button type="button" className="btn btn-secondary btn-block" onClick={signOut}>로그아웃</button>}
+        </div>
+      </dialog>
+    </>
+  );
+}

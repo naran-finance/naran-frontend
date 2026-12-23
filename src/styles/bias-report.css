@@ -1,0 +1,45 @@
+/* 편향 리포트 */
+.br-tagged .tag { margin-left: 4px; letter-spacing: 0; vertical-align: 2px; }
+.br-start { display: flex; align-items: center; justify-content: space-between; gap: 18px 32px; }
+.br-start h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.br-start p { margin: 6px 0 0; color: var(--text-muted); }
+.br-actions { display: flex; flex: none; gap: 8px; }
+
+.br-list > li { display: block; padding: 22px 24px 14px; }
+.br-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 20px; }
+.br-list h3 { font-size: 17px; font-weight: 700; }
+.br-list h3 span { margin-left: 4px; color: var(--text-muted); font-size: var(--fs-small); font-weight: 400; }
+.br-list .br-head p { margin: 0; }
+.br-head strong { margin-right: 4px; color: var(--text); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+/* 20점과 40점 자리에 금을 그어 어느 정도인지 가늠하게 한다. */
+.br-bar { position: relative; height: 8px; margin: 10px 0 14px; border-radius: 4px; background: var(--surface-soft); overflow: hidden; }
+.br-bar i { display: block; height: 100%; background: var(--text-muted); }
+.br-bar::before, .br-bar::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--surface); }
+.br-bar::before { left: 20%; }
+.br-bar::after { left: 40%; }
+.br-list .br-meaning { margin: 0; color: var(--text); font-size: var(--fs-body); line-height: 1.7; font-variant-numeric: tabular-nums; }
+.br-list .br-next { margin: 8px 0 0; font-size: 15px; line-height: 1.7; }
+.br-next strong { margin-right: 4px; color: var(--text); font-weight: 600; }
+.br-next a { font-weight: 600; }
+.br-list .fold { margin-top: 6px; border: 0; }
+.br-list .fold summary { padding: 9px 0; color: var(--text-muted); font-size: var(--fs-small); }
+.br-list .fold p { font-size: 15px; }
+.br-list .fold dt { max-width: 60%; }
+
+.br-where { display: flex; gap: 16px; }
+.br-waiting p + p { margin-top: 6px; color: var(--text); font-size: 15px; }
+.br-weak h3 .tag { margin-left: 4px; }
+
+.br-trends { --rp-height: 120px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 28px 40px; }
+.br-trends h3 { margin: 0; font-size: var(--fs-body); font-weight: 700; }
+.br-trends .rp-plot-read { margin-bottom: 14px; }
+.br-once { margin: 20px 0 0; color: var(--text-muted); font-size: 15px; }
+.br-trends + .br-once { font-size: var(--fs-small); }
+.br-days, .br-rule { margin-top: 24px; }
+
+@media (max-width: 720px) {
+  .br-start { flex-direction: column; align-items: stretch; }
+  .br-actions .btn { flex: 1; }
+  .br-list > li { padding: 18px 16px 10px; }
+  .br-weak > li { flex-direction: column; align-items: stretch; gap: 14px; }
+}

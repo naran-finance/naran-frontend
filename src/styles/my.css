@@ -1,0 +1,38 @@
+/* 내 학습 */
+.my-top { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(220px, 260px); gap: 16px; align-items: stretch; }
+.my-course { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.my-course h2 { margin: 0; font-size: 17px; }
+.my-course p { margin: 0; color: var(--text-muted); font-size: 15px; }
+.my-course .my-course-count strong { color: var(--text); font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.my-course .bar-track { width: 100%; }
+.my-course .btn { margin-top: auto; }
+.my-counts { display: grid; margin: 0; padding-block: 10px; }
+.my-counts > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.my-counts > div + div { border-top: 1px solid var(--border); }
+.my-counts dt { color: var(--text-muted); font-size: 15px; }
+.my-counts dd { margin: 0; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.my-next { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.my-next h3 { margin: 0 0 6px; font-size: 15px; }
+.my-next ul { margin: 0; padding: 0; list-style: none; }
+.my-next li { padding: 10px 0; }
+.my-next li + li { border-top: 1px solid var(--border); }
+.my-next a { display: block; color: var(--text); font-weight: 600; }
+.my-next a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.my-next span { color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+
+.my-score { font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rows.my-wrong > li { align-items: flex-start; }
+.my-wrong dl { display: grid; gap: 4px; margin: 8px 0; }
+.my-wrong dl > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px; font-size: 15px; line-height: 1.6; }
+.my-wrong dt { color: var(--text-muted); }
+.my-wrong dd { margin: 0; }
+
+@media (max-width: 960px) {
+  .my-top { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .my-wrong > li { flex-direction: column; }
+  .my-wrong dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

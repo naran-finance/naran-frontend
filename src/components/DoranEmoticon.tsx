@@ -242,7 +242,7 @@ export function DoranStickerPicker({
   compact?: boolean;
 }) {
   return (
-    <div className={`de-picker${compact ? " is-compact" : ""}`} role="group" aria-label="도란 이모티콘 선택">
+    <div className={`de-picker${compact ? " is-compact" : ""}`} role="group" aria-label="스티커 고르기">
       {DORAN_EMOTICONS.map(item => {
         const active = selected === item.code;
         return (
@@ -255,40 +255,6 @@ export function DoranStickerPicker({
           >
             <DoranEmoticon code={item.code} size={compact ? 26 : 34} />
             {!compact && <span className="de-pick-label">{item.label}</span>}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-export function DoranReactionBar({
-  reactions,
-  onToggle,
-  disabled = false,
-}: {
-  reactions: { code: string; count: number; mine: boolean }[];
-  onToggle: (code: DoranEmoticonCode) => void;
-  disabled?: boolean;
-}) {
-  const byCode = new Map(reactions.map(r => [r.code, r]));
-  return (
-    <div className="de-react-bar" role="group" aria-label="도란 반응">
-      {DORAN_EMOTICONS.map(item => {
-        const row = byCode.get(item.code);
-        const count = row?.count ?? 0;
-        const mine = row?.mine ?? false;
-        return (
-          <button
-            key={item.code}
-            type="button"
-            className={`de-react-btn${mine ? " is-mine" : ""}${count > 0 ? " has-count" : ""}`}
-            disabled={disabled}
-            onClick={() => onToggle(item.code)}
-            title={`${item.label} (${item.hint})`}
-          >
-            <DoranEmoticon code={item.code} size={18} />
-            {count > 0 && <span className="de-react-cnt">{count}</span>}
           </button>
         );
       })}

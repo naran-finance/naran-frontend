@@ -1,0 +1,215 @@
+/* 오늘의 학습 (/today)과 홈, 내 학습에 보이는 요약 */
+.daily-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 48px;
+  align-items: start;
+}
+
+.daily-main { max-width: 760px; }
+
+.daily-progress {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.daily-step {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.daily-step[aria-current="step"] { border-color: var(--text); color: var(--text); }
+.daily-step.is-correct { border-color: var(--good-border); background: var(--good-bg); color: var(--good-text); }
+.daily-step.is-wrong { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger-text); }
+.daily-step.is-correct[aria-current="step"],
+.daily-step.is-wrong[aria-current="step"] { border-color: currentColor; }
+
+.daily-topic {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 6px;
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+}
+
+.daily-topic strong { color: var(--text); }
+
+.daily-question h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.daily-passage {
+  margin: 14px 0 0;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+}
+
+.daily-choices {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.daily-choice {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  text-align: left;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.daily-choice:not(:disabled):hover { border-color: var(--text-faint); background: var(--surface-paper); }
+.daily-choice:disabled { cursor: default; color: var(--text); }
+.daily-choice-num { color: var(--text-faint); font-weight: 700; font-variant-numeric: tabular-nums; }
+.daily-choice-mark { font-size: var(--fs-small); font-weight: 700; white-space: nowrap; }
+.daily-choice.is-correct { border-color: var(--good-border); background: var(--good-bg); }
+.daily-choice.is-correct .daily-choice-mark,
+.daily-choice.is-correct .daily-choice-num { color: var(--good-text); }
+.daily-choice.is-wrong { border-color: var(--danger-border); background: var(--danger-bg); }
+.daily-choice.is-wrong .daily-choice-mark,
+.daily-choice.is-wrong .daily-choice-num { color: var(--danger-text); }
+.daily-choice.is-muted { color: var(--text-muted); }
+
+.daily-skip {
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.daily-skip:hover { color: var(--text); }
+
+.daily-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 16px;
+  color: var(--danger-text);
+  font-size: var(--fs-small);
+}
+
+/* 위에 붙는 머리글과 화면 아래 끝에 바짝 붙지 않게 한다 */
+.daily-feedback { scroll-margin: 120px 0 28px; }
+.daily-result { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+.daily-result h3 { margin: 0 0 8px; font-size: 18px; }
+.daily-result.is-correct h3 { color: var(--good-text); }
+.daily-result.is-wrong h3 { color: var(--danger-text); }
+.daily-result p { margin: 0 0 10px; color: var(--text); line-height: 1.75; }
+.daily-result p strong { margin-right: 4px; }
+
+.daily-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 20px;
+}
+
+.daily-next a:not(.btn) { font-size: var(--fs-small); font-weight: 600; }
+
+.daily-finished h2 { margin: 0; font-size: 22px; }
+.daily-finished > p { margin: 6px 0 0; color: var(--text-muted); }
+
+.daily-recap { margin: 20px 0 0; padding: 0; border-top: 1px solid var(--border); list-style: none; }
+
+.daily-recap li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: baseline;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.daily-recap strong { display: block; font-weight: 600; line-height: 1.55; }
+.daily-recap p { margin: 2px 0 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+.daily-recap a { font-size: var(--fs-small); font-weight: 600; white-space: nowrap; }
+.daily-recap-mark { font-size: var(--fs-small); font-weight: 700; }
+.daily-recap .is-correct .daily-recap-mark { color: var(--good-text); }
+.daily-recap .is-wrong .daily-recap-mark { color: var(--danger-text); }
+
+.daily-aside { display: grid; gap: 20px; }
+.daily-aside-note { margin: 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.7; }
+
+/* 연속 학습일 */
+.streak-now { margin: 0; color: var(--text); font-size: var(--fs-body); font-weight: 600; }
+.streak-now strong { margin-right: 2px; font-size: 34px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.streak-meta { margin: 2px 0 14px; color: var(--text-muted); font-size: var(--fs-small); }
+
+.streak-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 15px);
+  grid-template-columns: 20px;
+  grid-auto-columns: 15px;
+  gap: 4px;
+}
+
+.streak-weekday { color: var(--text-faint); font-size: 13px; font-style: normal; line-height: 15px; }
+.streak-day { border-radius: 3px; background: var(--border); }
+.streak-day.is-done { background: var(--primary); }
+.streak-day.is-today { outline: 1px solid var(--text-faint); outline-offset: 1px; }
+
+.streak-range {
+  display: flex;
+  justify-content: space-between;
+  max-width: 252px;
+  margin: 8px 0 0;
+  padding-left: 24px;
+  color: var(--text-faint);
+  font-size: 13px;
+}
+
+@media (max-width: 960px) {
+  .daily-layout { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .daily-aside { padding-top: 28px; border-top: 1px solid var(--border); }
+}
+
+@media (max-width: 560px) {
+  .daily-question h2, .daily-finished h2 { font-size: 19px; }
+  .daily-choice { gap: 10px; padding: 13px 14px; }
+  .daily-choice-mark { grid-column: 2; }
+  .daily-recap li { grid-template-columns: 36px minmax(0, 1fr); }
+  .daily-recap a { grid-column: 2; }
+  .daily-next .btn { flex: 1 1 100%; }
+}

@@ -1,82 +1,54 @@
 import type { ReactNode } from "react";
-import { date, signedPct, tone } from "../../lib/format";
+import { Link } from "react-router-dom";
+import { useShelf, type ShelfItem } from "../../context/ShelfContext";
+import { signedPct, tone } from "../../lib/format";
+import Notice from "../ui/Notice";
 
-/** 꽉 찬 등락률 배지 (상승 빨강, 하락 파랑). */
-export function RateBadge({ value, digits = 2 }: { value: number | null | undefined; digits?: number }) {
-  return <span className={`rate-badge ${tone(value)}`}>{signedPct(value, digits)}</span>;
+/** 오르내림. 색을 못 봐도 알 수 있게 부호를 함께 적는다. */
+export function ChangeText({ value }: { value: number | null | undefined }) {
+  return <span className={`ef-change chg ${tone(value)}`}>{signedPct(value)}</span>;
 }
 
-/** 글자색만 바뀌는 등락 표시. */
-export function ChangeText({ value, digits = 2, children }: { value: number | null | undefined; digits?: number; children?: ReactNode }) {
-  return <span className={`chg ${tone(value)}`}>{children ?? signedPct(value, digits)}</span>;
+/** 뜻이 낯선 말. 누르면 용어 사전의 풀이로 간다. */
+export function Term({ slug, children }: { slug: string; children: ReactNode }) {
+  return <Link className="ef-term" to={`/glossary/${slug}`}>{children}</Link>;
 }
 
-export function HeartButton({ on, onClick, label }: { on: boolean; onClick: () => void; label: string }) {
+function Heart() {
   return (
-    <button
-      type="button"
-      className={`heart ${on ? "on" : ""}`}
-      aria-pressed={on}
-      aria-label={on ? `${label} 관심 해제` : `${label} 관심 추가`}
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        onClick();
-      }}
-    >
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-        <path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.7 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.4 0 5.7 3.2 4.5 6.6-1.7 4.8-9.2 9.4-9.2 9.4z" />
-      </svg>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.7 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.4 0 5.7 3.2 4.5 6.6-1.7 4.8-9.2 9.4-9.2 9.4z" />
+    </svg>
+  );
+}
+
+/** 목록에서 관심 상품에 넣고 빼는 하트 */
+export function HeartButton({ item }: { item: ShelfItem }) {
+  const { isWatched, toggleWatch } = useShelf();
+  const on = isWatched(item.code);
+  return (
+    <button type="button" className={on ? "ef-heart is-on" : "ef-heart"} aria-pressed={on} aria-label={`${item.name} 관심 상품`} onClick={() => toggleWatch(item)}>
+      <Heart />
     </button>
   );
 }
 
-export function SampleBanner({ asOf }: { asOf?: string }) {
+/** 상품 상세에서 관심 상품에 넣고 빼는 단추 */
+export function WatchButton({ item }: { item: ShelfItem }) {
+  const { isWatched, toggleWatch } = useShelf();
+  const on = isWatched(item.code);
   return (
-    <div className="sample-banner" role="note">
-      <strong>예시 데이터</strong>
-      <span>
-        지금 보이는 상품과 숫자는 화면 확인용으로 만든 가상 데이터입니다. 실존 상품이 아닙니다.
-        {asOf ? ` 기준일 ${date(asOf)}.` : ""}
-      </span>
-    </div>
+    <button type="button" className={on ? "btn btn-secondary ef-watch is-on" : "btn btn-secondary ef-watch"} onClick={() => toggleWatch(item)}>
+      <Heart />{on ? "관심 상품에서 빼기" : "관심 상품에 담기"}
+    </button>
   );
 }
 
-export function Disclaimer({ compact = false }: { compact?: boolean }) {
+/** 상품과 숫자가 실제가 아닐 때 화면 위에서 한 번 알린다. */
+export function SampleNotice() {
   return (
-    <p className={`disclaimer ${compact ? "compact" : ""}`}>
-      나란은 정보 제공 서비스이며 투자 권유나 매매 추천을 하지 않습니다. 과거 수익률은 미래 수익을 보장하지 않고,
-      ETF, 펀드는 원금 손실이 날 수 있습니다. 투자 전 운용사의 투자설명서와 집합투자규약을 확인하세요.
-    </p>
-  );
-}
-
-export function Skeleton({ h = 16, w = "100%", r = 8 }: { h?: number; w?: number | string; r?: number }) {
-  return <span className="skeleton" style={{ height: h, width: w, borderRadius: r }} aria-hidden="true" />;
-}
-
-export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
-  return (
-    <div className="error-box" role="alert">
-      <p>{message}</p>
-      {onRetry && (
-        <button type="button" className="text-btn" onClick={onRetry}>
-          다시 시도
-        </button>
-      )}
-    </div>
-  );
-}
-
-export function SectionHead({ title, sub, action }: { title: string; sub?: string; action?: ReactNode }) {
-  return (
-    <div className="section-head">
-      <div>
-        <h2>{title}</h2>
-        {sub && <p>{sub}</p>}
-      </div>
-      {action}
-    </div>
+    <Notice>
+      <strong>예시 데이터</strong>예요. 상품 이름, 가격, 보수는 기능을 보여 드리려고 지어낸 것이라 실제로 거래되는 상품이 아니에요.
+    </Notice>
   );
 }

@@ -1,0 +1,80 @@
+import { useEffect, useRef } from "react";
+import type { CertGradedItem } from "../../api/types";
+import LoadError from "../../components/LoadError";
+import { PageSkeleton } from "../../components/Skeleton";
+import Notice from "../../components/ui/Notice";
+import MockExamIntro from "./MockExamIntro";
+import MockExamReport from "./MockExamReport";
+import MockExamRunner from "./MockExamRunner";
+import { useMockExam } from "./useMockExam";
+
+interface Props {
+  /** 다른 탭을 보는 동안에도 시간은 흐르므로 숨겨 둘 뿐 지우지 않는다. */
+  active: boolean;
+  isAuthenticated: boolean;
+  onSubmitted: (items: CertGradedItem[]) => void;
+  onRunningChange: (running: boolean) => void;
+  onOpenWrongNotes: () => void;
+}
+
+/** 실전 모의고사: 안내, 응시, 성적표를 차례로 보여 준다. */
+export default function MockExamPanel({ active, isAuthenticated, onSubmitted, onRunningChange, onOpenWrongNotes }: Props) {
+  const exam = useMockExam({ onSubmitted });
+  const { loading } = exam;
+  const running = exam.paper !== null;
+  const jump = useRef(false);
+
+  // 이어 볼 시험을 읽는 동안에는 시험 중인지 아직 모르므로 알리지 않는다.
+  useEffect(() => {
+    if (!loading) onRunningChange(running);
+  }, [loading, running, onRunningChange]);
+
+  const problem = exam.error && (
+    <Notice
+      tone="danger"
+      action={(exam.resumeFailed || !exam.blueprint) && !loading
+        && <button type="button" className="btn btn-secondary btn-small" onClick={exam.reload}>다시 불러오기</button>}
+    >
+      {exam.error}
+    </Notice>
+  );
+
+  return (
+    <div className="ct-tab" hidden={!active}>
+      {!exam.paper && problem}
+      {loading ? <PageSkeleton variant="article" label="모의고사를 불러오는 중입니다" />
+        : exam.paper ? (
+          <MockExamRunner
+            active={active}
+            paper={exam.paper}
+            answers={exam.answers}
+            currentIdx={exam.currentIdx}
+            remainingMs={exam.remainingMs}
+            timeUp={exam.timeUp}
+            submitting={exam.submitting}
+            saveFailed={exam.saveFailed}
+            problem={problem}
+            jump={jump}
+            onSelect={exam.selectAnswer}
+            onGoTo={exam.goTo}
+            onSubmit={exam.submit}
+          />
+        ) : exam.result ? (
+          <MockExamReport
+            result={exam.result}
+            isAuthenticated={isAuthenticated}
+            onClose={() => { exam.closeResult(); window.scrollTo({ top: 0, behavior: "instant" }); }}
+            onOpenWrongNotes={onOpenWrongNotes}
+          />
+        ) : exam.blueprint ? (
+          <MockExamIntro
+            blueprint={exam.blueprint}
+            isAuthenticated={isAuthenticated}
+            starting={exam.starting}
+            hasUnfinished={exam.resumeFailed}
+            onStart={() => { jump.current = true; void exam.start(); }}
+          />
+        ) : !problem && <LoadError message="모의고사 안내를 불러오지 못했어요." onRetry={exam.reload} />}
+    </div>
+  );
+}

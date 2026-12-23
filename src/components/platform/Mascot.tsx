@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import "../../styles/doran.css";
 
 export type MascotPose =
   | "hero"
@@ -256,7 +257,7 @@ export default function Mascot({ pose, width = 148 }: { pose: MascotPose; width?
           {isQuant && (
             <>
               {/* 미니 노트북 화면 + 차트 바 + 열중 타이핑하는 앞발 */}
-              <g className="doran-laptop">
+              <g>
                 <rect x="48" y="106" width="72" height="38" rx="6" fill="var(--doran-dark)" />
                 <rect x="53" y="111" width="62" height="28" rx="3" fill="var(--doran-ivory)" />
                 <rect className="doran-qbar-1" x="62" y="124" width="8" height="11" rx="2" fill="var(--doran-body)" opacity="0.6" />

@@ -1,0 +1,15 @@
+# 계정마다 내용이 다른 화면과 관리자 화면은 검색에 올리지 않는다.
+User-agent: *
+Disallow: /admin
+Disallow: /api/
+Disallow: /me
+Disallow: /notifications
+Disallow: /settings
+Disallow: /diagnosis
+Disallow: /result/
+Disallow: /explore/
+Disallow: /product/
+Disallow: /history
+Disallow: /oauth/
+Disallow: /reset-password
+Disallow: /verify-email

@@ -1,3 +1,5 @@
+import "../styles/learn.css";
+
 /**
  * 개념별 구조 그림.
  *

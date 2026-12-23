@@ -1,0 +1,83 @@
+import { api } from "../api/client";
+import { fundsApi } from "../api/funds";
+import type { LearningTreeNode } from "../api/types";
+import { ACCOUNT, SECTIONS, SERVICE } from "../content/nav";
+
+export interface SearchHit { to: string; title: string; note: string }
+export interface SearchGroup { label: string; hits: SearchHit[]; more?: { to: string; label: string } }
+
+const LIMIT = 5;
+let concepts: Promise<LearningTreeNode[]> | null = null;
+
+function loadConcepts(): Promise<LearningTreeNode[]> {
+  concepts ??= api.getLearningTree()
+    .then(tree => {
+      const flat: LearningTreeNode[] = [];
+      const walk = (node: LearningTreeNode) => { flat.push(node); node.children.forEach(walk); };
+      tree.roots.forEach(walk);
+      return flat;
+    })
+    .catch(error => { concepts = null; throw error; });
+  return concepts;
+}
+
+/** 제목이 딱 맞는 것, 제목 앞이 맞는 것, 제목에 든 것, 설명에 든 것 순서. 띄어쓰기는 무시한다. */
+const plain = (text: string) => text.toLowerCase().replace(/\s+/g, "");
+function score(hit: SearchHit, needle: string): number {
+  const title = plain(hit.title);
+  if (title === needle) return 0;
+  if (title.startsWith(needle)) return 1;
+  if (title.includes(needle)) return 2;
+  return plain(hit.note).includes(needle) ? 3 : 4;
+}
+const best = (hits: SearchHit[], needle: string, keepAll = false) => hits
+  .map(hit => ({ hit, rank: score(hit, needle) }))
+  .filter(item => keepAll || item.rank < 4)
+  .sort((a, b) => a.rank - b.rank)
+  .slice(0, LIMIT)
+  .map(item => item.hit);
+
+/** 화면, 용어, 개념, 상품, 글을 한 번에 찾는다. 하나가 실패해도 나머지는 보여 준다. */
+export async function searchSite(query: string): Promise<{ groups: SearchGroup[]; partial: boolean }> {
+  const q = query.trim();
+  const needle = plain(q);
+  const [terms, tree, funds, guides] = await Promise.allSettled([
+    api.getGlossaryTerms({ q }),
+    loadConcepts(),
+    fundsApi.list({ q, size: LIMIT }),
+    import("../content/guides"),
+  ]);
+  const pages = [...SECTIONS, ACCOUNT, SERVICE].flatMap(section => section.pages);
+  const groups: SearchGroup[] = [
+    { label: "화면", hits: best(pages.map(page => ({ to: page.to, title: page.label, note: page.desc })), needle) },
+    {
+      label: "용어",
+      hits: terms.status === "fulfilled"
+        ? best(terms.value.terms.map(term => ({ to: `/glossary/${term.slug}`, title: term.term, note: term.definition })), needle, true) : [],
+      more: { to: `/glossary?q=${encodeURIComponent(q)}`, label: "용어 사전에서 더 보기" },
+    },
+    {
+      label: "개념",
+      hits: tree.status === "fulfilled"
+        ? best(tree.value.map(node => ({ to: `/learn?concept=${encodeURIComponent(node.slug)}`, title: node.title, note: node.summary })), needle) : [],
+    },
+    {
+      label: "ETF와 펀드",
+      hits: funds.status === "fulfilled"
+        ? funds.value.items.map(fund => ({
+          to: `/funds/${fund.code}`, title: fund.name,
+          note: [fund.sample ? "예시 상품" : null, fund.manager, fund.category.label].filter(Boolean).join(", "),
+        })) : [],
+      more: { to: `/funds?q=${encodeURIComponent(q)}`, label: "상품 찾기에서 더 보기" },
+    },
+    {
+      label: "읽을거리",
+      hits: guides.status === "fulfilled"
+        ? best(guides.value.GUIDES.map(guide => ({ to: `/guide/${guide.slug}`, title: guide.title, note: guide.lead })), needle) : [],
+    },
+  ];
+  return {
+    groups: groups.filter(group => group.hits.length > 0),
+    partial: [terms, tree, funds, guides].some(result => result.status === "rejected"),
+  };
+}

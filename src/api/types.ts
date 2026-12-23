@@ -1,16 +1,40 @@
 // 백엔드 DTO(com.finmate.*.Dtos)와 1:1로 맞춘 타입.
 // 필드 이름을 바꿀 때는 반드시 backend의 해당 record도 함께 확인할 것.
 
+export type UserRole = "USER" | "REVIEWER" | "EDITOR" | "MODERATOR" | "ADMIN";
+
+/** 운영 화면에서 할 수 있는 일. 화면을 가리는 데만 쓰고 실제 확인은 서버가 한다. */
+export type Permission =
+  | "OVERVIEW_READ" | "MEMBER_READ" | "MEMBER_MANAGE" | "INQUIRY_HANDLE" | "COMMUNITY_MODERATE"
+  | "CONTENT_EDIT" | "CERT_REVIEW" | "DATA_INGEST" | "AUDIT_READ";
+
 export interface UserResponse {
   id: string;
-  email: string;
+  /** 이메일을 받지 않은 간편 로그인 계정은 null이다. */
+  email: string | null;
   name: string;
-  role?: "USER" | "ADMIN";
+  role: UserRole;
+  /** 메일의 링크로 확인한 이메일인지 */
+  emailVerified: boolean;
+  /** 회원은 빈 목록이다. */
+  permissions: Permission[];
 }
 
-export interface LoginResponse {
-  accessToken: string;
-  user: UserResponse;
+/** 비밀번호나 간편 로그인은 통과했고 인증 앱의 코드를 기다리는 상태 */
+export interface MfaTicket {
+  ticket: string;
+  expiresAt: string;
+}
+
+/** 세션 값은 HttpOnly 쿠키로 온다. MFA_REQUIRED면 아직 로그인한 것이 아니다. */
+export type LoginResponse =
+  | { status: "LOGGED_IN"; expiresAt: string; user: UserResponse }
+  | { status: "MFA_REQUIRED"; mfa: MfaTicket };
+
+export interface SessionResponse {
+  authenticated: boolean;
+  expiresAt?: string;
+  user?: UserResponse;
 }
 
 export interface ChoiceResponse {
@@ -161,6 +185,8 @@ export interface LearningConceptDetail {
   sourceUrl: string;
   simulationId: string | null;
   quizCount: number;
+  /** 질문에 답할 AI가 서버에 켜져 있는지 */
+  aiAvailable: boolean;
   breadcrumb: LearningCrumb[];
   children: LearningTreeNode[];
   relatedSlugs: string[];
@@ -372,7 +398,7 @@ export interface ModelsResponse {
 
 export interface LearningPathStep {
   kind: "REVIEW" | "CONCEPT" | "TERM";
-  target: "CONCEPT" | "TERM";
+  target: "CONCEPT" | "TERM" | "CERT";
   slug: string;
   title: string;
   reasonCode: string;
@@ -401,7 +427,7 @@ export interface AdminOverview {
   users: number;
   admins: number;
   completedAssessments: number;
-  quizAttempts: number;
+  answeredQuestions: number;
   publishedTerms: number;
   hiddenTerms: number;
   pendingDrafts: number;
@@ -421,6 +447,66 @@ export interface AdminRevision {
   contentVersion: string;
   editorEmail: string;
   createdAt: string;
+}
+
+/** 답이 어떻게 전해졌는지. QUEUED_LOCAL은 메일 기능이 생기기 전의 기록으로, 보내지 않았다는 뜻이다. */
+export type AdminInquiryDelivery = "NONE" | "MAILED" | "ON_SITE" | "MAIL_FAILED" | "NO_CHANNEL" | "QUEUED_LOCAL";
+
+export interface AdminInquiry {
+  id: string;
+  kind: "BUG" | "SUGGESTION" | "INQUIRY" | "AD";
+  /** 회원이 보냈는지. 회원이면 senderEmail은 계정의 이메일이다. */
+  member: boolean;
+  /** 어느 화면에 대한 의견인지. 고르지 않았으면 null */
+  pagePath: string | null;
+  senderName: string;
+  senderEmail: string | null;
+  subject: string;
+  message: string;
+  status: "PENDING" | "REPLIED" | "ARCHIVED";
+  replySubject: string | null;
+  replyBody: string | null;
+  repliedBy: string | null;
+  repliedAt: string | null;
+  deliveryStatus: AdminInquiryDelivery;
+  createdAt: string;
+}
+
+/** 한국 시간 하루의 개수. answeredQuestions는 회원이 답하고 채점받은 문제 수다. */
+export interface AdminDailyPoint {
+  date: string;
+  signups: number;
+  assessments: number;
+  answeredQuestions: number;
+  inquiries: number;
+}
+
+export interface AdminAnalytics {
+  days: number;
+  /** 오래된 날부터 오늘까지 빠진 날 없이 온다. */
+  series: AdminDailyPoint[];
+  /** LOG_ONLY는 메일 서버 없이 켠 로컬. 보내는 대신 서버 로그에 적는다. */
+  mailProvider: "READY" | "LOG_ONLY" | "NOT_CONFIGURED";
+}
+
+export interface AdminMember {
+  id: string;
+  email: string | null;
+  name: string;
+  role: UserRole;
+  planTier: "FREE" | "PRO_QA_SANDBOX";
+  emailVerified: boolean;
+  mfaEnabled: boolean;
+  createdAt: string;
+  assessmentCount: number;
+  answeredQuestions: number;
+}
+
+export interface AdminQuantIngest {
+  dataSource: string;
+  factorRows: number;
+  regimeRows: number;
+  driftRows: number;
 }
 
 export interface GlossaryCategory {
@@ -472,7 +558,7 @@ export interface GlossaryQuizResult {
   answered: number;
   correctCount: number;
   scorePercent: number;
-  items: { questionId: string; selectedChoiceId: string; correctChoiceId: string; correct: boolean; explanation: string }[];
+  items: { questionId: string; termSlug: string; selectedChoiceId: string; correctChoiceId: string; correct: boolean; explanation: string }[];
   contentVersion: string;
   notice: string;
 }
@@ -492,7 +578,7 @@ export interface QuizAttemptSummary {
 
 export interface WrongAnswerSummary {
   slug: string;
-  target: "CONCEPT" | "TERM";
+  target: "CONCEPT" | "TERM" | "CERT";
   title: string;
   questionId: string;
   prompt: string;
@@ -508,7 +594,7 @@ export interface WrongAnswerSummary {
 
 export interface ReviewScheduleSummary {
   slug: string;
-  target: "CONCEPT" | "TERM";
+  target: "CONCEPT" | "TERM" | "CERT";
   title: string;
   dueAt: string;
   dueNow: boolean;
@@ -866,14 +952,6 @@ export type LabExperimentType =
   | "STRATEGY_STUDIO"
   | "WEALTH_CALC";
 
-export interface LabInsightEventPayload {
-  experimentType: LabExperimentType;
-  categoryKey: string;
-  subKey?: string;
-  success?: boolean;
-  warningFlag?: boolean;
-}
-
 export interface LabInsightPattern {
   key: string;
   count: number;
@@ -920,6 +998,8 @@ export interface CertQuestionItem {
   choices: CertChoiceItem[];
   simulatorLink: string | null;
   simulatorLabel: string | null;
+  unit: string;
+  unitName: string;
 }
 
 export interface CertQuestionsResponse {
@@ -934,6 +1014,23 @@ export interface CertQuestionsResponse {
   copyrightNotice: string;
   notice: string;
   questions: CertQuestionItem[];
+  unit: string;
+  difficulty: string;
+  /** 0부터 센다. 같은 seed와 조건으로 다음 쪽을 부르면 순서가 이어진다. */
+  page: number;
+  totalPages: number;
+  hasNext: boolean;
+}
+
+export interface CertUnitSummary {
+  code: string;
+  subject: CertSubjectCode;
+  name: string;
+  /** 실제 시험에서 이 단원이 차지하는 문항 수 */
+  examCount: number;
+  totalCount: number;
+  oxCount: number;
+  choiceCount: number;
 }
 
 export interface CertSubjectSummary {
@@ -968,6 +1065,47 @@ export interface CertOverviewResponse {
   totalWrongPendingCount: number;
   overallAccuracyPercent: number | null;
   subjects: CertSubjectSummary[];
+  units: CertUnitSummary[];
+}
+
+/** 문항의 정답을 뒷받침하는 조문이나 자료. 채점한 뒤에만 온다. */
+/** 문제를 만들 때 쓴 자료 하나 */
+export interface CertSourceItem {
+  title: string;
+  fullTitle: string;
+  publisher: string;
+  edition: string;
+  effective: string;
+  url: string;
+  /** 이 자료를 근거로 든 문제 수 */
+  questions: number;
+}
+
+/** GET /cert/asset-manager/sources */
+export interface CertSourcesResponse {
+  checkedOn: string;
+  questions: number;
+  groups: { kind: CertReference["kind"]; name: string; items: CertSourceItem[] }[];
+}
+
+export interface CertReference {
+  kind: "LAW" | "RULE" | "SRO" | "OFFICIAL" | "STANDARD" | "TEXTBOOK" | "PAPER";
+  /** 짧은 이름. 정식 이름은 fullTitle */
+  title: string;
+  fullTitle: string;
+  publisher: string;
+  /** 어느 판인지. 예: "법률 제21065호" */
+  edition: string;
+  /** 시행일이나 발행일 */
+  effective: string;
+  /** 조, 항, 호나 쪽과 절 */
+  locator: string;
+  /** 법령과 고시의 조문. 그 밖의 자료면 null */
+  quote: string | null;
+  note: string | null;
+  url: string;
+  /** 원문과 마지막으로 대조한 날 */
+  checkedOn: string;
 }
 
 export interface CertGradeAnswer {
@@ -986,7 +1124,8 @@ export interface CertGradedItem {
   subjectName: string;
   format: CertQuestionFormat;
   topic: string;
-  lawBasis?: string;
+  lawBasis: string;
+  references: CertReference[];
   prompt: string;
   selectedChoiceId: string | null;
   selectedChoiceText: string | null;
@@ -1023,6 +1162,7 @@ export interface CertWrongNoteItem {
   difficulty: "BASIC" | "INTERMEDIATE" | "ADVANCED";
   topic: string;
   lawBasis: string;
+  references: CertReference[];
   prompt: string;
   choices: CertChoiceItem[];
   selectedChoiceId: string | null;

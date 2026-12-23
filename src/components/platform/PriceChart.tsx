@@ -1,151 +1,147 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { date as fmtDate } from "../../lib/format";
+import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { date as dayText } from "../../lib/format";
+import { ticks } from "../../lib/chart";
+import type { Line, LineTone } from "./lines";
+import "../../styles/etf.css";
 
-export interface Series {
-  key: string;
-  label: string;
-  color: string;
-  points: { date: string; value: number }[];
+/** 차트에서 짚은 날과 그날의 값. 값은 lines와 같은 순서이고, 기록이 없는 날은 undefined다. */
+export interface Picked {
+  date: string;
+  values: (number | undefined)[];
 }
 
 interface Props {
-  series: Series[];
-  height?: number;
-  /** 값 표시 형식 */
-  format: (v: number) => string;
-  /** 기준선(예: 비교 차트의 100) */
+  lines: Line[];
+  label: string;
+  format: (value: number) => string;
+  /** 세로축 눈금 글자. 좁은 화면에서는 단위까지 적을 자리가 없다. */
+  axis?: (value: number) => string;
+  /** 견줄 기준선(예: 시작 가격 100) */
   baseline?: number;
-  ariaLabel: string;
+  /** 차트 위에 놓을 내용. 짚은 날이 없으면 null을 받는다. */
+  head: (picked: Picked | null) => ReactNode;
 }
 
-const PAD = { l: 8, r: 64, t: 16, b: 26 };
+const HEIGHT = 260;
+const TOP = 12;
+const BOTTOM = 30;
+/** 양 끝 점이 잘리지 않게 두는 여백 */
+const EDGE = 5;
 
-/** 의존성 없는 SVG 선 차트. 마우스, 터치를 올리면 그 날짜의 값을 보여 준다. */
-export default function PriceChart({ series, height = 260, format, baseline, ariaLabel }: Props) {
-  const ref = useRef<SVGSVGElement>(null);
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const [hover, setHover] = useState<number | null>(null);
-  // 화면 폭에 맞춰 좌표계를 바꿔야 작은 화면에서도 글자 크기가 유지된다.
-  const [W, setW] = useState(720);
-  useEffect(() => {
-    const el = wrapRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver((entries) => {
-      const width = entries[0]?.contentRect.width;
-      if (width) setW(Math.max(280, Math.round(width)));
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
+/** 이 선이 어느 상품인지 알려 주는 짧은 선 */
+export function LineKey({ tone }: { tone: LineTone }) {
+  return <svg className={`ef-key ef-line-${tone}`} viewBox="0 0 22 6" width="22" height="6" aria-hidden="true"><path d="M1 3H21" /></svg>;
+}
+
+/** 가격 흐름을 선으로 그린다. 마우스, 손가락, 화살표 키로 날짜를 짚으면 그날 값을 보여 준다. */
+export default function PriceChart(props: Props) {
+  const { lines, head } = props;
+  // 상품마다 기록이 있는 날이 다를 수 있어 모든 날을 합쳐 가로축으로 쓴다.
+  const days = useMemo(() => [...new Set(lines.flatMap(line => line.points.map(point => point.date)))].sort(), [lines]);
+  if (days.length < 2) return <>{head(null)}<p className="ef-fine">가격 기록이 아직 짧아서 그래프를 그릴 수 없어요.</p></>;
+  // 기간을 바꾸면 짚어 둔 날을 잊도록 새로 그린다.
+  return <Chart key={`${days[0]} ${days.length}`} {...props} days={days} />;
+}
+
+function Chart({ lines, label, format, axis = format, baseline, head, days }: Props & { days: string[] }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const [at, setAt] = useState<number | null>(null);
+
+  // 좌표를 실제 폭에 맞춰야 좁은 화면에서도 글자가 작아지지 않는다.
+  useLayoutEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    const measure = () => setWidth(element.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
   }, []);
 
-  // 모든 시리즈 날짜의 합집합을 축으로 쓰고, 값은 날짜로 찾는다(관측일이 서로 달라도 어긋나지 않게).
-  const dates = useMemo(() => Array.from(new Set(series.flatMap((s) => s.points.map((p) => p.date)))).sort(), [series]);
-  const byDate = useMemo(
-    () => series.map((s) => new Map(s.points.map((p) => [p.date, p.value] as const))),
-    [series],
-  );
-  const indexOf = useMemo(() => new Map(dates.map((d, i) => [d, i] as const)), [dates]);
+  const byDay = useMemo(() => lines.map(line => new Map(line.points.map(point => [point.date, point.value]))), [lines]);
+  const last = days.length - 1;
+  const index = at === null ? null : Math.min(at, last);
+  const valuesOn = (day: string) => byDay.map(points => points.get(day));
+  const picked = index === null ? null : { date: days[index], values: valuesOn(days[index]) };
 
-  const { lo, hi } = useMemo(() => {
-    const all = series.flatMap((s) => s.points.map((p) => p.value));
-    if (baseline !== undefined) all.push(baseline);
-    if (all.length === 0) return { lo: 0, hi: 1 };
-    let mn = Math.min(...all);
-    let mx = Math.max(...all);
-    const pad = (mx - mn) * 0.08 || Math.abs(mx) * 0.02 || 1;
-    mn -= pad;
-    mx += pad;
-    return { lo: mn, hi: mx };
-  }, [series, baseline]);
+  const values = lines.flatMap(line => line.points.map(point => point.value));
+  if (baseline !== undefined) values.push(baseline);
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const room = (high - low) * 0.08 || Math.abs(high) * 0.02 || 1;
+  const min = low - room;
+  const max = high + room;
+  const marks = ticks(min, max);
 
-  const H = height;
-  const innerW = W - PAD.l - PAD.r;
-  const innerH = H - PAD.t - PAD.b;
-  const n = Math.max(1, dates.length - 1);
-  const x = (i: number) => PAD.l + (innerW * i) / n;
-  const y = (v: number) => PAD.t + (innerH * (hi - v)) / (hi - lo);
+  const right = width - Math.max(...marks.map(tick => axis(tick).length)) * 8 - 12;
+  const x = (day: number) => EDGE + (right - EDGE * 2) * day / last;
+  const y = (value: number) => TOP + (HEIGHT - TOP - BOTTOM) * (max - value) / (max - min);
+  const place = new Map(days.map((day, order) => [day, order]));
+  const path = (line: Line) => line.points
+    .map((point, order) => `${order ? "L" : "M"}${x(place.get(point.date) ?? 0).toFixed(1)} ${y(point.value).toFixed(1)}`)
+    .join("");
 
-  const ticks = useMemo(() => {
-    const out: number[] = [];
-    for (let i = 0; i <= 3; i++) out.push(lo + ((hi - lo) * i) / 3);
-    return out;
-  }, [lo, hi]);
+  const dates = width < 480 ? 2 : 4;
+  const dayMarks = index === null ? Array.from({ length: dates }, (_, order) => Math.round(last * order / (dates - 1))) : [index];
+  const anchor = (day: number) => x(day) < 40 ? "start" : x(day) > right - 40 ? "end" : "middle";
 
-  if (dates.length < 2) {
-    return <div className="chart-empty">표시할 가격 이력이 부족합니다.</div>;
-  }
-
-  const onMove = (clientX: number) => {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const px = ((clientX - rect.left) / rect.width) * W;
-    const i = Math.round(((px - PAD.l) / innerW) * n);
-    setHover(Math.max(0, Math.min(dates.length - 1, i)));
+  const pick = (event: PointerEvent<SVGSVGElement>) => {
+    const left = event.clientX - event.currentTarget.getBoundingClientRect().left;
+    const ratio = (left - EDGE) / (right - EDGE * 2);
+    setAt(Math.round(Math.min(1, Math.max(0, ratio)) * last));
   };
-
-  const hoverDate = hover !== null ? dates[hover] : null;
+  const spoken = (day: number) => [
+    dayText(days[day]),
+    ...valuesOn(days[day]).map((value, order) => value !== undefined && `${lines.length > 1 ? `${lines[order].label} ` : ""}${format(value)}`),
+  ].filter(Boolean).join(", ");
+  const summary = lines
+    .filter(line => line.points.length > 0)
+    .map(line => `${line.label} ${format(line.points[0].value)}에서 ${format(line.points[line.points.length - 1].value)}`)
+    .join(", ");
 
   return (
-    <div className="pchart" ref={wrapRef}>
-      <svg
-        ref={ref}
-        viewBox={`0 0 ${W} ${H}`}
-        role="img"
-        aria-label={ariaLabel}
-        onMouseMove={(e) => onMove(e.clientX)}
-        onMouseLeave={() => setHover(null)}
-        onTouchMove={(e) => onMove(e.touches[0].clientX)}
-        onTouchEnd={() => setHover(null)}
-      >
-        {ticks.map((t) => (
-          <g key={t}>
-            <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} className="grid" />
-            <text x={W - PAD.r + 8} y={y(t) + 4} className="axis">
-              {format(t)}
-            </text>
-          </g>
-        ))}
-        {baseline !== undefined && (
-          <line x1={PAD.l} x2={W - PAD.r} y1={y(baseline)} y2={y(baseline)} className="baseline" />
+    <figure className="ef-chart">
+      <figcaption>{head(picked)}</figcaption>
+      <div className="ef-plot" ref={box}>
+        {width > 0 && (
+          <svg
+            width={width}
+            height={HEIGHT}
+            role="img"
+            aria-label={`${label}. ${dayText(days[0])}부터 ${dayText(days[last])}까지. ${summary}.`}
+            onPointerDown={pick}
+            onPointerMove={pick}
+            onPointerLeave={event => { if (event.pointerType === "mouse") setAt(null); }}
+          >
+            {marks.map(tick => (
+              <g key={tick}>
+                <line className="ef-grid" x1="0" x2={right} y1={y(tick)} y2={y(tick)} />
+                <text x={right + 8} y={y(tick) + 4}>{axis(tick)}</text>
+              </g>
+            ))}
+            {baseline !== undefined && <line className="ef-base" x1="0" x2={right} y1={y(baseline)} y2={y(baseline)} />}
+            {dayMarks.map(day => <text key={day} x={x(day)} y={HEIGHT - 6} textAnchor={anchor(day)}>{dayText(days[day])}</text>)}
+            {index !== null && <line className="ef-cursor" x1={x(index)} x2={x(index)} y1="0" y2={HEIGHT - BOTTOM + 6} />}
+            {lines.map(line => <path key={line.key} className={`ef-line-${line.tone}`} d={path(line)} />)}
+            {index !== null && picked?.values.map((value, order) => value !== undefined && (
+              <circle key={lines[order].key} className={`ef-line-${lines[order].tone}`} cx={x(index)} cy={y(value)} r="4" />
+            ))}
+          </svg>
         )}
-        <text x={PAD.l} y={H - 6} className="axis">
-          {fmtDate(dates[0])}
-        </text>
-        <text x={W - PAD.r} y={H - 6} className="axis" textAnchor="end">
-          {fmtDate(dates[dates.length - 1])}
-        </text>
-        {series.map((s) => {
-          const d = s.points
-            .map((p, i) => `${i === 0 ? "M" : "L"}${x(indexOf.get(p.date) ?? 0).toFixed(1)},${y(p.value).toFixed(1)}`)
-            .join(" ");
-          return <path key={s.key} d={d} fill="none" stroke={s.color} strokeWidth={2.2} strokeLinejoin="round" />;
-        })}
-        {hover !== null && (
-          <g>
-            <line x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={H - PAD.b} className="cursor" />
-            {series.map((s, si) => {
-              const v = byDate[si].get(dates[hover]);
-              return v !== undefined ? <circle key={s.key} cx={x(hover)} cy={y(v)} r={4} fill={s.color} /> : null;
-            })}
-          </g>
-        )}
-      </svg>
-      {hoverDate && (
-        <div className="chart-tip" style={{ left: `${(x(hover!) / W) * 100}%` }}>
-          <b>{fmtDate(hoverDate)}</b>
-          {series.map((s, si) => {
-            const v = byDate[si].get(hoverDate);
-            return v !== undefined ? (
-              <span key={s.key}>
-                <i style={{ background: s.color }} />
-                {series.length > 1 ? `${s.label} ` : ""}
-                {format(v)}
-              </span>
-            ) : null;
-          })}
-        </div>
-      )}
-    </div>
+        <input
+          className="sr-only"
+          type="range"
+          min={0}
+          max={last}
+          value={index ?? last}
+          aria-label="날짜 고르기"
+          aria-valuetext={spoken(index ?? last)}
+          onChange={event => setAt(Number(event.target.value))}
+          onFocus={() => setAt(before => before ?? last)}
+          onBlur={() => setAt(null)}
+        />
+      </div>
+    </figure>
   );
 }

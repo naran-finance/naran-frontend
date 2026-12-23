@@ -14,6 +14,7 @@ import type {
   CategoryRecommendationResponse,
   CategoryResponse,
   LoginResponse,
+  SessionResponse,
   ProductResponse,
   QuestionResponse,
   UserResponse,
@@ -30,6 +31,9 @@ import type {
   AdminGlossaryTerm,
   AdminGlossaryDraft,
   AdminOverview,
+  AdminAnalytics,
+  AdminInquiry,
+  AdminQuantIngest,
   AdminRevision,
   AdminConcept,
   AdminConceptContent,
@@ -48,11 +52,11 @@ import type {
   KoreanStockCatalog,
   KoreanStockHistory,
   LabExperimentType,
-  LabInsightEventPayload,
   LabInsightPattern,
   LabInsightTypeSummary,
   LabInsightSummaryResponse,
   CertOverviewResponse,
+  CertSourcesResponse,
   CertQuestionsResponse,
   CertGradeRequest,
   CertGradeResponse,
@@ -61,44 +65,65 @@ import type {
 
 export type {
   LabExperimentType,
-  LabInsightEventPayload,
   LabInsightPattern,
   LabInsightTypeSummary,
   LabInsightSummaryResponse,
 };
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080/api";
-const TOKEN_KEY = "finmate.accessToken";
 export const DEFAULT_TIMEOUT_MS = 15_000;
 const READINESS_TIMEOUT_MS = 5_000;
-const AUTH_PUBLIC_PATHS = new Set(["/auth/login", "/auth/signup"]);
-
-type UnauthorizedHandler = () => void;
+/** 답장은 메일 서버가 받아 줄 때까지 기다린 뒤 응답이 온다. */
+const MAIL_TIMEOUT_MS = 45_000;
 
 export interface RequestOptions extends RequestInit {
   /** 요청 제한 시간(ms). 0 이하이면 타임아웃을 적용하지 않는다. */
   timeoutMs?: number;
-  /** true이면 401 응답 시 전역 세션 만료 처리를 건너뛴다. */
+  /** true이면 로그인이 끝났다는 응답과 본인 확인 요구를 화면 전체에서 처리하지 않고 그대로 돌려준다. */
   skipAuthHandler?: boolean;
+  /**
+   * 본인 확인 창에서 비밀번호만 받는다. 인증 앱의 코드가 실린 요청에 쓴다. 코드는 한 번만 통하므로 창에서 써 버리면
+   * 하던 요청을 다시 보낼 때 틀린 코드가 된다.
+   */
+  confirmByPassword?: boolean;
 }
 
-let memoryToken: string | null = null;
-let unauthorizedHandler: UnauthorizedHandler | null = null;
+/**
+ * 화면이 알고 있는 로그인 상태. 세션 값은 HttpOnly 쿠키에 있어 스크립트가 읽을 수 없다(omf-docs/contracts/authentication.md).
+ * 로그인하거나 로그아웃할 때마다 turn이 하나씩 올라, 늦게 도착한 앞 사람의 응답을 가려낸다.
+ */
+const session = { signedIn: false, turn: 0 };
 
-export function setUnauthorizedHandler(handler: UnauthorizedHandler | null) {
-  unauthorizedHandler = handler;
+export function setSignedIn(signedIn: boolean) {
+  session.signedIn = signedIn;
+  session.turn += 1;
 }
 
-function isAuthPublicEndpoint(path: string): boolean {
-  const pathname = path.split(/[?#]/, 1)[0];
-  return AUTH_PUBLIC_PATHS.has(pathname);
+export const sessionTurn = () => session.turn;
+
+interface AuthHandlers {
+  /** 쓰던 로그인이 끝났을 때 */
+  onSessionEnded: () => void;
+  /** 되돌리기 어려운 일을 하기 전 본인 확인. 마치면 true */
+  confirmIdentity: (passwordOnly?: boolean) => Promise<boolean>;
+}
+
+let handlers: AuthHandlers | null = null;
+
+export function setAuthHandlers(next: AuthHandlers | null) {
+  handlers = next;
 }
 
 function timeoutError(): ApiError {
   return new ApiError(0, {
     code: "TIMEOUT",
-    message: "요청 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.",
+    message: "응답이 늦어지고 있어요. 잠시 뒤 다시 시도해 주세요.",
   });
+}
+
+/** 연결이 끊기면 브라우저가 영어 문장이 든 TypeError를 던진다. */
+function networkError(): ApiError {
+  return new ApiError(0, { code: "NETWORK", message: "연결하지 못했어요. 인터넷 상태를 확인하고 다시 시도해 주세요." });
 }
 
 export class ApiError extends Error {
@@ -112,50 +137,32 @@ export class ApiError extends Error {
   }
 }
 
-export function getToken(): string | null {
-  if (memoryToken !== null) return memoryToken;
-  try {
-    return localStorage.getItem(TOKEN_KEY);
-  } catch {
-    return memoryToken;
-  }
-}
-
-export function setToken(token: string | null) {
-  if (!token) {
-    memoryToken = null;
-    try {
-      localStorage.removeItem(TOKEN_KEY);
-    } catch {
-      /* 저장소를 쓸 수 없는 환경에서는 메모리 상태만 비운다. */
-    }
-    return;
-  }
-  try {
-    localStorage.setItem(TOKEN_KEY, token);
-    memoryToken = null;
-  } catch {
-    /* 프라이빗 모드나 용량 초과 등 저장소 예외 시 현재 탭 메모리로 유지한다. */
-    memoryToken = token;
-  }
-}
-
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const {
-    timeoutMs = DEFAULT_TIMEOUT_MS,
-    skipAuthHandler = false,
-    signal: externalSignal,
-    headers: rawHeaders,
-    ...fetchOptions
-  } = options;
+  const { signedIn, turn } = session;
+  try {
+    return await send<T>(path, options);
+  } catch (error) {
+    if (options.skipAuthHandler || !handlers || !(error instanceof ApiError)) throw error;
+    if (error.status === 401) {
+      if (signedIn && session.turn === turn) handlers.onSessionEnded();
+      // 끝난 쿠키는 서버가 이 응답으로 지웠다. 조회는 비회원으로 한 번 다시 부른다. 저장하는 요청은 비회원 화면에서
+      // 보낸 것만 다시 부른다. 로그인한 줄 알고 저장한 사람에게는 저장되지 않았다고 알려야 한다.
+      const reading = !options.method || options.method === "GET";
+      if (error.code === "SESSION_ENDED" && (reading || !signedIn)) return send<T>(path, options);
+    }
+    if (error.code === "REAUTH_REQUIRED") {
+      if (await handlers.confirmIdentity(options.confirmByPassword)) return send<T>(path, options);
+      throw new ApiError(error.status, { code: error.code, message: "본인 확인을 마치지 않아 아무것도 바꾸지 않았어요." });
+    }
+    throw error;
+  }
+}
 
-  const token = getToken();
+async function send<T>(path: string, options: RequestOptions): Promise<T> {
+  const { timeoutMs = DEFAULT_TIMEOUT_MS, skipAuthHandler: _, confirmByPassword: __, signal: externalSignal, headers: rawHeaders, ...fetchOptions } = options;
   const headers = new Headers(rawHeaders);
   if (!headers.has("Content-Type") && !(fetchOptions.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
-  }
-  if (token && !headers.has("Authorization")) {
-    headers.set("Authorization", `Bearer ${token}`);
   }
 
   const controller = new AbortController();
@@ -182,29 +189,14 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   }
 
   try {
-    const res = await fetch(`${BASE_URL}${path}`, {
-      ...fetchOptions,
-      headers,
-      signal: controller.signal,
-    });
-
+    const res = await fetch(`${BASE_URL}${path}`, { ...fetchOptions, headers, credentials: "include", signal: controller.signal });
     if (!res.ok) {
       let body: ApiErrorBody;
       try {
         body = await res.json();
       } catch {
         if (timedOut) throw timeoutError();
-        body = { code: "UNKNOWN", message: "요청을 처리하지 못했습니다." };
-      }
-      if (
-        res.status === 401
-        && !skipAuthHandler
-        && !isAuthPublicEndpoint(path)
-        && token
-        && getToken() === token
-      ) {
-        setToken(null);
-        unauthorizedHandler?.();
+        body = { code: "UNKNOWN", message: "요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요." };
       }
       throw new ApiError(res.status, body);
     }
@@ -212,6 +204,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     return (await res.json()) as T;
   } catch (err) {
     if (timedOut) throw timeoutError();
+    if (err instanceof TypeError) throw networkError();
     throw err;
   } finally {
     if (timerId !== undefined) clearTimeout(timerId);
@@ -242,7 +235,12 @@ export const api = {
       skipAuthHandler: true,
     }),
 
-  getMe: (options?: RequestOptions) => request<UserResponse>("/auth/me", options),
+  /** 로그인의 두 번째 단계. code는 인증 앱의 여섯 자리 또는 복구 코드다. */
+  completeMfa: (ticket: string, code: string) =>
+    request<LoginResponse>("/auth/login/mfa", { method: "POST", body: JSON.stringify({ ticket, code }), skipAuthHandler: true }),
+
+  /** 화면이 뜰 때 한 번 묻는다. 로그인하지 않았어도 오류가 아니다. */
+  getSession: (options?: RequestOptions) => request<SessionResponse>("/auth/session", { ...options, skipAuthHandler: true }),
   logout: () => request<void>("/auth/logout", { method: "POST", skipAuthHandler: true }),
   changePassword: (currentPassword: string, newPassword: string) =>
     request<void>("/auth/password", { method: "PUT", body: JSON.stringify({ currentPassword, newPassword }) }),
@@ -284,9 +282,11 @@ export const api = {
     }),
 
   // narrative는 선택 입력이다. 서버는 모델 추정 결과만 저장하고 원문은 버린다.
+  // 글을 함께 보내면 모델이 읽느라 오래 걸린다. 늦는다고 끊으면 서버에는 저장되고 화면만 실패한다.
   submitAssessment: (answers: AnswerItem[], narrative?: string) =>
     request<AssessmentResultResponse>("/assessments", {
       method: "POST",
+      timeoutMs: 45_000,
       body: JSON.stringify({ answers, narrative: narrative?.trim() ? narrative.trim() : null }),
     }),
 
@@ -353,6 +353,7 @@ export const api = {
   getWrongAnswers: () => request<{ items: WrongAnswerSummary[] }>("/me/wrong-answers"),
   getReviewSchedule: () => request<{ items: ReviewScheduleSummary[] }>("/me/review-schedule"),
   getAdminGlossaryTerms: () => request<{ items: AdminGlossaryTerm[] }>("/admin/glossary/terms"),
+  getAdminGlossaryTerm: (slug: string) => request<AdminGlossaryTerm>(`/admin/glossary/terms/${encodeURIComponent(slug)}`),
   saveAdminGlossaryTerm: (slug: string, draft: AdminGlossaryDraft) =>
     request<AdminGlossaryTerm>(`/admin/glossary/terms/${encodeURIComponent(slug)}`, {
       method: "PUT",
@@ -372,6 +373,21 @@ export const api = {
   getAdminGlossaryRevisions: (slug: string) =>
     request<{ slug: string; items: AdminRevision[] }>(`/admin/glossary/terms/${encodeURIComponent(slug)}/revisions`),
   getAdminOverview: () => request<AdminOverview>("/admin/overview"),
+  getAdminAnalytics: (days: number) => request<AdminAnalytics>(`/admin/analytics?days=${days}`),
+  getAdminInquiries: () => request<{ items: AdminInquiry[] }>("/admin/inquiries"),
+  replyAdminInquiry: (id: string, subject: string, body: string) =>
+    request<AdminInquiry>(`/admin/inquiries/${encodeURIComponent(id)}/reply`, {
+      method: "POST",
+      body: JSON.stringify({ subject, body }),
+      timeoutMs: MAIL_TIMEOUT_MS,
+    }),
+  archiveAdminInquiry: (id: string) =>
+    request<AdminInquiry>(`/admin/inquiries/${encodeURIComponent(id)}/archive`, { method: "POST" }),
+  reopenAdminInquiry: (id: string) =>
+    request<AdminInquiry>(`/admin/inquiries/${encodeURIComponent(id)}/reopen`, { method: "POST" }),
+  deleteAdminInquiry: (id: string) =>
+    request<void>(`/admin/inquiries/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  ingestAdminQuant: () => request<AdminQuantIngest>("/admin/quant/ingest", { method: "POST" }),
   checkReadiness: async (): Promise<{ ok: boolean; status: string; latencyMs: number; checkedAt: string }> => {
     const start = performance.now();
     const checkedAt = new Date().toISOString();
@@ -454,17 +470,6 @@ export const api = {
       method: "PUT",
       body: JSON.stringify({ reflection, note }),
     }),
-  submitInquiry: (payload: {
-    kind: "INQUIRY" | "SUGGESTION" | "AD" | "BUG";
-    senderName: string;
-    senderEmail: string;
-    subject: string;
-    message: string;
-  }) =>
-    request<{ id: string; status: string; createdAt: string }>("/inquiries", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
   getQuantOverview: () => request<QuantOverviewResponse>("/quant/overview"),
   getWealthEntitlement: () => request<WealthEntitlementResponse>("/wealth/entitlement"),
   getWealthHoldings: () => request<{ items: WealthHoldingDto[] }>("/wealth/holdings"),
@@ -476,46 +481,32 @@ export const api = {
   diagnoseWealthPortfolio: () =>
     request<WealthDiagnosisResponse>("/wealth/portfolio/diagnose", { method: "POST" }),
 
-  // 커뮤니티 라운지 (게시판 + 폴링 대화방 + 도란 이모티콘 반응)
-  getCommunityPosts: (params: { category?: string; q?: string; sort?: "latest" | "reactions" } = {}) => {
-    const sp = new URLSearchParams();
-    if (params.category && params.category !== "ALL") sp.set("category", params.category);
-    if (params.q?.trim()) sp.set("q", params.q.trim());
-    if (params.sort) sp.set("sort", params.sort);
-    const qs = sp.toString();
-    return request<{ items: CommunityPostSummary[]; total: number }>(`/community/posts${qs ? `?${qs}` : ""}`);
-  },
-  getCommunityPost: (id: string) =>
-    request<CommunityPostDetail>(`/community/posts/${encodeURIComponent(id)}`),
-  createCommunityPost: (payload: {
-    category: PostCategory;
-    title: string;
-    body: string;
-    stickerCode?: string | null;
-    strategyRunId?: string | null;
-  }) =>
+  // 커뮤니티 글, 댓글, 대화, 반응. 목록 읽기는 components/community, 신고와 차단은 api/communitySafety에 있다.
+  createCommunityPost: (payload: CommunityPostInput & { strategyRunId?: string | null }) =>
     request<CommunityPostDetail>("/community/posts", {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  /** 붙인 전략은 바꿀 수 없다. */
+  editCommunityPost: (id: string, payload: CommunityPostInput) =>
+    request<CommunityPostDetail>(`/community/posts/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
   deleteCommunityPost: (id: string) =>
     request<void>(`/community/posts/${encodeURIComponent(id)}`, { method: "DELETE" }),
-  reportCommunityPost: (id: string) =>
-    request<{ id: string; reportCount: number; message: string }>(
-      `/community/posts/${encodeURIComponent(id)}/report`,
-      { method: "POST" },
-    ),
   createCommunityComment: (postId: string, payload: { body: string; stickerCode?: string | null }) =>
     request<CommunityCommentDto>(`/community/posts/${encodeURIComponent(postId)}/comments`, {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  editCommunityComment: (commentId: string, payload: { body: string; stickerCode?: string | null }) =>
+    request<CommunityCommentDto>(`/community/comments/${encodeURIComponent(commentId)}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
   deleteCommunityComment: (commentId: string) =>
     request<void>(`/community/comments/${encodeURIComponent(commentId)}`, { method: "DELETE" }),
-  getCommunityChat: (channel: ChatChannel) =>
-    request<{ channel: ChatChannel; channelLabel: string; pollIntervalMs: number; items: CommunityChatDto[] }>(
-      `/community/chat?channel=${encodeURIComponent(channel)}`,
-    ),
   postCommunityChat: (payload: { channel: ChatChannel; body: string; stickerCode?: string | null }) =>
     request<CommunityChatDto>("/community/chat", {
       method: "POST",
@@ -533,7 +524,7 @@ export const api = {
       { method: "POST", body: JSON.stringify(payload) },
     ),
 
-  // 전략 스튜디오 (매매봇 빌더 + 차트 예측 시뮬레이터)
+  // 전략 백테스트
   getStudioSymbols: () => request<{ items: StudioSymbolDto[] }>("/studio/symbols"),
   simulateStrategy: (payload: StudioSimulateRequest) =>
     request<StudioSimulationResult>("/studio/simulate", {
@@ -552,7 +543,6 @@ export const api = {
     request<StudioSavedRunDto>(`/studio/runs/${encodeURIComponent(id)}/public`),
 
   // 커스텀 차트 작도 전략 검증기 (회원 전용, 무료 3회 / Pro 무제한)
-  getChartLabStatus: () => request<ChartLabQuotaDto>("/chart-lab/status"),
   getChartLabSymbols: () =>
     request<{ items: { code: string; name: string; dataSource: string }[] }>("/chart-lab/symbols"),
   getChartLabBars: (symbol: string, timeframe: ChartTimeframe) =>
@@ -586,32 +576,24 @@ export const api = {
   deleteChartLabSaved: (id: string) =>
     request<void>(`/chart-lab/saved/${encodeURIComponent(id)}`, { method: "DELETE" }),
 
-  // 투자 실험실 익명 인사이트 (wp39: 암묵지→형식지)
-  postInsightEvent: async (payload: LabInsightEventPayload): Promise<void> => {
-    try {
-      await request<unknown>("/lab/insights/events", {
-        method: "POST",
-        body: JSON.stringify(payload),
-        timeoutMs: 5_000,
-        skipAuthHandler: true,
-      });
-    } catch {
-      /* 익명 인사이트 전송 실패가 실험 흐름을 중단시키지 않도록 조용히 무시한다. */
-    }
-  },
+  // 투자 실험실의 익명 집계. 기록은 서버가 채점하면서 남긴다.
   getInsightSummary: () =>
-    request<LabInsightSummaryResponse>("/lab/insights/summary", {
+    request<LabInsightSummaryResponse>("/insights/experiments/summary", {
       timeoutMs: 8_000,
       skipAuthHandler: true,
     }),
 
   // 투자자산운용사 스터디 랩 (wp46)
   getCertOverview: () => request<CertOverviewResponse>("/cert/asset-manager/overview"),
-  getCertQuestions: (params: { subject?: string; format?: string; limit?: number; seed?: number } = {}) => {
+  getCertSources: () => request<CertSourcesResponse>("/cert/asset-manager/sources"),
+  getCertQuestions: (params: { subject?: string; format?: string; unit?: string; difficulty?: string; limit?: number; page?: number; seed?: number } = {}) => {
     const query = new URLSearchParams();
     if (params.subject) query.set("subject", params.subject);
     if (params.format) query.set("format", params.format);
+    if (params.unit) query.set("unit", params.unit);
+    if (params.difficulty) query.set("difficulty", params.difficulty);
     if (params.limit !== undefined) query.set("limit", String(params.limit));
+    if (params.page !== undefined) query.set("page", String(params.page));
     if (params.seed !== undefined) query.set("seed", String(params.seed));
     const qs = query.toString();
     return request<CertQuestionsResponse>(`/cert/asset-manager/questions${qs ? `?${qs}` : ""}`);
@@ -759,65 +741,57 @@ export interface AttachedStrategySummary {
   metricsJson: string;
 }
 
-export interface CommunityPostSummary {
-  id: string;
+export interface CommunityPostInput {
   category: PostCategory;
-  categoryLabel: string;
   title: string;
-  excerpt: string;
-  authorId: string;
+  body: string;
+  stickerCode?: string | null;
+}
+
+/** 글, 댓글, 대화가 함께 갖는 것. 쓴 사람의 회원 번호는 서버가 보내지 않는다. */
+interface CommunityContent {
+  id: string;
   authorName: string;
-  isDemo: boolean;
   isMine: boolean;
   stickerCode: string | null;
+  reactions: CommunityReactionItem[];
+  createdAt: string;
+  /** 신고나 운영 원칙 때문에 가려진 것. 쓴 사람에게만 true로 온다. */
+  hidden: boolean;
+}
+
+export interface CommunityPostSummary extends CommunityContent {
+  category: PostCategory;
+  title: string;
+  excerpt: string;
+  isDemo: boolean;
   strategyRunId: string | null;
   commentCount: number;
   totalReactions: number;
-  reactions: CommunityReactionItem[];
-  createdAt: string;
+  editedAt: string | null;
 }
 
-export interface CommunityCommentDto {
-  id: string;
+export interface CommunityCommentDto extends CommunityContent {
   postId: string;
-  authorId: string;
-  authorName: string;
-  isMine: boolean;
   body: string;
-  stickerCode: string | null;
-  reactions: CommunityReactionItem[];
-  createdAt: string;
+  editedAt: string | null;
 }
 
-export interface CommunityPostDetail {
-  id: string;
+export interface CommunityPostDetail extends CommunityContent {
   category: PostCategory;
-  categoryLabel: string;
   title: string;
   body: string;
-  authorId: string;
-  authorName: string;
   isDemo: boolean;
-  isMine: boolean;
-  stickerCode: string | null;
   attachedStrategy: AttachedStrategySummary | null;
-  reportCount: number;
-  reactions: CommunityReactionItem[];
   comments: CommunityCommentDto[];
-  createdAt: string;
+  totalComments: number;
+  editedAt: string | null;
 }
 
-export interface CommunityChatDto {
-  id: string;
+export interface CommunityChatDto extends CommunityContent {
   channel: ChatChannel;
-  authorId: string;
-  authorName: string;
   isDemo: boolean;
-  isMine: boolean;
   body: string;
-  stickerCode: string | null;
-  reactions: CommunityReactionItem[];
-  createdAt: string;
 }
 
 export type StrategyType = "MA_CROSS" | "RSI_MEAN_REV" | "VOL_BREAKOUT" | "DUAL_MOMENTUM";

@@ -1,0 +1,50 @@
+/* 투운사 시험: 내 현황 */
+.ct-plan-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin-bottom: 24px; }
+.ct-plan-form label { flex: 0 1 200px; min-width: 0; }
+.ct-plan-actions { display: flex; gap: 8px; }
+.ct-plan-form .notice { flex-basis: 100%; }
+
+/* 날마다 푼 문제. 지난날은 흐리게, 오늘만 진하게 칠한다. */
+.ct-days { position: relative; max-width: 840px; margin-top: 34px; }
+.ct-days ol { position: relative; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; height: 150px; margin: 0; padding: 0; border-bottom: 1px solid var(--border-strong); list-style: none; }
+.ct-days li { position: relative; display: flex; align-items: flex-end; justify-content: center; }
+.ct-days li:hover { background: var(--surface-soft); }
+.ct-days i { position: relative; width: min(24px, 60%); min-height: 3px; border-radius: 4px 4px 0 0; background: var(--chart-quiet); }
+.ct-days .is-today i { background: var(--primary); }
+.ct-days li > span { position: absolute; z-index: 2; bottom: calc(100% + 4px); left: 50%; padding: 5px 9px; border-radius: 6px; background: var(--text); color: var(--on-text); font-size: var(--fs-caption); line-height: 1.4; white-space: nowrap; opacity: 0; pointer-events: none; transform: translateX(-50%); }
+.ct-days li:hover > span { opacity: 1; }
+.ct-days li:nth-child(-n+4) > span { left: 0; transform: none; }
+.ct-days li:nth-last-child(-n+4) > span { right: 0; left: auto; transform: none; }
+.ct-days-goal { position: absolute; right: 0; left: 0; height: 0; border-top: 1px dashed var(--text-muted); }
+.ct-days-goal span { position: absolute; right: 0; bottom: 3px; color: var(--text-muted); font-size: var(--fs-caption); line-height: 1.4; }
+.ct-days-range { display: flex; justify-content: space-between; max-width: 840px; margin: 6px 0 0; color: var(--text-muted); font-size: var(--fs-caption); }
+
+/* 단원별 진도 */
+.ct-unit-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 28px 48px; }
+.ct-unit-groups h3 { margin: 0; padding-bottom: 10px; border-bottom: 1px solid var(--border-strong); font-size: var(--fs-body); font-weight: 700; }
+.ct-unit-groups ul { margin: 0; padding: 0; list-style: none; }
+.ct-unit-groups li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 7px 14px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.ct-unit-groups a { color: var(--text); font-size: 15px; font-weight: 600; line-height: 1.5; }
+.ct-unit-groups a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ct-unit-exam { color: var(--text-faint); font-size: var(--fs-caption); }
+.ct-unit-count { min-width: 52px; font-size: var(--fs-small); text-align: right; font-variant-numeric: tabular-nums; }
+.ct-unit-bar { display: flex; grid-column: 1 / -1; gap: 2px; height: 6px; border-radius: 3px; background: var(--surface-soft); overflow: hidden; }
+.ct-unit-bar i { height: 100%; background: var(--primary); }
+.ct-unit-bar .is-wrong { background: var(--chart-quiet); }
+
+/* 모의고사 성적 */
+.ct-mocks { max-width: 840px; }
+.ct-mocks > li > div { flex: 1; }
+.ct-mock-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; font-variant-numeric: tabular-nums; }
+.ct-mock-head time { min-width: 92px; }
+.ct-mock-head strong { color: var(--text); font-size: 18px; }
+.ct-mocks .ct-score { max-width: 520px; margin: 10px 0; }
+.ct-mock-subjects { display: flex; flex-wrap: wrap; gap: 2px 16px; font-variant-numeric: tabular-nums; }
+.ct-mock-subjects .is-below { color: var(--danger-text); font-weight: 600; }
+
+@media (max-width: 720px) {
+  .ct-plan-form { align-items: stretch; flex-direction: column; }
+  .ct-plan-form label { flex: none; }
+  .ct-plan-actions .btn { flex: 1; }
+  .ct-unit-groups { grid-template-columns: minmax(0, 1fr); }
+}

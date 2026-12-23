@@ -6,10 +6,12 @@
     <title>TradingView 차트</title>
     <style>
       html, body { height: 100%; width: 100%; margin: 0; background: #fff; }
+      html[data-theme="dark"], html[data-theme="dark"] body { background: #171a21; }
       .tradingview-widget-container { height: 100%; width: 100%; }
       .tradingview-widget-container__widget { height: calc(100% - 32px); width: 100%; }
       .tradingview-widget-copyright { min-height: 32px; line-height: 32px; text-align: center; font: 13px/32px sans-serif; }
       .tradingview-widget-copyright a { color: #2962ff; }
+      html[data-theme="dark"] .tradingview-widget-copyright a { color: #7aa2ff; }
     </style>
     <script src="/tradingview-chart.js" defer></script>
   </head>

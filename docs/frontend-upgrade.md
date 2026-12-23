@@ -1,5 +1,7 @@
 # FinMATE 프런트 고도화
 
+> 이 문서는 2026년 10월에 한 디자인 작업의 기록이다. 2026-12-22(WP-60)에 화면 틀, 색, 메뉴를 새로 정리했고 지금 기준은 [화면을 만드는 규칙](ui-guide.md)이다. 아래에 나오는 파일과 글꼴 배포 방식 일부는 더 이상 쓰지 않는다. 글꼴 Pretendard는 지금 `index.html`에서 jsDelivr로 불러온다.
+
 작업일: 2026-10-27 · 작업 브랜치: `wp12-frontend-identity`(1~9차, #10으로 병합), `wp12-portal-layout`(10차)
 
 ## 디자인 방향
@@ -214,7 +216,7 @@ Grid는 메인의 문구·캠퍼스 두 열과 학습 영역의 본문·보조 �
 
 메인 이미지의 실제 `width`/`height`, 컨테이너의 최소 높이를 지정해 이미지 로딩으로 배치가 흔들리지 않게 했고 `fetchPriority="high"`로 우선 로딩한다. 투명 캠퍼스 이미지를 밝은 배경 위에 원래 비율로 표시한다. 로고와 작은 아이콘은 SVG이므로 크기가 바뀌어도 선명하다.
 
-현재 서체는 공식 [Pretendard v1.3.9](https://github.com/orioncactus/pretendard/releases/tag/v1.3.9)의 [가변 WOFF2](https://github.com/orioncactus/pretendard/blob/v1.3.9/packages/pretendard/dist/web/variable/woff2/PretendardVariable.woff2)를 `public/fonts/PretendardVariable.woff2`에 저장해 자체 제공한다. 실제 파일은 **2,057,688 bytes**이며, [라이선스·저작권 고지](../public/fonts/Pretendard-LICENSE.txt)도 함께 배포한다. SIL OFL 1.1을 따른다. CSS `@font-face`의 이름은 `Pretendard`, 굵기 범위는 `45 920`이다. 가변 폰트 하나로 여러 굵기를 표현하며, 제목의 680 같은 중간 굵기도 사용할 수 있다.
+현재 서체는 공식 [Pretendard v1.3.9](https://github.com/orioncactus/pretendard/releases/tag/v1.3.9)의 [가변 WOFF2](https://github.com/orioncactus/pretendard/blob/v1.3.9/packages/pretendard/dist/web/variable/woff2/PretendardVariable.woff2)를 `public/fonts/PretendardVariable.woff2`에 저장해 자체 제공한다. 실제 파일은 **2,057,688 bytes**이며, 라이선스·저작권 고지도 함께 배포한다. SIL OFL 1.1을 따른다. CSS `@font-face`의 이름은 `Pretendard`, 굵기 범위는 `45 920`이다. 가변 폰트 하나로 여러 굵기를 표현하며, 제목의 680 같은 중간 굵기도 사용할 수 있다.
 
 Google Fonts의 외부 CSS·폰트 요청은 제거했다. `font-display: swap`으로 다운로드 중에는 시스템 글꼴로 먼저 읽을 수 있게 한다. 로컬 제공은 외부 CDN 의존을 줄이지만 이번 파일은 전체 글리프를 포함한 약 2MB 파일이므로 필요한 글자만 받는 서브셋보다 항상 작다는 의미는 아니다. 실제 Core Web Vitals나 Lighthouse 점수는 이번 작업에서 측정하지 않았다.
 

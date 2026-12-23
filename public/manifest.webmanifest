@@ -1,0 +1,22 @@
+{
+  "name": "나란, 하루 5문제로 배우는 금융",
+  "short_name": "나란",
+  "description": "하루 5문제와 해설로 금융 용어와 개념을 익히는 교육 서비스",
+  "lang": "ko",
+  "id": "/",
+  "start_url": "/today",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/icons/app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/app-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/app-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "오늘의 학습", "url": "/today" },
+    { "name": "투운사 시험", "url": "/academy/cert-lab" },
+    { "name": "용어 사전", "url": "/glossary" }
+  ]
+}
