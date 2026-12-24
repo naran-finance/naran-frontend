@@ -7,6 +7,16 @@ const apiProxy = process.env.API_PROXY_TARGET
   ? { '/api': { target: process.env.API_PROXY_TARGET, changeOrigin: true } }
   : undefined
 
+// 화면 오류에 붙는 배포 표시(VITE_RELEASE). 따로 주지 않으면 CI가 알려 주는 커밋 번호의 앞자리를 쓴다.
+if (!process.env.VITE_RELEASE && process.env.GITHUB_SHA) {
+  process.env.VITE_RELEASE = process.env.GITHUB_SHA.slice(0, 12)
+}
+
+// 대표 주소(canonical)에 쓰는 사이트 주소. 정적 HTML을 만드는 단계(scripts/prerender.mjs)와 같은 SITE_URL을 화면에도 넘긴다.
+if (!process.env.VITE_SITE_URL && process.env.SITE_URL) {
+  process.env.VITE_SITE_URL = process.env.SITE_URL
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],

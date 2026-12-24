@@ -41,7 +41,7 @@ export default function AccountMenu() {
     return (
       <div className="gnb-auth">
         <Link to="/login" state={{ from }}>로그인</Link>
-        <Link className="btn btn-primary btn-small" to="/login" state={{ from, tab: "signup" }}>회원가입</Link>
+        <Link className="btn btn-primary btn-small" to="/login" state={{ from, tab: "signup" }} data-cta="header-signup">회원가입</Link>
       </div>
     );
   }

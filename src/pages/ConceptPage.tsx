@@ -65,11 +65,6 @@ export default function ConceptPage() {
   const rule = useLoad(concept && courseId === null ? "rule" : null, coursesApi.list);
   /** 채점하던 때의 진도. 그 뒤에 새로 받은 진도만 통과 안내에 쓴다. */
   const [before, setBefore] = useState<{ slug: string; detail: CourseDetail | null } | null>(null);
-  const title = concept?.title;
-
-  useEffect(() => {
-    if (title) document.title = `${title} | 나란`;
-  }, [title]);
 
   if (loaded.data === "missing") {
     return (

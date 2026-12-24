@@ -10,6 +10,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import AccountNotice from "./components/AccountNotice";
 import AppLayout from "./components/shell/AppLayout";
 import PageTitle from "./components/shell/PageTitle";
+import UsageTracker from "./components/shell/UsageTracker";
 import { ADMIN_ENABLED } from "./lib/adminEnabled";
 import HomePage from "./pages/HomePage";
 
@@ -111,6 +112,7 @@ function Screens() {
         <MembershipProvider>
           <AuthProvider><ProgressProvider>
             <PageTitle />
+            <UsageTracker />
             <AccountNotice />
             <Suspense fallback={null}>
               <Routes>

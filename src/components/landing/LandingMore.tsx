@@ -285,8 +285,8 @@ function Closing() {
         <h2 id="lp-closing-title">오늘 다섯 문제부터 풀어 볼까요?</h2>
         <p>3분이면 끝나요. 가입하지 않아도 풀 수 있어요.</p>
         <div className="lp-actions">
-          <Link className="btn btn-primary btn-large" to="/today">오늘의 문제 풀기</Link>
-          <Link className="btn btn-secondary btn-large" to="/login" state={{ tab: "signup" }}>회원가입</Link>
+          <Link className="btn btn-primary btn-large" to="/today" data-cta="closing-today">오늘의 문제 풀기</Link>
+          <Link className="btn btn-secondary btn-large" to="/login" state={{ tab: "signup" }} data-cta="closing-signup">회원가입</Link>
         </div>
       </div>
     </section>
