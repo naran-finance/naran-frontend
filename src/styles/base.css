@@ -59,11 +59,77 @@
   --sk-base: #e4e8ec;
   --sk-shine: #f4f6f8;
 
-  /* 글자 크기: 본문 16, 보조 14, 최소 13 */
+  /* 글자 크기: 본문 16, 보조 14, 최소 13. 제목은 클수록 자간을 좁힌다. */
   --fs-caption: 13px;
   --fs-small: 14px;
   --fs-body: 16px;
   --fs-lead: 18px;
+  --fs-section: 22px;
+  --fs-title: 30px;
+  --fs-display: clamp(36px, 2.2vw + 26px, 56px);
+  --lh-tight: 1.22;
+  --lh-snug: 1.4;
+  --lh-body: 1.65;
+  --ls-tight: -0.03em;
+  --ls-title: -0.02em;
+  /* 읽는 글 한 줄의 폭. 한글 마흔 자쯤이다. */
+  --measure: 40em;
+
+  /* 간격 단계 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+
+  /* 모서리: 태그 4, 작은 조작 8, 단추와 입력칸 10, 카드 12, 큰 면 16 */
+  --r-1: 4px;
+  --r-2: 8px;
+  --r-ctl: 10px;
+  --r-3: 12px;
+  --r-4: 16px;
+
+  /* 움직임. 누르고 바뀌는 것은 150~300ms, 숫자가 올라가고 고리가 그려지는 것만 길게 쓴다. */
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 300ms;
+  --dur-draw: 700ms;
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* 먹색 면과 그 위의 글자. 강조할 띠와 카드에 쓴다(.ink). */
+  --ink: #191f28;
+  --ink-soft: #232a35;
+  --ink-track: #333c4a;
+  --ink-line: #313a47;
+  --ink-line-strong: #4a5564;
+  --on-ink: #ffffff;
+  --on-ink-muted: #b9c1cb;
+  --on-ink-faint: #9aa5b1;
+  --ink-accent: #f59e3b;
+  --ink-accent-strong: #ffb866;
+  --on-ink-accent: #14171d;
+  --ink-good: #63e6be;
+  --ink-danger: #ff8787;
+  --ink-up: #ff6b78;
+  --ink-down: #6aabff;
+
+  /* 분류 색 여섯 쌍. 글자와 아이콘은 --cat-이름, 바탕은 --cat-이름-bg. 아이콘 타일과 고리에만 쓴다. */
+  --cat-slate: #3f5673;
+  --cat-slate-bg: #e8edf3;
+  --cat-teal: #1f6b63;
+  --cat-teal-bg: #dff0ed;
+  --cat-moss: #3d6b2e;
+  --cat-moss-bg: #e5efe0;
+  --cat-ochre: #6f5a10;
+  --cat-ochre-bg: #f3ecd4;
+  --cat-rose: #8a3d57;
+  --cat-rose-bg: #f6e6ea;
+  --cat-plum: #5c4a8a;
+  --cat-plum-bg: #ece7f4;
 }
 
 :root[data-theme="dark"] {
@@ -118,6 +184,56 @@
   --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.5);
   --sk-base: #1f242e;
   --sk-shine: #2a313e;
+
+  /* 어두운 화면에서는 먹색 면이 바탕보다 한 단계 밝게 떠 보인다. */
+  --ink: #222935;
+  --ink-soft: #2b3341;
+  --ink-track: #3a4453;
+  --ink-line: #394351;
+  --ink-line-strong: #525d6e;
+  --on-ink: #f2f4f6;
+  --on-ink-muted: #bcc4ce;
+  --on-ink-faint: #a5afbb;
+
+  --cat-slate: #a9bdd6;
+  --cat-slate-bg: #242d3a;
+  --cat-teal: #7fcfc4;
+  --cat-teal-bg: #18312f;
+  --cat-moss: #a3cf8f;
+  --cat-moss-bg: #22321d;
+  --cat-ochre: #e2c06d;
+  --cat-ochre-bg: #3a2f14;
+  --cat-rose: #eba3bd;
+  --cat-rose-bg: #3a2430;
+  --cat-plum: #bfaee8;
+  --cat-plum-bg: #2d2740;
+}
+
+/* 먹색 면. 이 안에서는 바탕, 글자, 선, 단추 색이 어두운 면에 맞는 값으로 바뀌어서 공용 부품을 그대로 넣을 수 있다. */
+.ink {
+  --bg: var(--ink);
+  --surface: var(--ink-soft);
+  --surface-paper: var(--ink-soft);
+  --surface-soft: var(--ink-track);
+  --border: var(--ink-line);
+  --border-strong: var(--ink-line-strong);
+  --text: var(--on-ink);
+  --text-muted: var(--on-ink-muted);
+  --text-faint: var(--on-ink-faint);
+  --on-text: var(--ink);
+  --primary: var(--ink-accent);
+  --primary-dark: var(--ink-accent-strong);
+  --on-primary: var(--on-ink-accent);
+  --link: var(--ink-accent);
+  --accent: var(--ink-accent);
+  --good-text: var(--ink-good);
+  --danger-text: var(--ink-danger);
+  --up-text: var(--ink-up);
+  --down-text: var(--ink-down);
+  --sk-base: var(--ink-soft);
+  --sk-shine: var(--ink-track);
+  background: var(--ink);
+  color: var(--on-ink);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
