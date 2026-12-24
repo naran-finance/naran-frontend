@@ -13,6 +13,8 @@ export interface NavPage {
 export interface NavSection {
   id: "today" | "learn" | "cert" | "lab" | "market" | "community" | "account" | "service";
   label: string;
+  /** 머리글과 아래 고정 메뉴에 쓰는 짧은 이름. 화면 제목과 푸터는 label을 쓴다. */
+  short: string;
   /** 첫 화면이 그 구역의 대표 화면이다. */
   pages: [NavPage, ...NavPage[]];
 }
@@ -21,11 +23,13 @@ export const SECTIONS: NavSection[] = [
   {
     id: "today",
     label: "오늘의 학습",
+    short: "오늘",
     pages: [{ to: "/today", label: "오늘의 학습", desc: "하루 5문제와 복습" }],
   },
   {
     id: "learn",
     label: "배우기",
+    short: "배우기",
     pages: [
       { to: "/course", label: "학습 과정", desc: "순서대로 따라가는 개념", also: ["/roadmap"] },
       { to: "/learn", label: "개념 학습", desc: "개념 설명과 확인 문제" },
@@ -37,11 +41,13 @@ export const SECTIONS: NavSection[] = [
   {
     id: "cert",
     label: "투운사 시험",
+    short: "투운사",
     pages: [{ to: "/academy/cert-lab", label: "투운사 시험", desc: "과목별 문제와 모의고사" }],
   },
   {
     id: "lab",
     label: "투자 실험실",
+    short: "실험실",
     pages: [
       { to: "/predict", label: "예측 챌린지", desc: "가려진 차트의 다음 방향 맞히기" },
       { to: "/replay", label: "차트 복기", desc: "지난 장면에서 판단과 근거 적어 보기" },
@@ -56,6 +62,7 @@ export const SECTIONS: NavSection[] = [
   {
     id: "market",
     label: "ETF와 시장",
+    short: "시장",
     pages: [
       { to: "/etf", label: "ETF 둘러보기", desc: "주제별로 훑어보기" },
       { to: "/funds", label: "상품 찾기", desc: "보수, 순자산, 분류로 찾기" },
@@ -68,6 +75,7 @@ export const SECTIONS: NavSection[] = [
   {
     id: "community",
     label: "커뮤니티",
+    short: "커뮤니티",
     pages: [{ to: "/community", label: "커뮤니티", desc: "공부 기록과 질문 나누기" }],
   },
 ];
@@ -75,6 +83,7 @@ export const SECTIONS: NavSection[] = [
 export const ACCOUNT: NavSection = {
   id: "account",
   label: "내 정보",
+  short: "내 정보",
   pages: [
     { to: "/me", label: "내 학습", desc: "진도, 오답, 복습 일정" },
     { to: "/notifications", label: "알림", desc: "댓글, 의견의 답, 운영 안내" },
@@ -87,6 +96,7 @@ export const ACCOUNT: NavSection = {
 export const SERVICE: NavSection = {
   id: "service",
   label: "서비스 안내",
+  short: "안내",
   pages: [
     { to: "/about", label: "서비스 소개", desc: "나란이 하는 일과 하지 않는 일" },
     { to: "/pricing", label: "이용 요금", desc: "베타 동안 모두 무료" },
