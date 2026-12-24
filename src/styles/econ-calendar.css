@@ -55,6 +55,13 @@
 .ec-dot { display: none; }
 .ec-none { margin: 0; color: var(--text-muted); font-size: 15px; }
 
+/* 전날 알림 */
+.ec-remind { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.ec-remind[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.ec-remind-note { margin: 12px 0 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+.ec-remind-note a { font-weight: 600; }
+.ec-when-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+
 /* 싣지 못한 일정 */
 .rows.ec-gaps h3 { font-weight: 600; }
 .rows.ec-gaps a { flex: none; font-size: var(--fs-small); font-weight: 600; }
@@ -100,5 +107,7 @@
   .rows.ec-gaps > li { flex-wrap: wrap; }
   .ec-when { padding: 18px; }
   .ec-when-big strong { font-size: 32px; }
-  .ec-when > .btn { width: 100%; }
+  .ec-when-acts { width: 100%; }
+  .ec-when-acts .btn { flex: 1 1 auto; }
+  .ec-acts { flex-direction: column; }
 }

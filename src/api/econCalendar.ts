@@ -73,8 +73,20 @@ export interface EconCoverage {
   files: string[];
 }
 
+interface EconReminders {
+  /** 전날 알림을 걸어 두었고 아직 오지 않은 일정 */
+  eventIds: string[];
+}
+
 /** 경제 일정 계약(omf-docs/contracts/econ-calendar.md). */
 export const econCalendarApi = {
   calendar: () => request<EconCalendar>("/market/calendar"),
   coverage: () => request<EconCoverage>("/admin/market/calendar"),
+};
+
+/** 전날 알림. 세 요청 모두 바뀐 뒤의 목록을 준다. */
+export const econReminderApi = {
+  list: () => request<EconReminders>("/me/econ-reminders"),
+  add: (id: string) => request<EconReminders>(`/me/econ-reminders/${encodeURIComponent(id)}`, { method: "PUT" }),
+  remove: (id: string) => request<EconReminders>(`/me/econ-reminders/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };

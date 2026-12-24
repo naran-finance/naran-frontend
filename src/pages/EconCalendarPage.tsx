@@ -4,12 +4,15 @@ import Icon from "../components/Icon";
 import LoadError from "../components/LoadError";
 import { PageSkeleton } from "../components/Skeleton";
 import EventLine from "../components/calendar/EventLine";
+import RemindButton from "../components/calendar/RemindButton";
 import { saveIcs } from "../components/calendar/saveIcs";
 import EmptyState from "../components/ui/EmptyState";
+import Notice from "../components/ui/Notice";
 import PageHead from "../components/ui/PageHead";
 import Segmented from "../components/ui/Segmented";
 import Tag from "../components/ui/Tag";
 import { CALENDAR_NOTE, CATEGORIES, COUNTRIES, kindCopy } from "../content/econCalendar";
+import { useEconReminders, type EconReminderControl } from "../hooks/useEconReminders";
 import { useLoad } from "../hooks/useLoad";
 import { useParam } from "../hooks/useParam";
 import {
@@ -44,6 +47,7 @@ function Calendar({ data }: { data: EconCalendar }) {
   const [askedTime, setTime] = useParam("time");
   const [askedCountry, setCountry] = useParam("country");
   const [askedType, setType] = useParam("type");
+  const reminders = useEconReminders();
   const ahead = upcoming(data.events, data.today);
   if (ahead.length === 0) return <Ended gaps={data.gaps} />;
 
@@ -69,10 +73,11 @@ function Calendar({ data }: { data: EconCalendar }) {
       </EmptyState>
     ) : <>
       <div className="ec-count">
-        <p aria-live="polite">앞으로의 일정 <strong>{shown.length.toLocaleString("ko-KR")}건</strong>{mode === "local" && ", 발표하는 곳의 날짜와 시각으로 보는 중이에요"}</p>
+        <p aria-live="polite">앞으로의 일정 <strong>{shown.length.toLocaleString("ko-KR")}건</strong>{mode === "local" && ", 발표하는 곳의 날짜와 시각으로 보는 중이에요"}{reminders.count > 0 && <>, 전날 알림 <strong>{reminders.count.toLocaleString("ko-KR")}건</strong></>}</p>
         <button type="button" className="btn btn-secondary btn-small" onClick={() => saveIcs(shown)}>보이는 일정 모두 달력 파일로 받기</button>
       </div>
-      {view === "weeks" ? <Weeks events={shown} today={data.today} mode={mode} /> : <Month events={shown} today={data.today} mode={mode} />}
+      {reminders.error && <Notice tone="danger">{reminders.error}</Notice>}
+      {view === "weeks" ? <Weeks events={shown} today={data.today} mode={mode} reminders={reminders} /> : <Month events={shown} today={data.today} mode={mode} reminders={reminders} />}
     </>}
     <Gaps gaps={gaps} />
   </>;
@@ -97,7 +102,14 @@ function Picks<T extends string>({ label, options, chosen, onPick, onAll }: {
   );
 }
 
-function Weeks({ events, today, mode }: { events: EconEvent[]; today: string; mode: TimeMode }) {
+interface Shown {
+  events: EconEvent[];
+  today: string;
+  mode: TimeMode;
+  reminders: EconReminderControl;
+}
+
+function Weeks({ events, today, mode, reminders }: Shown) {
   return (
     <div className="ec-weeks">
       {groupByWeek(events, today, mode).map(week => (
@@ -110,7 +122,7 @@ function Weeks({ events, today, mode }: { events: EconEvent[]; today: string; mo
                   <time dateTime={day.day}>{dayText(day.day)}</time>
                   {mode === "kst" && <Tag tone={day.day === today ? "good" : undefined}>{dayDistance(day.day, today)}</Tag>}
                 </h3>
-                <ul className="ec-events">{day.events.map(event => <EventLine key={event.id} event={event} mode={mode} />)}</ul>
+                <ul className="ec-events">{day.events.map(event => <EventLine key={event.id} event={event} mode={mode} extra={<RemindButton event={event} reminders={reminders} small />} />)}</ul>
               </li>
             ))}
           </ul>
@@ -120,7 +132,7 @@ function Weeks({ events, today, mode }: { events: EconEvent[]; today: string; mo
   );
 }
 
-function Month({ events, today, mode }: { events: EconEvent[]; today: string; mode: TimeMode }) {
+function Month({ events, today, mode, reminders }: Shown) {
   const [asked, setMonth] = useParam("month");
   const months = monthSpan(events, today, mode);
   // 처음에는 일정이 있는 가장 가까운 달을 보여 준다.
@@ -160,7 +172,7 @@ function Month({ events, today, mode }: { events: EconEvent[]; today: string; mo
       </table>
       {inMonth.length === 0
         ? <p className="ec-none">이 달에는 실어 둔 일정이 없어요.</p>
-        : <ul className="ec-events is-list">{inMonth.map(event => <EventLine key={event.id} event={event} mode={mode} withDay />)}</ul>}
+        : <ul className="ec-events is-list">{inMonth.map(event => <EventLine key={event.id} event={event} mode={mode} withDay extra={<RemindButton event={event} reminders={reminders} small />} />)}</ul>}
     </section>
   );
 }
