@@ -25,15 +25,20 @@ function plainSegment(segment: string): boolean {
     word.length <= 24 && !/^\d{9,}$/.test(word) && !(word.length >= 16 && /\d/.test(word) && /[A-Za-z]/.test(word)));
 }
 
-/** 보낼 화면 주소. 보내면 안 되는 주소(운영 화면, 서비스 밖)는 null이다. */
-export function usagePath(raw: string): string | null {
+/** 다듬은 화면 주소. 서비스 안의 경로가 아니면 null이다. 화면 오류에는 운영 화면도 이 주소로 적는다. */
+export function screenPath(raw: string): string | null {
   const cut = raw.split(/[?#]/, 1)[0];
   if (!cut.startsWith("/") || cut.startsWith("//")) return null;
   const segments = cut.split("/").filter(Boolean);
-  if (segments[0] === "admin") return null;
   const path = `/${segments.join("/")}`;
   const template = TEMPLATES.find(([pattern]) => pattern.test(path))?.[1];
   return (template ?? `/${segments.map(segment => (plainSegment(segment) ? segment : ":id")).join("/")}`).slice(0, MAX_PATH);
+}
+
+/** 사용 통계에 실을 화면 주소. 운영 화면에서 한 일은 서비스 사용이 아니라서 보내지 않는다(null). */
+export function usagePath(raw: string): string | null {
+  const path = screenPath(raw);
+  return path === null || path === "/admin" || path.startsWith("/admin/") ? null : path;
 }
 
 /**

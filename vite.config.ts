@@ -7,6 +7,11 @@ const apiProxy = process.env.API_PROXY_TARGET
   ? { '/api': { target: process.env.API_PROXY_TARGET, changeOrigin: true } }
   : undefined
 
+// 화면 오류에 붙는 배포 표시(VITE_RELEASE). 따로 주지 않으면 CI가 알려 주는 커밋 번호의 앞자리를 쓴다.
+if (!process.env.VITE_RELEASE && process.env.GITHUB_SHA) {
+  process.env.VITE_RELEASE = process.env.GITHUB_SHA.slice(0, 12)
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
