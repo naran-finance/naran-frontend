@@ -623,11 +623,12 @@ export const api = {
   // 투자자산운용사 스터디 랩 (wp46)
   getCertOverview: () => request<CertOverviewResponse>("/cert/asset-manager/overview"),
   getCertSources: () => request<CertSourcesResponse>("/cert/asset-manager/sources"),
-  getCertQuestions: (params: { subject?: string; format?: string; unit?: string; difficulty?: string; limit?: number; page?: number; seed?: number } = {}) => {
+  getCertQuestions: (params: { subject?: string; format?: string; unit?: string; chapter?: string; difficulty?: string; limit?: number; page?: number; seed?: number } = {}) => {
     const query = new URLSearchParams();
     if (params.subject) query.set("subject", params.subject);
     if (params.format) query.set("format", params.format);
     if (params.unit) query.set("unit", params.unit);
+    if (params.chapter && params.chapter !== "ALL") query.set("chapter", params.chapter);
     if (params.difficulty) query.set("difficulty", params.difficulty);
     if (params.limit !== undefined) query.set("limit", String(params.limit));
     if (params.page !== undefined) query.set("page", String(params.page));

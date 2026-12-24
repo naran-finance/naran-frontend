@@ -80,6 +80,14 @@ const FIXED: Record<string, PageMeta> = {
     title: pageTitle("투자자산운용사 시험 대비 문제"),
     description: "투자자산운용사(투운사) 시험 범위를 과목별 문제와 모의고사로 연습해요. 채점하면 문항마다 근거로 삼은 조문과 해설을 볼 수 있어요.",
   },
+  "/academy/cert-lab/notes": {
+    title: pageTitle("투자자산운용사 핵심 정리"),
+    description: "투자자산운용사(투운사) 시험에서 꼭 외울 것, 헷갈리는 것의 비교표, 자주 나오는 함정을 단원별로 짧게 정리했어요. 항목마다 근거로 삼은 조문과 자료를 볼 수 있어요.",
+  },
+  "/academy/cert-lab/formulas": {
+    title: pageTitle("투자자산운용사 공식집"),
+    description: "투자자산운용사(투운사) 시험의 계산 공식을 모았어요. 기호의 뜻, 언제 쓰는지, 숫자를 넣어 끝까지 푼 예, 단위와 부호에서 틀리기 쉬운 곳을 함께 봐요.",
+  },
   "/market": {
     title: pageTitle("시장 지표"),
     description: "환율, 미국 금리, 미국 물가가 지금 얼마이고 한 달 전, 1년 전과 얼마나 다른지 봐요. 지표마다 출처와 기준일을 적어요.",
@@ -97,9 +105,12 @@ const FIXED: Record<string, PageMeta> = {
 };
 
 /** 목록이 있는 화면과 그 아래 상세 화면의 주소 머리 */
-const DETAIL_BASES = ["/courses", "/learn", "/glossary", "/guide", "/tools"] as const;
+const DETAIL_BASES = ["/courses", "/learn", "/glossary", "/guide", "/tools", "/academy/cert-lab/notes"] as const;
 /** 과정 주소 자리에 있지만 계정마다 내용이 다른 화면 */
 const PERSONAL = new Set(["/courses/mine"]);
+
+/** 단원 정리와 같은 자리에 있지만 단원이 아닌 API */
+const NOTE_APIS = new Set(["search", "progress"]);
 
 /** 끝의 빗금을 뗀 경로. 맨 위는 "/"로 둔다. */
 export const cleanPath = (pathname: string) => (pathname.length > 1 ? pathname.replace(/\/+$/, "") || "/" : "/");
@@ -195,8 +206,19 @@ export function courseMeta(course: unknown): PageMeta | null {
   };
 }
 
+/** 단원 정리 응답(GET /cert/asset-manager/notes/{slug})으로 만든다. */
+export function chapterMeta(chapter: unknown): PageMeta | null {
+  const body = chapter as { name?: unknown; asks?: unknown } | null;
+  const name = text(body?.name);
+  if (!name) return null;
+  const asks = Array.isArray(body?.asks) ? body.asks.map(text).filter(Boolean).join(" ") : "";
+  return { title: pageTitle(`${name} 핵심 정리`), description: brief(asks || SITE_DESCRIPTION) };
+}
+
 /** 상세 응답의 API 경로(물음표 앞까지)를 그 내용을 보여 주는 화면의 주소로 바꾼다. 상세 응답이 아니면 null이다. */
 export function pageOfResponse(apiPath: string): string | null {
+  const note = /^\/cert\/asset-manager\/notes\/([^/]+)$/.exec(apiPath)?.[1];
+  if (note) return slugOk(note) && !NOTE_APIS.has(note) ? `/academy/cert-lab/notes/${note}` : null;
   const match = /^\/(glossary\/terms|learning\/concepts|learning\/courses|me\/courses)\/([^/]+)$/.exec(apiPath);
   if (!match) return null;
   const base = match[1] === "glossary/terms" ? "/glossary" : match[1] === "learning/concepts" ? "/learn" : "/courses";
@@ -213,6 +235,7 @@ export function responseMeta(pathname: string, apiPath: string, body: unknown): 
   const { base, slug } = detail;
   if (base === "/glossary" && apiPath === `/glossary/terms/${slug}`) return termMeta(body);
   if (base === "/learn" && apiPath === `/learning/concepts/${slug}`) return conceptMeta(body);
+  if (base === "/academy/cert-lab/notes" && apiPath === `/cert/asset-manager/notes/${slug}`) return chapterMeta(body);
   if (base === "/courses" && (apiPath === `/learning/courses/${slug}` || apiPath === `/me/courses/${slug}`)) return courseMeta(body);
   return null;
 }

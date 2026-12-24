@@ -16,6 +16,7 @@ export const PERSONAL_KEYS = [
   "naran.daily.guest.v1",
   "naran.cert.am.mockExam.v1",
   "naran.cert.am.practice.v1",
+  "naran.cert.am.readNotes.v1",
   "naran.cert.am.wrongNotes.v1",
   "naran.wealth.localHoldings.v1",
   "naran.diagnosis.draft.v1",

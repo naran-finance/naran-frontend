@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import type { MockExamResult } from "../../api/certExam";
 import ReviewList from "../../components/cert/ReviewList";
+import { outcomeOf } from "../../components/cert/gradedItems";
+import ReviewChapters from "../../components/cert/notes/ReviewChapters";
 import { subjectNumber } from "../../components/cert/certText";
 import { GUEST_NOTES_MAX } from "../../components/cert/guestWrongNotes";
 import Notice from "../../components/ui/Notice";
@@ -116,6 +118,7 @@ export default function MockExamReport({ result, isAuthenticated, onClose, onOpe
         <p className="page-note">{result.notice}</p>
       </section>
 
+      <ReviewChapters wrongIds={result.items.filter(item => outcomeOf(item) === "WRONG").map(item => item.questionId)} />
       <ReviewList items={result.items.map((item, index) => ({ number: index + 1, item }))} bySubject />
     </div>
   );

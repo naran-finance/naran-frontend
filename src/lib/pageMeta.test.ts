@@ -72,14 +72,14 @@ test("주소만으로 정해지는 화면의 제목과 설명", () => {
 test("검색에 올리는 화면만 대표 주소를 갖는다", () => {
   assert.equal(cleanPath("/glossary/per/"), "/glossary/per");
   assert.equal(cleanPath("/"), "/");
-  for (const path of ["/", "/courses", "/learn", "/glossary", "/reader", "/guide", "/about", "/market", "/terms", "/privacy", "/academy/cert-lab"]) assert.equal(indexedPath(path), path);
+  for (const path of ["/", "/courses", "/learn", "/glossary", "/reader", "/guide", "/about", "/market", "/terms", "/privacy", "/academy/cert-lab", "/academy/cert-lab/notes", "/academy/cert-lab/notes/bond", "/academy/cert-lab/formulas"]) assert.equal(indexedPath(path), path);
   assert.equal(indexedPath("/glossary/per/"), "/glossary/per");
   assert.equal(indexedPath("/learn/etf"), "/learn/etf");
   assert.equal(indexedPath("/courses/track-tax-accounts"), "/courses/track-tax-accounts");
   assert.equal(indexedPath("/tools"), "/tools");
   assert.equal(indexedPath("/tools/savings-interest/"), "/tools/savings-interest");
   assert.equal(indexedPath("/tools/no-such-tool"), null);
-  for (const path of ["/today", "/me", "/admin", "/login", "/settings", "/courses/mine", "/funds/069500", "/learn/Bad_Slug", "/glossary/a/b", "/nope"]) {
+  for (const path of ["/today", "/me", "/admin", "/login", "/settings", "/courses/mine", "/funds/069500", "/learn/Bad_Slug", "/glossary/a/b", "/nope", "/academy/cert-lab/questions/am-s1-03"]) {
     assert.equal(indexedPath(path), null, path);
   }
 });
@@ -95,6 +95,7 @@ test("지금 보는 화면의 응답일 때만 제목을 바꾼다", () => {
   assert.equal(responseMeta("/courses/track-basics", "/learning/courses/track-basics", { title: "기초" })?.title, "기초 과정 | 나란");
   assert.equal(responseMeta("/courses/track-basics", "/me/courses/track-basics", { title: "기초" })?.title, "기초 과정 | 나란");
   assert.equal(responseMeta("/courses/mine", "/me/courses/mine", { title: "내 과정" }), null);
+  assert.equal(responseMeta("/academy/cert-lab/notes/bond", "/cert/asset-manager/notes/bond", { name: "채권", asks: ["듀레이션을 물어요."] })?.title, "채권 핵심 정리 | 나란");
   assert.equal(responseMeta("/today", "/daily/today", { title: "오늘" }), null);
 });
 
@@ -110,7 +111,8 @@ test("상세 응답의 경로에서 그 내용을 보여 주는 화면을 찾는
   assert.equal(pageOfResponse("/learning/concepts/etf"), "/learn/etf");
   assert.equal(pageOfResponse("/learning/courses/track-basics"), "/courses/track-basics");
   assert.equal(pageOfResponse("/me/courses/track-basics"), "/courses/track-basics");
-  for (const other of ["/glossary/terms", "/learning/concepts/etf/quiz", "/me/courses", "/community/posts/1"]) assert.equal(pageOfResponse(other), null);
+  assert.equal(pageOfResponse("/cert/asset-manager/notes/bond"), "/academy/cert-lab/notes/bond");
+  for (const other of ["/cert/asset-manager/notes", "/cert/asset-manager/notes/search", "/cert/asset-manager/notes/progress", "/glossary/terms", "/learning/concepts/etf/quiz", "/me/courses", "/community/posts/1"]) assert.equal(pageOfResponse(other), null);
 });
 
 const INDEX = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
