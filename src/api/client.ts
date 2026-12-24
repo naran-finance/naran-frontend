@@ -371,6 +371,9 @@ export const api = {
     if (category) params.set("category", category);
     return request<GlossaryQuiz>(`/glossary/quiz?${params}`);
   },
+  // 고른 용어의 문제만 받는다. 어떤 용어를 골랐는지가 주소에 남지 않게 본문으로 보낸다.
+  getGlossaryQuizForTerms: (slugs: string[]) =>
+    request<GlossaryQuiz>("/glossary/quiz/terms", { method: "POST", body: JSON.stringify({ slugs }) }),
   gradeGlossaryQuiz: (quiz: GlossaryQuiz, answers: { questionId: string; choiceId: string }[]) =>
     request<GlossaryQuizResult>("/glossary/quiz/grade", {
       method: "POST",

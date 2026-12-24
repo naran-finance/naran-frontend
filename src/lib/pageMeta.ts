@@ -60,6 +60,10 @@ const FIXED: Record<string, PageMeta> = {
     title: pageTitle("금융 용어 사전"),
     description: "주식과 금융 용어를 쉬운 말로 풀었어요. 뜻, 계산식, 예시, 헷갈리기 쉬운 점을 함께 볼 수 있어요.",
   },
+  "/reader": {
+    title: pageTitle("경제 기사 읽기"),
+    description: "경제 기사를 붙여 넣으면 금융 용어에 밑줄을 긋고 그 자리에서 뜻과 예시를 풀어 줘요. 붙여 넣은 글은 서버로 보내지 않아요.",
+  },
   "/tools": {
     title: pageTitle("금융 계산기"),
     description: "예금과 적금 이자, 대출 상환, 투자 비용, 환전 비용을 가입 없이 바로 계산해요. 계산식과 자주 하는 오해를 함께 볼 수 있어요.",

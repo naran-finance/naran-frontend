@@ -91,7 +91,7 @@ const EXPECTED = [
   "/learn/basics", "/learn/interest", "/learn/etf",
   "/glossary/per", "/glossary/risky",
   ...TOOL_ROUTES,
-  "/guide", ...GUIDES.map(guide => `/guide/${guide.slug}`),
+  "/reader", "/guide", ...GUIDES.map(guide => `/guide/${guide.slug}`),
   "/about", "/academy/cert-lab", "/market", ...SERIES_COPY.map(series => `/market/${series.id}`), "/terms", "/privacy",
 ];
 

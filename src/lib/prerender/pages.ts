@@ -203,6 +203,11 @@ export function plainPage(path: string, links: LinkRow[] = []): Page {
   };
 }
 
+/** 기사 읽기. 붙여 넣은 글을 브라우저에서 다루는 화면이라 소개와 용어 사전으로 가는 길만 적는다. */
+export function readerPage(): Page {
+  return plainPage("/reader", [{ to: "/glossary", name: heading(fixed("/glossary")), note: fixed("/glossary").description }]);
+}
+
 /** 시장 지표. 값은 날마다 바뀌므로 정적 HTML에는 넣지 않고, 어떤 시리즈가 있는지만 적는다. */
 export function marketPage(): Page {
   return plainPage("/market", SERIES_COPY.map(series => ({ to: `/market/${series.id}`, name: series.name, note: series.short })));
