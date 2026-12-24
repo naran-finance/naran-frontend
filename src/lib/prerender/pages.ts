@@ -5,6 +5,8 @@ import {
   type PageMeta,
 } from "../pageMeta.ts";
 import { EMPTY, html, outerLink, type Markup } from "./html.ts";
+import { CONCEPT_FIGURES } from "../../content/conceptFigures.ts";
+import { describeFigure } from "../figures/index.ts";
 
 /**
  * 정적 HTML에 넣을 화면 내용을 응답에서 만든다. 화면에 나오는 글은 응답과 src/content의 글뿐이고,
@@ -298,6 +300,15 @@ function figure(value: unknown): Markup {
   return html`<section><h2>${title}</h2>${body}${caption ? html`<p class="pre-sub">${caption}</p>` : ""}</section>`;
 }
 
+/** 개념 그림(프런트의 그림 표)을 글로 옮긴다. 처음 값으로 그린 그림의 결과 문장과 표다. */
+function picture(slug: string): Markup {
+  const entry = CONCEPT_FIGURES[slug];
+  const view = entry ? describeFigure(entry) : null;
+  if (!entry || !view) return EMPTY;
+  return html`<figure class="pre-fig"><figcaption>그림으로 보기: ${entry.title}</figcaption><p>${entry.point}</p><p>${view.sentence}</p>${
+    table(view.table.head, view.table.rows)}${entry.real ? "" : html`<p class="pre-sub">예시로 만든 숫자예요.</p>`}</figure>`;
+}
+
 function table(head: string[], rows: string[][]): Markup {
   if (head.length === 0 || rows.length === 0) return EMPTY;
   return html`<div class="table-wrap"><table class="table"><thead><tr>${head.map(cell => html`<th scope="col">${cell}</th>`)}</tr></thead><tbody>${rows.map(row =>
@@ -323,6 +334,8 @@ export function conceptPage(slug: string, response: unknown, names: Names): Page
   };
   const upper = records(concept.breadcrumb).filter(one => slugOk(one.slug) && one.slug !== slug && text(one.title));
   const explanation = Array.isArray(concept.explanation) ? concept.explanation.flatMap(paragraphs) : paragraphs(concept.explanation);
+  // 개념 그림은 화면과 같이 설명 첫 문단 바로 뒤에 둔다. 글로 읽을 수 있게 한 문장과 표로 옮긴다.
+  const body = [explanation[0] ?? EMPTY, picture(slug), ...explanation.slice(1)];
   return {
     path, meta, kind: "article",
     crumbs: [
@@ -330,7 +343,7 @@ export function conceptPage(slug: string, response: unknown, names: Names): Page
       ...upper.map(one => ({ name: text(one.title), path: `/learn/${text(one.slug)}` })),
       { name: title, path },
     ],
-    main: html`<h1>${title}</h1>${lead ? html`<p class="pre-lead">${lead}</p>` : ""}${explanation}${example && text(example.title)
+    main: html`<h1>${title}</h1>${lead ? html`<p class="pre-lead">${lead}</p>` : ""}${body}${example && text(example.title)
       ? html`<section><h2>숫자로 보기: ${text(example.title)}</h2>${bullets(texts(example.steps), true)}${text(example.note) ? html`<p class="pre-sub">${text(example.note)}</p>` : ""}</section>` : ""}${
       figure(concept.figure)}${part("기억할 점", bullets(texts(concept.keyPoints)))}${part("자주 하는 오해", paragraphs(concept.misconception))}${
       part("실제로 확인할 것", bullets(texts(concept.checklist)))}${part("관련 용어", linkList(named(concept.terms, names.terms, "/glossary")))}${

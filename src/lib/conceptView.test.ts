@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { afterPass, dayText, drawableType, figureLabel, sectionOfTab, sectionsOf, type SectionFacts } from "./conceptView.ts";
 
-const everything: SectionFacts = { hasExample: true, figure: "LINE", keyPoints: 3, hasMyth: true, checklist: 3, terms: 2, quizCount: 3, hasExperiment: true, more: 4 };
-const nothing: SectionFacts = { hasExample: false, figure: null, keyPoints: 0, hasMyth: false, checklist: 0, terms: 0, quizCount: 0, hasExperiment: false, more: 0 };
+const everything: SectionFacts = { picture: true, hasExample: true, figure: "LINE", keyPoints: 3, hasMyth: true, checklist: 3, terms: 2, quizCount: 3, hasExperiment: true, more: 4 };
+const nothing: SectionFacts = { picture: false, hasExample: false, figure: null, keyPoints: 0, hasMyth: false, checklist: 0, terms: 0, quizCount: 0, hasExperiment: false, more: 0 };
 
 test("구역은 읽는 차례대로 나온다", () => {
-  assert.deepEqual(sectionsOf(everything).map(section => section.id), ["read", "example", "figure", "points", "myth", "check", "terms", "quiz", "try", "more"]);
+  assert.deepEqual(sectionsOf(everything).map(section => section.id), ["read", "figure", "example", "data", "points", "myth", "check", "terms", "quiz", "try", "more"]);
   assert.equal(sectionsOf(everything).find(section => section.id === "quiz")?.label, "확인 문제 3개");
 });
 
@@ -14,12 +14,12 @@ test("내용이 없는 구역은 만들지 않는다", () => {
   assert.deepEqual(sectionsOf(nothing), [{ id: "read", label: "설명" }]);
   // 옛 개념: 구조 그림과 확인 문제, 숫자 실험만 있다.
   const old = sectionsOf({ ...nothing, figure: "DIAGRAM", keyPoints: 3, hasMyth: true, checklist: 3, quizCount: 2, hasExperiment: true });
-  assert.deepEqual(old.map(section => section.id), ["read", "figure", "points", "myth", "check", "quiz", "try"]);
+  assert.deepEqual(old.map(section => section.id), ["read", "data", "points", "myth", "check", "quiz", "try"]);
 });
 
 test("그림 구역의 이름은 그림의 종류를 따른다", () => {
-  assert.equal(figureLabel("BARS"), "그림으로 보기");
-  assert.equal(figureLabel("LINE"), "그림으로 보기");
+  assert.equal(figureLabel("BARS"), "차트로 보기");
+  assert.equal(figureLabel("LINE"), "차트로 보기");
   assert.equal(figureLabel("TABLE"), "표로 보기");
   assert.equal(figureLabel("STEPS"), "순서로 보기");
   assert.equal(figureLabel("COMPARE"), "나란히 보기");
