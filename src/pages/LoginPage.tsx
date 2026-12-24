@@ -95,7 +95,7 @@ export default function LoginPage() {
     <div className="login-shell">
       <aside className="login-aside" aria-label="나란 금융 학습">
         <Brand />
-        <h2>함께 읽고,<br />하나씩 알아가요.</h2>
+        <p className="login-aside-title">함께 읽고,<br />하나씩 알아가요.</p>
         <p>주식과 채권의 기초부터 낯선 금융 용어까지, 하루 5문제로 시작해요.</p>
         <div className="login-scene">
           <DoranCampusScene mood={error ? "error" : focusField} />

@@ -4,7 +4,7 @@
 .login-shell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100dvh; background: var(--surface); }
 
 .login-aside { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; align-items: flex-start; overflow: hidden; padding: 40px clamp(32px, 4.4vw, 72px) 28px; background: var(--surface-soft); }
-.login-aside h2 { margin: clamp(24px, 5vh, 56px) 0 12px; color: var(--text); font-size: clamp(30px, 3vw, 42px); font-weight: 800; line-height: 1.28; letter-spacing: -0.02em; word-break: keep-all; }
+.login-aside .login-aside-title { margin: clamp(24px, 5vh, 56px) 0 12px; color: var(--text); font-size: clamp(30px, 3vw, 42px); font-weight: 800; line-height: 1.28; letter-spacing: -0.02em; word-break: keep-all; }
 .login-aside > p { margin: 0; color: var(--text-muted); font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; }
 .login-scene { flex: 1; align-self: center; display: flex; align-items: center; justify-content: center; width: min(100%, 500px); min-height: 0; margin-top: 12px; }
 

@@ -79,7 +79,8 @@ dialog.find::backdrop, dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.45);
 .find-results h2 { margin: 0; padding: 12px 8px 4px; color: var(--text-faint); font-size: var(--fs-caption); font-weight: 600; }
 .find-results ul { margin: 0; padding: 0; list-style: none; }
 .find-results a { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 9px 8px; border-radius: 8px; color: var(--text); }
-.find-results a:hover, .find-results a:focus-visible { background: var(--surface-soft); color: var(--text); outline: none; }
+.find-results a:hover, .find-results a:focus-visible { background: var(--surface-soft); color: var(--text); }
+.find-results a:focus-visible { outline-offset: -2px; }
 .find-results strong { overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .find-results span { overflow: hidden; color: var(--text-muted); font-size: var(--fs-small); text-overflow: ellipsis; white-space: nowrap; }
 .find-results .find-more { display: block; color: var(--link); font-size: var(--fs-small); font-weight: 600; }
