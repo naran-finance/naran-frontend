@@ -1,5 +1,6 @@
 import { GUIDES } from "../content/guides.ts";
 import { SERIES_COPY } from "../content/marketSeries.ts";
+import { toolInfo } from "./tools/list.ts";
 
 /**
  * 검색 결과와 공유 미리 보기에 나오는 화면 제목과 설명.
@@ -59,6 +60,10 @@ const FIXED: Record<string, PageMeta> = {
     title: pageTitle("금융 용어 사전"),
     description: "주식과 금융 용어를 쉬운 말로 풀었어요. 뜻, 계산식, 예시, 헷갈리기 쉬운 점을 함께 볼 수 있어요.",
   },
+  "/tools": {
+    title: pageTitle("금융 계산기"),
+    description: "예금과 적금 이자, 대출 상환, 투자 비용, 환전 비용을 가입 없이 바로 계산해요. 계산식과 자주 하는 오해를 함께 볼 수 있어요.",
+  },
   "/guide": {
     title: pageTitle("ETF 가이드"),
     description: "ETF를 처음 고를 때 알아 두면 좋은 구조와 비용 이야기예요.",
@@ -84,7 +89,7 @@ const FIXED: Record<string, PageMeta> = {
 };
 
 /** 목록이 있는 화면과 그 아래 상세 화면의 주소 머리 */
-const DETAIL_BASES = ["/courses", "/learn", "/glossary", "/guide"] as const;
+const DETAIL_BASES = ["/courses", "/learn", "/glossary", "/guide", "/tools"] as const;
 /** 과정 주소 자리에 있지만 계정마다 내용이 다른 화면 */
 const PERSONAL = new Set(["/courses/mine"]);
 
@@ -107,7 +112,11 @@ function detailOf(path: string): { base: (typeof DETAIL_BASES)[number]; slug: st
  */
 export function indexedPath(pathname: string): string | null {
   const path = cleanPath(pathname);
-  return path in FIXED || detailOf(path) ? path : null;
+  if (path in FIXED) return path;
+  const detail = detailOf(path);
+  // 계산기는 목록이 코드에 있어 없는 주소를 바로 가려낸다. 넣은 값(물음표 뒤)이 달라도 같은 화면이라 한 주소로 묶는다.
+  if (detail?.base === "/tools") return toolInfo(detail.slug) ? path : null;
+  return detail ? path : null;
 }
 
 /** SITE_URL에서 사이트 주소(https://이름)만 꺼낸다. 비었거나 http(s) 주소가 아니면 null이다. */
@@ -126,9 +135,17 @@ export function staticMeta(pathname: string): PageMeta | null {
   const path = cleanPath(pathname);
   if (path in FIXED) return FIXED[path];
   const detail = detailOf(path);
+  if (detail?.base === "/tools") {
+    const tool = toolInfo(detail.slug);
+    return tool ? toolMeta(tool) : null;
+  }
   if (detail?.base !== "/guide") return null;
   const guide = GUIDES.find(item => item.slug === detail.slug);
   return guide ? guideMeta(guide) : null;
+}
+
+export function toolMeta(tool: { name: string; description: string }): PageMeta {
+  return { title: pageTitle(tool.name), description: brief(tool.description) };
 }
 
 export function guideMeta(guide: { title: string; lead: string }): PageMeta {

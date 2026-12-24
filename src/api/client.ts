@@ -380,7 +380,8 @@ export const api = {
   addGlossaryBookmark: (slug: string) => request<void>(`/glossary/bookmarks/${encodeURIComponent(slug)}`, { method: "PUT" }),
   removeGlossaryBookmark: (slug: string) => request<void>(`/glossary/bookmarks/${encodeURIComponent(slug)}`, { method: "DELETE" }),
   getQuizAttempts: () => request<{ items: QuizAttemptSummary[] }>("/me/quiz-attempts"),
-  getWrongAnswers: () => request<{ items: WrongAnswerSummary[] }>("/me/wrong-answers"),
+  /** unavailable: 문항이 내려가거나 없어져 목록에 싣지 못한 오답의 수 */
+  getWrongAnswers: () => request<{ items: WrongAnswerSummary[]; unavailable?: number }>("/me/wrong-answers"),
   getReviewSchedule: () => request<{ items: ReviewScheduleSummary[] }>("/me/review-schedule"),
   getAdminGlossaryTerms: () => request<{ items: AdminGlossaryTerm[] }>("/admin/glossary/terms"),
   getAdminGlossaryTerm: (slug: string) => request<AdminGlossaryTerm>(`/admin/glossary/terms/${encodeURIComponent(slug)}`),

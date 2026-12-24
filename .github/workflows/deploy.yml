@@ -3,6 +3,7 @@ name: Deploy frontend
 # 장기 키 없이 OIDC만 쓴다. 대상 값은 저장소 변수로 받는다:
 #   A(gcp): GCP_WIF_PROVIDER, GCP_DEPLOY_FRONTEND_SA, GCP_PROJECT_ID   (Hosting 설정은 firebase.json)
 #   C(aws): AWS_DEPLOY_FRONTEND_ROLE_ARN, AWS_FRONTEND_BUCKET, AWS_CLOUDFRONT_DISTRIBUTION_ID, AWS_REGION
+#   공통: SITE_URL, PRERENDER_API, 법률 문서의 운영자 정보(VITE_OPERATOR_NAME 등 7개, 아래 build 단계)
 on:
   workflow_dispatch:
     inputs:
@@ -37,6 +38,15 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
           VITE_SITE_URL: ${{ vars.SITE_URL }}
           PRERENDER_API: ${{ vars.PRERENDER_API }}
+          # 약관과 처리방침의 운영자 정보(src/content/operator.ts). 저장소 변수에 같은 이름으로 넣는다.
+          # 비어 있으면 문서에 [대괄호] 자리표시와 초안 안내가 보인다. 화면에 공개되는 값이다.
+          VITE_OPERATOR_NAME: ${{ vars.VITE_OPERATOR_NAME }}
+          VITE_OPERATOR_EMAIL: ${{ vars.VITE_OPERATOR_EMAIL }}
+          VITE_LEGAL_EFFECTIVE_DATE: ${{ vars.VITE_LEGAL_EFFECTIVE_DATE }}
+          VITE_PRIVACY_OFFICER_NAME: ${{ vars.VITE_PRIVACY_OFFICER_NAME }}
+          VITE_PRIVACY_OFFICER_TITLE: ${{ vars.VITE_PRIVACY_OFFICER_TITLE }}
+          VITE_MAIL_VENDOR_NAME: ${{ vars.VITE_MAIL_VENDOR_NAME }}
+          VITE_MAIL_VENDOR_LOCATION: ${{ vars.VITE_MAIL_VENDOR_LOCATION }}
 
       # ---------------------------------------------------------------- A: Firebase Hosting
       - if: inputs.target == 'gcp'

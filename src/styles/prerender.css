@@ -29,6 +29,9 @@
 .pre-main h2 a { color: inherit; }
 .pre-main h3 { margin: 20px 0 8px; font-size: var(--fs-lead); font-weight: 700; }
 .pre-main section { margin-top: 40px; }
+.pre-main .pre-fig { margin: 24px 0; padding: 20px 22px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); }
+.pre-main .pre-fig figcaption { margin-bottom: 8px; font-weight: 700; }
+.pre-main .pre-fig > :last-child { margin-bottom: 0; }
 .pre-main :is(p, ul, ol) { margin: 0 0 12px; line-height: 1.8; }
 .pre-main :is(ul, ol) { padding-left: 22px; }
 .pre-main li + li { margin-top: 6px; }

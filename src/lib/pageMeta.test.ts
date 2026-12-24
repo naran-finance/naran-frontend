@@ -58,6 +58,11 @@ test("주소만으로 정해지는 화면의 제목과 설명", () => {
   const guide = GUIDES[0];
   assert.equal(staticMeta(`/guide/${guide.slug}`)?.title, `${guide.title} | 나란`);
   assert.equal(staticMeta("/guide/no-such-guide"), null);
+  // 계산기는 목록이 코드에 있어 주소만으로 정한다.
+  assert.equal(staticMeta("/tools")?.title, "금융 계산기 | 나란");
+  assert.equal(staticMeta("/tools/deposit-interest")?.title, "예금 이자 계산기 | 나란");
+  assert.ok((staticMeta("/tools/loan-repayment")?.description.length ?? 0) > 40);
+  assert.equal(staticMeta("/tools/no-such-tool"), null);
   // 응답을 받아야 아는 화면과 정적 HTML을 만들지 않는 화면은 여기서 정하지 않는다.
   assert.equal(staticMeta("/glossary/per"), null);
   assert.equal(staticMeta("/today"), null);
@@ -70,6 +75,9 @@ test("검색에 올리는 화면만 대표 주소를 갖는다", () => {
   assert.equal(indexedPath("/glossary/per/"), "/glossary/per");
   assert.equal(indexedPath("/learn/etf"), "/learn/etf");
   assert.equal(indexedPath("/courses/track-tax-accounts"), "/courses/track-tax-accounts");
+  assert.equal(indexedPath("/tools"), "/tools");
+  assert.equal(indexedPath("/tools/savings-interest/"), "/tools/savings-interest");
+  assert.equal(indexedPath("/tools/no-such-tool"), null);
   for (const path of ["/today", "/me", "/admin", "/login", "/settings", "/courses/mine", "/funds/069500", "/learn/Bad_Slug", "/glossary/a/b", "/nope"]) {
     assert.equal(indexedPath(path), null, path);
   }

@@ -590,6 +590,8 @@ export interface WrongAnswerSummary {
   lastAttemptedAt: string;
   dueAt: string;
   streak: number;
+  /** 푼 뒤에 문항이 바뀌었으면 CHANGED. 글은 언제나 지금 것이다. 이전 백엔드는 보내지 않는다. */
+  contentState?: "CURRENT" | "CHANGED";
 }
 
 export interface ReviewScheduleSummary {
