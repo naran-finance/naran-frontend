@@ -49,6 +49,7 @@ const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const ReplaySessionPage = lazy(() => import("./pages/ReplaySessionPage"));
 const InvestingRoadmapPage = lazy(() => import("./pages/InvestingRoadmapPage"));
 const MarketPage = lazy(() => import("./pages/MarketPage"));
+const MarketSeriesPage = lazy(() => import("./pages/MarketSeriesPage"));
 const PlatformHomePage = lazy(() => import("./pages/platform/HomePage"));
 const FundListPage = lazy(() => import("./pages/platform/FundListPage"));
 const FundDetailPage = lazy(() => import("./pages/platform/FundDetailPage"));
@@ -157,6 +158,7 @@ function Screens() {
                   <Route path="/tools" element={<ToolsPage />} />
                   <Route path="/tools/:id" element={<ToolPage />} />
                   <Route path="/market" element={<MarketPage />} />
+                  <Route path="/market/:id" element={<MarketSeriesPage />} />
                   <Route path="/privacy" element={<PrivacyLegalPage />} />
                   <Route path="/terms" element={<TermsLegalPage />} />
                   <Route path="/practice" element={<PracticePage />} />

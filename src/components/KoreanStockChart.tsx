@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { api } from "../api/client";
 import type { KoreanStockHistory } from "../api/types";
 import { useLoad } from "../hooks/useLoad";
@@ -15,8 +16,11 @@ const tradingView = (symbol: string) => `https://kr.tradingview.com/symbols/KRX-
 // 서버는 아직 열지 않은 상태와 잠깐 실패한 상태를 같은 status로 준다. 둘은 문구로만 구분된다.
 const notOpenYet = (data: KoreanStockHistory) => data.status === "UNAVAILABLE" && data.message.includes("연결을 준비하고");
 
-/** 국내 종목은 국내 공급자의 일별 자료를 그린다. 외부 차트에는 국내 종목을 넣지 않는다. */
-export default function KoreanStockChart() {
+/**
+ * 국내 종목은 국내 공급자의 일별 자료를 그린다. 외부 차트에는 국내 종목을 넣지 않는다.
+ * onClosed를 주면, 아직 열지 못한 상태일 때 자리를 차지하지 않고 그 사실만 알린다(부르는 쪽이 한 줄로 적는다).
+ */
+export default function KoreanStockChart({ onClosed }: { onClosed?: (closed: { sourceUrl: string } | null) => void }) {
   const catalog = useLoad("stocks", api.getKoreanStocks);
   const [picked, pick] = useParam("kr");
   const stocks = catalog.data?.stocks ?? [];
@@ -27,6 +31,10 @@ export default function KoreanStockChart() {
   const drawable = data !== null && data.bars.length > 0;
   const broken = history.failed || (data !== null && !closed && !drawable);
   const loading = catalog.data ? stocks.length > 0 && !data && !broken : !catalog.failed;
+  const closedSource = closed ? data.sourceUrl : null;
+  useEffect(() => { onClosed?.(closedSource === null ? null : { sourceUrl: closedSource }); }, [closedSource, onClosed]);
+  // 닫힌 상태가 기본이라, 한 줄로 접어 쓰는 화면에서는 읽는 동안에도 자리를 잡지 않는다.
+  if (onClosed && (closed || loading)) return null;
 
   return (
     <section className="section" aria-labelledby="mk-kr-title">
