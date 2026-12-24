@@ -52,19 +52,22 @@ test("개념에 맞는 계산기: 그 개념을 앞에 적은 계산기를 고�
   assert.equal(toolForConcept("drawdown")?.id, "loss-recovery");
   assert.equal(toolForConcept("behavioral-bias")?.id, "average-price");
   assert.equal(toolForConcept("dividend")?.id, "dividend-after-tax");
+  // 예금과 적금도 이 세금을 다루지만, 개념의 예시(배당금 100만 원)와 숫자가 그대로 이어지는 배당 계산기를 건다.
+  assert.equal(toolForConcept("interest-dividend-tax")?.id, "dividend-after-tax");
   assert.equal(toolForConcept("bond-price-yield")?.id, "bond-price");
   assert.equal(toolForConcept("duration")?.id, "bond-price");
   assert.equal(toolForConcept("exchange-rates")?.id, "exchange-cost");
   assert.equal(toolForConcept("real-interest-rate")?.id, "real-return");
   assert.equal(toolForConcept("inflation-prices")?.id, "real-return");
+  // 주식 매매비용은 환전 비용과 다른 이야기라 걸지 않는다.
+  assert.equal(toolForConcept("trading-cost"), null);
   assert.equal(toolForConcept("options"), null);
   assert.equal(toolForConcept(""), null);
 });
 
-test("모든 계산기는 어떤 개념에서든 한 번은 이어진다", () => {
-  for (const tool of TOOL_LIST) {
-    assert.ok(tool.concepts.some(ref => toolForConcept(ref.slug) === tool), `${tool.id}로 오는 개념이 없다`);
-  }
+test("개념에서 이어지지 않는 계산기는 딱 맞는 개념이 없는 적금 이자뿐이다", () => {
+  const unreached = TOOL_LIST.filter(tool => !tool.concepts.some(ref => toolForConcept(ref.slug) === tool)).map(tool => tool.id);
+  assert.deepEqual(unreached, ["savings-interest"]);
 });
 
 test("없는 계산기를 찾으면 null이고, 정의가 찾으면 던진다", () => {

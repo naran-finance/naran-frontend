@@ -4,13 +4,14 @@ import { SERIES_COPY } from "../../content/marketSeries.ts";
 import { compose, composeShell } from "./html.ts";
 import {
   aboutPage, certPage, conceptPage, conceptTree, coursePage, coursesPage, crumbData, flatConcepts, frame, glossaryPage, guidePage,
-  guidesPage, learnPage, legalPage, listedCourses, marketPage, marketSeriesPage, plainPage, shellMain, siteData, termPage, termRows,
+  guidesPage, learnPage, legalPage, listedCourses, marketPage, marketSeriesPage, plainPage, shellMain, siteData, termPage, termRows, toolPages,
   type Abs, type Names, type Page,
 } from "./pages.ts";
 
 /**
  * 빌드된 dist에 넣을 정적 HTML과 sitemap을 만든다. 파일을 읽고 쓰는 일은 scripts/prerender.mjs가 하고,
  * 여기서는 응답을 읽는 함수(load)를 받아 "어떤 파일에 무엇을 쓸지"만 정한다.
+ * 계산기 화면(/tools 아래)은 응답 없이 만들 수 있어, 서버에 닿지 못한 빌드에서도 만든다.
  */
 
 /** 응답을 어디서 읽을지 */
@@ -61,7 +62,7 @@ export const LISTS = {
 export interface PrerenderInput {
   /** 빌드된 dist/index.html */
   template: string;
-  /** API 경로의 응답을 읽는다. 읽지 못하면 null을 준다(던지지 않는다). */
+  /** API 경로의 응답을 읽는다. 읽지 못하면 null을 준다(던지지 않는다). 읽을 곳이 없으면 언제나 null을 주는 함수를 넘긴다. */
   load: (apiPath: string) => Promise<unknown>;
   /** 사이트 주소(https://이름). 모르면 null이고 대표 주소와 sitemap을 만들지 않는다. */
   site: string | null;
@@ -84,7 +85,10 @@ export interface PrerenderOutput {
   /** 정적 HTML을 만든 주소 */
   routes: string[];
   skipped: Skipped[];
-  /** 아무것도 만들지 못했을 때의 까닭 */
+  /**
+   * 응답으로 만드는 화면(개념, 과정, 용어와 그 목록, 가이드, 약관)을 만들지 못한 까닭.
+   * 이때 files에는 함께 쓰는 틀과 응답 없이 만드는 계산기 화면만 든다. 틀을 읽지 못했으면 그것도 없다.
+   */
   stopped: string | null;
 }
 
@@ -123,15 +127,39 @@ export async function prerender(input: PrerenderInput): Promise<PrerenderOutput>
   const { template, load, site, robots } = input;
   const parallel = input.parallel ?? 6;
   const skipped: Skipped[] = [];
-  const stop = (why: string): PrerenderOutput => ({ files: [], routes: [], skipped, stopped: why });
+
+  const abs: Abs = path => (site ? site + path : undefined);
+  const image = input.image ? (site ?? "") + input.image : null;
+  /** 틀과 화면들을 파일로 옮긴다. stopped는 응답으로 만드는 화면을 만들지 못한 까닭이다. */
+  const write = (pages: Page[], stopped: string | null): PrerenderOutput => {
+    const shell = composeShell(template, { image, data: siteData(abs) }, frame(shellMain(), [], null));
+    if (shell === null) return { files: [], routes: [], skipped, stopped: "index.html에서 본문 자리(<div id=\"root\"></div>)를 찾지 못했어요" };
+    const files = [{ path: "index.html", content: shell }];
+    const routes = ["/"];
+    for (const page of pages) {
+      const content = compose(template, {
+        title: page.meta.title, description: page.meta.description, kind: page.kind,
+        canonical: abs(page.path) ?? null, image, data: [...page.data(abs), ...crumbData(page, abs)],
+      }, frame(page.main, page.crumbs, page.path, page.wait));
+      if (content === null) continue;
+      files.push({ path: fileOf(page.path), content });
+      routes.push(page.path);
+    }
+    if (site) {
+      files.push({ path: "sitemap.xml", content: sitemapXml(site, routes) });
+      if (robots !== null) files.push({ path: "robots.txt", content: robotsWithSitemap(robots, site) });
+    }
+    return { files, routes, skipped, stopped };
+  };
 
   const [treeBody, coursesBody, termsBody, categoriesBody, certBody] = await readAll(Object.values(LISTS), parallel, load);
   const tree = conceptTree(treeBody);
   const concepts = flatConcepts(tree);
   const courses = listedCourses(coursesBody);
   const terms = termRows(termsBody);
-  // 서버에 닿지 못했거나 응답의 모양이 바뀐 것이다. 반쯤 빈 화면을 내보내느니 이번 빌드에서는 만들지 않는다.
-  if (concepts.length === 0 && courses.length === 0 && terms.length === 0) return stop("개념, 과정, 용어 목록을 하나도 읽지 못했어요");
+  // 서버에 닿지 못했거나 응답의 모양이 바뀐 것이다. 반쯤 빈 화면을 내보내느니 응답으로 만드는 화면은 이번 빌드에서 만들지 않는다.
+  // 계산기 화면은 응답이 필요 없으니 그대로 만든다.
+  if (concepts.length === 0 && courses.length === 0 && terms.length === 0) return write(toolPages(), "개념, 과정, 용어 목록을 하나도 읽지 못했어요");
   const missing = (body: unknown) => (body === null ? "목록 응답 없음" : "목록이 비어 있음");
   if (concepts.length === 0) skipped.push({ what: "/learn 아래", why: `개념 ${missing(treeBody)}` });
   if (courses.length === 0) skipped.push({ what: "/courses 아래", why: `과정 ${missing(coursesBody)}` });
@@ -167,30 +195,10 @@ export async function prerender(input: PrerenderInput): Promise<PrerenderOutput>
     else skipped.push({ what: item.route, why: "응답 모양이 다름" });
   });
   const cert = certPage(certBody);
+  // 계산기는 읽어 온 목록에 있는 개념과 용어로만 링크를 건다. 목록 하나를 읽지 못했으면 그쪽은 계산기에 적어 둔 이름으로 건다.
+  pages.push(...toolPages({ concepts: concepts.length > 0 ? names.concepts : null, terms: terms.length > 0 ? names.terms : null }));
   pages.push(guidesPage(), ...GUIDES.map(guidePage), aboutPage(), cert ? from(cert, LISTS.cert) : plainPage("/academy/cert-lab"), marketPage(), ...SERIES_COPY.map(marketSeriesPage));
   const draftNotice = LEGAL_IS_DRAFT ? LEGAL_DRAFT_NOTICE : null;
   pages.push(legalPage(TERMS_OF_SERVICE, draftNotice), legalPage(PRIVACY_POLICY, draftNotice));
-
-  const abs: Abs = path => (site ? site + path : undefined);
-  const image = input.image ? (site ?? "") + input.image : null;
-  const shell = composeShell(template, { image, data: siteData(abs) }, frame(shellMain(), [], null));
-  if (shell === null) return stop("index.html에서 본문 자리(<div id=\"root\"></div>)를 찾지 못했어요");
-
-  const files = [{ path: "index.html", content: shell }];
-  const routes = ["/"];
-  for (const page of pages) {
-    const content = compose(template, {
-      title: page.meta.title, description: page.meta.description, kind: page.kind,
-      canonical: abs(page.path) ?? null, image, data: [...page.data(abs), ...crumbData(page, abs)],
-    }, frame(page.main, page.crumbs, page.path, page.wait));
-    if (content === null) continue;
-    files.push({ path: fileOf(page.path), content });
-    routes.push(page.path);
-  }
-
-  if (site) {
-    files.push({ path: "sitemap.xml", content: sitemapXml(site, routes) });
-    if (robots !== null) files.push({ path: "robots.txt", content: robotsWithSitemap(robots, site) });
-  }
-  return { files, routes, skipped, stopped: null };
+  return write(pages, null);
 }

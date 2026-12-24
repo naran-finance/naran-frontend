@@ -44,6 +44,10 @@
 .cp-example li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 10px; padding: 12px 0; line-height: 1.7; counter-increment: line; }
 .cp-example li + li { border-top: 1px solid var(--border); }
 .cp-example li::before { content: counter(line); color: var(--text-faint); font-weight: 700; }
+/* 개념에 맞는 계산기로 가는 한 줄. 상자 없이 글자와 링크만 둔다. */
+.cp-tool { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 16px 0 0; font-size: var(--fs-body); line-height: 1.6; }
+.cp-tool > span { color: var(--text-muted); font-size: var(--fs-small); font-weight: 700; }
+.cp-tool a { display: inline-flex; align-items: center; gap: 4px; padding: 9px 0; font-weight: 600; }
 .cp-fine { margin: 0; padding-top: 12px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: var(--fs-small); line-height: 1.65; font-variant-numeric: tabular-nums; }
 
 .rows.cp-terms > li > div { display: grid; gap: 8px; width: 100%; padding: 3px 0; }
