@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { SECTIONS } from "../../content/nav";
+import { useCapabilities } from "../../context/CapabilitiesContext";
 import { searchSite, type SearchGroup } from "../../lib/siteSearch";
 import Icon from "../Icon";
 
@@ -19,6 +20,7 @@ export default function SearchBox() {
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<{ query: string; groups: SearchGroup[]; partial: boolean } | null>(null);
   const wanted = query.trim();
+  const { data } = useCapabilities();
 
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -36,10 +38,10 @@ export default function SearchBox() {
     if (!wanted) return;
     let current = true;
     const timer = window.setTimeout(() => {
-      void searchSite(wanted).then(result => { if (current) setFound({ query: wanted, ...result }); });
+      void searchSite(wanted, data).then(result => { if (current) setFound({ query: wanted, ...result }); });
     }, WAIT_MS);
     return () => { current = false; window.clearTimeout(timer); };
-  }, [wanted]);
+  }, [wanted, data]);
 
   /** 위아래 화살표로 입력칸과 결과 사이를 오간다. */
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {

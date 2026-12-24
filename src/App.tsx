@@ -1,6 +1,7 @@
 import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { CapabilitiesProvider } from "./context/CapabilitiesContext";
 import { ShelfProvider } from "./context/ShelfContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { MembershipProvider } from "./context/MembershipContext";
@@ -58,6 +59,7 @@ const AboutPage = lazy(() =>
 const AcademyPage = lazy(() => import("./pages/AcademyPage"));
 const CertStudyLabPage = lazy(() => import("./pages/CertStudyLabPage"));
 const PricingPage = lazy(() => import("./pages/PricingPage"));
+const LabHubPage = lazy(() => import("./pages/LabHubPage"));
 const QuantLabPage = lazy(() => import("./pages/QuantLabPage"));
 const StrategyStudioPage = lazy(() => import("./pages/StrategyStudioPage"));
 const ChartLabPage = lazy(() => import("./pages/ChartLabPage"));
@@ -98,7 +100,7 @@ function PostLink() {
  * 학습, 용어, 시장 충격 실험, 모델 실험실은 진단 등급이나 로그인과 무관하게 열어 둔다(docs/09).
  * 진단, 이력, 내 학습, 관리 화면만 로그인이 필요하다.
  */
-export default function App() {
+function Screens() {
   return (
     <ThemeProvider>
       <ShelfProvider>
@@ -114,6 +116,7 @@ export default function App() {
                   <Route path="/today" element={<TodayPage />} />
                   <Route path="/academy" element={<AcademyPage />} />
                   <Route path="/academy/cert-lab" element={<CertStudyLabPage />} />
+                  <Route path="/lab" element={<LabHubPage />} />
                   <Route path="/quant" element={<QuantLabPage />} />
                   <Route path="/studio" element={<StrategyStudioPage />} />
                   <Route path="/chart-lab" element={<ChartLabPage />} />
@@ -175,4 +178,9 @@ export default function App() {
       </ShelfProvider>
     </ThemeProvider>
   );
+}
+
+/** 자료 상태를 먼저 받아 메뉴와 화면이 함께 쓴다. 로그인보다 바깥에 둬서, 로그인이 바뀌어도 다시 받지 않는다. */
+export default function App() {
+  return <CapabilitiesProvider><Screens /></CapabilitiesProvider>;
 }

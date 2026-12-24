@@ -26,6 +26,7 @@
 
 /* 여러 화면이 같이 쓰는 작은 것 */
 .ef-notes { display: grid; gap: 10px; margin-bottom: 28px; }
+.ef-practice { margin-bottom: 24px; }
 .ef-notes:empty { display: none; }
 .ef-search + .ef-notes { margin: 20px 0 0; }
 .ef-tools + .ef-notes { margin-bottom: 14px; }

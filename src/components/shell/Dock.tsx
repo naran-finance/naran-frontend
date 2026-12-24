@@ -1,7 +1,8 @@
 import { useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ACCOUNT, SECTIONS, SERVICE, locate, type NavSection } from "../../content/nav";
+import { ACCOUNT, SECTIONS, SERVICE, locate, shownPages, type NavSection } from "../../content/nav";
 import { useAuth } from "../../context/AuthContext";
+import { useCapabilities } from "../../context/CapabilitiesContext";
 import { ADMIN_ENABLED } from "../../lib/adminEnabled";
 import Icon, { type IconName } from "../Icon";
 import ThemeButton from "./ThemeButton";
@@ -16,6 +17,7 @@ const TABS: { id: NavSection["id"]; icon: IconName }[] = [
 /** 좁은 화면 아래쪽 메뉴. 날마다 쓰는 네 구역과, 나머지를 모두 펼치는 전체 단추. 이름은 머리글과 같은 짧은 이름을 쓴다. */
 export default function Dock() {
   const { user, can, logout } = useAuth();
+  const { data } = useCapabilities();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const sheet = useRef<HTMLDialogElement>(null);
@@ -66,18 +68,21 @@ export default function Dock() {
               <Link className="btn btn-secondary" to="/login">로그인</Link>
             </div>
           )}
-          {[...(user ? [ACCOUNT] : []), ...SECTIONS, SERVICE].map(section => (
-            <section key={section.id} className="sheet-section">
-              {section.pages.length > 1 && <h2>{section.label}</h2>}
-              <ul>
-                {section.pages.map(page => (
-                  <li key={page.to}>
-                    <Link to={page.to} state={{ from: pathname }} aria-current={page === here?.page ? "page" : undefined}><strong>{page.label}</strong><span>{page.desc}</span></Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+          {[...(user ? [ACCOUNT] : []), ...SECTIONS, SERVICE].map(section => {
+            const pages = shownPages(section, data);
+            return (
+              <section key={section.id} className="sheet-section">
+                {pages.length > 1 && <h2>{section.label}</h2>}
+                <ul>
+                  {pages.map(page => (
+                    <li key={page.to}>
+                      <Link to={page.to} state={{ from: pathname }} aria-current={page === here?.page ? "page" : undefined}><strong>{page.label}</strong><span>{page.desc}</span></Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
           {ADMIN_ENABLED && can("OVERVIEW_READ") && <Link className="btn btn-secondary btn-block" to="/admin">운영 화면</Link>}
           {user && <button type="button" className="btn btn-secondary btn-block" onClick={signOut}>로그아웃</button>}
         </div>
