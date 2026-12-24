@@ -10,6 +10,7 @@ import Tag from "../ui/Tag";
 import Choices from "./Choices";
 import Explanation from "./Explanation";
 import { GUEST_NOTES_MAX } from "./guestWrongNotes";
+import ReviewChapters from "./notes/ReviewChapters";
 import { useGrading } from "./questionHooks";
 
 const PAGE = 20;
@@ -46,6 +47,7 @@ function MemberNotes({ onGraded, onPractice }: { onGraded: (items: CertGradedIte
       {items.length > shown && (
         <button type="button" className="btn btn-secondary ct-more" onClick={() => setShown(count => count + PAGE)}>더 보기 ({items.length - shown}문제 남음)</button>
       )}
+      <ReviewChapters wrongIds={items.map(item => item.questionId)} />
     </>
   );
 }
@@ -121,6 +123,7 @@ function GuestNotes({ items, onPractice }: { items: CertGradedItem[]; onPractice
           </li>
         ))}
       </ul>
+      <ReviewChapters wrongIds={items.map(item => item.questionId)} />
     </>
   );
 }

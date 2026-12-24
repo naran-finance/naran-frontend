@@ -66,6 +66,10 @@ const AboutPage = lazy(() =>
 );
 const AcademyPage = lazy(() => import("./pages/AcademyPage"));
 const CertStudyLabPage = lazy(() => import("./pages/CertStudyLabPage"));
+const CertNotesPage = lazy(() => import("./pages/cert/NotesPage"));
+const CertNoteChapterPage = lazy(() => import("./pages/cert/NoteChapterPage"));
+const CertFormulasPage = lazy(() => import("./pages/cert/FormulasPage"));
+const CertQuestionPage = lazy(() => import("./pages/cert/CertQuestionPage"));
 const PricingPage = lazy(() => import("./pages/PricingPage"));
 const LabHubPage = lazy(() => import("./pages/LabHubPage"));
 const QuantLabPage = lazy(() => import("./pages/QuantLabPage"));
@@ -126,6 +130,10 @@ function Screens() {
                   <Route path="/today" element={<TodayPage />} />
                   <Route path="/academy" element={<AcademyPage />} />
                   <Route path="/academy/cert-lab" element={<CertStudyLabPage />} />
+                  <Route path="/academy/cert-lab/notes" element={<CertNotesPage />} />
+                  <Route path="/academy/cert-lab/notes/:slug" element={<CertNoteChapterPage />} />
+                  <Route path="/academy/cert-lab/formulas" element={<CertFormulasPage />} />
+                  <Route path="/academy/cert-lab/questions/:id" element={<CertQuestionPage />} />
                   <Route path="/lab" element={<LabHubPage />} />
                   <Route path="/quant" element={<QuantLabPage />} />
                   <Route path="/studio" element={<StrategyStudioPage />} />

@@ -13,6 +13,11 @@ const TEMPLATE = readFileSync(path.join(ROOT, "index.html"), "utf8");
 const ROBOTS = readFileSync(path.join(ROOT, "public/robots.txt"), "utf8");
 const SITE = "https://naran.example";
 
+const FORMULA = {
+  id: "duration", name: "수정듀레이션", expression: "D* = D ÷ (1 + y)", when: "금리 변화의 영향을 구할 때 써요.", symbols: [{ symbol: "D", meaning: "맥컬레이 듀레이션" }],
+  example: { prompt: "D가 4.2이고 y가 5%예요.", steps: ["4.2 ÷ 1.05"], answerText: "4.0" }, pitfalls: ["y를 소수로 넣어요."], basis: [],
+};
+
 /** 작은 서버 응답 한 벌. 주소로 쓸 수 없는 이름과 목록에 늘어놓지 않는 과정이 섞여 있다. */
 function sample(): Map<string, unknown> {
   return new Map<string, unknown>([
@@ -44,6 +49,20 @@ function sample(): Map<string, unknown> {
     }],
     [LISTS.categories, { categories: [{ id: "valuation", order: 1, name: "가치 평가", description: "값을 재는 말" }] }],
     [LISTS.cert, { totalQuestions: 3, subjects: [{ name: "금융상품 및 세제", description: "세제와 상품", totalCount: 3 }], notice: "교육용 문제입니다." }],
+    [LISTS.notes, {
+      reviewed: false, lawStandardNotice: "2026년 기준입니다.",
+      subjects: [{ code: "S3", name: "투자운용 및 전략", chapters: [
+        { slug: "bond", name: "채권", asks: ["듀레이션을 물어요.", "볼록성도 물어요."], formulaCount: 1 },
+        { slug: "Bad Slug", name: "주소로 못 쓰는 단원" },
+      ] }],
+    }],
+    [LISTS.formulas, { reviewed: false, subjects: [{ code: "S3", chapters: [{ slug: "bond", name: "채권", formulas: [FORMULA] }] }] }],
+    ["/cert/asset-manager/notes/bond", {
+      slug: "bond", name: "채권", asks: ["듀레이션을 물어요."], reviewed: false, lawStandardNotice: "2026년 기준입니다.",
+      points: [{ text: "만기가 길수록 듀레이션이 [[길어요]].", basis: [{ title: "소득세법", locator: "제14조", url: "https://www.law.go.kr/" }], change: { from: "2027-01-01", text: "2027년 1월 1일부터 바뀌어요." } }],
+      tables: [{ title: "이표채와 할인채", head: ["구분", "듀레이션"], rows: [["할인채", "[[만기와 같다]]"], ["이표채", "만기보다 짧다"]], basis: [] }],
+      traps: [{ text: "<b>금리</b>와 가격은 [[반대]]로 움직여요.", basis: [] }], formulas: [FORMULA], previous: null, next: { slug: "macro", name: "거시경제" },
+    }],
     ["/learning/courses/track-basics", {
       id: "track-basics", title: "기초", summary: "처음 배우는 과정", level: "기초", minutes: 30,
       stages: [{ title: "첫 단계", goal: "틀을 잡는다", concepts: [{ slug: "basics", title: "기초", summary: "돈의 기본" }, { slug: "interest", title: "이자" }] }],
@@ -86,10 +105,10 @@ const bodyOf = (page: string) => page.slice(page.indexOf("<!--baked-->"), page.i
 /** 응답 없이 만드는 화면: 계산기 모음과 계산기 하나하나 */
 const TOOL_ROUTES = ["/tools", ...TOOL_LIST.map(tool => toolPath(tool.id))];
 const EXPECTED = [
-  "/", "/courses", "/learn", "/glossary",
+  "/", "/courses", "/learn", "/glossary", "/academy/cert-lab/notes", "/academy/cert-lab/formulas",
   "/courses/track-basics", "/courses/intro",
   "/learn/basics", "/learn/interest", "/learn/etf",
-  "/glossary/per", "/glossary/risky",
+  "/glossary/per", "/glossary/risky", "/academy/cert-lab/notes/bond",
   ...TOOL_ROUTES,
   "/reader", "/guide", ...GUIDES.map(guide => `/guide/${guide.slug}`),
   "/about", "/academy/cert-lab", "/market", ...SERIES_COPY.map(series => `/market/${series.id}`), "/terms", "/privacy",
@@ -251,6 +270,29 @@ test("목록 하나를 못 읽으면 그 아래만 빼고 만든다", async () =
   assert.ok(!output.routes.some(route => route.startsWith("/glossary")));
   assert.ok(output.routes.includes("/learn/etf") && output.routes.includes("/courses/intro"));
   assert.deepEqual(output.skipped, [{ what: "/glossary 아래", why: "용어 목록 응답 없음" }]);
+});
+
+test("투운사 핵심 정리와 공식집은 가리는 표시 없이 근거와 함께 들어간다", async () => {
+  const output = await run(sample());
+  const chapter = fileOf(output, "academy/cert-lab/notes/bond/index.html");
+  assert.ok(chapter.includes("<title>채권 핵심 정리 | 나란</title>"));
+  const body = bodyOf(chapter);
+  assert.ok(body.includes("듀레이션이 <strong>길어요</strong>.") && body.includes("<td>만기와 같다</td>") && !body.includes("[["));
+  assert.ok(body.includes(`<a href="https://www.law.go.kr/">소득세법 제14조</a>`) && body.includes("2027년 1월 1일부터 바뀌어요."));
+  assert.ok(body.includes("&lt;b&gt;금리&lt;/b&gt;") && body.includes("전문가 검수는 아직 받지 않았어요."));
+  assert.ok(body.includes(`<a href="/academy/cert-lab/notes/macro">거시경제</a>`));
+  const list = bodyOf(fileOf(output, "academy/cert-lab/notes/index.html"));
+  assert.ok(list.includes(`<a href="/academy/cert-lab/notes/bond">채권</a>`) && !list.includes("주소로 못 쓰는 단원"));
+  const book = bodyOf(fileOf(output, "academy/cert-lab/formulas/index.html"));
+  assert.ok(book.includes("<h3>수정듀레이션</h3>") && book.includes("D* = D ÷ (1 + y)") && book.includes("답 4.0"));
+
+  // 정리를 읽지 못해도 나머지 화면은 그대로 만든다.
+  const without = sample();
+  without.delete(LISTS.notes);
+  without.delete(LISTS.formulas);
+  const rest = await run(without);
+  assert.deepEqual(rest.routes, EXPECTED.filter(route => !/cert-lab\/(notes|formulas)/.test(route)));
+  assert.deepEqual(rest.skipped.map(item => item.what), ["/academy/cert-lab/notes 아래", "/academy/cert-lab/formulas"]);
 });
 
 test("화면마다 제목, 설명, 대표 주소가 하나씩 들어간다", async () => {

@@ -9,6 +9,8 @@ import { SITE_DESCRIPTION, cleanPath, pageOfResponse, pageTitle, responseMeta, s
 const TITLES: [string, string][] = [
   ["/lab", "투자 실험실"],
   ["/courses/mine", "내게 맞춘 순서"],
+  ["/academy/cert-lab/notes/:slug", "핵심 정리"],
+  ["/academy/cert-lab/questions/:id", "투운사 문제"],
   ["/funds/:code", "상품 상세"],
   ["/glossary/:slug", "용어 풀이"],
   ["/replay/:sessionId", "차트 복기 진행"],
