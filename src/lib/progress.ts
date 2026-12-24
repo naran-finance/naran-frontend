@@ -180,6 +180,18 @@ export function heatWeeks(days: ProgressDay[], today: string, weeks = HEAT_WEEKS
   });
 }
 
+/**
+ * 12주 기록에 요약의 이번 주 값을 덮어쓴다. 기록을 받은 뒤에 얻은 도토리도 요약만 다시 받으면 칸에 바로 보인다.
+ * 날짜순으로 돌려준다.
+ */
+export function withThisWeek(days: ProgressDay[], week: ProgressDay[]): ProgressDay[] {
+  const byDate = new Map(days.map(day => [day.date, day.points]));
+  for (const day of week) {
+    if (day.points > 0) byDate.set(day.date, day.points);
+  }
+  return [...byDate].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([date, points]) => ({ date, points }));
+}
+
 /** 다음 레벨까지의 진도. 서버가 준 floor와 next 사이에서 지금 어디인지. */
 export function levelProgress(summary: Pick<ProgressSummary, "points" | "level">): { gained: number; span: number; left: number } {
   const span = Math.max(1, summary.level.next - summary.level.floor);

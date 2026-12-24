@@ -8,7 +8,7 @@ import "../../styles/progress.css";
 const number = (value: number) => value.toLocaleString("ko-KR");
 
 function streakNote({ current, longest, doneToday }: ProgressSummary["streak"]): string {
-  if (current === 0) return longest > 0 ? "오늘 풀면 다시 1일부터 이어져요." : "첫 5문제를 풀면 연속 학습이 시작돼요.";
+  if (current === 0) return longest > 0 ? "오늘 풀면 다시 1일부터 이어져요." : "한 문제만 풀어도 연속 학습이 시작돼요.";
   if (!doneToday) return `오늘 학습하면 ${current + 1}일째예요.`;
   return longest > current ? `오늘도 이어 갔어요. 가장 길게는 ${longest}일이에요.` : "오늘도 이어 갔어요. 지금이 가장 긴 기록이에요.";
 }

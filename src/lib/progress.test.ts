@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { FreshBadge, MyCourse, MyCourses, ProgressSummary } from "../api/progress.ts";
 import {
   celebrationsOf, diffProgress, heatLevel, heatWeeks, levelProgress, mergeCelebrations, pickContinue, streakMilestone, weekCells,
-  weekDaysLeft, weekOutlook,
+  weekDaysLeft, weekOutlook, withThisWeek,
 } from "./progress.ts";
 
 const badge = (code: string): FreshBadge => ({ code, title: code, description: "", earnedAt: "2026-12-24T14:00:00+09:00" });
@@ -245,4 +245,17 @@ test("문제를 냈지만 아직 통과한 개념이 없으면 시작 전으로 
   const pick = pickContinue(mine([course("track-securities", { lastStudiedAt: "2026-12-24T05:00:00Z" }), course("securities-intro", { kind: "PATH" })]));
   assert.equal(pick?.course.id, "track-securities");
   assert.equal(pick?.started, false);
+});
+
+test("12주 기록에 이번 주 요약을 덮어쓴다", () => {
+  const days = [{ date: "2026-12-10", points: 30 }, { date: "2026-12-22", points: 20 }];
+  const week = [
+    { date: "2026-12-21", points: 0 }, { date: "2026-12-22", points: 50 }, { date: "2026-12-23", points: 0 },
+    { date: "2026-12-24", points: 13 }, { date: "2026-12-25", points: 0 }, { date: "2026-12-26", points: 0 }, { date: "2026-12-27", points: 0 },
+  ];
+  assert.deepEqual(withThisWeek(days, week), [
+    { date: "2026-12-10", points: 30 }, { date: "2026-12-22", points: 50 }, { date: "2026-12-24", points: 13 },
+  ]);
+  assert.deepEqual(withThisWeek([], week), [{ date: "2026-12-22", points: 50 }, { date: "2026-12-24", points: 13 }]);
+  assert.deepEqual(withThisWeek(days, []), days);
 });
