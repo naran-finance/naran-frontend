@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import LoadError from "../components/LoadError";
 import { PageSkeleton } from "../components/Skeleton";
+import EmptyState from "../components/ui/EmptyState";
 import PageHead from "../components/ui/PageHead";
 import { notificationApi, type NotificationItem } from "../api/notifications";
 import { useLoad } from "../hooks/useLoad";
@@ -35,7 +36,9 @@ export default function NotificationsPage() {
       <PageHead title="알림" lead="내 글에 달린 댓글, 보낸 의견의 답, 운영 안내가 여기에 모여요. 90일이 지나면 지워져요." />
       {failed && <LoadError message="알림을 불러오지 못했어요." onRetry={reload} />}
       {!failed && !items && <PageSkeleton rows={4} label="알림을 불러오는 중입니다" />}
-      {items?.length === 0 && <div className="empty"><p>아직 받은 알림이 없어요.</p></div>}
+      {items?.length === 0 && (
+        <EmptyState pose="hello" title="아직 받은 알림이 없어요">댓글이 달리거나 보낸 의견에 답이 오면 여기에 모여요.</EmptyState>
+      )}
       {items && items.length > 0 && <ul className="nt-list">{items.map(item => <Row key={item.id} item={item} />)}</ul>}
     </main>
   );

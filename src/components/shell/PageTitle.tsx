@@ -22,6 +22,7 @@ const TITLES: [string, string][] = [
   ["/admin/learning", "학습 개념 관리"],
   ["/admin/cert", "투운사 문항 검수"],
   ["/admin/*", "운영 현황"],
+  ["/styleguide", "화면 부품 안내"],
 ];
 
 /** 화면을 옮길 때마다 브라우저 탭 제목을 바꾼다. */
