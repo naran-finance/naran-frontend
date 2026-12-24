@@ -4,6 +4,7 @@ import type { CertGradedItem, CertQuestionItem, CertSubjectCode } from "../../ap
 import { scrollBehavior } from "../../lib/motion";
 import Notice from "../ui/Notice";
 import ReviewList from "./ReviewList";
+import { countOutcomes } from "./gradedItems";
 
 /** 누르면 다른 묶음이 열리는 링크 */
 export interface SetLink {
@@ -55,8 +56,8 @@ export default function SetResult({ questions, graded, saved, unit, nextSet, lin
   }, []);
 
   const items = questions.flatMap((question, index) => (graded[question.id] ? [{ number: index + 1, item: graded[question.id] }] : []));
-  const correct = items.filter(({ item }) => item.correct).length;
-  const wrong = items.length - correct;
+  // 한꺼번에 채점하면 답하지 않은 문제도 채점된다. 점수에서는 틀린 것이지만 오답 복습에는 들어가지 않는다.
+  const { correct, wrong, unanswered } = countOutcomes(items);
   const left = questions.length - items.length;
   const units = scoreByUnit(questions, graded);
 
@@ -65,6 +66,7 @@ export default function SetResult({ questions, graded, saved, unit, nextSet, lin
       <h2 ref={title} tabIndex={-1}>{items.length}문제 중 {correct}문제를 맞혔어요</h2>
       <p>
         정답률 {Math.round((correct / items.length) * 100)}%예요.
+        {unanswered > 0 && ` 답하지 않은 ${unanswered}문제는 틀린 것으로 셌지만 오답 복습에는 넣지 않았어요.`}
         {left > 0 ? ` 아직 안 푼 문제가 ${left}개 있어요.` : !nextSet && " 이 조건에서는 마지막 묶음이에요."}
       </p>
       <div className="ct-actions">

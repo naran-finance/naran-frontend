@@ -6,6 +6,7 @@ import { useLoad } from "../../hooks/useLoad";
 import LoadError from "../LoadError";
 import { PageSkeleton } from "../Skeleton";
 import Notice from "../ui/Notice";
+import Tag from "../ui/Tag";
 import Choices from "./Choices";
 import Explanation from "./Explanation";
 import { GUEST_NOTES_MAX } from "./guestWrongNotes";
@@ -67,6 +68,7 @@ function WrongQuestion({ item, onGraded }: { item: CertWrongNoteItem; onGraded: 
         <strong>{item.subjectName}</strong>
         <span>{item.topic}</span>
         <span>{date(item.lastAttemptedAt)}에 틀림</span>
+        {item.reviewed && <Tag tone="good">검수 완료</Tag>}
       </p>
       <h3>{item.prompt}</h3>
       <Choices

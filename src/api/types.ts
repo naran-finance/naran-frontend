@@ -1000,6 +1000,8 @@ export interface CertQuestionItem {
   simulatorLabel: string | null;
   unit: string;
   unitName: string;
+  /** 전문가가 지금 내용을 확인했는지. 문제나 해설을 고치면 다시 false가 된다. */
+  reviewed: boolean;
 }
 
 export interface CertQuestionsResponse {
@@ -1057,6 +1059,8 @@ export interface CertOverviewResponse {
   copyrightNotice: string;
   notice: string;
   totalQuestions: number;
+  /** 전체 문제 가운데 전문가 검수를 마친 문제 수 */
+  reviewedQuestionCount: number;
   totalOxCount: number;
   totalChoiceCount: number;
   authenticated: boolean;
@@ -1118,6 +1122,9 @@ export interface CertGradeRequest {
   answers: CertGradeAnswer[];
 }
 
+/** 채점한 문제 하나의 결과. 답을 고르지 않았으면 UNANSWERED다. */
+export type CertOutcome = "CORRECT" | "WRONG" | "UNANSWERED";
+
 export interface CertGradedItem {
   questionId: string;
   subject: CertSubjectCode;
@@ -1131,11 +1138,15 @@ export interface CertGradedItem {
   selectedChoiceText: string | null;
   correctChoiceId: string;
   correctChoiceText: string;
+  /** 점수에 쓰는 값. 답하지 않은 문제도 false다. */
   correct: boolean;
+  /** 틀린 문제와 답하지 않은 문제를 가른다. 오답 복습에는 WRONG만 들어간다. */
+  outcome: CertOutcome;
   explanation: string;
   keyTakeaway: string;
   simulatorLink: string | null;
   simulatorLabel: string | null;
+  reviewed: boolean;
 }
 
 export interface CertGradeResponse {
@@ -1174,6 +1185,7 @@ export interface CertWrongNoteItem {
   lastAttemptedAt: string;
   dueAt: string;
   streak: number;
+  reviewed: boolean;
 }
 
 export interface CertWrongNotesResponse {

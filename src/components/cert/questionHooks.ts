@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { api, ApiError } from "../../api/client";
 import type { CertGradeAnswer, CertGradedItem, CertGradeResponse, CertQuestionItem } from "../../api/types";
+import { notifyActivity } from "../../lib/activity";
 import { scrollBehavior } from "../../lib/motion";
 
 /** 답안을 보내 채점한다. 실패하면 보여 줄 문장이 error에 남는다. */
@@ -13,6 +14,7 @@ export function useGrading(onGraded: (items: CertGradedItem[]) => void) {
     try {
       const response = await api.gradeCertQuestions({ subject, answers });
       onGraded(response.items);
+      notifyActivity("cert");
       return response;
     } catch (reason) {
       setError(reason instanceof ApiError ? reason.message : "채점하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.");
