@@ -50,7 +50,9 @@ export default function StudyHeatmap({ days, today, compact = false }: { days: P
           </ul>
         )}
       </div>
-      {!compact && <WeekTable weeks={weeks} studied={studied} points={points} />}
+      {/* 학습한 날이 없으면 0만 늘어선 표 대신 한 문장을 둔다. */}
+      {!compact && (studied > 0 ? <WeekTable weeks={weeks} studied={studied} points={points} />
+        : <p className="heat-empty">아직 학습한 날이 없어요. 문제를 풀어 도토리를 얻으면 오늘 칸부터 채워져요.</p>)}
     </div>
   );
 }

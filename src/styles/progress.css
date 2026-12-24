@@ -83,6 +83,7 @@
 .heat-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 14px 0 0; padding: 0; color: var(--text-muted); font-size: var(--fs-caption); list-style: none; }
 .heat-legend li { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .heat-legend .heat-day { width: 14px; height: 14px; }
+.heat-empty { align-self: center; max-width: 30em; margin: 0; color: var(--text-muted); font-size: 15px; line-height: 1.65; }
 .heat-numbers summary { position: relative; display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 2px 12px; min-height: 44px; padding-right: 28px; font-size: 15px; font-weight: 700; list-style: none; cursor: pointer; }
 .heat-numbers summary::after { content: ""; position: absolute; top: 50%; right: 5px; width: 8px; height: 8px; margin-top: -7px; border-right: 1.5px solid var(--text-muted); border-bottom: 1.5px solid var(--text-muted); transform: rotate(45deg); transition: transform var(--dur-fast) var(--ease-out); }
 .heat-numbers[open] > summary::after { margin-top: -2px; transform: rotate(225deg); }
@@ -99,7 +100,7 @@
 .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .badge-tile { display: flex; align-items: flex-start; gap: 14px; height: 100%; padding: 16px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); }
 .badge-tile > div { flex: 1; min-width: 0; }
-.badge-tile h4 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.45; }
+.badge-tile h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 15px; font-weight: 700; line-height: 1.45; }
 .badge-tile p { margin: 2px 0 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.55; }
 .badge-tile .badge-date { color: var(--text-faint); font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
 .badge-tile.is-locked { background: none; }

@@ -3,6 +3,7 @@ import { badgeLook } from "../../lib/badges";
 import { dayLabel, dayOf, todayKst } from "../../lib/day";
 import IconTile from "../ui/IconTile";
 import ProgressBar from "../ui/ProgressBar";
+import Tag from "../ui/Tag";
 import "../../styles/progress.css";
 
 /** 올해 받은 것은 "12월 24일", 그 전은 "2025.12.24". */
@@ -17,15 +18,15 @@ export function BadgeMark({ code, earned = true, size = 44 }: { code: string; ea
   return <IconTile icon={look.icon} tone={earned ? look.tone : "plain"} size={size} />;
 }
 
-/** 배지 한 칸. 얻은 것은 얻은 날을, 못 얻은 것은 조건과 지금까지 한 만큼을 보여 준다. */
-export default function BadgeTile({ badge }: { badge: BadgeView }) {
+/** 배지 한 칸. 얻은 것은 얻은 날을, 못 얻은 것은 조건과 지금까지 한 만큼을 보여 준다. fresh는 아직 보지 않은 새 배지다. */
+export default function BadgeTile({ badge, fresh = false }: { badge: BadgeView; fresh?: boolean }) {
   const look = badgeLook(badge.code);
   const { current, target } = badge.progress;
   return (
     <li className={`badge-tile${badge.earned ? "" : " is-locked"}`}>
       <BadgeMark code={badge.code} earned={badge.earned} />
       <div>
-        <h4>{badge.title}</h4>
+        <h4>{badge.title}{fresh && <Tag tone="good">새로 받음</Tag>}</h4>
         {badge.earned ? <>
           <p>{badge.description}</p>
           {badge.earnedAt && <p className="badge-date">{earnedDay(badge.earnedAt)}에 받았어요</p>}
