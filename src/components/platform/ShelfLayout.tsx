@@ -27,7 +27,7 @@ export default function ShelfLayout({ children, rail = true, tray = true }: { ch
       <main className="page">
         {practice && (
           <div className="ef-practice">
-            <Notice tone="warn"><strong>연습용 예시 상품이에요.</strong> 실제 상품이 아니에요. 이름, 가격, 보수는 기능을 보여 드리려고 지어낸 값이에요.</Notice>
+            <Notice tone="warn"><strong>연습용 예시 상품이에요.</strong> 실제 상품이 아니에요. 이름, 가격, 보수는 기능을 보여 드리려고 지어낸 예시 데이터예요.</Notice>
           </div>
         )}
         {rail ? <div className="shelf"><div className="shelf-main">{children}</div><Rail /></div> : children}
