@@ -70,7 +70,7 @@ export type {
   LabInsightSummaryResponse,
 };
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080/api";
+export const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080/api";
 export const DEFAULT_TIMEOUT_MS = 15_000;
 const READINESS_TIMEOUT_MS = 5_000;
 /** 답장은 메일 서버가 받아 줄 때까지 기다린 뒤 응답이 온다. */
@@ -112,6 +112,28 @@ let handlers: AuthHandlers | null = null;
 
 export function setAuthHandlers(next: AuthHandlers | null) {
   handlers = next;
+}
+
+type ResponseListener = (method: string, path: string, body: unknown) => void;
+const listeners = new Set<ResponseListener>();
+
+/**
+ * 성공한 응답을 듣는다(사용 통계, 화면 제목). 경로는 물음표 앞까지만 주고 요청 본문은 주지 않는다.
+ * 듣는 쪽에서 난 오류는 요청에 영향을 주지 않는다.
+ */
+export function onResponse(listener: ResponseListener): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+function tell(method: string | undefined, path: string, body: unknown) {
+  for (const listener of listeners) {
+    try {
+      listener((method ?? "GET").toUpperCase(), path.split("?", 1)[0], body);
+    } catch {
+      /* 듣는 쪽의 일이다. */
+    }
+  }
 }
 
 function timeoutError(): ApiError {
@@ -200,8 +222,9 @@ async function send<T>(path: string, options: RequestOptions): Promise<T> {
       }
       throw new ApiError(res.status, body);
     }
-    if (res.status === 204) return undefined as T;
-    return (await res.json()) as T;
+    const data = res.status === 204 ? undefined : await res.json();
+    tell(fetchOptions.method, path, data);
+    return data as T;
   } catch (err) {
     if (timedOut) throw timeoutError();
     if (err instanceof TypeError) throw networkError();

@@ -91,7 +91,7 @@ export default function SearchBox() {
             />
             <button type="button" className="gnb-icon" aria-label="검색 닫기" onClick={() => dialog.current?.close()}><Icon name="close" size={20} /></button>
           </div>
-          <div className="find-results" aria-busy={waiting}>
+          <div className="find-results" aria-busy={waiting} data-search-pick={wanted ? "" : undefined}>
             {groups.map(group => (
               <section key={group.label}>
                 <h2>{group.label}</h2>
