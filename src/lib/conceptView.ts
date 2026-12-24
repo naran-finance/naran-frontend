@@ -3,7 +3,7 @@
  * 화면 부품 없이 계산만 한다.
  */
 
-export type SectionId = "read" | "example" | "figure" | "points" | "myth" | "check" | "terms" | "quiz" | "try" | "more";
+export type SectionId = "read" | "figure" | "example" | "data" | "points" | "myth" | "check" | "terms" | "quiz" | "try" | "more";
 
 export interface Section {
   id: SectionId;
@@ -35,17 +35,20 @@ export function drawableType(figure: unknown): FigureType | null {
   return null;
 }
 
-/** 그림 구역의 이름. 표를 그림이라고 부르지 않도록 그림의 종류에 맞춘다. */
+/** 본문에 딸린 자료 구역의 이름. 표를 그림이라고 부르지 않도록 자료의 종류에 맞춘다. "그림으로 보기"는 개념 그림의 이름이라 차트에는 쓰지 않는다. */
 export function figureLabel(type: string | null): string {
   if (type === "TABLE") return "표로 보기";
   if (type === "STEPS") return "순서로 보기";
   if (type === "COMPARE") return "나란히 보기";
+  if (type === "BARS" || type === "LINE") return "차트로 보기";
   return "그림으로 보기";
 }
 
 export interface SectionFacts {
+  /** 개념 그림(프런트의 그림 표)이 있는지. 설명 첫 문단 바로 뒤에 나온다. */
+  picture: boolean;
   hasExample: boolean;
-  /** 그릴 그림의 종류. 미리 그려 둔 구조 그림만 있으면 아무 이름이나, 그릴 것이 없으면 null */
+  /** 본문에 딸린 자료(표, 순서, 견주기, 차트)의 종류. 옛 구조 그림만 있으면 아무 이름이나, 없으면 null */
   figure: string | null;
   keyPoints: number;
   hasMyth: boolean;
@@ -62,8 +65,9 @@ export interface SectionFacts {
 export function sectionsOf(facts: SectionFacts): Section[] {
   const all: (Section | false)[] = [
     { id: "read", label: "설명" },
+    facts.picture && { id: "figure", label: "그림으로 보기" },
     facts.hasExample && { id: "example", label: "숫자로 보기" },
-    facts.figure !== null && { id: "figure", label: figureLabel(facts.figure) },
+    facts.figure !== null && { id: "data", label: figureLabel(facts.figure) },
     facts.keyPoints > 0 && { id: "points", label: "기억할 점" },
     facts.hasMyth && { id: "myth", label: "자주 하는 오해" },
     facts.checklist > 0 && { id: "check", label: "실제로 확인할 것" },

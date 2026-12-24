@@ -19,6 +19,8 @@ import PageHead from "../components/ui/PageHead";
 import ProgressBar from "../components/ui/ProgressBar";
 import Tag from "../components/ui/Tag";
 import { diagramOf } from "../content/conceptDiagrams";
+import FigureSlot from "../components/figures/FigureSlot";
+import { useConceptFigure } from "../components/figures/useConceptFigure";
 import { useAuth } from "../context/AuthContext";
 import { useInView } from "../hooks/useInView";
 import { useLoad } from "../hooks/useLoad";
@@ -123,7 +125,9 @@ function Concept({ concept, course, detail, passScore, progress, waiting, onGrad
   const step = detail?.stages.flatMap(stage => stage.concepts).find(item => item.slug === concept.slug) ?? null;
   const passedHere = step?.status === "PASSED";
   const figureType = drawableType(concept.figure);
-  const diagram = diagramOf(concept.diagramKey);
+  // 개념 그림이 있으면 옛 구조 그림은 그리지 않는다. 그림 표를 불러오는 동안에는 있다고 보고 자리를 잡아 둔다.
+  const picture = useConceptFigure(concept.slug);
+  const diagram = picture === null ? diagramOf(concept.diagramKey) : null;
 
   const glossary = useLoad(concept.terms.length > 0 ? "terms" : null, loadTermIndex);
   const terms = glossary.data ? concept.terms.flatMap(slug => glossary.data?.get(slug) ?? []) : null;
@@ -135,6 +139,7 @@ function Concept({ concept, course, detail, passScore, progress, waiting, onGrad
   const otherCount = others ? others.length : related.failed ? 0 : relatedSlugs.length;
 
   const sections = sectionsOf({
+    picture: picture !== null,
     hasExample: !!concept.example && concept.example.steps.length > 0,
     figure: figureType ?? (diagram ? "DIAGRAM" : null),
     keyPoints: concept.keyPoints.length,
@@ -214,9 +219,13 @@ function Concept({ concept, course, detail, passScore, progress, waiting, onGrad
 
       <div className="cp-body">
         <Section id="read" title="설명" quiet>
-          <div className="cp-text">
-            {concept.explanation.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-          </div>
+          <div className="cp-text"><p>{concept.explanation[0]}</p></div>
+          {picture !== null && <FigureSlot slug={concept.slug} entry={picture} />}
+          {concept.explanation.length > 1 && (
+            <div className="cp-text">
+              {concept.explanation.slice(1).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+            </div>
+          )}
         </Section>
 
         {has("example") && concept.example && (
@@ -229,8 +238,8 @@ function Concept({ concept, course, detail, passScore, progress, waiting, onGrad
           </Section>
         )}
 
-        {has("figure") && (
-          <Section id="figure" title={figureLabel(figureType)}>
+        {has("data") && (
+          <Section id="data" title={figureLabel(figureType)}>
             {figureType && concept.figure && <ConceptFigure figure={concept.figure} />}
             {diagram && <ConceptDiagram kind={concept.diagramKey} />}
           </Section>
