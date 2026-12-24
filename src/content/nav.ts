@@ -52,7 +52,11 @@ export const SECTIONS: NavSection[] = [
     id: "cert",
     label: "투운사 시험",
     short: "투운사",
-    pages: [{ to: "/academy/cert-lab", label: "투운사 시험", desc: "과목별 문제와 모의고사" }],
+    pages: [
+      { to: "/academy/cert-lab", label: "투운사 시험", desc: "과목별 문제와 모의고사" },
+      { to: "/academy/cert-lab/notes", label: "핵심 정리", desc: "단원별로 외울 것과 비교표" },
+      { to: "/academy/cert-lab/formulas", label: "공식집", desc: "투운사 계산 공식과 풀이 예" },
+    ],
   },
   {
     id: "lab",

@@ -67,7 +67,7 @@ export const credit: Model = vals => {
       { label: "산 날", value: man(mine + borrowed), segs: [seg(0, borrowed, "quiet", "빌린 돈"), seg(borrowed, mine + borrowed, "a", "내 몫")] },
       { label: "지금", value: man(now.worth), strong: true, segs: [seg(0, Math.min(borrowed, now.worth), "quiet"), seg(borrowed, Math.max(borrowed, now.worth), under ? "b" : "a")], mark: { at: lineAt, label: `담보비율 ${pct(line, 0)} 선` } },
     ], { big: { label: "내 돈의 변화", value: signedPct(now.onMine, 0), tone: toneOf(now.onMine) } }),
-    sentence: `주가가 ${move === 0 ? "그대로면" : `${pct(Math.abs(move), 0)} ${move < 0 ? "내리면" : "오르면"}`} 주식은 ${man(now.worth)}어치이고, 빌린 ${man(borrowed)}을 빼면 내 몫은 ${man(now.left)}이에요. 내 돈 ${man(mine)}이 ${signedPct(now.onMine, 0)} 변했어요. 담보비율은 ${pct(now.ratio, 0)}${under ? `로 ${pct(line, 0)} 선 아래라서, 돈을 더 넣지 않으면 증권회사가 주식을 강제로 팔아요.` : "예요."}`,
+    sentence: `주가가 ${move === 0 ? "그대로면" : `${pct(Math.abs(move), 0)} ${move < 0 ? "내리면" : "오르면"}`} 주식은 ${man(now.worth)}어치이고, 빌린 ${man(borrowed)}을 빼면 내 몫은 ${man(now.left)}이에요. 내 돈 ${man(mine)}은 ${now.onMine === 0 ? "그대로예요" : `${pct(Math.abs(now.onMine), 0)} ${now.onMine < 0 ? "줄었어요" : "늘었어요"}`}. 담보비율은 ${pct(now.ratio, 0)}${under ? `로 ${pct(line, 0)} 선 아래라서, 돈을 더 넣지 않으면 증권회사가 주식을 강제로 팔아요.` : "예요."}`,
     table: { head: ["주가의 변화", "주식의 값", "내 몫", "내 돈의 변화", "담보비율"], rows: [-40, -30, -20, -10, 0, 10, 20].map(value => { const one = creditState(mine, borrowed, value); return [signedPct(value, 0), man(one.worth), man(one.left), signedPct(one.onMine, 0), pct(one.ratio, 0)]; }) },
   };
 };

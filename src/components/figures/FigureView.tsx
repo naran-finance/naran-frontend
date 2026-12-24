@@ -65,6 +65,9 @@ function Controls({ controls, vals, change }: { controls: Control[]; vals: Vals;
   );
 }
 
+/** "4.7%예요"가 % 뒤에서 끊기지 않게 줄을 나누지 않는 글자를 끼운다. */
+const glued = (text: string) => text.replace(/%(?=[가-힣])/g, "%\u2060");
+
 /** 개념 그림 하나: 제목, 한 문장, 그림, 결과 문장(값을 바꾸면 화면 낭독기가 읽는다), 만지는 것, 표 */
 export default function FigureView({ entry }: { entry: FigureEntry }) {
   const [model, setModel] = useState<Model | null>(null);
@@ -91,15 +94,15 @@ export default function FigureView({ entry }: { entry: FigureEntry }) {
         <h3 id={titleId} className="fg-title">{entry.title}</h3>
         {!entry.real && <Tag>예시 숫자</Tag>}
       </figcaption>
-      <p className="fg-point">{entry.point}</p>
+      <p className="fg-point">{glued(entry.point)}</p>
       <div className="fg-stage" ref={box}>
         {view && <Suspense fallback={null}><Renderer scene={view.scene} width={width} /></Suspense>}
       </div>
-      <p className="fg-result" aria-live="polite">{view?.sentence}</p>
+      <p className="fg-result" aria-live="polite">{view && glued(view.sentence)}</p>
       {entry.controls && entry.controls.length > 0 && <Controls controls={entry.controls} vals={vals} change={change} />}
       <div className="fg-foot">
         <button type="button" className="fg-toggle" aria-expanded={open} aria-controls={tableId} onClick={() => setOpen(value => !value)}>{open ? "표 접기" : "표로 보기"}</button>
-        {entry.note && <p className="fg-note">{entry.note}</p>}
+        {entry.note && <p className="fg-note">{glued(entry.note)}</p>}
       </div>
       {open && view && (
         <div className="fg-table-wrap" id={tableId}>

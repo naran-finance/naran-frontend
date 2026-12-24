@@ -4,6 +4,7 @@
  * 주제는 종류와 키로 가리킨다. 키는 차례로 개념 slug, 용어 slug, 투운사 문항 ID, 과정 id다.
  * 같은 slug가 개념에도 있고 용어에도 있어서(etf 등) 종류 없이 키만으로는 가리킬 수 없다.
  */
+import { questionPath } from "./certNotes.ts";
 import { conceptPath, coursePath } from "./learnLinks.ts";
 
 export type TopicType = "CONCEPT" | "TERM" | "CERT_QUESTION" | "COURSE";
@@ -36,15 +37,13 @@ export function topicFrom(params: URLSearchParams): TopicKey | null {
   return isTopicType(type) && KEY.test(key) ? { type, key } : null;
 }
 
-/**
- * 주제를 배우는 화면. 투운사 문항은 문항 하나를 여는 주소가 없어 투운사 첫 화면으로 보낸다.
- */
+/** 주제를 배우는 화면 */
 export function topicHref({ type, key }: TopicKey): string {
   switch (type) {
     case "CONCEPT": return conceptPath(key);
     case "TERM": return `/glossary/${encodeURIComponent(key)}`;
     case "COURSE": return coursePath(key);
-    case "CERT_QUESTION": return "/academy/cert-lab";
+    case "CERT_QUESTION": return questionPath(key);
   }
 }
 

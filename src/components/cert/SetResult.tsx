@@ -5,7 +5,8 @@ import { useAuth } from "../../context/AuthContext";
 import { scrollBehavior } from "../../lib/motion";
 import Notice from "../ui/Notice";
 import ReviewList from "./ReviewList";
-import { countOutcomes } from "./gradedItems";
+import { countOutcomes, outcomeOf } from "./gradedItems";
+import ReviewChapters from "./notes/ReviewChapters";
 
 /** 누르면 다른 묶음이 열리는 링크 */
 export interface SetLink {
@@ -101,6 +102,7 @@ export default function SetResult({ questions, graded, saved, unit, nextSet, lin
           </ul>
         </section>
       )}
+      <ReviewChapters wrongIds={items.filter(({ item }) => outcomeOf(item) === "WRONG").map(({ item }) => item.questionId)} />
       <ReviewList items={items} />
     </div>
   );

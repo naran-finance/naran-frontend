@@ -3,6 +3,8 @@ import { coursesApi, type CourseCard } from "../api/courses";
 import { fundsApi } from "../api/funds";
 import type { LearningTreeNode } from "../api/types";
 import { ACCOUNT, SECTIONS, SERVICE, shownPages, type NavData } from "../content/nav";
+import { certNotesApi } from "../api/certNotes";
+import { NOTES_PATH, searchHits } from "./certNotes";
 import { conceptPath, coursePath } from "./learnLinks";
 import { TOOLS_PATH, findTools, toolPath } from "./tools/list";
 
@@ -50,18 +52,19 @@ const best = (hits: SearchHit[], needle: string, keepAll = false) => hits
   .map(item => item.hit);
 
 /**
- * 화면, 용어, 계산기, 과정, 개념, 상품, 글을 한 번에 찾는다. 하나가 실패해도 나머지는 보여 준다.
+ * 화면, 용어, 계산기, 과정, 개념, 투운사 정리와 공식, 상품, 글을 한 번에 찾는다. 하나가 실패해도 나머지는 보여 준다.
  * 실제 상품 자료가 없으면(data.funds가 거짓) 상품은 찾지 않고, 메뉴에서 뺀 화면도 결과에 넣지 않는다.
  */
 export async function searchSite(query: string, data: NavData = { funds: false }): Promise<{ groups: SearchGroup[]; partial: boolean }> {
   const q = query.trim();
   const needle = plain(q);
-  const [terms, tree, paths, funds, guides] = await Promise.allSettled([
+  const [terms, tree, paths, funds, guides, notes] = await Promise.allSettled([
     api.getGlossaryTerms({ q }),
     loadConcepts(),
     loadCourses(),
     data.funds ? fundsApi.list({ q, size: LIMIT }) : null,
     import("../content/guides"),
+    certNotesApi.search(q),
   ]);
   const pages = [...SECTIONS, ACCOUNT, SERVICE].flatMap(section => shownPages(section, data));
   const groups: SearchGroup[] = [
@@ -89,6 +92,11 @@ export async function searchSite(query: string, data: NavData = { funds: false }
         ? best(tree.value.map(node => ({ to: conceptPath(node.slug), title: node.title, note: node.summary })), needle) : [],
     },
     {
+      label: "투운사 정리와 공식",
+      hits: notes.status === "fulfilled" ? searchHits(notes.value.hits, LIMIT) : [],
+      more: { to: `${NOTES_PATH}?q=${encodeURIComponent(q)}`, label: "핵심 정리에서 더 보기" },
+    },
+    {
       label: "ETF와 펀드",
       hits: funds.status === "fulfilled" && funds.value
         ? funds.value.items.map(fund => ({
@@ -105,6 +113,6 @@ export async function searchSite(query: string, data: NavData = { funds: false }
   ];
   return {
     groups: groups.filter(group => group.hits.length > 0),
-    partial: [terms, tree, paths, funds, guides].some(result => result.status === "rejected"),
+    partial: [terms, tree, paths, funds, guides, notes].some(result => result.status === "rejected"),
   };
 }

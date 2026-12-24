@@ -11,6 +11,8 @@ export type Grading = "each" | "end";
 export interface PracticeQuery {
   subject: (typeof SUBJECTS)[number];
   unit: string;
+  /** 핵심 정리의 단원(slug). 전체면 "ALL" */
+  chapter: string;
   format: (typeof FORMATS)[number];
   difficulty: (typeof DIFFICULTIES)[number];
   size: number;
@@ -40,6 +42,7 @@ export function readPracticeQuery(params: URLSearchParams, units?: CertUnitSumma
   return {
     subject,
     unit: fits ? wanted : "ALL",
+    chapter: params.get("chapter") || "ALL",
     format: pick(FORMATS, params.get("format")),
     difficulty: pick(DIFFICULTIES, params.get("difficulty")),
     size: SIZES.includes(size) ? size : SIZES[0],
@@ -61,6 +64,8 @@ export function withConditions(params: URLSearchParams, changes: Record<string, 
   const next = new URLSearchParams(params);
   next.delete("page");
   next.delete("seed");
+  // 과목이나 단원을 새로 고르면 정리에서 넘어올 때 정한 단원은 푼다. 함께 두면 맞는 문제가 없기 쉽다.
+  if ("subject" in changes || "unit" in changes) next.delete("chapter");
   for (const [name, value] of Object.entries(changes)) {
     if (value === "ALL") next.delete(name);
     else next.set(name, value);
