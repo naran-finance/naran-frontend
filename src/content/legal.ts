@@ -2,10 +2,13 @@
  * 개인정보 처리방침, 이용약관 초안(정적 콘텐츠).
  *
  * 문장은 코드와 인프라 설정이 실제로 수집, 저장, 전송하는 내용만 적는다. 근거 위치는 각 항목 주석에 남긴다(omf-backend, omf-infra 기준).
- * 운영자 이름, 연락처, 시행일처럼 아직 정하지 않은 값은 지어내지 않고 [대괄호] 자리표시로 둔다.
+ * 운영자 이름, 연락처, 시행일처럼 운영자가 정하는 값은 빌드 변수에서 읽는다(operator.ts). 값이 없으면 지어내지 않고 [대괄호] 자리표시로 둔다.
+ * 본문에 직접 적힌 [대괄호]는 확인하거나 법률 검토를 받은 뒤 글을 고쳐서 없애는 자리다.
  * 화면은 [대괄호] 부분을 강조해 보여 주므로, 시행 전 모두 채웠는지 눈으로 확인할 수 있다.
  * 시행 전 법률 검토가 필요하다.
  */
+
+import { buildEnv, isDraft, readOperator } from "./operator.ts";
 
 export type LegalBlock =
   | { kind: "p"; text: string }
@@ -30,7 +33,7 @@ export type LegalDocument = {
   sections: LegalSection[];
 };
 
-/** 문서 맨 위에 보여 주는 안내. 법률 검토를 마치고 시행하면 지운다. */
+/** 문서 맨 위에 보여 주는 안내. 초안일 때(LEGAL_IS_DRAFT)만 보인다. */
 export const LEGAL_DRAFT_NOTICE = "아직 시행하지 않은 초안이에요. 법률 검토를 거치며 내용이 바뀔 수 있고, 표시한 [대괄호] 항목은 시행 전에 정해요.";
 
 /** 가입 화면 동의 항목과 서버 기록(user_consents, finmate.legal.*)이 함께 참조할 버전. */
@@ -54,9 +57,10 @@ export const OAUTH_SIGNUP_PRIVACY_SUMMARY = {
 export const SIGNUP_TRANSFER_SUMMARY =
   "AI 설명을 만들기 위해 진단 답변 및 결과와 AI 학습 질문을 Anthropic(미국)에 보냅니다(이름, 이메일 제외).";
 
-const OPERATOR = "[운영자 이름]";
-const CONTACT = "[연락처 이메일]";
-const EFFECTIVE = "[시행일]";
+const INFO = readOperator(buildEnv());
+const OPERATOR = INFO.name;
+const CONTACT = INFO.email;
+const EFFECTIVE = INFO.effectiveDate;
 
 export const PRIVACY_POLICY: LegalDocument = {
   path: "/privacy",
@@ -199,7 +203,7 @@ export const PRIVACY_POLICY: LegalDocument = {
             ["Google Cloud Korea LLC (Cloud Storage)", "데이터베이스 백업 보관(14일)", "대한민국 서울 리전(asia-northeast3)"],
             ["Supabase Pte. Ltd. (싱가포르 법인)", "데이터베이스 보관(2항 표에서 서버에 저장한다고 적은 정보)", "대한민국 서울 리전(ap-northeast-2) [배포할 때 고른 리전 확인]"],
             // mail/SmtpMailer.java: SMTP 업체는 환경 변수(FINMATE_MAIL_*)로 정한다.
-            ["[메일 발송 업체]", "비밀번호 재설정, 이메일 확인, 학습 알림, 의견 답장 메일 발송(받는 이메일과 메일 내용)", "[메일 발송 업체 확정 후 기입]"],
+            [INFO.mailVendor, "비밀번호 재설정, 이메일 확인, 학습 알림, 의견 답장 메일 발송(받는 이메일과 메일 내용)", INFO.mailVendorLocation],
           ],
         },
         {
@@ -325,7 +329,7 @@ export const PRIVACY_POLICY: LegalDocument = {
           caption: "개인정보 보호책임자",
           head: ["구분", "내용"],
           rows: [
-            ["보호책임자", "[보호책임자 이름] ([직책])"],
+            ["보호책임자", `${INFO.officerName} (${INFO.officerTitle})`],
             ["연락처", CONTACT],
             ["운영자", OPERATOR],
           ],
@@ -535,3 +539,9 @@ export const TERMS_OF_SERVICE: LegalDocument = {
     },
   ],
 };
+
+/**
+ * 채우지 않은 [대괄호]가 두 문서 어디에든 남아 있으면 초안이다.
+ * 운영자 값을 모두 넣고 본문의 확인, 검토 표시를 지우면 저절로 false가 되어 초안 안내가 사라진다.
+ */
+export const LEGAL_IS_DRAFT = isDraft(PRIVACY_POLICY, TERMS_OF_SERVICE);
