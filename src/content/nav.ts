@@ -52,7 +52,11 @@ export const SECTIONS: NavSection[] = [
     id: "cert",
     label: "투운사 시험",
     short: "투운사",
-    pages: [{ to: "/academy/cert-lab", label: "투운사 시험", desc: "과목별 문제와 모의고사" }],
+    pages: [
+      { to: "/academy/cert-lab", label: "투운사 시험", desc: "과목별 문제와 모의고사" },
+      { to: "/academy/cert-lab/notes", label: "핵심 정리", desc: "단원별로 외울 것과 비교표" },
+      { to: "/academy/cert-lab/formulas", label: "공식집", desc: "투운사 계산 공식과 풀이 예" },
+    ],
   },
   {
     id: "lab",
@@ -76,6 +80,7 @@ export const SECTIONS: NavSection[] = [
     short: "시장",
     pages: [
       { to: "/market", label: "시장 지표", desc: "환율, 금리, 물가, 주식 차트" },
+      { to: "/market/calendar", label: "경제 일정", desc: "금리 결정과 물가 발표가 언제인지" },
       { to: "/guide", label: "ETF 가이드", desc: "처음 고를 때 읽는 글" },
       { to: "/wealth", label: "보유 자산 점검", desc: "쏠림과 연간 보수 계산" },
       { to: "/etf", label: "ETF 둘러보기", desc: "주제별로 훑어보기", needs: "funds" },

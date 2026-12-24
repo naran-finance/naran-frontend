@@ -10,6 +10,7 @@ import PracticeFilters from "./PracticeFilters";
 import PracticeSet from "./PracticeSet";
 import type { SetLink } from "./SetResult";
 import SubjectList from "./SubjectList";
+import ChapterOnly from "./notes/ChapterOnly";
 import { conditionsOf, readPracticeQuery, withConditions } from "./practiceQuery";
 
 const newSeed = () => Math.floor(Math.random() * 1_000_000) + 1;
@@ -56,13 +57,13 @@ export default function Practice({ owner, active, overview, overviewFailed, onGr
 
   const seed = query.seed ?? order;
   const keyOf = (from: URLSearchParams) => {
-    const { subject, unit, format, difficulty, size, seed: fixed, page } = readPracticeQuery(from, overview?.units);
-    return [subject, unit, format, difficulty, size, fixed ?? order, page].join("|");
+    const { subject, unit, chapter, format, difficulty, size, seed: fixed, page } = readPracticeQuery(from, overview?.units);
+    return [subject, unit, format, difficulty, size, fixed ?? order, page, ...(chapter === "ALL" ? [] : [chapter])].join("|");
   };
   // 주소로 받은 단원이 있는 단원인지는 과목 정보를 읽은 뒤에야 안다.
   const key = resumeAt !== null || (query.unit !== "ALL" && !overview && !overviewFailed) ? null : keyOf(params);
   const set = useLoad(key, () => api.getCertQuestions({
-    subject: query.subject, unit: query.unit, format: query.format, difficulty: query.difficulty, limit: query.size, page: query.page - 1, seed,
+    subject: query.subject, unit: query.unit, chapter: query.chapter, format: query.format, difficulty: query.difficulty, limit: query.size, page: query.page - 1, seed,
   }));
 
   const change = (changes: Record<string, string>) => setParams(before => withConditions(before, changes), { replace: true });
@@ -86,6 +87,7 @@ export default function Practice({ owner, active, overview, overviewFailed, onGr
   return (
     <div className="ct-tab" hidden={!active}>
       <PracticeFilters query={query} overview={overview} onChange={change} onShuffle={shuffle} />
+      {query.chapter !== "ALL" && <ChapterOnly slug={query.chapter} onClear={() => change({ unit: "ALL" })} />}
       {set.failed ? <LoadError message="문제를 불러오지 못했어요." onRetry={set.reload} />
         : !set.data || !key ? <PageSkeleton variant="article" label="문제를 불러오는 중이에요" />
         : set.data.questions.length === 0 ? (

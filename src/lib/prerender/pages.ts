@@ -1,10 +1,12 @@
+import { CALENDAR_NOTE, KIND_COPY } from "../../content/econCalendar.ts";
 import { GUIDES, type Guide } from "../../content/guides.ts";
 import type { LegalDocument } from "../../content/legal.ts";
 import { SERIES_COPY, type SeriesCopy } from "../../content/marketSeries.ts";
 import {
-  HOME_TITLE, SITE_DESCRIPTION, SITE_NAME, closed, conceptMeta, courseMeta, guideMeta, slugOk, staticMeta, termMeta, toolMeta,
+  HOME_TITLE, SITE_DESCRIPTION, SITE_NAME, chapterMeta, closed, conceptMeta, courseMeta, guideMeta, slugOk, staticMeta, termMeta, toolMeta,
   type PageMeta,
 } from "../pageMeta.ts";
+import { FORMULAS_PATH, NOTES_PATH, notePath, splitKeys, withoutKeys } from "../certNotes.ts";
 import { TOOLS, exampleOf } from "../tools/defs.ts";
 import { initialValues, shown, valueText } from "../tools/fields.ts";
 import { GROUPS, TOOLS_PATH, TOOL_NOTE, nextTools, toolForConcept, toolPath } from "../tools/list.ts";
@@ -221,6 +223,22 @@ export function marketSeriesPage(series: SeriesCopy): Page {
     path, meta: fixed(path), kind: "website",
     crumbs: [{ name: heading(fixed("/market")), path: "/market" }, { name: series.name, path }],
     main: html`<h1>${series.name}</h1><p class="pre-lead">${series.short}</p>${part("읽는 법", bullets([...series.read], true))}${part("더 알아보기", linkList(links))}<p class="pre-note">지금 값과 지나온 값은 화면이 열리면 불러와요.</p>`,
+    data: () => [], wait: "",
+  };
+}
+
+/**
+ * 경제 일정. 날짜는 서버의 일정 파일에서 오고 해마다 바뀌므로 정적 HTML에는 넣지 않는다.
+ * 어떤 발표를 싣는지와 무엇을 발표하고 왜 기다리는지처럼 바뀌지 않는 글만 넣는다.
+ */
+export function econCalendarPage(): Page {
+  const path = "/market/calendar";
+  const meta = fixed(path);
+  const kinds = KIND_COPY.map(kind => html`<section><h2>${kind.name}</h2><p>${kind.what[0]} ${kind.what[1]}</p><p>${kind.why}</p>${bullets(kind.look, true)}${linkList([...kind.concepts, ...kind.terms].map(link => ({ to: link.to, name: link.label })))}</section>`);
+  return {
+    path, meta, kind: "website",
+    crumbs: [{ name: heading(fixed("/market")), path: "/market" }, { name: heading(meta), path }],
+    main: html`<h1>${heading(meta)}</h1><p class="pre-lead">${meta.description}</p>${kinds}<p class="pre-note">날짜와 시각은 화면이 열리면 불러와요. ${CALENDAR_NOTE}</p>`,
     data: () => [], wait: "",
   };
 }
@@ -487,7 +505,10 @@ export function legalPage(doc: LegalDocument, notice: string | null): Page {
 export function certPage(overview: unknown): Page | null {
   const body = record(overview);
   if (!body) return null;
-  const page = plainPage("/academy/cert-lab");
+  const page = plainPage("/academy/cert-lab", [
+    { to: NOTES_PATH, name: "핵심 정리", note: fixed(NOTES_PATH).description },
+    { to: FORMULAS_PATH, name: "공식집", note: fixed(FORMULAS_PATH).description },
+  ]);
   const subjects = records(body.subjects).filter(subject => text(subject.name));
   const total = count(body.totalQuestions);
   return {
@@ -498,6 +519,95 @@ export function certPage(overview: unknown): Page | null {
         const extra = [text(subject.examWeightInfo), size === null ? "" : `문제 ${num(size)}개`].filter(Boolean).join(", ");
         return html`<li><strong>${text(subject.name)}</strong>${text(subject.description) ? html` <span>${text(subject.description)}</span>` : ""}${extra ? html` <small>${extra}</small>` : ""}</li>`;
       })}</ul>`)}${[text(body.lawStandardNotice), text(body.notice)].filter(Boolean).map(line => html`<p class="pre-note">${line}</p>`)}`,
+  };
+}
+
+/* ---------- 투운사 핵심 정리와 공식집 ---------- */
+
+const CERT: Crumb = { name: "투운사 시험", path: "/academy/cert-lab" };
+const NOTES: Crumb = { name: "핵심 정리", path: NOTES_PATH };
+
+/** 근거의 이름과 조문. 조문 글은 앱 화면에서 본다. */
+function basisLine(value: unknown): Markup {
+  const items = records(value).flatMap(item => (text(item.title) ? [{ name: [text(item.title), text(item.locator)].filter(Boolean).join(" "), url: outerLink(item.url) }] : []));
+  if (items.length === 0) return EMPTY;
+  return html`<p class="pre-sub">근거: ${items.map((item, index) => html`${index > 0 ? ", " : ""}${item.url ? html`<a href="${item.url}">${item.name}</a>` : item.name}`)}</p>`;
+}
+
+/** 외울 말의 [[ ]] 표시를 진한 글자로 */
+const keyed = (value: unknown): Markup => html`${splitKeys(text(value)).map(part => (part.key ? html`<strong>${part.text}</strong>` : html`${part.text}`))}`;
+const changeLine = (value: unknown): Markup => (text(record(value)?.text) ? html`<p>${text(record(value)?.text)}</p>` : EMPTY);
+const noteFoot = (body: Json): Markup =>
+  html`<p class="pre-note">직접 정리한 내용이에요. ${body.reviewed === true ? "전문가 검수를 마쳤어요." : "전문가 검수는 아직 받지 않았어요."} ${text(body.lawStandardNotice)}</p>`;
+
+interface ChapterRow { slug: string; name: string; asks: string; formulas: number | null; subject: string }
+
+/** GET /cert/asset-manager/notes의 단원들. 시험 순서다. */
+export function chapterRows(response: unknown): ChapterRow[] {
+  return records(record(response)?.subjects).flatMap(subject => records(subject.chapters).flatMap(chapter => {
+    const name = text(chapter.name);
+    return slugOk(chapter.slug) && name
+      ? [{ slug: chapter.slug, name, asks: texts(chapter.asks).join(" "), formulas: count(chapter.formulaCount), subject: text(subject.name) }] : [];
+  }));
+}
+
+export function notesPage(response: unknown): Page | null {
+  const body = record(response);
+  const rows = chapterRows(response);
+  if (!body || rows.length === 0) return null;
+  const meta = fixed(NOTES_PATH);
+  return {
+    path: NOTES_PATH, meta, kind: "website", crumbs: [CERT, NOTES],
+    main: html`<h1>${heading(meta)}</h1><p class="pre-lead">${meta.description}</p>${[...new Set(rows.map(row => row.subject))].map(subject =>
+      part(subject, linkList(rows.filter(row => row.subject === subject).map(row => ({ to: notePath(row.slug), name: row.name, note: row.asks })), true)))}<p><a href="${FORMULAS_PATH}">공식집 보기</a></p>${noteFoot(body)}`,
+    data: () => [], wait: "",
+  };
+}
+
+const formulaBody = (formula: Json): Markup => {
+  const example = record(formula.example);
+  return html`<p><strong>${text(formula.expression)}</strong></p><p>${text(formula.when)}</p><ul>${records(formula.symbols).map(item =>
+    html`<li>${text(item.symbol)}: ${text(item.meaning)}</li>`)}</ul>${example ? html`<p>${text(example.prompt)}</p>${bullets(texts(example.steps), true)}<p>답 ${text(example.answerText)}</p>` : ""}${
+    bullets(texts(formula.pitfalls))}${basisLine(formula.basis)}`;
+};
+
+/** GET /cert/asset-manager/notes/{slug}로 단원 한 화면을 만든다. */
+export function chapterPage(slug: string, response: unknown): Page | null {
+  const chapter = record(response);
+  const meta = chapterMeta(chapter);
+  if (!chapter || !meta || !slugOk(slug)) return null;
+  const name = text(chapter.name);
+  const path = notePath(slug);
+  const points = (value: unknown): Markup => {
+    const items = records(value).filter(item => text(item.text));
+    return items.length === 0 ? EMPTY : html`<ol>${items.map(item => html`<li>${keyed(item.text)}${changeLine(item.change)}${basisLine(item.basis)}</li>`)}</ol>`;
+  };
+  const near = [record(chapter.previous), record(chapter.next)].flatMap(item => (item && slugOk(item.slug) && text(item.name) ? [{ to: notePath(item.slug), name: text(item.name) }] : []));
+  return {
+    path, meta, kind: "article", crumbs: [CERT, NOTES, { name, path }],
+    main: html`<h1>${name}</h1><p class="pre-lead">${texts(chapter.asks).join(" ")}</p>${changeLine(chapter.change)}${part("꼭 외울 것", points(chapter.points))}${records(chapter.tables).map(item =>
+      html`<section><h2>${text(item.title)}</h2>${table(texts(item.head), (Array.isArray(item.rows) ? item.rows : []).map(row => texts(row).map(withoutKeys)))}${basisLine(item.basis)}</section>`)}${
+      part("자주 나오는 함정", points(chapter.traps))}${records(chapter.formulas).map(formula => html`<section><h2>공식: ${text(formula.name)}</h2>${formulaBody(formula)}</section>`)}${
+      part("앞뒤 단원", linkList(near))}${noteFoot(chapter)}`,
+    data: abs => [{
+      "@context": "https://schema.org", "@type": "LearningResource", name: `${name} 핵심 정리`, description: meta.description, inLanguage: "ko",
+      learningResourceType: "시험 정리", isAccessibleForFree: true, url: abs(path), provider: organization(abs),
+    }],
+    wait: "",
+  };
+}
+
+/** GET /cert/asset-manager/formulas로 공식집을 만든다. */
+export function formulasPage(response: unknown): Page | null {
+  const body = record(response);
+  const chapters = records(body?.subjects).flatMap(subject => records(subject.chapters)).filter(chapter => records(chapter.formulas).length > 0);
+  if (!body || chapters.length === 0) return null;
+  const meta = fixed(FORMULAS_PATH);
+  return {
+    path: FORMULAS_PATH, meta, kind: "article", crumbs: [CERT, { name: "공식집", path: FORMULAS_PATH }],
+    main: html`<h1>${heading(meta)}</h1><p class="pre-lead">${meta.description}</p>${chapters.map(chapter =>
+      html`<section><h2>${text(chapter.name)}</h2>${records(chapter.formulas).map(formula => html`<h3>${text(formula.name)}</h3>${formulaBody(formula)}`)}</section>`)}${noteFoot(body)}`,
+    data: () => [], wait: "",
   };
 }
 

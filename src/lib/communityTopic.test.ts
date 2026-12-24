@@ -11,7 +11,7 @@ test("주제는 종류마다 배우는 화면의 주소가 다르다", () => {
 });
 
 test("투운사 문항은 문항 하나를 여는 주소가 없어 투운사 첫 화면으로 간다", () => {
-  assert.equal(topicHref({ type: "CERT_QUESTION", key: "am-s2-03" }), "/academy/cert-lab");
+  assert.equal(topicHref({ type: "CERT_QUESTION", key: "am-s2-03" }), "/academy/cert-lab/questions/am-s2-03");
 });
 
 test("주제로 거른 목록과 주제를 묶은 글쓰기의 주소를 만든다", () => {

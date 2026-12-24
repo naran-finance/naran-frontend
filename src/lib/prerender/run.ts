@@ -3,8 +3,10 @@ import { LEGAL_DRAFT_NOTICE, LEGAL_IS_DRAFT, PRIVACY_POLICY, TERMS_OF_SERVICE } 
 import { SERIES_COPY } from "../../content/marketSeries.ts";
 import { compose, composeShell } from "./html.ts";
 import {
-  aboutPage, certPage, conceptPage, conceptTree, coursePage, coursesPage, crumbData, flatConcepts, frame, glossaryPage, guidePage,
-  guidesPage, learnPage, legalPage, listedCourses, marketPage, marketSeriesPage, plainPage, readerPage, shellMain, siteData, termPage, termRows, toolPages,
+  aboutPage, certPage, chapterPage, chapterRows, conceptPage, conceptTree, coursePage, coursesPage, crumbData,
+  econCalendarPage, flatConcepts, formulasPage, frame, glossaryPage, guidePage, guidesPage, learnPage, legalPage,
+  listedCourses, marketPage, marketSeriesPage, notesPage, plainPage, readerPage, shellMain, siteData, termPage, termRows,
+  toolPages,
   type Abs, type Names, type Page,
 } from "./pages.ts";
 
@@ -57,6 +59,8 @@ export const LISTS = {
   terms: "/glossary/terms",
   categories: "/glossary/categories",
   cert: "/cert/asset-manager/overview",
+  notes: "/cert/asset-manager/notes",
+  formulas: "/cert/asset-manager/formulas",
 } as const;
 
 export interface PrerenderInput {
@@ -152,7 +156,7 @@ export async function prerender(input: PrerenderInput): Promise<PrerenderOutput>
     return { files, routes, skipped, stopped };
   };
 
-  const [treeBody, coursesBody, termsBody, categoriesBody, certBody] = await readAll(Object.values(LISTS), parallel, load);
+  const [treeBody, coursesBody, termsBody, categoriesBody, certBody, notesBody, formulasBody] = await readAll(Object.values(LISTS), parallel, load);
   const tree = conceptTree(treeBody);
   const concepts = flatConcepts(tree);
   const courses = listedCourses(coursesBody);
@@ -166,6 +170,11 @@ export async function prerender(input: PrerenderInput): Promise<PrerenderOutput>
   if (terms.length === 0) skipped.push({ what: "/glossary 아래", why: `용어 ${missing(termsBody)}` });
   if (certBody === null) skipped.push({ what: "/academy/cert-lab의 과목", why: "시험 안내 응답 없음" });
 
+  const chapters = chapterRows(notesBody);
+  if (chapters.length === 0) skipped.push({ what: "/academy/cert-lab/notes 아래", why: `핵심 정리 ${missing(notesBody)}` });
+  const formulas = formulasPage(formulasBody);
+  if (!formulas) skipped.push({ what: "/academy/cert-lab/formulas", why: `공식집 ${missing(formulasBody)}` });
+
   const names: Names = {
     concepts: new Map(concepts.map(concept => [concept.slug, concept.title])),
     terms: new Map(terms.map(term => [term.slug, term.term])),
@@ -178,6 +187,7 @@ export async function prerender(input: PrerenderInput): Promise<PrerenderOutput>
     ...courses.map(course => ({ api: `/learning/courses/${course.id}`, route: `/courses/${course.id}`, build: (body: unknown) => coursePage(course.id, body) })),
     ...concepts.map(concept => ({ api: `/learning/concepts/${concept.slug}`, route: `/learn/${concept.slug}`, build: (body: unknown) => conceptPage(concept.slug, body, names) })),
     ...terms.map(term => ({ api: `/glossary/terms/${term.slug}`, route: `/glossary/${term.slug}`, build: (body: unknown) => termPage(term.slug, body, names) })),
+    ...chapters.map(chapter => ({ api: `/cert/asset-manager/notes/${chapter.slug}`, route: `/academy/cert-lab/notes/${chapter.slug}`, build: (body: unknown) => chapterPage(chapter.slug, body) })),
   ];
   const bodies = await readAll(wanted.map(item => item.api), parallel, load);
 
@@ -185,6 +195,9 @@ export async function prerender(input: PrerenderInput): Promise<PrerenderOutput>
   if (courses.length > 0) pages.push(from(coursesPage(courses), LISTS.courses));
   if (concepts.length > 0) pages.push(from(learnPage(tree), LISTS.tree));
   if (terms.length > 0) pages.push(from(glossaryPage(terms, categoriesBody), LISTS.terms));
+  const notes = notesPage(notesBody);
+  if (notes) pages.push(from(notes, LISTS.notes));
+  if (formulas) pages.push(from(formulas, LISTS.formulas));
   wanted.forEach((item, index) => {
     if (bodies[index] === null) {
       skipped.push({ what: item.route, why: "응답 없음" });
@@ -197,7 +210,7 @@ export async function prerender(input: PrerenderInput): Promise<PrerenderOutput>
   const cert = certPage(certBody);
   // 계산기는 읽어 온 목록에 있는 개념과 용어로만 링크를 건다. 목록 하나를 읽지 못했으면 그쪽은 계산기에 적어 둔 이름으로 건다.
   pages.push(...toolPages({ concepts: concepts.length > 0 ? names.concepts : null, terms: terms.length > 0 ? names.terms : null }));
-  pages.push(readerPage(), guidesPage(), ...GUIDES.map(guidePage), aboutPage(), cert ? from(cert, LISTS.cert) : plainPage("/academy/cert-lab"), marketPage(), ...SERIES_COPY.map(marketSeriesPage));
+  pages.push(readerPage(), guidesPage(), ...GUIDES.map(guidePage), aboutPage(), cert ? from(cert, LISTS.cert) : plainPage("/academy/cert-lab"), marketPage(), econCalendarPage(), ...SERIES_COPY.map(marketSeriesPage));
   const draftNotice = LEGAL_IS_DRAFT ? LEGAL_DRAFT_NOTICE : null;
   pages.push(legalPage(TERMS_OF_SERVICE, draftNotice), legalPage(PRIVACY_POLICY, draftNotice));
   return write(pages, null);
