@@ -172,7 +172,7 @@ const heading = (meta: PageMeta) => meta.title.replace(` | ${SITE_NAME}`, "");
 export function frame(main: Markup, crumbs: Crumb[], baked: string | null, wait = ""): Markup {
   const trail = crumbs.length === 0 ? EMPTY : html`<nav class="pre-crumbs" aria-label="지나온 길"><ol><li><a href="/">홈</a></li>${crumbs.map((crumb, index) =>
     index === crumbs.length - 1 ? html`<li aria-current="page">${crumb.name}</li>` : html`<li><a href="${crumb.path}">${crumb.name}</a></li>`)}</ol></nav>`;
-  return html`<div class="pre"${baked ? html` data-baked="${baked}" data-wait="${wait}"` : ""}><header class="pre-top"><div><a class="pre-brand" href="/">${SITE_NAME}</a><nav aria-label="주요 화면">${HUBS.map(hub => html`<a href="${hub.path}">${hub.name}</a>`)}</nav></div></header><main class="pre-main">${trail}${main}</main><footer class="pre-foot"><p>나란은 금융을 배우고 상품 정보를 비교하는 교육 서비스입니다. 매매 주문, 종목 추천, 투자 자문을 하지 않습니다. 자료마다 출처와 기준일을 함께 적습니다.</p><noscript><p>문제 풀이와 진도 저장은 자바스크립트를 켜야 쓸 수 있어요. 글은 이대로 읽을 수 있어요.</p></noscript></footer></div>`;
+  return html`<div class="pre"${baked ? html` data-baked="${baked}" data-wait="${wait}"` : ""}><header class="pre-top"><div><a class="pre-brand" href="/">${SITE_NAME}</a><nav aria-label="주요 화면">${HUBS.map(hub => html`<a href="${hub.path}">${hub.name}</a>`)}</nav></div></header><main class="pre-main">${trail}${main}</main><footer class="pre-foot"><p>나란은 금융을 배우고 판단을 연습하는 교육 서비스예요. 매매 주문, 종목 추천, 투자 자문을 하지 않아요. 자료마다 출처와 기준일을 함께 적어요.</p><noscript><p>문제 풀이와 진도 저장은 자바스크립트를 켜야 쓸 수 있어요. 글은 이대로 읽을 수 있어요.</p></noscript></footer></div>`;
 }
 
 /** 정적 HTML이 없는 주소가 함께 받는 틀의 본문. 홈에서도 이 내용이 먼저 보인다. */
