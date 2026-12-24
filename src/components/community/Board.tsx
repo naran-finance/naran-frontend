@@ -6,6 +6,7 @@ import { DoranEmoticon } from "../DoranEmoticon";
 import LoadError from "../LoadError";
 import { PageSkeleton } from "../Skeleton";
 import SearchField from "../glossary/SearchField";
+import EmptyState from "../ui/EmptyState";
 import Tag from "../ui/Tag";
 import { CATEGORIES, categoryName, type PostFilter, type PostSort } from "./community";
 import type { Posts } from "./usePosts";
@@ -45,10 +46,9 @@ export default function Board({ posts, filter, onFilter, postUrl, writeUrl }: {
 
       {data === null && (failed ? <LoadError message="글을 불러오지 못했어요." onRetry={reload} /> : <PageSkeleton rows={6} label="글을 불러오는 중입니다" />)}
       {bare && (
-        <div className="empty">
-          <p>아직 글이 없어요. 오늘 배운 것, 풀다가 막힌 문제, 헷갈리는 상품 구조처럼 짧은 이야기로 시작해 보세요.</p>
-          {write}
-        </div>
+        <EmptyState pose="reading" title="아직 글이 없어요" action={write}>
+          오늘 배운 것, 풀다가 막힌 문제, 헷갈리는 상품 구조처럼 짧은 이야기로 시작해 보세요.
+        </EmptyState>
       )}
       {data?.total === 0 && filtered && (
         <div className="empty" role="status">

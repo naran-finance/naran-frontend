@@ -80,10 +80,10 @@ function Shape({ kind, values }: { kind: Kind; values: number[] }) {
   );
 }
 
-/** 장식용 움직이는 차트. 3초마다 종류가 바뀌고 그 사이에는 값이 계속 움직인다. */
-export default function LiveChart({ className = "" }: { className?: string }) {
+/** 장식용 움직이는 차트. 3초마다 종류가 바뀌고 그 사이에는 값이 계속 움직인다. 여러 개를 나란히 둘 때는 start로 첫 모양을 다르게 준다. */
+export default function LiveChart({ className = "", start = "candle" }: { className?: string; start?: Kind }) {
   const [chart, setChart] = useState<{ id: number; kind: Kind; values: number[] }>(
-    () => ({ id: 0, kind: "candle", values: randomWalk() }));
+    () => ({ id: 0, kind: start, values: randomWalk() }));
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");

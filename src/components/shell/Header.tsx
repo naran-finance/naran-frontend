@@ -17,7 +17,7 @@ export default function Header() {
         <nav className="gnb-nav" aria-label="주요 메뉴">
           {SECTIONS.map(section => (
             <Link key={section.id} to={section.pages[0].to} aria-current={here?.section === section ? "true" : undefined}>
-              {section.label}
+              {section.short}
             </Link>
           ))}
         </nav>

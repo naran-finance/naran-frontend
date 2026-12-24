@@ -32,6 +32,7 @@
 .ir-techniques .table th, .ir-techniques .table td { padding: 14px 16px; line-height: 1.65; text-align: left; vertical-align: top; white-space: normal; }
 .ir-techniques .table td { color: var(--text-muted); }
 .ir-techniques .table th:first-child { position: sticky; left: 0; width: 156px; background: var(--surface); }
+.ir-techniques .table thead th:first-child { background: var(--surface-paper); }
 .ir-techniques .table tbody th span { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: var(--fs-small); }
 .ir-techniques .table tbody th a { padding: 8px 0; }
 .ir-techniques .page-note { margin-top: 14px; }

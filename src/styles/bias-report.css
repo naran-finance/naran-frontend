@@ -22,7 +22,7 @@
 .br-next strong { margin-right: 4px; color: var(--text); font-weight: 600; }
 .br-next a { font-weight: 600; }
 .br-list .fold { margin-top: 6px; border: 0; }
-.br-list .fold summary { padding: 9px 0; color: var(--text-muted); font-size: var(--fs-small); }
+.br-list .fold summary { min-height: 44px; padding: 9px 0; color: var(--text-muted); font-size: var(--fs-small); }
 .br-list .fold p { font-size: 15px; }
 .br-list .fold dt { max-width: 60%; }
 

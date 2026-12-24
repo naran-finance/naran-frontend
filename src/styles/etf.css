@@ -71,6 +71,7 @@
 .ef-funds, .ef-compare { border-collapse: separate; border-spacing: 0; }
 .ef-funds th[aria-sort] { color: var(--text); font-weight: 700; }
 .ef-funds tr > :nth-child(-n+2) { position: sticky; z-index: 1; left: 0; background: var(--surface); }
+.ef-funds thead tr > :nth-child(-n+2), .ef-compare thead tr > :first-child { background: var(--surface-paper); }
 .ef-funds tr > :first-child { width: 56px; padding-right: 0; }
 .ef-funds tr > :nth-child(2) { left: 56px; min-width: 190px; text-align: left; white-space: normal; }
 .ef-funds tr > :last-child { width: 72px; text-align: center; }

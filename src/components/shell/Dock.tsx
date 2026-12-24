@@ -6,14 +6,14 @@ import { ADMIN_ENABLED } from "../../lib/adminEnabled";
 import Icon, { type IconName } from "../Icon";
 import ThemeButton from "./ThemeButton";
 
-const TABS: { id: NavSection["id"]; label: string; icon: IconName }[] = [
-  { id: "today", label: "오늘", icon: "calendar" },
-  { id: "learn", label: "배우기", icon: "book" },
-  { id: "lab", label: "실험실", icon: "flask" },
-  { id: "market", label: "ETF/시장", icon: "line" },
+const TABS: { id: NavSection["id"]; icon: IconName }[] = [
+  { id: "today", icon: "calendar" },
+  { id: "learn", icon: "book" },
+  { id: "cert", icon: "award" },
+  { id: "lab", icon: "flask" },
 ];
 
-/** 좁은 화면 아래쪽 메뉴. 자주 쓰는 네 구역과, 나머지를 모두 펼치는 전체 단추. */
+/** 좁은 화면 아래쪽 메뉴. 날마다 쓰는 네 구역과, 나머지를 모두 펼치는 전체 단추. 이름은 머리글과 같은 짧은 이름을 쓴다. */
 export default function Dock() {
   const { user, can, logout } = useAuth();
   const { pathname } = useLocation();
@@ -37,7 +37,7 @@ export default function Dock() {
           const section = SECTIONS.find(item => item.id === tab.id)!;
           return (
             <Link key={tab.id} to={section.pages[0].to} aria-current={here?.section === section ? "true" : undefined}>
-              <Icon name={tab.icon} size={22} />{tab.label}
+              <Icon name={tab.icon} size={22} />{section.short}
             </Link>
           );
         })}
