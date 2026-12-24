@@ -68,7 +68,7 @@ export function GuideArticlePage() {
 }
 
 const DOES: { title: string; text: string; pages: string[] }[] = [
-  { title: "배우기", text: "금융 개념과 용어를 읽고, 짧은 문제로 이해했는지 확인해요.", pages: ["/today", "/course", "/glossary"] },
+  { title: "배우기", text: "금융 개념과 용어를 읽고, 짧은 문제로 이해했는지 확인해요.", pages: ["/today", "/courses", "/glossary"] },
   { title: "연습하기", text: "지나간 가격으로 판단해 보고, 내가 세운 규칙과 버릇을 숫자로 돌아봐요.", pages: ["/predict", "/replay", "/studio"] },
   { title: "견줘 보기", text: "ETF의 보수, 크기, 구조를 같은 기준일 숫자로 나란히 놓고 봐요.", pages: ["/funds", "/compare", "/market"] },
 ];

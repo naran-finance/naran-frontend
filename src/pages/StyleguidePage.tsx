@@ -147,7 +147,7 @@ export default function StyleguidePage() {
           <IconTile icon="repeat" tone="slate" size={36} />
         </div>
         <ul className="rows sg-gap">
-          <li><IconTile icon="book" tone="moss" /><div><h3>증권: 돈을 댄 사람의 권리</h3><p>주식은 지분, 채권은 빌려준 돈</p></div><Link className="btn btn-secondary btn-small" to="/course">배우기</Link></li>
+          <li><IconTile icon="book" tone="moss" /><div><h3>증권: 돈을 댄 사람의 권리</h3><p>주식은 지분, 채권은 빌려준 돈</p></div><Link className="btn btn-secondary btn-small" to="/courses">배우기</Link></li>
           <li><IconTile icon="award" tone="plum" /><div><h3>투운사 문제 풀기</h3><p>오늘 12문제를 풀었어요.</p></div><Tag tone="good">목표 달성</Tag></li>
         </ul>
         <ul className="tiles sg-gap">

@@ -31,7 +31,7 @@ export const SECTIONS: NavSection[] = [
     label: "배우기",
     short: "배우기",
     pages: [
-      { to: "/course", label: "학습 과정", desc: "순서대로 따라가는 개념", also: ["/roadmap"] },
+      { to: "/courses", label: "학습 과정", desc: "순서대로 따라가는 개념", also: ["/course", "/roadmap"] },
       { to: "/learn", label: "개념 학습", desc: "개념 설명과 확인 문제" },
       { to: "/glossary", label: "용어 사전", desc: "주식과 금융 용어 풀이" },
       { to: "/academy", label: "단계별 퀴즈", desc: "초급부터 고급까지" },

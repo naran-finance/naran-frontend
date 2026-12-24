@@ -24,7 +24,7 @@ const INFO: Record<string, IndicatorInfo> = {
     before: "연 ", unit: "%", changeUnit: "%p", digits: 2,
     meaning: "미국 은행끼리 하루 동안 돈을 빌릴 때 실제로 낸 금리예요. 연준이 정한 목표 범위를 따라 움직여요.",
     source: "미국 연준(FRED)",
-    links: [{ to: "/glossary/fomc", label: "FOMC" }, { to: "/learn?concept=bond-price-yield", label: "채권 가격과 금리" }],
+    links: [{ to: "/glossary/fomc", label: "FOMC" }, { to: "/learn/bond-price-yield", label: "채권 가격과 금리" }],
   },
   DEXKOUS: {
     before: "1달러에 ", unit: "원", changeUnit: "원", digits: 2,

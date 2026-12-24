@@ -78,7 +78,7 @@ function ModelTable({ model }: { model: ModelResult }) {
           </tbody>
         </table>
       </div>
-      <p className="we-note">이렇게 나눴을 때 한 해 동안 값이 흔들리는 정도(<Link to="/learn?concept=volatility">변동성</Link>)는 {pct(model.estimatedVolPct, 1)}로 셈했어요. 자산군마다 정해 둔 교육용 숫자를 써서 실제와는 달라요.</p>
+      <p className="we-note">이렇게 나눴을 때 한 해 동안 값이 흔들리는 정도(<Link to="/learn/volatility">변동성</Link>)는 {pct(model.estimatedVolPct, 1)}로 셈했어요. 자산군마다 정해 둔 교육용 숫자를 써서 실제와는 달라요.</p>
     </>
   );
 }

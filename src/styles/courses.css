@@ -1,0 +1,34 @@
+/* 배우기: 과정 목록, 과정 지도, 전체 개념 */
+
+/* 전체 개념: 주제마다 개념을 두 칸으로 늘어놓는다 */
+.cx-topic { color: var(--text); }
+.cx-topic:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+.cx-count { margin-left: 12px; color: var(--text-faint); font-size: var(--fs-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cx-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); list-style: none; overflow: hidden; }
+.cx-groups > li { min-width: 0; padding: 6px 0; }
+.cx-groups > li:nth-child(even) { border-left: 1px solid var(--border); }
+.cx-groups > li:nth-child(n + 3) { border-top: 1px solid var(--border); }
+.cx-row { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 10px 20px; color: var(--text); }
+.cx-row > span { min-width: 0; }
+.cx-row strong { display: block; font-weight: 600; line-height: 1.5; }
+.cx-row span span { display: block; margin-top: 2px; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+.cx-row em { flex: none; color: var(--text-faint); font-size: var(--fs-caption); font-style: normal; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cx-row:hover { color: var(--text); }
+.cx-row:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.cx-sub { margin: 0 0 6px 20px; padding: 0; border-left: 1px solid var(--border-strong); list-style: none; }
+.cx-sub .cx-row { padding: 7px 20px 7px 16px; }
+.cx-sub .cx-row strong { font-size: 15px; }
+.cx-found { margin: 0 0 12px; color: var(--text-muted); font-size: var(--fs-small); }
+.cx-where { flex: none; color: var(--text-faint); font-size: var(--fs-caption); white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .cx-groups { grid-template-columns: minmax(0, 1fr); }
+  .cx-groups > li:nth-child(even) { border-left: 0; }
+  .cx-groups > li:nth-child(n + 2) { border-top: 1px solid var(--border); }
+}
+
+@media (max-width: 720px) {
+  .cx-row { padding: 10px 16px; }
+  .cx-sub { margin-left: 16px; }
+  .cx-where { display: none; }
+}

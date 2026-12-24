@@ -38,7 +38,7 @@ export default function CoursePeek() {
           </ol>
           <p className="lp-course-rest">
             {rest > 0 && `이 단계에 개념이 ${rest}개 더 있어요. `}
-            <Link to={`/learn?concept=${encodeURIComponent(stage.concepts[0]?.slug ?? "")}`}>이 단계부터 배우기</Link>
+            <Link to={`/learn/${encodeURIComponent(stage.concepts[0]?.slug ?? "")}?course=securities-intro`}>이 단계부터 배우기</Link>
           </p>
         </div>
       </Tabs>
