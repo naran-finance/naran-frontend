@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { check, formatLots, fromQuery, hasQuery, initialValues, isInitial, parseLots, problems, reading, settled, shown, toQuery } from "./fields.ts";
+import { check, formatLots, fromQuery, hasQuery, initialValues, isInitial, parseLots, problems, reading, settled, shown, toQuery, valueText } from "./fields.ts";
 import { monthsField, rateField, wonField } from "./shared.ts";
 import type { Field } from "./types.ts";
 
@@ -99,4 +99,19 @@ test("나눠 산 줄의 잘못된 값", () => {
   assert.equal(check(field, "70000x10-x"), null);
   assert.equal(fromQuery([field], "lots=<script>").lots, field.initial);
   assert.equal(fromQuery([field], "lots=50000x3").lots, "50000x3");
+});
+
+test("칸의 값을 글로 적는다", () => {
+  const [amount, rate, months, how] = FIELDS;
+  assert.equal(valueText(amount, 10_000_000), "10,000,000원");
+  assert.equal(valueText(rate, 3.5), "3.5%");
+  assert.equal(valueText(months, 12), "12개월");
+  assert.equal(valueText(how, "simple"), "단리");
+  // 읽지 못한 값은 빈 글자다.
+  assert.equal(valueText(amount, NaN), "");
+  assert.equal(valueText(how, "없는 값"), "");
+  assert.equal(valueText(amount, undefined), "");
+  const lots: Field = { kind: "lots", id: "lots", label: "산 가격과 수량", initial: "70000x10-60000x5", unit: "원", max: 1_000_000_000 };
+  assert.equal(valueText(lots, lots.initial), "70,000원에 10주, 60,000원에 5주");
+  assert.equal(valueText(lots, "70000x-x5"), "");
 });

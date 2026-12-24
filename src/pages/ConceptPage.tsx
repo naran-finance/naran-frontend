@@ -28,6 +28,7 @@ import { useLoad } from "../hooks/useLoad";
 import { afterPass, dayText, drawableType, figureLabel, sectionOfTab, sectionsOf, type SectionId } from "../lib/conceptView";
 import { conceptPath, courseHome, pickCourse } from "../lib/learnLinks";
 import { scrollBehavior } from "../lib/motion";
+import { toolForConcept, toolPath } from "../lib/tools/list";
 import "../styles/learn.css";
 import "../styles/concept.css";
 
@@ -129,6 +130,8 @@ function Concept({ concept, course, detail, passScore, progress, waiting, onGrad
   // 개념 그림이 있으면 옛 구조 그림은 그리지 않는다. 그림 표를 불러오는 동안에는 있다고 보고 자리를 잡아 둔다.
   const picture = useConceptFigure(concept.slug);
   const diagram = picture === null ? diagramOf(concept.diagramKey) : null;
+  // 이 개념을 숫자로 바꿔 볼 계산기. 맞는 것이 있을 때만 한 줄을 단다.
+  const tool = toolForConcept(concept.slug);
 
   const glossary = useLoad(concept.terms.length > 0 ? "terms" : null, loadTermIndex);
   const terms = glossary.data ? concept.terms.flatMap(slug => glossary.data?.get(slug) ?? []) : null;
@@ -237,6 +240,13 @@ function Concept({ concept, course, detail, passScore, progress, waiting, onGrad
               {concept.example.note && <p className="cp-fine">{concept.example.note}</p>}
             </div>
           </Section>
+        )}
+
+        {tool && (
+          <p className="cp-tool">
+            <span>계산기</span>
+            <Link to={toolPath(tool.id)}>{tool.invite}<Icon name="next" size={16} /></Link>
+          </p>
         )}
 
         {has("data") && (
