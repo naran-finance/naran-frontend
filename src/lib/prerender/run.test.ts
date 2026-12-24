@@ -75,7 +75,7 @@ function sample(): Map<string, unknown> {
 
 const loader = (responses: Map<string, unknown>) => async (apiPath: string) => responses.get(apiPath) ?? null;
 const run = (responses: Map<string, unknown>, site: string | null = SITE, template = TEMPLATE) =>
-  prerender({ template, load: loader(responses), site, image: "/icons/app-512.png", robots: ROBOTS });
+  prerender({ template, load: loader(responses), site, image: "/images/share.png", robots: ROBOTS });
 const count = (text: string, part: string) => text.split(part).length - 1;
 const fileOf = (output: Awaited<ReturnType<typeof run>>, file: string) => output.files.find(item => item.path === file)?.content ?? "";
 /** 화면에 보이는 본문(#root 안) */
@@ -191,7 +191,7 @@ test("화면마다 제목, 설명, 대표 주소가 하나씩 들어간다", asy
     assert.equal(count(page, `property="og:title"`), 1, file.path);
     assert.equal(count(page, `<div id="root">`), 1, file.path);
     assert.equal(count(page, "<h1>"), 1, file.path);
-    assert.ok(page.includes(`<meta property="og:image" content="${SITE}/icons/app-512.png" />`), file.path);
+    assert.ok(page.includes(`<meta property="og:image" content="${SITE}/images/share.png" />`), file.path);
     if (file.path === "index.html") continue;
     const route = `/${file.path.replace(/\/index\.html$/, "")}`;
     assert.ok(page.includes(`<link rel="canonical" href="${SITE}${route}" />`), file.path);
@@ -271,12 +271,13 @@ test("응답에 든 글은 태그가 되지 못한다", async () => {
   assert.ok(list.includes(`<a href="/glossary/risky">&lt;b&gt;굵게&lt;/b&gt;</a>`) && list.includes("&lt;i&gt;기울임&lt;/i&gt;"));
 });
 
-test("사이트 주소를 모르면 대표 주소와 sitemap을 만들지 않는다", async () => {
+test("사이트 주소를 모르면 대표 주소와 sitemap을 만들지 않고 공유 그림은 경로로 둔다", async () => {
   const output = await run(sample(), null);
   assert.deepEqual(output.routes, EXPECTED);
   assert.ok(!output.files.some(file => file.path === "sitemap.xml" || file.path === "robots.txt"));
   for (const file of output.files) {
-    assert.ok(!file.content.includes("canonical") && !file.content.includes("og:url") && !file.content.includes("og:image"), file.path);
+    assert.ok(!file.content.includes("canonical") && !file.content.includes("og:url"), file.path);
+    assert.ok(file.content.includes(`<meta property="og:image" content="/images/share.png" />`), file.path);
     assert.ok(!file.content.includes("BreadcrumbList"), file.path);
   }
 });
