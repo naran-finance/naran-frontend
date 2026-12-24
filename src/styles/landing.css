@@ -29,7 +29,7 @@
 .lp-charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .lp-charts > span { display: block; padding: 10px 10px 4px; border-radius: var(--r-3); background: var(--surface); }
 .lp-charts .live-chart { width: 100%; height: auto; aspect-ratio: 176 / 72; }
-.lp-stage-note { margin: 8px 2px 0; color: var(--text-faint); font-size: var(--fs-caption); line-height: 1.5; }
+.lp-stage-note { margin: 8px 2px 0; color: var(--on-ink-faint); font-size: var(--fs-caption); line-height: 1.5; }
 
 .lp-try { position: relative; min-height: 456px; padding: 22px 24px 26px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); }
 .lp-try-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
