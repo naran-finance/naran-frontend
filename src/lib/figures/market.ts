@@ -1,6 +1,7 @@
 import { bar, rowsOf, seg } from "./build.ts";
-import { man, num, pct, str, trim, won } from "./format.ts";
-import type { Model, Row } from "./types.ts";
+import { withJosa } from "../josa.ts";
+import { fixed, formatValue, man, num, pct, str, trim, won } from "./format.ts";
+import type { Model, Row, Seg } from "./types.ts";
 
 /** 예금자보호 한도(2025년 9월 1일부터): 금융회사 한 곳마다 원금과 이자를 더해 1억 원. 돈은 만 원 */
 export const PROTECT_LIMIT = 10000;
@@ -193,5 +194,174 @@ export const brokerFee: Model = vals => {
     ], { big: { label: `${man(amount)}어치를 사고팔 때 나가는 돈`, value: won(fee * 2 + tax) } }),
     sentence: `${man(amount)}어치를 샀다가 같은 값에 팔면 증권회사에 수수료로 ${won(fee * 2)}을 내고, 팔 때 세금 ${won(tax)}이 따로 붙어요. 값이 오르지 않아도 ${won(fee * 2 + tax)}이 나가요.`,
     table: { head: ["주문 금액", "수수료(살 때와 팔 때)", "팔 때 세금", "모두"], rows: [100, 1000, 5000].map(value => [man(value), won(value * 100 * feeRate * 2), won(value * 100 * SELL_TAX), won(value * 100 * (feeRate * 2 + SELL_TAX))]) },
+  };
+};
+
+// 12월에 결산하는 회사의 2026년 정기공시 기한. from은 그 보고서가 담는 기간이 끝난 때, due는 기한(1월 초를 0, 12월 말을 12로)
+const REPORTS: Record<string, { name: string; from: number; due: number; day: string; text: string }> = {
+  annual: { name: "사업보고서", from: 0, due: 3, day: "3월 31일", text: "사업보고서는 사업연도가 끝난 뒤 90일 안에 내요. 12월에 결산하는 회사의 2025년 사업보고서 기한은 2026년 3월 31일이었어요." },
+  q1: { name: "1분기보고서", from: 3, due: 4 + 15 / 31, day: "5월 15일", text: "1분기보고서는 3월 말에서 45일 뒤인 5월 15일이 기한이었어요." },
+  half: { name: "반기보고서", from: 6, due: 7 + 14 / 31, day: "8월 14일", text: "반기보고서는 6월 말에서 45일 뒤인 8월 14일이 기한이었어요." },
+  q3: { name: "3분기보고서", from: 9, due: 10 + 16 / 30, day: "11월 16일", text: "3분기보고서는 9월 말에서 45일 뒤가 토요일이어서 다음 월요일인 11월 16일이 기한이었어요." },
+};
+
+/** 정기공시의 한 해: 새 숫자는 한 해에 네 번, 기간이 끝나고 정해진 날 안에 나온다. 막대는 기간이 끝난 때부터 기한까지다. */
+export const reports: Model = vals => {
+  const picked = str(vals, "report", "annual");
+  const rows = Object.entries(REPORTS).map(([key, report]): Row => ({
+    label: report.name,
+    value: `${report.day}까지`,
+    strong: key === picked,
+    dim: key !== picked,
+    segs: [seg(report.from, report.due, key === picked ? "c" : "quiet")],
+  }));
+  return {
+    scene: rowsOf(0, 12, rows, { ticks: [0, 3, 6, 9].map(at => ({ at, label: `${at + 1}월` })) }),
+    sentence: `${(REPORTS[picked] ?? REPORTS.annual).text} 12월 결산 회사의 새 숫자는 늦어도 3월 말과 5월, 8월, 11월 중순에 나와요.`,
+    table: { head: ["보고서", "담는 기간이 끝난 때", "2026년 기한"], rows: [["사업보고서", "12월 말", "3월 31일(90일 안)"], ["1분기보고서", "3월 말", "5월 15일(45일 안)"], ["반기보고서", "6월 말", "8월 14일(45일 안)"], ["3분기보고서", "9월 말", "11월 16일(45일 뒤가 토요일)"]] },
+  };
+};
+
+const OPINIONS = [
+  { name: "적정", means: "회계기준에 맞게 작성됨", kospi: 0, kosdaq: 0 },
+  { name: "한정(감사범위 제한)", means: "감사하지 못한 중요한 부분이 있음", kospi: 1, kosdaq: 2 },
+  { name: "부적정", means: "기준 위반이 특히 중요함", kospi: 2, kosdaq: 2 },
+  { name: "의견거절", means: "감사인이 의견을 내지 못함", kospi: 2, kosdaq: 2 },
+];
+
+/** 감사의견과 상장: 적정이 아니면 시장에 따라 관리종목이 되거나 상장폐지 기준에 든다. */
+export const audit: Model = vals => {
+  const kosdaq = str(vals, "market", "kospi") === "kosdaq";
+  const word = kosdaq ? "상장폐지 사유" : "상장폐지 기준";
+  return {
+    scene: rowsOf(0, 2, OPINIONS.map((opinion): Row => {
+      const level = kosdaq ? opinion.kosdaq : opinion.kospi;
+      return { label: opinion.name, value: level === 0 ? "해당 없음" : level === 1 ? "관리종목" : word, segs: level === 0 ? [] : [seg(0, level, level === 1 ? "b" : "ink")] };
+    }), { ticks: [{ at: 0, label: "문제 없음" }, { at: 1, label: "관리종목" }, { at: 2, label: word }] }),
+    sentence: kosdaq
+      ? "코스닥시장에서는 한정(감사범위 제한), 부적정, 의견거절이 모두 상장폐지 사유예요. 감사보고서에서 의견부터 확인해요."
+      : "유가증권시장에서는 한정(감사범위 제한)이면 관리종목이 되고 2년 이어지면 상장폐지 기준에 들어요. 부적정과 의견거절은 바로 상장폐지 기준이에요.",
+    table: { head: ["감사의견", "뜻", "유가증권시장", "코스닥시장"], rows: OPINIONS.map(opinion => [opinion.name, opinion.means, opinion.kospi === 0 ? "해당 없음" : opinion.kospi === 1 ? "관리종목, 2년 이어지면 상장폐지 기준" : "상장폐지 기준", opinion.kosdaq === 0 ? "해당 없음" : "상장폐지 사유"]) },
+  };
+};
+
+const clock = (minutes: number) => formatValue("hour", minutes);
+const DAY_TICKS = [8 * 60, 9 * 60, 12 * 60, 15 * 60 + 30, 20 * 60].map(at => ({ at, label: clock(at) }));
+
+// 한국거래소의 하루(2026년 12월 기준). 분으로 적는다.
+const SESSIONS = [
+  { name: "장 시작 전 시간외 종가매매", from: 510, to: 520, how: "전날 종가로 체결해요" },
+  { name: "시가 단일가매매", from: 510, to: 540, how: "주문을 모아 9시에 하나의 값으로 체결해요" },
+  { name: "장중", from: 540, to: 920, how: "조건이 맞으면 바로 체결돼요" },
+  { name: "종가 단일가매매", from: 920, to: 930, how: "주문을 모아 15:30에 하나의 값으로 체결해요" },
+  { name: "장 종료 후 시간외 종가매매", from: 940, to: 960, how: "그날 종가로 체결해요" },
+  { name: "애프터마켓", from: 960, to: 1200, how: "가격제한폭 안에서 바로 체결되고 시장가 주문은 낼 수 없어요" },
+];
+
+/** 그 시각에 열려 있는 구간 */
+export const sessionsAt = (minutes: number) => SESSIONS.filter(session => minutes >= session.from && minutes < session.to).map(session => session.name);
+
+/** 하루의 거래 시간: 시각을 밀면 그때 열려 있는 구간이 굵게 보인다. 시작과 끝에는 주문을 모아 하나의 값으로 체결한다. */
+export const hours: Model = vals => {
+  const now = num(vals, "time", 520);
+  const open = SESSIONS.filter(session => now >= session.from && now < session.to);
+  const text = open.length === 0
+    ? now < 510 ? `${clock(now)}에는 한국거래소의 거래가 아직 열리지 않았어요. 08:30부터 주문을 받아요.`
+      : now < 940 ? `${clock(now)}에는 정규장이 끝났어요. 15:40부터 그날 종가로 체결하는 시간외 종가매매가 열려요.`
+        : `${clock(now)}에 애프터마켓이 끝나요. 하루의 거래가 모두 끝났어요.`
+    : open.length > 1
+      ? `${clock(now)}에는 전날 종가로 체결하는 시간외 종가매매와, 9시에 시가를 정하려고 주문을 모으는 단일가매매가 함께 열려 있어요.`
+      : open[0].name === "시가 단일가매매" ? `${clock(now)}에 낸 주문은 바로 체결되지 않아요. 주문을 모았다가 9시에 하나의 값(시가)으로 한꺼번에 체결해요.`
+        : open[0].name === "종가 단일가매매" ? `${clock(now)}에 낸 주문은 바로 체결되지 않아요. 주문을 모았다가 15:30에 하나의 값(종가)으로 한꺼번에 체결해요.`
+          : `${clock(now)}은 ${open[0].name} 시간이에요. ${open[0].how}.`;
+  return {
+    scene: rowsOf(480, 1200, SESSIONS.map((session): Row => {
+      const on = open.includes(session);
+      return { label: session.name, value: `${clock(session.from)}~${clock(session.to)}`, strong: on, dim: !on, segs: [seg(session.from, session.to, on ? "c" : "quiet")] };
+    }), { ticks: DAY_TICKS }),
+    sentence: text,
+    table: { head: ["시간", "구분", "체결 방식"], rows: SESSIONS.map(session => [`${clock(session.from)}~${clock(session.to)}`, session.name, session.how]) },
+  };
+};
+
+/** 가격제한폭: 기준가격의 30%를 구해 호가가격단위 아래를 버린 뒤 더하고 뺀다. */
+export function limitsOf(base: number, tick: number, rate = 30): { width: number; upper: number; lower: number } {
+  const width = Math.floor((base * rate) / 100 / tick + 1e-9) * tick;
+  return { width, upper: base + width, lower: base - width };
+}
+
+/** 상한가와 하한가: 오늘 값이 움직일 수 있는 범위는 기준가격의 위아래 30%까지다. 2만 원 아래 가격대라 호가가격단위는 10원이다. */
+export const limits: Model = vals => {
+  const base = num(vals, "base", 12340);
+  const tick = 10;
+  const { width, upper, lower } = limitsOf(base, tick);
+  const raw = Math.round(base * 0.3);
+  return {
+    scene: rowsOf(0, 20000, [
+      { label: "상한가", value: won(upper), segs: [seg(base, upper, "up")], mark: { at: upper, label: `+${fixed(width)}원` } },
+      { label: "기준가격(보통 전날 종가)", value: won(base), strong: true, segs: [seg(0, base, "quiet")] },
+      { label: "하한가", value: won(lower), segs: [seg(lower, base, "down")], mark: { at: lower, label: `-${fixed(width)}원` } },
+    ], { ticks: [0, 5000, 10000, 15000, 20000].map(at => ({ at, label: fixed(at) })) }),
+    sentence: `기준가격 ${won(base)}의 30%는 ${won(raw)}이에요.${raw === width ? "" : ` 호가가격단위 ${tick}원 아래를 버리면 ${won(width)}이에요.`} 그래서 오늘은 하한가 ${won(lower)}에서 상한가 ${won(upper)} 사이에서만 움직여요.`,
+    table: { head: ["기준가격", "30%", "버린 뒤의 폭", "상한가", "하한가"], rows: [10000, 12340, 15000].map(value => { const one = limitsOf(value, tick); return [won(value), won(value * 0.3), won(one.width), won(one.upper), won(one.lower)]; }) },
+  };
+};
+
+const STAGES = [
+  { drop: 8, stop: "20분 동안 거래가 멈춰요" },
+  { drop: 15, stop: "다시 20분 동안 거래가 멈춰요" },
+  { drop: 20, stop: "그날 거래가 끝나요" },
+];
+/** 지수 하락률이 넘어선 서킷브레이커 단계(0이면 아직 넘지 않음) */
+export const haltStage = (drop: number) => STAGES.filter(stage => drop >= stage.drop).length;
+/** 전날 종가에서 drop% 내린 지수 */
+export const levelAt = (previous: number, drop: number) => previous * (1 - drop / 100);
+
+/** 서킷브레이커: 지수가 전날보다 8%, 15%, 20% 내린 자리에서 시장 전체의 거래를 멈춘다. */
+export const halts: Model = vals => {
+  const previous = num(vals, "previous", 2500);
+  const drop = num(vals, "drop", 8);
+  const stage = haltStage(drop);
+  const level = levelAt(previous, drop);
+  const head = drop === 0 ? `지수가 전날 종가 ${fixed(previous)} 그대로예요.` : `전날 ${fixed(previous)}이던 지수가 ${pct(drop, 0)} 내려 ${withJosa(fixed(level), "이에요/예요")}.`;
+  return {
+    scene: rowsOf(0, 25, [
+      { label: "지수가 내린 폭", value: `${pct(drop, 0)} (${fixed(level)})`, strong: true, segs: drop > 0 ? [seg(0, drop, "down")] : [] },
+      ...STAGES.map((one, index): Row => ({ label: `${index + 1}단계: ${pct(one.drop, 0)} (${fixed(levelAt(previous, one.drop))} 이하)`, value: index === 2 ? "그날 종료" : "20분 멈춤", dim: stage <= index, segs: [seg(0, one.drop, "ink", undefined, stage <= index)] })),
+    ], { ticks: [0, 8, 15, 20, 25].map(at => ({ at, label: pct(at, 0) })) }),
+    sentence: stage === 0
+      ? `${head} 서킷브레이커 1단계 기준인 ${pct(STAGES[0].drop, 0)}(${fixed(levelAt(previous, STAGES[0].drop))})에 닿지 않았어요.`
+      : stage === 1
+        ? `${head} 1단계 기준 ${fixed(levelAt(previous, 8))} 이하인 상태가 1분 이어지면 서킷브레이커가 발동해 시장 전체의 거래가 20분 동안 멈춰요.`
+        : `${head} ${pct(STAGES[stage - 1].drop, 0)} 기준(${fixed(levelAt(previous, STAGES[stage - 1].drop))})까지 넘었어요. ${stage - 1}단계 때보다 1% 이상 더 내린 상태가 1분 이어지면 ${stage}단계가 발동해 ${STAGES[stage - 1].stop}.`,
+    table: { head: ["단계", "기준", `전날 ${fixed(previous)}일 때의 자리`, "일어나는 일"], rows: STAGES.map((one, index) => [`${index + 1}단계`, `${pct(one.drop, 0)} 이상 하락`, `${fixed(levelAt(previous, one.drop))} 이하`, index === 2 ? "그날 거래 종료" : "20분 동안 거래 정지"]) },
+  };
+};
+
+// 대체거래소가 거래하는 시간(금융위원회의 2025년 2월 발표 기준). 한국거래소가 시가와 종가를 정하기 직전 10분씩 멈춘다.
+const ATS_OPEN: [number, number][] = [[480, 530], [540, 920], [930, 1200]];
+const inside = (spans: [number, number][], minutes: number) => spans.some(([from, to]) => minutes >= from && minutes < to);
+/** 그 시각에 대체거래소에서 거래할 수 있는지 */
+export const atsOpen = (minutes: number) => inside(ATS_OPEN, minutes);
+
+/** 두 시장의 하루: 대체거래소는 아침 8시에 먼저 열고, 한국거래소가 시가와 종가를 정하는 동안에는 멈춘다. */
+export const ats: Model = vals => {
+  const now = num(vals, "time", 490);
+  const spans = (list: [number, number][], soft: [number, number][] = []): Seg[] => [...soft.map(([from, to]) => seg(from, to, "a", undefined, true)), ...list.map(([from, to]) => seg(from, to, "a"))];
+  const text = now >= 1200 ? `${clock(now)}에 두 시장의 거래가 모두 끝나요.`
+    : now < 510 ? `${clock(now)}에는 대체거래소에서만 거래가 돼요. 한국거래소는 08:30부터 주문을 받아요.`
+      : now < 530 ? `${clock(now)}에 대체거래소에서는 바로 체결되고, 한국거래소는 9시에 시가를 정하려고 주문을 모으고 있어요.`
+        : now < 540 ? `${clock(now)}부터 9시까지는 한국거래소가 시가를 정하는 때라 대체거래소가 거래를 멈춰요.`
+          : now < 920 ? `${clock(now)}에는 두 시장이 함께 열려 있어요. 호가창은 시장마다 따로 쌓이고, 따로 지시하지 않으면 주문이 갈 시장은 증권회사의 기준에 따라 정해져요.`
+            : now < 930 ? `${clock(now)}부터 15:30까지는 한국거래소가 종가를 정하는 때라 대체거래소가 거래를 멈춰요.`
+              : now < 960 ? `${clock(now)}에 한국거래소의 정규장은 끝났고, 대체거래소에서는 거래가 이어져요.`
+                : `${clock(now)}에는 두 시장 모두 저녁 8시까지 거래가 돼요. 정규장 밖의 시간에는 거래가 적어서 호가창의 잔량부터 봐요.`;
+  return {
+    scene: rowsOf(480, 1200, [
+      { label: "한국거래소", value: now >= 540 && now < 920 || now >= 960 && now < 1200 ? "바로 체결" : now >= 510 && now < 540 || now >= 920 && now < 930 ? "주문을 모으는 중" : "쉬는 시간", segs: spans([[540, 920], [960, 1200]], [[510, 540], [920, 930]]), mark: { at: now, label: clock(now) } },
+      { label: "대체거래소", value: atsOpen(now) ? "바로 체결" : "쉬는 시간", strong: true, segs: [...ATS_OPEN.map(([from, to]) => seg(from, to, "c"))], mark: { at: now, label: "" } },
+    ], { ticks: DAY_TICKS }),
+    sentence: text,
+    table: { head: ["시장", "거래하는 시간"], rows: [["한국거래소", "08:30~09:00 주문을 모음, 09:00~15:20 장중, 15:20~15:30 주문을 모음, 16:00~20:00 애프터마켓"], ["대체거래소", "08:00~08:50, 09:00~15:20, 15:30~20:00"]] },
   };
 };

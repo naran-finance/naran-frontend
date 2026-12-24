@@ -1,5 +1,5 @@
 import { bar, rowsOf, seg } from "./build.ts";
-import { axisOf, man, num, pct, signedPct, str, trim } from "./format.ts";
+import { axisOf, fixed, man, num, pct, signedPct, str, trim } from "./format.ts";
 import type { Model, Pt } from "./types.ts";
 
 /** 경제 읽기 과정의 본문과 같은 만기별 금리 */
@@ -78,5 +78,29 @@ export const realRate: Model = vals => {
     ], { ticks: [-2, 0, 2, 4].map(at => ({ at, label: signedPct(at, 0) })) }),
     sentence: `금리 ${pct(rate)}에서 물가상승률 ${pct(inflation)}를 빼면 실질금리는 ${signedPct(real)}예요.${real < 0 ? " 돈을 맡겨 두어도 살 수 있는 양이 줄어요." : real === 0 ? " 살 수 있는 양이 제자리예요." : ""}`,
     table: { head: ["금리", "물가상승률", "실질금리"], rows: [1, 2, 3, 4].map(value => [pct(rate), pct(value, 0), signedPct(rate - value)]) },
+  };
+};
+
+/** 금리가 바뀐 폭을 '%'로 읽으면 몇 %p가 되는지: rate%의 cut% */
+export const misreadCut = (rate: number, cut: number) => (rate * cut) / 100;
+const rate2 = (value: number) => `${fixed(value, 2)}%`;
+
+/** %p와 %: 기준금리가 내린 폭은 %p나 bp로 말한다. '%'로 읽으면 전혀 다른 크기가 된다. 눈금은 금리 수준이다. */
+export const step: Model = vals => {
+  const before = num(vals, "before", 4);
+  const cut = num(vals, "cut", 0.25);
+  const after = before - cut;
+  const wrong = misreadCut(before, cut);
+  const bp = Math.round(cut * 100);
+  return {
+    scene: rowsOf(before - 1.1, before + 0.1, [
+      { label: "바뀌기 전", value: rate2(before), segs: [], mark: { at: before, label: rate2(before) } },
+      { label: `${trim(cut, 2)}%p(${bp}bp) 내리면`, value: rate2(after), strong: true, segs: cut > 0 ? [seg(after, before, "down")] : [], mark: { at: after, label: rate2(after) } },
+      { label: `'${trim(cut, 2)}%'로 잘못 읽으면`, value: rate2(before - wrong), segs: cut > 0 ? [seg(before - wrong, before, "down", undefined, true)] : [], mark: { at: before - wrong, label: rate2(before - wrong) } },
+    ], { big: { label: "내린 폭", value: cut === 0 ? "없음" : `${trim(cut, 2)}%p = ${bp}bp` }, ticks: [1, 0.75, 0.5, 0.25, 0].map(down => ({ at: before - down, label: rate2(before - down) })) }),
+    sentence: cut === 0
+      ? `기준금리가 ${rate2(before)} 그대로예요. 밀대를 움직여 내린 폭을 정해 보세요.`
+      : `기준금리가 연 ${rate2(before)}에서 ${rate2(after)}로 내리면 폭은 ${trim(cut, 2)}%p이고, ${bp}bp라고도 적어요. '${trim(cut, 2)}% 내렸다'고 쓰면 ${rate2(before)}의 ${trim(cut, 2)}%인 ${trim(wrong, 2)}%p로도 읽혀서, 폭을 말할 때는 %p나 bp를 써요.`,
+    table: { head: ["내린 폭", "bp로 적으면", "바뀐 기준금리", "'%'로 읽었을 때의 폭"], rows: [0.25, 0.5, 0.75, 1].map(value => [`${trim(value, 2)}%p`, `${Math.round(value * 100)}bp`, rate2(before - value), `${trim(misreadCut(before, value), 2)}%p`]) },
   };
 };
