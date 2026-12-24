@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { CertGradedItem, CertQuestionItem, CertQuestionsResponse, CertSubjectCode } from "../../api/types";
 import { scrollBehavior } from "../../lib/motion";
+import { BLANK, fitToSet, withGraded, type SetProgress } from "../../lib/practiceDraft";
 import TopicThread from "../community/TopicThread";
 import Notice from "../ui/Notice";
 import Segmented from "../ui/Segmented";
@@ -13,16 +14,6 @@ import { DIFFICULTY_LABEL } from "./certText";
 import type { Grading, PracticeQuery } from "./practiceQuery";
 import { useAnswerKeys, useGrading, useQuestionFocus } from "./questionHooks";
 
-export interface SetProgress {
-  index: number;
-  answers: Record<string, string>;
-  graded: Record<string, CertGradedItem>;
-  /** 결과를 보고 있는지 */
-  finished: boolean;
-  /** 서버가 계정에 기록했다고 답했는지 */
-  saved: boolean;
-}
-
 const GRADING: { value: Grading; label: string }[] = [
   { value: "each", label: "바로 채점" },
   { value: "end", label: "한꺼번에 채점" },
@@ -34,7 +25,8 @@ interface Props {
   active: boolean;
   /** 이 묶음을 풀다가 나갔다 왔으면 그때까지의 답 */
   kept: SetProgress | undefined;
-  onKeep: (progress: SetProgress) => void;
+  /** 바뀔 때마다 부른다. 채점한 답이 화면을 떠난 뒤에 도착했을 때도 부른다. */
+  onKeep: (progress: SetProgress, graded: boolean) => void;
   /** 단추를 눌러 연 묶음이면 문제 자리로 화면을 옮긴다 */
   jump: RefObject<boolean>;
   nextSet: SetLink | null;
@@ -48,7 +40,9 @@ interface Props {
 /** 문제 한 묶음. 한 문제씩 풀고 끝나면 같은 자리에서 결과를 본다. */
 export default function PracticeSet({ set, query, active, kept, onKeep, jump, nextSet, linkToUnit, onGradingChange, onGraded, onShuffle, onOpenWrongNotes }: Props) {
   const { questions } = set;
-  const [progress, setProgress] = useState<SetProgress>(() => kept ?? { index: 0, answers: {}, graded: {}, finished: false, saved: false });
+  const [progress, setProgress] = useState<SetProgress>(() => (kept ? fitToSet(kept, questions) : BLANK));
+  /** 가장 최근의 풀이. 채점을 기다리는 사이에 바뀐 것까지 담는다. */
+  const latest = useRef(progress);
   const { index, answers, graded, finished } = progress;
   const { busy, error, grade } = useGrading(onGraded);
   const head = useQuestionFocus<HTMLDivElement>(index, jump);
@@ -56,8 +50,12 @@ export default function PracticeSet({ set, query, active, kept, onKeep, jump, ne
   const forward = useRef<HTMLButtonElement>(null);
   const justAnswered = useRef(false);
 
-  const update = (changes: Partial<SetProgress>) => setProgress(before => ({ ...before, ...changes }));
-  useEffect(() => { onKeep(progress); });
+  function apply(next: SetProgress, byGrading = false) {
+    latest.current = next;
+    setProgress(next);
+    onKeep(next, byGrading);
+  }
+  const update = (changes: Partial<SetProgress>) => apply({ ...latest.current, ...changes });
 
   const question = questions[index];
   const result = graded[question.id];
@@ -70,8 +68,7 @@ export default function PracticeSet({ set, query, active, kept, onKeep, jump, ne
   async function send(targets: CertQuestionItem[], chosen: Record<string, string>) {
     const response = await grade(query.subject, targets.map(item => ({ questionId: item.id, choiceId: chosen[item.id] ?? null })));
     if (!response) return false;
-    const fresh = Object.fromEntries(response.items.map(item => [item.questionId, item]));
-    setProgress(before => ({ ...before, graded: { ...before.graded, ...fresh }, saved: response.persisted }));
+    apply(withGraded(latest.current, response.items, response.persisted), true);
     return true;
   }
 

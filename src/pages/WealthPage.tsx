@@ -102,7 +102,7 @@ function Checkup() {
         <Segmented label="저장할 곳" options={PLACES} value={place} onChange={choose} disabled={busy} />
         <p>
           {place === "account" ? <>표에 적은 코드, 이름, 자산군, 금액, 보수는 저장 단추를 누를 때만 서버의 내 계정에 저장되고, <Link to="/practice">{pageLabel("/practice")}</Link>에서 불러와 쓸 수 있어요.</>
-            : user ? "적은 자산은 이 브라우저에만 저장하고 서버로 보내지 않아요."
+            : user ? "적은 자산은 이 브라우저에만 저장하고 서버로 보내지 않아요. 로그아웃하면 지워져요."
             : "적은 자산은 이 브라우저에만 저장하고, 로그인할 때 옮기기를 고르지 않으면 서버로 보내지 않아요."}
         </p>
       </section>

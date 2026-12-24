@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { onRecordsCleared } from "../lib/personalRecords";
 
-/** 로그인 없이 쓰는 관심 목록(이 브라우저에만 저장)과 비교 바구니(최대 4개). */
+/** 로그인 없이 쓰는 관심 목록(이 브라우저에만 저장)과 비교 바구니(최대 4개). 로그아웃하면 지워진다. */
 export interface ShelfItem {
   code: string;
   name: string;
@@ -35,7 +36,9 @@ function load(key: string): ShelfItem[] {
 
 function save(key: string, items: ShelfItem[]) {
   try {
-    localStorage.setItem(key, JSON.stringify(items));
+    // 빈 목록은 적지 않는다. 지운 뒤에 빈 값이 다시 남지 않게 한다.
+    if (items.length === 0) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(items));
   } catch {
     /* 저장소를 못 쓰는 환경에서도 화면은 동작해야 한다 */
   }
@@ -55,6 +58,12 @@ export function ShelfProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => save(WATCH_KEY, watch), [watch]);
   useEffect(() => save(BASKET_KEY, basket), [basket]);
+
+  useEffect(() => onRecordsCleared(() => {
+    setWatch([]);
+    setBasket([]);
+    setRecent([]);
+  }), []);
 
   const toggleWatch = useCallback((item: ShelfItem) => {
     setWatch((prev) =>

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ApiError, api } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 import { useAction } from "../../hooks/useAction";
+import { clearPersonalRecords } from "../../lib/personalRecords";
 import Notice from "../ui/Notice";
 import SettingRow from "./SettingRow";
 
@@ -31,6 +32,7 @@ export default function WithdrawSetting({ hasPassword }: { hasPassword: boolean 
       startTransition(() => {
         navigate("/", { replace: true });
         forgetSession("탈퇴했어요. 그동안의 기록은 모두 지웠어요.");
+        clearPersonalRecords();
       });
     });
   };
@@ -50,6 +52,7 @@ export default function WithdrawSetting({ hasPassword }: { hasPassword: boolean 
             <li>오늘의 학습과 확인 문제 기록, 복습 일정, 저장한 용어</li>
             <li>차트 복기 기록, 보유 자산, 저장한 전략과 차트 작도</li>
             <li>커뮤니티 글, 댓글, 대화방 메시지와 남긴 반응, 보낸 의견</li>
+            <li>이 브라우저에만 남아 있던 관심 상품, 퀴즈와 예측 기록, 보유 자산</li>
           </ul>
           {hasPassword && (
             <label>
