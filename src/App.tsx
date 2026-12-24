@@ -38,6 +38,7 @@ const ReaderPage = lazy(() => import("./pages/ReaderPage"));
 const BiasReportPage = lazy(() => import("./pages/BiasReportPage"));
 const MyPage = lazy(() => import("./pages/MyPage"));
 const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage"));
+const AdminCommunityPage = lazy(() => import("./pages/AdminCommunityPage"));
 const AdminGlossaryPage = lazy(() => import("./pages/AdminGlossaryPage"));
 const AdminLearningPage = lazy(() => import("./pages/AdminLearningPage"));
 const AdminCertPage = lazy(() => import("./pages/AdminCertPage"));
@@ -203,6 +204,7 @@ function Screens() {
                   {ADMIN_ENABLED && (
                     <>
                       <Route path="/admin" element={<ProtectedRoute><AdminDashboardPage /></ProtectedRoute>} />
+                      <Route path="/admin/community" element={<ProtectedRoute><AdminCommunityPage /></ProtectedRoute>} />
                       <Route path="/admin/glossary" element={<ProtectedRoute><AdminGlossaryPage /></ProtectedRoute>} />
                       <Route path="/admin/learning" element={<ProtectedRoute><AdminLearningPage /></ProtectedRoute>} />
                       <Route path="/admin/cert" element={<ProtectedRoute><AdminCertPage /></ProtectedRoute>} />

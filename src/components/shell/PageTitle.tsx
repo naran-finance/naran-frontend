@@ -27,6 +27,7 @@ const TITLES: [string, string][] = [
   ["/verify-email", "이메일 확인"],
   ["/mail-settings", "알림 메일 설정"],
   ["/welcome", "학습 목표 정하기"],
+  ["/admin/community", "운영팀 글"],
   ["/admin/glossary", "용어 관리"],
   ["/admin/learning", "학습 개념 관리"],
   ["/admin/cert", "투운사 문항 검수"],
