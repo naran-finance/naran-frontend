@@ -8,6 +8,14 @@ export interface NavPage {
   desc: string;
   /** 이 화면에 딸린 다른 주소 */
   also?: string[];
+  /** 이 자료가 실제일 때만 메뉴와 검색에 보인다. 없을 때도 주소로는 열린다. 구역의 첫 화면에는 두지 않는다. */
+  needs?: keyof NavData;
+}
+
+/** 메뉴를 정할 때 보는 자료 상태. 서버의 자료 상태 알림(GET /meta/capabilities)에서 온다. */
+export interface NavData {
+  /** 실제 상품 자료가 있어 상품 찾기와 비교를 열어도 되는지 */
+  funds: boolean;
 }
 
 export interface NavSection {
@@ -49,10 +57,11 @@ export const SECTIONS: NavSection[] = [
     label: "투자 실험실",
     short: "실험실",
     pages: [
-      { to: "/predict", label: "예측 챌린지", desc: "가려진 차트의 다음 방향 맞히기" },
+      { to: "/lab", label: "실험실 홈", desc: "복기, 예측, 백테스트를 한곳에서" },
       { to: "/replay", label: "차트 복기", desc: "지난 장면에서 판단과 근거 적어 보기" },
-      { to: "/chart-lab", label: "차트 작도", desc: "추세선이 실제로 맞았는지 확인" },
+      { to: "/predict", label: "예측 챌린지", desc: "가려진 차트의 다음 방향 맞히기" },
       { to: "/studio", label: "전략 백테스트", desc: "비용까지 빼고 과거로 검증" },
+      { to: "/chart-lab", label: "차트 작도", desc: "추세선이 실제로 맞았는지 확인" },
       { to: "/practice", label: "시장 충격 실험", desc: "금리나 주가가 변할 때 내 배분의 손익" },
       { to: "/quant", label: "시장 국면", desc: "모델이 본 시장 상태" },
       { to: "/models", label: "모델 실험실", desc: "학습용 모델 직접 써 보기" },
@@ -64,12 +73,12 @@ export const SECTIONS: NavSection[] = [
     label: "ETF와 시장",
     short: "시장",
     pages: [
-      { to: "/etf", label: "ETF 둘러보기", desc: "주제별로 훑어보기" },
-      { to: "/funds", label: "상품 찾기", desc: "보수, 순자산, 분류로 찾기" },
-      { to: "/compare", label: "나란히 비교", desc: "최대 네 개까지 한 표로" },
-      { to: "/wealth", label: "보유 자산 점검", desc: "쏠림과 연간 보수 계산" },
       { to: "/market", label: "시장 지표", desc: "금리, 환율, 주식 차트" },
       { to: "/guide", label: "ETF 가이드", desc: "처음 고를 때 읽는 글" },
+      { to: "/wealth", label: "보유 자산 점검", desc: "쏠림과 연간 보수 계산" },
+      { to: "/etf", label: "ETF 둘러보기", desc: "주제별로 훑어보기", needs: "funds" },
+      { to: "/funds", label: "상품 찾기", desc: "보수, 순자산, 분류로 찾기", needs: "funds" },
+      { to: "/compare", label: "나란히 비교", desc: "최대 네 개까지 한 표로", needs: "funds" },
     ],
   },
   {
@@ -127,3 +136,15 @@ export function locate(pathname: string): { section: NavSection; page: NavPage }
 
 /** 주소에 맞는 화면 이름. 이름이 바뀌어도 링크 글자가 따라오게 할 때 쓴다. */
 export const pageLabel = (to: string) => locate(to)?.page.label ?? "";
+
+/** 지금 자료로 메뉴에 보여 줄 화면인지. 자료가 없어 뺀 화면도 locate와 pageLabel은 그대로 찾는다. */
+export const isShown = (page: NavPage, data: NavData) => !page.needs || data[page.needs];
+
+/** 구역에서 메뉴, 전체 메뉴, 검색에 보여 줄 화면 */
+export const shownPages = (section: NavSection, data: NavData): NavPage[] => section.pages.filter(page => isShown(page, data));
+
+/** 다른 화면에서 이 주소로 가는 링크를 보여 줘도 되는지. 메뉴에 없는 주소(상세 화면 등)는 속한 화면을 따른다. */
+export function linkShown(to: string, data: NavData): boolean {
+  const page = locate(to.split(/[?#]/)[0])?.page;
+  return !page || isShown(page, data);
+}
