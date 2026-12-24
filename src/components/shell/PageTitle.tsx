@@ -1,6 +1,9 @@
 import { useEffect } from "react";
 import { matchPath, useLocation } from "react-router-dom";
+import { onResponse } from "../../api/client";
 import { locate } from "../../content/nav";
+import { applyHead, baked } from "../../lib/pageHead";
+import { SITE_DESCRIPTION, cleanPath, pageTitle, responseMeta, staticMeta, type PageMeta } from "../../lib/pageMeta";
 
 /** 메뉴에 없거나 메뉴 이름과 제목이 다른 화면. 나머지는 메뉴 이름을 그대로 쓴다. */
 const TITLES: [string, string][] = [
@@ -25,12 +28,32 @@ const TITLES: [string, string][] = [
   ["/styleguide", "화면 부품 안내"],
 ];
 
-/** 화면을 옮길 때마다 브라우저 탭 제목을 바꾼다. */
+/**
+ * 응답을 받아야 제목을 알 수 있는 화면(용어, 개념, 과정)의 제목과 설명. 한 번 알게 된 것은 다시 올 때 바로 쓴다.
+ * 빌드할 때 만든 정적 HTML로 열렸으면 거기 적힌 것부터 넣어 두어, 응답이 오기 전에 제목이 바뀌지 않게 한다.
+ */
+const learned = new Map<string, PageMeta>(baked ? [[baked.path, baked.meta]] : []);
+
+function metaOf(pathname: string): PageMeta {
+  const known = learned.get(cleanPath(pathname)) ?? staticMeta(pathname);
+  if (known) return known;
+  const title = TITLES.find(([pattern]) => matchPath(pattern, pathname))?.[1] ?? locate(pathname)?.page.label;
+  return { title: pageTitle(title ?? "없는 화면"), description: SITE_DESCRIPTION };
+}
+
+/** 화면을 옮길 때마다 브라우저 탭 제목과 검색 결과에 나오는 설명, 대표 주소를 바꾼다. */
 export default function PageTitle() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const title = TITLES.find(([pattern]) => matchPath(pattern, pathname))?.[1] ?? locate(pathname)?.page.label;
-    document.title = pathname === "/" ? "나란, 하루 5문제로 배우는 금융" : `${title ?? "없는 화면"} | 나란`;
+    applyHead(metaOf(pathname), pathname);
   }, [pathname]);
+  useEffect(() => onResponse((method, apiPath, body) => {
+    if (method !== "GET") return;
+    const here = window.location.pathname;
+    const meta = responseMeta(here, apiPath, body);
+    if (!meta) return;
+    learned.set(cleanPath(here), meta);
+    applyHead(meta, here);
+  }), []);
   return null;
 }

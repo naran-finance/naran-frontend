@@ -12,6 +12,11 @@ if (!process.env.VITE_RELEASE && process.env.GITHUB_SHA) {
   process.env.VITE_RELEASE = process.env.GITHUB_SHA.slice(0, 12)
 }
 
+// 대표 주소(canonical)에 쓰는 사이트 주소. 정적 HTML을 만드는 단계(scripts/prerender.mjs)와 같은 SITE_URL을 화면에도 넘긴다.
+if (!process.env.VITE_SITE_URL && process.env.SITE_URL) {
+  process.env.VITE_SITE_URL = process.env.SITE_URL
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],

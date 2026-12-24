@@ -62,6 +62,7 @@ import type {
   CertGradeResponse,
   CertWrongNotesResponse,
 } from "./types";
+import { GATEWAY_DOWN, apiActivity } from "../lib/apiActivity";
 
 export type {
   LabExperimentType,
@@ -210,8 +211,11 @@ async function send<T>(path: string, options: RequestOptions): Promise<T> {
     }, timeoutMs);
   }
 
+  // 요청이 떠나고 끝나는 것을 적어 둔다(응답이 늦을 때의 안내, 정적 본문을 앱 화면으로 바꾸는 때).
+  const finish = apiActivity.begin();
   try {
     const res = await fetch(`${BASE_URL}${path}`, { ...fetchOptions, headers, credentials: "include", signal: controller.signal });
+    finish(GATEWAY_DOWN.has(res.status) ? "unreachable" : "answered");
     if (!res.ok) {
       let body: ApiErrorBody;
       try {
@@ -226,6 +230,8 @@ async function send<T>(path: string, options: RequestOptions): Promise<T> {
     tell(fetchOptions.method, path, data);
     return data as T;
   } catch (err) {
+    // 응답을 받은 뒤에 난 오류면 위에서 이미 적었다. 여기서 적히는 것은 응답 없이 끝난 요청이다.
+    finish(timedOut || err instanceof TypeError ? "unreachable" : "dropped");
     if (timedOut) throw timeoutError();
     if (err instanceof TypeError) throw networkError();
     throw err;

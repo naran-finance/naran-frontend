@@ -1,0 +1,71 @@
+/*
+ * 빌드할 때 넣어 두는 정적 본문(scripts/prerender.mjs)의 모양.
+ * 스크립트가 뜨기 전과 스크립트를 쓰지 않는 환경에서 보이고, 앱이 뜨면 #root를 다시 그리므로 사라진다.
+ * 머리글 높이와 본문 폭을 앱과 맞춰, 앱으로 바뀔 때 화면이 덜 흔들리게 한다.
+ */
+.pre { display: flex; flex-direction: column; min-height: 100vh; animation: pre-in var(--dur-base) var(--ease-out) 600ms backwards; }
+/* 빠른 연결에서는 앱이 곧 뜬다. 이 내용이 잠깐 비쳤다 사라지지 않게 조금 늦게 나타난다. */
+@keyframes pre-in { from { opacity: 0; } }
+/*
+ * 앱이 내용을 보여 줄 수 있을 때까지 정적 본문을 그대로 둔다(src/lib/bakedHold.ts).
+ * 그동안 앱은 자리를 차지하지 않고 보이지 않는 채로 그린다. 폭은 그대로라 차트처럼 크기를 재는 부품도 제대로 그려진다.
+ */
+.baked-hold #root { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; overflow: hidden; visibility: hidden; }
+
+.pre-top { border-bottom: 1px solid var(--border); background: var(--surface); }
+.pre-top > div { display: flex; align-items: center; gap: 32px; width: min(100% - 64px, 1200px); height: 59px; margin: 0 auto; }
+.pre-brand, .pre-brand:hover { flex: none; color: var(--text); font-size: 21px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.pre-top nav { display: flex; align-self: stretch; gap: 2px; min-width: 0; }
+.pre-top nav a { display: inline-flex; align-items: center; padding: 0 12px; color: var(--text-muted); font-size: var(--fs-body); font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+.pre-top nav a:hover { color: var(--text); }
+
+.pre-main { flex: 1; width: min(100% - 64px, 1200px); margin: 0 auto; padding: 40px 0 88px; }
+.pre-main > :not(.table-wrap), .pre-main section > :not(.table-wrap) { max-width: 760px; }
+.pre-main h1 { margin: 0 0 12px; font-size: var(--fs-title); font-weight: 800; line-height: 1.28; letter-spacing: -0.025em; }
+.pre-main h1 span { color: var(--text-muted); font-size: var(--fs-lead); font-weight: 600; letter-spacing: -0.01em; }
+.pre-main h2 { margin: 0 0 12px; font-size: var(--fs-section); font-weight: 700; letter-spacing: var(--ls-title); }
+.pre-main h2 a { color: inherit; }
+.pre-main h3 { margin: 20px 0 8px; font-size: var(--fs-lead); font-weight: 700; }
+.pre-main section { margin-top: 40px; }
+.pre-main :is(p, ul, ol) { margin: 0 0 12px; line-height: 1.8; }
+.pre-main :is(ul, ol) { padding-left: 22px; }
+.pre-main li + li { margin-top: 6px; }
+.pre-main li::marker { color: var(--text-faint); }
+.pre-main .pre-lead { color: var(--text-muted); font-size: var(--fs-lead); line-height: 1.65; }
+.pre-main .pre-sub { color: var(--text-muted); font-size: var(--fs-small); }
+.pre-main .pre-note { margin-top: 32px; color: var(--text-faint); font-size: var(--fs-small); }
+
+.pre-crumbs ol { display: flex; flex-wrap: wrap; gap: 2px 6px; margin: 0 0 10px; padding: 0; color: var(--text-faint); font-size: var(--fs-small); line-height: 1.6; list-style: none; }
+.pre-crumbs li + li { margin-top: 0; }
+.pre-crumbs li + li::before { content: "/"; margin-right: 6px; }
+.pre-crumbs a { color: var(--text-muted); font-weight: 600; }
+
+/* 이름과 한 줄 설명이 있는 링크 목록. 차례가 뜻이 있는 목록(ol)만 번호를 남긴다. */
+.pre-main ul.pre-links { padding-left: 0; list-style: none; }
+.pre-links li { line-height: 1.65; }
+.pre-links li + li { margin-top: 12px; }
+.pre-links a, .pre-links strong { font-weight: 600; }
+.pre-links li > span { display: block; color: var(--text-muted); }
+.pre-links li > small { display: block; color: var(--text-faint); font-size: var(--fs-caption); }
+.pre-main .pre-links ul { margin: 10px 0 0; padding-left: 18px; }
+
+/* 숫자 표와 달리 문장이 들어가므로 왼쪽에 맞추고 줄을 바꾼다. */
+.pre-main .table-wrap { max-width: 960px; margin: 16px 0; }
+.pre-main .table :is(th, td) { line-height: 1.65; text-align: left; vertical-align: top; white-space: normal; }
+
+.pre-foot { border-top: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-size: var(--fs-small); line-height: 1.7; }
+.pre-foot p { width: min(100% - 64px, 1200px); margin: 0 auto; padding: 26px 0 28px; }
+.pre-foot noscript p { padding-top: 0; }
+
+@media (max-width: 900px) {
+  .pre-top > div, .pre-foot p { width: calc(100% - 32px); }
+  .pre-top > div { height: 52px; }
+  /* 앱도 이 폭에서는 머리글의 메뉴를 감춘다. 본문의 지나온 길과 링크로 옮겨 다닌다. */
+  .pre-top nav { display: none; }
+}
+
+@media (max-width: 720px) {
+  .pre-main { width: calc(100% - 32px); padding: 26px 0 64px; }
+  .pre-main h1 { font-size: 26px; }
+  .pre-main h2 { font-size: 20px; }
+}
