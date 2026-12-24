@@ -1,0 +1,151 @@
+/* 진도와 도토리를 보여 주는 부품: 머리글 표시, 얻음 알림, 축하 창, 진도 띠, 이번 주 칸, 12주 칸 그림, 배지 */
+
+.acorn { display: block; flex: none; }
+.acorn-count { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 레벨 고리: 가운데 숫자가 레벨 */
+.level-ring { display: inline-flex; flex: none; }
+.level-ring .ring-label { font-size: 24px; font-weight: 800; letter-spacing: var(--ls-title); }
+.level-ring.is-small .ring-label { font-size: var(--fs-caption); letter-spacing: 0; }
+
+/* 머리글의 레벨과 도토리. 좁은 화면에서는 계정 메뉴 안의 한 줄로 바뀐다. */
+.gnb-progress { display: inline-flex; align-items: center; gap: 8px; height: 40px; margin-left: 4px; padding: 0 10px 0 6px; border-radius: 8px; color: var(--text); font-size: var(--fs-small); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gnb-progress:hover { background: var(--surface-soft); color: var(--text); }
+.gnb-progress-points { display: inline-flex; align-items: center; gap: 4px; }
+.gnb-menu .gnb-menu-progress { display: none; }
+
+/* 도토리를 얻었을 때 화면 아래에 잠깐 뜨는 한 줄 */
+.acorn-toast-slot { position: fixed; z-index: 70; right: 0; bottom: calc(24px + var(--dock-height, 0px)); left: 0; display: grid; justify-items: center; pointer-events: none; }
+.acorn-toast { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 10px 18px 10px 14px; border: 1px solid var(--border); border-radius: var(--r-ctl); font-size: 15px; font-weight: 600; line-height: 1.4; box-shadow: var(--shadow-pop); animation: acorn-rise var(--dur-slow) var(--ease-out); }
+.acorn-toast strong { display: inline-block; font-weight: 800; font-variant-numeric: tabular-nums; animation: acorn-bump var(--dur-slow) var(--ease-out); }
+/* 닫을 때까지 남는 알림이나 다른 한 줄 알림이 떠 있으면 그 위로 올린다. */
+:root:has(.toast:not([hidden])) .acorn-toast-slot { bottom: calc(84px + var(--dock-height, 0px)); }
+:root:has(.page-notice) .acorn-toast-slot { bottom: calc(132px + var(--dock-height, 0px)); }
+@keyframes acorn-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes acorn-bump { from { transform: scale(1.18); } to { transform: none; } }
+
+/* 축하 창 */
+.celebrate form { justify-items: center; gap: 12px; padding-top: 24px; text-align: center; }
+.celebrate[open] { animation: celebrate-pop var(--dur-slow) var(--ease-out); }
+.celebrate-art { line-height: 0; }
+.celebrate-kicker { margin: 0; color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; }
+.celebrate h2 { margin-top: -6px; font-size: var(--fs-section); }
+.celebrate h2 + p { max-width: 24em; margin-top: -4px; }
+.celebrate-with { justify-self: stretch; margin: 6px 0 -4px; color: var(--text-muted); font-size: var(--fs-caption); font-weight: 600; text-align: left; }
+.celebrate-badges { display: grid; gap: 8px; width: 100%; margin: 6px 0 0; padding: 0; list-style: none; text-align: left; }
+.celebrate-with + .celebrate-badges { margin-top: 0; }
+.celebrate-badges li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-ctl); }
+.celebrate-badges strong { display: block; font-size: 15px; line-height: 1.4; }
+.celebrate-badges span:not(.icon-tile) { display: block; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.5; }
+.celebrate .modal-actions { justify-content: center; width: 100%; margin-top: 8px; }
+.celebrate .modal-actions .btn { flex: 1 1 132px; }
+@keyframes celebrate-pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* 진도 띠: 레벨과 도토리, 연속 학습, 이번 주 목표 */
+.progress-band { border-radius: var(--r-4); }
+.progress-band dl { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.8fr) minmax(0, 1.2fr); margin: 0; }
+.progress-band dl > div { min-width: 0; padding: 26px 32px 28px; }
+.progress-band dl > div + div { border-left: 1px solid var(--border); }
+.progress-band dt { color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; line-height: 1.5; }
+.progress-band dd { margin: 0; }
+.band-value { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; color: var(--text); font-size: 32px; font-weight: 800; line-height: 1.25; letter-spacing: var(--ls-tight); font-variant-numeric: tabular-nums; }
+.band-value small { font-size: var(--fs-body); font-weight: 700; letter-spacing: 0; }
+.band-value .acorn { align-self: center; }
+.progress-band .band-note { margin-top: 6px; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.55; }
+.band-level { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; align-content: start; }
+.band-level .band-ring { grid-row: 1 / span 3; align-self: center; line-height: 0; }
+.band-level > :not(.band-ring) { grid-column: 2; }
+.progress-band .band-strip { margin-top: 12px; }
+
+/* 이번 주 일곱 칸 */
+.week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 300px; margin: 0; padding: 0; list-style: none; }
+.week-strip li { display: grid; justify-items: center; gap: 6px; color: var(--text-faint); font-size: var(--fs-caption); font-weight: 600; line-height: 1; }
+.week-strip i { display: grid; place-items: center; width: 100%; max-width: 34px; aspect-ratio: 1; border-radius: var(--r-2); background: var(--surface-soft); color: var(--on-primary); }
+.week-strip .is-done i { background: var(--primary); }
+.week-strip .is-future i { background: none; box-shadow: inset 0 0 0 1px var(--border-strong); }
+.week-strip .is-today { color: var(--text); font-weight: 700; }
+.week-strip .is-today:not(.is-done) i { background: none; box-shadow: inset 0 0 0 2px var(--text); }
+
+/* 최근 12주 칸 그림. 한 가지 색의 옅고 짙음으로 얻은 도토리를 나타낸다. */
+.heat { --heat-cell: 18px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px 48px; align-items: start; }
+.heat.is-compact { --heat-cell: 15px; display: block; }
+/* 칸 그림과 그 아래 날짜 줄을 같은 너비로 묶는다. */
+.heat-plot { display: grid; width: max-content; max-width: 100%; }
+.heat-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--heat-cell)); grid-template-columns: 22px; grid-auto-columns: var(--heat-cell); gap: 4px; width: max-content; }
+.heat-weekday { color: var(--text-faint); font-size: var(--fs-caption); font-style: normal; line-height: var(--heat-cell); }
+.heat-day { position: relative; display: block; border-radius: 4px; background: var(--surface-soft); }
+.heat-day::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--primary); opacity: var(--heat, 0); }
+.heat-day.is-l1 { --heat: 0.3; }
+.heat-day.is-l2 { --heat: 0.62; }
+.heat-day.is-l3 { --heat: 1; }
+.heat-day.is-today { outline: 1.5px solid var(--text); outline-offset: 1.5px; }
+.heat-range { display: flex; justify-content: space-between; margin: 8px 0 0; padding-left: 26px; color: var(--text-faint); font-size: var(--fs-caption); }
+.heat-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 14px 0 0; padding: 0; color: var(--text-muted); font-size: var(--fs-caption); list-style: none; }
+.heat-legend li { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.heat-legend .heat-day { width: 14px; height: 14px; }
+.heat-numbers summary { position: relative; display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 2px 12px; min-height: 44px; padding-right: 28px; font-size: 15px; font-weight: 700; list-style: none; cursor: pointer; }
+.heat-numbers summary::after { content: ""; position: absolute; top: 50%; right: 5px; width: 8px; height: 8px; margin-top: -7px; border-right: 1.5px solid var(--text-muted); border-bottom: 1.5px solid var(--text-muted); transform: rotate(45deg); transition: transform var(--dur-fast) var(--ease-out); }
+.heat-numbers[open] > summary::after { margin-top: -2px; transform: rotate(225deg); }
+.heat-numbers summary::-webkit-details-marker { display: none; }
+.heat-numbers summary span { color: var(--text-muted); font-size: var(--fs-small); font-weight: 400; font-variant-numeric: tabular-nums; }
+.heat-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; margin-top: 2px; }
+.heat-tables .table { font-size: var(--fs-small); }
+.heat-tables .table th, .heat-tables .table td { padding: 7px 0 7px 12px; }
+.heat-tables .table th:first-child { padding-left: 0; }
+.heat-tables .table thead th { background: none; }
+.heat-tables .table tbody th { font-weight: 400; }
+
+/* 배지 */
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.badge-tile { display: flex; align-items: flex-start; gap: 14px; height: 100%; padding: 16px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); }
+.badge-tile > div { flex: 1; min-width: 0; }
+.badge-tile h4 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.45; }
+.badge-tile p { margin: 2px 0 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.55; }
+.badge-tile .badge-date { color: var(--text-faint); font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
+.badge-tile.is-locked { background: none; }
+.badge-tile.is-locked h4 { color: var(--text-muted); }
+.badge-tile.is-locked p { color: var(--text-faint); }
+.badge-meter { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-top: 8px; color: var(--text-muted); font-size: var(--fs-caption); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+@media (max-width: 960px) {
+  .progress-band dl { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .progress-band dl > div { padding: 22px 24px; }
+  .progress-band dl > .band-week { grid-column: 1 / -1; border-top: 1px solid var(--border); border-left: 0; }
+  .heat { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .gnb-progress { display: none; }
+  .gnb-menu .gnb-menu-progress { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 4px; padding: 9px 10px 11px; border-bottom: 1px solid var(--border); border-radius: 6px 6px 0 0; font-size: var(--fs-small); font-weight: 600; font-variant-numeric: tabular-nums; }
+}
+
+@media (max-width: 720px) {
+  .heat-tables { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+
+/* 휴대폰: 레벨과 연속 학습을 한 줄에, 이번 주 목표를 그 아래에 둔다. 첫 화면에 다 들어오도록 낮게 잡는다. */
+@media (max-width: 560px) {
+  .progress-band dl { grid-template-columns: minmax(0, 1fr) auto; }
+  .progress-band dl > div { padding: 18px 18px 18px; }
+  .progress-band dl > div:nth-child(2) { min-width: 104px; }
+  .progress-band dl > div:nth-child(2) .band-note { display: none; }
+  .band-value { font-size: 26px; }
+  .band-level { column-gap: 14px; }
+  .band-level .band-ring { grid-row: 1 / span 2; }
+  .band-level .band-ring .ring { width: 56px !important; height: 56px !important; }
+  .band-level .band-ring svg { width: 100%; height: 100%; }
+  .band-level .ring-label { font-size: 20px; }
+  .band-level .band-note { grid-column: 1 / -1; margin-top: 10px; }
+  .progress-band dl > .band-week { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; padding-top: 14px; }
+  .band-week .band-value { margin: 0; font-size: 20px; }
+  .band-week .band-value small { font-size: var(--fs-small); }
+  .band-week .band-strip, .band-week .band-note { grid-column: 1 / -1; }
+  .week-strip { max-width: none; }
+  .heat { --heat-cell: 16px; }
+  .badge-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* 움직임을 줄인 사람에게는 축하 창을 글만으로 보여 준다. */
+  .celebrate-art { display: none; }
+}

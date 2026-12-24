@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { SECTIONS, locate } from "../../content/nav";
 import Brand from "../Brand";
+import ProgressChip from "../progress/ProgressChip";
 import Tag from "../ui/Tag";
 import AccountMenu from "./AccountMenu";
 import NotificationBell from "./NotificationBell";
@@ -25,6 +26,7 @@ export default function Header() {
           <SearchBox />
           <ThemeButton />
           <NotificationBell />
+          <ProgressChip />
           <AccountMenu />
         </div>
       </div>

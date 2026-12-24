@@ -4,6 +4,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { ShelfProvider } from "./context/ShelfContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { MembershipProvider } from "./context/MembershipContext";
+import { ProgressProvider } from "./context/ProgressContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AccountNotice from "./components/AccountNotice";
 import AppLayout from "./components/shell/AppLayout";
@@ -103,7 +104,7 @@ export default function App() {
     <ThemeProvider>
       <ShelfProvider>
         <MembershipProvider>
-          <AuthProvider>
+          <AuthProvider><ProgressProvider>
             <PageTitle />
             <AccountNotice />
             <Suspense fallback={null}>
@@ -170,7 +171,7 @@ export default function App() {
                 </Route>
               </Routes>
             </Suspense>
-          </AuthProvider>
+          </ProgressProvider></AuthProvider>
         </MembershipProvider>
       </ShelfProvider>
     </ThemeProvider>
