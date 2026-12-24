@@ -26,6 +26,8 @@ const RatePiece = lazy(() => import("./RatePiece"));
 const SavingsPiece = lazy(() => import("./SavingsPiece"));
 const ReadPiece = lazy(() => import("./ReadPiece"));
 const CoverPiece = lazy(() => import("./CoverPiece"));
+const PredictPiece = lazy(() => import("./PredictPiece"));
+const CoursePiece = lazy(() => import("./CoursePiece"));
 const FigurePiece = lazy(() => import("./FigurePiece"));
 
 /** 홈 첫 화면 아래의 구역들. 첫 화면 스크립트에 싣지 않으려고 따로 불러온다. */
@@ -52,7 +54,7 @@ function Piece({ children, className }: { children: ReactNode; className?: strin
   );
 }
 
-/** 설명 대신 그 자리에서 만져 보는 조각 다섯. 조각마다 생김새가 그 기능을 닮는다. */
+/** 설명 대신 그 자리에서 만져 보는 조각 일곱. 조각마다 생김새가 그 기능을 닮는다. */
 function Pieces() {
   return (
     <section className="lp-band is-paper lp-pieces" aria-labelledby="lp-pieces-title">
@@ -67,6 +69,10 @@ function Pieces() {
           <Piece className="lp-read-slot"><ReadPiece /></Piece>
         </div>
         <Piece><CoverPiece /></Piece>
+        <div className="lp-pair is-lab">
+          <Piece><PredictPiece /></Piece>
+          <Piece><CoursePiece /></Piece>
+        </div>
         <Piece className="lp-figure-slot"><FigurePiece /></Piece>
       </div>
     </section>
@@ -74,13 +80,12 @@ function Pieces() {
 }
 
 const DOORS: { say: string; to: string; go: string }[] = [
-  { say: "금융이 처음이에요", to: "/courses/securities-intro", go: "입문 과정부터 차례로" },
   { say: "투운사 시험을 준비해요", to: "/academy/cert-lab", go: `문제 ${FACTS.certQuestions}개와 120분 모의고사` },
   { say: "경제 뉴스를 알아듣고 싶어요", to: "/reader", go: "기사를 붙여 넣고 모르는 말 풀기" },
-  { say: "내 판단을 시험해 보고 싶어요", to: "/predict", go: "가려진 차트의 다음 방향 맞히기" },
+  { say: "내 판단을 시험해 보고 싶어요", to: "/lab", go: "차트 복기, 작도, 전략 백테스트" },
 ];
 
-/** 무엇을 하러 왔는지에 따라 첫 화면 하나로 바로 보낸다. */
+/** 무엇을 하러 왔는지에 따라 첫 화면 하나로 바로 보낸다. 금융이 처음인 사람의 길은 위의 과정 조각이 맡는다. */
 function Doors() {
   return (
     <section className="lp-band" aria-labelledby="lp-doors-title">
@@ -120,16 +125,15 @@ function Numbers() {
         <StatTiles>
           {items.map(item => <StatTile key={item.label} {...item} countUp />)}
         </StatTiles>
-        <p className="lp-numbers-note">지금 서비스에 실린 자료를 센 값이에요.</p>
       </div>
     </section>
   );
 }
 
 const STEPS: { icon: IconName; tone: CatTone; title: string; body: string }[] = [
-  { icon: "calendar", tone: "ochre", title: "오늘의 다섯 문제를 풀어요", body: "용어, 개념, 투운사 문제에서 날마다 다섯 개를 골라 드려요. 3분이면 끝나요." },
-  { icon: "repeat", tone: "slate", title: "틀린 문제는 다시 나와요", body: "가입하면 복습할 때가 된 문제가 오늘의 문제에 섞여 나와요. 하루에 두 개까지예요." },
-  { icon: "fire", tone: "rose", title: "달력에 한 칸씩 채워져요", body: "다섯 문제를 모두 푼 날은 달력에 칸이 채워져요. 며칠째 이어 가는지 한눈에 보여요." },
+  { icon: "calendar", tone: "ochre", title: "오늘의 다섯 문제를 풀어요", body: "날마다 다섯 개, 3분이면 끝나요." },
+  { icon: "repeat", tone: "slate", title: "틀린 문제는 다시 나와요", body: "가입하면 잊을 때쯤 섞여 나와요." },
+  { icon: "fire", tone: "rose", title: "달력에 한 칸씩 채워져요", body: "며칠째 이어 가는지 한눈에 보여요." },
 ];
 
 // 오늘은 아직 푸는 중이라 비워 두고, 어제까지 아흐레를 이어서 채운다.
@@ -152,7 +156,6 @@ function Flow() {
         <div>
           <header className="lp-head">
             <h2 id="lp-flow-title">하루 다섯 문제가 쌓여요</h2>
-            <p>한 번에 많이 하지 않아도 돼요. 날마다 조금씩 풀면 기록이 남고, 잊을 때쯤 다시 만나요.</p>
           </header>
           <ol className="lp-steps">
             {STEPS.map((step, index) => (
