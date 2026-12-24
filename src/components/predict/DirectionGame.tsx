@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../../api/client";
-import { predictApi, type Direction, type PredictResult } from "../../api/predict";
+import { predictApi, type Direction, type PredictRecorded, type PredictResult } from "../../api/predict";
+import { predictRecordsApi } from "../../api/predictRecords";
+import { useAuth } from "../../context/AuthContext";
 import { useLoad } from "../../hooks/useLoad";
+import { notifyActivity } from "../../lib/activity";
 import { won as price } from "../../lib/format";
+import { dayRange, sampleName, startTurn } from "../../lib/labRecord";
 import { scrollBehavior } from "../../lib/motion";
 import LoadError from "../LoadError";
 import { Skeleton } from "../Skeleton";
@@ -10,6 +14,7 @@ import Notice from "../ui/Notice";
 import Segmented from "../ui/Segmented";
 import Tag from "../ui/Tag";
 import CrowdRecord from "./CrowdRecord";
+import MyRecord from "./MyRecord";
 import ProductCompare from "./ProductCompare";
 import RoundChart from "./RoundChart";
 import { addScore, directionLabel, DIRECTIONS, HORIZONS, loadScore } from "./round";
@@ -17,11 +22,27 @@ import { addScore, directionLabel, DIRECTIONS, HORIZONS, loadScore } from "./rou
 const DAYS = HORIZONS.map(days => ({ value: `${days}`, label: `${days}일 뒤` }));
 const fullDate = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("ko-KR", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" });
 
-/** 가려진 차트를 보고 방향을 고르면 서버가 채점하고 그 뒤를 보내 주는 놀이. */
+/** 회원의 답이 계정에 어떻게 됐는지 알리는 말 */
+const RECORDED: Record<PredictRecorded, string> = {
+  SAVED: "이 답은 내 기록에 남았어요.",
+  ALREADY: "전에 답한 문제예요. 내 기록에는 처음 낸 답이 그대로 있어요.",
+  LIMIT: "오늘은 계정에 남길 수 있는 답을 다 채웠어요. 이 답은 내 기록에 넣지 않았어요.",
+};
+
+/** 가려진 차트를 보고 방향을 고르면 서버가 채점하고 그 뒤를 보내 주는 놀이. 로그인이 바뀌면 차례와 기록을 새로 정한다. */
 export default function DirectionGame() {
+  const { user } = useAuth();
+  return <Game key={user?.id ?? "guest"} userId={user?.id ?? null} />;
+}
+
+function Game({ userId }: { userId: string | null }) {
   const [score, setScore] = useState(loadScore);
+  // 회원이 계정에 남긴 답. 답이 새로 적히면 다시 받는다.
+  const record = useLoad(userId ? `predict-record:${userId}` : null, predictRecordsApi.summary);
   // 풀어 본 횟수 다음 차례부터 낸다. 늘 처음부터면 다시 올 때마다 답을 아는 차트가 나온다.
-  const [turn, setTurn] = useState(() => score.played + 1);
+  // 회원은 계정 기록을 받은 뒤에 정한다. 다른 기기에서 푼 차례를 건너뛰려는 것이다. 받지 못하면 이 기기에서 센 횟수로 시작한다.
+  const [turn, setTurn] = useState<number | null>(() => (userId ? null : startTurn(score.played)));
+  if (turn === null && (record.data || record.failed)) setTurn(startTurn(score.played, record.data?.total));
   const [horizon, setHorizon] = useState(`${HORIZONS[1]}`);
   const [average, setAverage] = useState(true);
   const [answer, setAnswer] = useState<{ picked: Direction; result: PredictResult } | null>(null);
@@ -32,7 +53,7 @@ export default function DirectionGame() {
   const heading = useRef<HTMLHeadingElement>(null);
   const next = useRef<HTMLButtonElement>(null);
 
-  const question = useLoad(`${turn}`, () => predictApi.question(turn));
+  const question = useLoad(turn === null ? null : `${turn}`, () => predictApi.question(turn ?? 1));
   const days = Number(horizon);
 
   // 누른 단추가 사라지므로 초점을 다음 단추로 옮기고, 결과가 화면 안에 들어오는 만큼만 움직인다.
@@ -50,6 +71,10 @@ export default function DirectionGame() {
       const result = await predictApi.answer(question.data.id, days, direction);
       setAnswer({ picked: direction, result });
       setScore(addScore(score, result.correct));
+      // 채점이 끝났다고 알린다. 도토리와 배지를 보여 주는 쪽이 이 신호를 듣고 진도를 다시 받는다.
+      notifyActivity("predict");
+      // 계정에 새로 적힌 답이 있을 때만 내 기록이 달라진다.
+      if (result.recorded === "SAVED") record.reload();
     } catch (reason) {
       setError(reason instanceof ApiError ? reason.message : "채점하지 못했어요. 인터넷 연결을 확인하고 다시 골라 주세요.");
     } finally {
@@ -60,11 +85,12 @@ export default function DirectionGame() {
   function move() {
     setAnswer(null);
     setError(null);
-    setTurn(value => value + 1);
+    setTurn(value => (value ?? 0) + 1);
     heading.current?.focus({ preventScroll: true });
     panel.current?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
   }
 
+  const recorded = answer?.result.recorded ?? null;
   return (
     <>
       <section ref={panel} className="panel pr-game" aria-labelledby="pr-question">
@@ -100,16 +126,23 @@ export default function DirectionGame() {
           <label><input type="checkbox" checked={average} onChange={event => setAverage(event.target.checked)} />20일 평균선</label>
           {question.data && (
             <p>
-              {question.data.sample ? <><Tag>예시 데이터</Tag> 만들어 낸 시세예요.</> : "실제 과거 시세예요."}
+              {question.data.sample ? <><Tag>예시 데이터</Tag> 만들어 낸 시세예요.</> : <><Tag>실제 시세</Tag> 지나간 실제 시세예요.</>}
               {!answer && " 종목과 날짜는 답을 고르면 보여 드려요."}
             </p>
           )}
-          {answer && <p>지금까지 {score.played}번 중 {score.wins}번 맞혔어요.{score.streak > 1 && ` ${score.streak}번 연속이에요.`}</p>}
+          {answer && (
+            <p>
+              {recorded
+                ? RECORDED[recorded]
+                : `이 기기에서 지금까지 ${score.played}번 중 ${score.wins}번 맞혔어요.${score.streak > 1 ? ` ${score.streak}번 연속이에요.` : ""}`}
+            </p>
+          )}
         </div>
       </section>
 
       {answer && <ProductCompare closes={answer.result.closes} days={days} />}
-      {answer && <CrowdRecord turn={turn} score={score} />}
+      <MyRecord signedIn={userId !== null} record={record} score={score} />
+      {answer && turn !== null && <CrowdRecord turn={turn} />}
     </>
   );
 }
@@ -123,9 +156,12 @@ function Result({ result, picked, days }: { result: PredictResult; picked: Direc
       <dl className="facts">
         <div><dt>내 답</dt><dd>{directionLabel(picked)}</dd></div>
         <div><dt>실제</dt><dd>{directionLabel(actual)}</dd></div>
-        <div><dt>종목</dt><dd>{result.name}</dd></div>
+        {/* 예시 시세는 이름과 날짜도 지어낸 것이다. 이름 앞의 "예시"를 표시로 바꿔 눈에 띄게 하고, 날짜 대신 며칠째인지만 적는다. */}
+        <div><dt>종목</dt><dd>{result.sample ? <><Tag>예시</Tag> {sampleName(result.name)}</> : result.name}</dd></div>
         <div><dt>종가</dt><dd>{price(closes[0])}에서 {price(closes[closes.length - 1])}</dd></div>
-        <div><dt>날짜</dt><dd>{fullDate(result.from)}부터 {fullDate(result.to)}까지</dd></div>
+        {result.sample
+          ? <div><dt>기간</dt><dd>{dayRange(days)}</dd></div>
+          : <div><dt>날짜</dt><dd>{fullDate(result.from)}부터 {fullDate(result.to)}까지</dd></div>}
       </dl>
     </>
   );
