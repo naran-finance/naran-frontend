@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { RemixiconComponentType } from "@remixicon/react";
 import {
   RiAddLine,
+  RiApps2Line,
   RiArrowDownSLine,
   RiArrowLeftSLine,
   RiArrowRightLine,
@@ -11,6 +12,7 @@ import {
   RiBook2Line,
   RiCalendarCheckLine,
   RiChat3Line,
+  RiCalculatorLine,
   RiCheckLine,
   RiCloseLine,
   RiCompass3Line,
@@ -43,7 +45,7 @@ import {
 
 export type IconName = "arrow" | "book" | "compass" | "chart" | "replay" | "check" | "stock" | "search" | "pause" | "play" | "prev" | "next" | "plus" | "user" | "list" | "time" | "alert" | "inbox"
   | "calendar" | "flask" | "line" | "menu" | "close" | "down" | "sun" | "moon" | "bell" | "more"
-  | "award" | "chat" | "doc" | "fire" | "target" | "forbid" | "gift" | "repeat" | "seed" | "shield";
+  | "award" | "chat" | "doc" | "fire" | "target" | "forbid" | "gift" | "repeat" | "seed" | "shield" | "tools" | "grid";
 
 const icons: Record<IconName, RemixiconComponentType> = {
   arrow: RiArrowRightLine,
@@ -82,6 +84,8 @@ const icons: Record<IconName, RemixiconComponentType> = {
   forbid: RiForbid2Line,
   gift: RiGiftLine,
   repeat: RiRepeat2Line,
+  tools: RiCalculatorLine,
+  grid: RiApps2Line,
   seed: RiSeedlingLine,
   shield: RiShieldCheckLine,
 };
