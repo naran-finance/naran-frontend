@@ -76,7 +76,7 @@ function Pieces() {
 const DOORS: { say: string; to: string; go: string }[] = [
   { say: "금융이 처음이에요", to: "/courses/securities-intro", go: "입문 과정부터 차례로" },
   { say: "투운사 시험을 준비해요", to: "/academy/cert-lab", go: `문제 ${FACTS.certQuestions}개와 120분 모의고사` },
-  { say: "경제 뉴스를 알아듣고 싶어요", to: "/market/calendar", go: "이번 주 금리와 물가 발표" },
+  { say: "경제 뉴스를 알아듣고 싶어요", to: "/reader", go: "기사를 붙여 넣고 모르는 말 풀기" },
   { say: "내 판단을 시험해 보고 싶어요", to: "/predict", go: "가려진 차트의 다음 방향 맞히기" },
 ];
 
