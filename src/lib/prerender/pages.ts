@@ -1,3 +1,4 @@
+import { CALENDAR_NOTE, KIND_COPY } from "../../content/econCalendar.ts";
 import { GUIDES, type Guide } from "../../content/guides.ts";
 import type { LegalDocument } from "../../content/legal.ts";
 import { SERIES_COPY, type SeriesCopy } from "../../content/marketSeries.ts";
@@ -221,6 +222,22 @@ export function marketSeriesPage(series: SeriesCopy): Page {
     path, meta: fixed(path), kind: "website",
     crumbs: [{ name: heading(fixed("/market")), path: "/market" }, { name: series.name, path }],
     main: html`<h1>${series.name}</h1><p class="pre-lead">${series.short}</p>${part("읽는 법", bullets([...series.read], true))}${part("더 알아보기", linkList(links))}<p class="pre-note">지금 값과 지나온 값은 화면이 열리면 불러와요.</p>`,
+    data: () => [], wait: "",
+  };
+}
+
+/**
+ * 경제 일정. 날짜는 서버의 일정 파일에서 오고 해마다 바뀌므로 정적 HTML에는 넣지 않는다.
+ * 어떤 발표를 싣는지와 무엇을 발표하고 왜 기다리는지처럼 바뀌지 않는 글만 넣는다.
+ */
+export function econCalendarPage(): Page {
+  const path = "/market/calendar";
+  const meta = fixed(path);
+  const kinds = KIND_COPY.map(kind => html`<section><h2>${kind.name}</h2><p>${kind.what[0]} ${kind.what[1]}</p><p>${kind.why}</p>${bullets(kind.look, true)}${linkList([...kind.concepts, ...kind.terms].map(link => ({ to: link.to, name: link.label })))}</section>`);
+  return {
+    path, meta, kind: "website",
+    crumbs: [{ name: heading(fixed("/market")), path: "/market" }, { name: heading(meta), path }],
+    main: html`<h1>${heading(meta)}</h1><p class="pre-lead">${meta.description}</p>${kinds}<p class="pre-note">날짜와 시각은 화면이 열리면 불러와요. ${CALENDAR_NOTE}</p>`,
     data: () => [], wait: "",
   };
 }

@@ -162,3 +162,10 @@
   .ad-form { grid-template-columns: minmax(0, 1fr); }
   .ad-option textarea { grid-column: 1 / -1; }
 }
+
+/* 경제 일정 현황 */
+.ad-econ { max-width: 860px; margin-top: 16px; }
+.ad-econ-note { margin: 16px 0 6px; }
+.ad-econ-gaps { display: grid; gap: 6px; max-width: 860px; margin: 0; padding-left: 20px; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+.ad-econ-gaps strong { color: var(--text); font-weight: 600; }
+.ad-econ-gaps a { font-weight: 600; white-space: nowrap; }

@@ -10,6 +10,7 @@ const TITLES: [string, string][] = [
   ["/lab", "투자 실험실"],
   ["/courses/mine", "내게 맞춘 순서"],
   ["/funds/:code", "상품 상세"],
+  ["/market/calendar/:id", "경제 일정 상세"],
   ["/glossary/:slug", "용어 풀이"],
   ["/replay/:sessionId", "차트 복기 진행"],
   ["/diagnosis", "성향 진단"],
