@@ -6,6 +6,7 @@ import Dock from "./Dock";
 import Footer from "./Footer";
 import Header from "./Header";
 import SectionTabs from "./SectionTabs";
+import WakeNotice from "./WakeNotice";
 import { useScrollMemory } from "./useScrollMemory";
 import "../../styles/shell.css";
 
@@ -37,6 +38,7 @@ export default function AppLayout() {
       </div>
       <Footer />
       <Dock />
+      <WakeNotice />
     </div>
   );
 }
