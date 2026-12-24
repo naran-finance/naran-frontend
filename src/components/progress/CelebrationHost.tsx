@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import type { ProgressSummary } from "../../api/progress";
 import { withJosa } from "../../lib/josa";
 import { levelProgress, type Celebration } from "../../lib/progress";
@@ -75,6 +75,8 @@ export default function CelebrationHost({ item, summary, onClose }: {
 
 function CelebrationModal({ item, summary, onClose }: { item: Celebration; summary: ProgressSummary | null; onClose: () => void }) {
   const confirm = useRef<HTMLButtonElement>(null);
+  // 모의고사 성적표는 떠나면 다시 볼 수 없다. 그 위에 뜬 창에는 다른 화면으로 가는 링크를 두지 않는다.
+  const onReport = useLocation().pathname.startsWith("/academy/cert-lab");
   // 창은 첫 번째로 누를 수 있는 것(도란)에 초점을 둔다. 바로 닫을 수 있게 확인 단추로 옮긴다.
   useEffect(() => { confirm.current?.focus(); }, []);
   const { kicker, title, body } = wordingOf(item, summary);
@@ -103,7 +105,7 @@ function CelebrationModal({ item, summary, onClose }: { item: Celebration; summa
         </>}
         <div className="modal-actions">
           <button ref={confirm} type="submit" className="btn btn-primary">확인</button>
-          {item.badges.length > 0 && <Link className="btn btn-secondary" to="/me?tab=badges" onClick={onClose}>배지 모두 보기</Link>}
+          {item.badges.length > 0 && !onReport && <Link className="btn btn-secondary" to="/me?tab=badges" onClick={onClose}>배지 모두 보기</Link>}
         </div>
       </form>
     </Modal>
