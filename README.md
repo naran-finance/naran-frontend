@@ -3,7 +3,7 @@
 금융 학습 서비스 나란(naran)의 화면입니다. React 19, TypeScript, Vite를 씁니다.
 
 - 화면을 만들거나 고칠 때: [화면을 만드는 규칙](docs/ui-guide.md)
-- 어떤 화면이 있는지: omf-docs의 [화면 지도](https://github.com/oh-my-finance/omf-docs/blob/main/product/screens.md)
+- 어떤 화면이 있는지: omf-docs의 [화면 지도](https://github.com/naran-finance/naran-docs/blob/main/product/screens.md)
 - 2026년 10월 디자인 작업의 기록: [프런트 고도화 문서](docs/frontend-upgrade.md)
 
 ## 개발
@@ -31,7 +31,7 @@ npm run build
 
 | 대상 | 호스팅 | `/api` | 저장소 변수 |
 |---|---|---|---|
-| A (GCP) | Firebase Hosting, 설정은 `firebase.json`(rewrite·SPA 폴백·보안 헤더·캐시) | rewrite → Cloud Run `omf-backend` | `GCP_WIF_PROVIDER`, `GCP_DEPLOY_FRONTEND_SA`, `GCP_PROJECT_ID` |
+| A (GCP) | Firebase Hosting, 설정은 `firebase.json`(rewrite·SPA 폴백·보안 헤더·캐시) | rewrite → Cloud Run `naran-backend` | `GCP_WIF_PROVIDER`, `GCP_DEPLOY_FRONTEND_SA`, `GCP_PROJECT_ID` |
 | C (AWS) | S3 + CloudFront(보안 헤더는 CloudFront 정책) | CloudFront behavior → ALB | `AWS_DEPLOY_FRONTEND_ROLE_ARN`, `AWS_FRONTEND_BUCKET`, `AWS_CLOUDFRONT_DISTRIBUTION_ID` |
 
 변수 값은 omf-infra Terraform 출력입니다. `VITE_` 변수는 브라우저 번들에 들어가므로 비밀값을 넣지 않습니다. `netlify.toml`은 채택하지 않은 대안 D의 기록입니다(ADR-020).
@@ -41,4 +41,4 @@ npm run build
 - 이 저장소는 화면·상호작용·API 호출·프런트 빌드 설정을 소유합니다.
 - DB 접근과 업무 규칙은 `omf-backend`, 배포 운영은 `omf-infra`, 요구사항과 계약은 `omf-docs`가 소유합니다.
 
-함께 쓰는 저장소: [omf-backend](https://github.com/oh-my-finance/omf-backend), [omf-infra](https://github.com/oh-my-finance/omf-infra), [omf-docs](https://github.com/oh-my-finance/omf-docs), [omf-e2e](https://github.com/oh-my-finance/omf-e2e).
+함께 쓰는 저장소: [omf-backend](https://github.com/naran-finance/naran-backend), [omf-infra](https://github.com/naran-finance/naran-infra), [omf-docs](https://github.com/naran-finance/naran-docs), [omf-e2e](https://github.com/naran-finance/naran-e2e).

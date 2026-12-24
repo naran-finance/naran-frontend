@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigationType } from "react-router-dom";
 import Notice from "../components/ui/Notice";
 import PageHead from "../components/ui/PageHead";
-import { LEGAL_DRAFT_NOTICE, type LegalBlock, type LegalDocument } from "../content/legal";
+import { LEGAL_DRAFT_NOTICE, LEGAL_IS_DRAFT, type LegalBlock, type LegalDocument } from "../content/legal";
 import "../styles/legal.css";
 
 /** 이용약관과 개인정보 처리방침. 내용은 content/legal.ts의 문서를 그대로 그린다. */
@@ -31,7 +31,7 @@ export default function LegalPage({ doc }: { doc: LegalDocument }) {
           </details>
         </nav>
         <article className="lg-body">
-          <Notice tone="warn">{withBlanks(LEGAL_DRAFT_NOTICE)}</Notice>
+          {LEGAL_IS_DRAFT && <Notice tone="warn">{withBlanks(LEGAL_DRAFT_NOTICE)}</Notice>}
           <p className="lg-date">시행일 {withBlanks(doc.effectiveDate)}</p>
           {doc.sections.map(section => (
             <section key={section.id} id={section.id} tabIndex={-1} aria-labelledby={`${section.id}-title`}>

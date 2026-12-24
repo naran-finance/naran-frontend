@@ -88,7 +88,7 @@ test("정적 HTML은 빗금 없는 주소로 나가고, 없는 주소는 앱이 
   assert.equal(hosting.trailingSlash, false);
   assert.equal(hosting.cleanUrls, undefined);
   assert.deepEqual(hosting.rewrites, [
-    { source: "/api/**", run: { serviceId: "omf-backend", region: "asia-northeast3" } },
+    { source: "/api/**", run: { serviceId: "naran-backend", region: "asia-northeast3" } },
     { source: "**", destination: "/index.html" },
   ]);
 });

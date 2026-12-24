@@ -436,12 +436,12 @@ export function guidePage(guide: Guide): Page {
   };
 }
 
-/** 이용약관과 개인정보 처리방침. 화면과 같은 원본(src/content/legal.ts)을 쓴다. */
-export function legalPage(doc: LegalDocument, notice: string): Page {
+/** 이용약관과 개인정보 처리방침. 화면과 같은 원본(src/content/legal.ts)을 쓴다. 초안 안내는 초안일 때만 받는다. */
+export function legalPage(doc: LegalDocument, notice: string | null): Page {
   const meta = fixed(doc.path);
   return {
     path: doc.path, meta, kind: "website", crumbs: [{ name: doc.title, path: doc.path }],
-    main: html`<h1>${doc.title}</h1><p class="pre-note">${notice}</p><p class="pre-lead">${doc.summary}</p>${doc.sections.map(section =>
+    main: html`<h1>${doc.title}</h1>${notice ? html`<p class="pre-note">${notice}</p>` : ""}<p class="pre-lead">${doc.summary}</p>${doc.sections.map(section =>
       html`<section><h2>${section.title}</h2>${section.blocks.map(block => {
         if (block.kind === "list") return bullets(block.items, block.ordered);
         if (block.kind === "table") return html`<p><strong>${block.caption}</strong></p>${table(block.head, block.rows)}`;
