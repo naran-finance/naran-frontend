@@ -382,9 +382,6 @@ export const api = {
   /** 단어 카드에서 헷갈린다고 고른 용어를 복습 일정에 넣는다. leaving이면 화면을 떠나는 중이라 끝까지 보내 달라고 한다. */
   addUnsureTerms: (slugs: string[], leaving = false) =>
     request<void>("/glossary/review", { method: "POST", body: JSON.stringify({ slugs }), keepalive: leaving }),
-  getGlossaryBookmarks: () => request<{ terms: GlossaryTermSummary[] }>("/glossary/bookmarks"),
-  addGlossaryBookmark: (slug: string) => request<void>(`/glossary/bookmarks/${encodeURIComponent(slug)}`, { method: "PUT" }),
-  removeGlossaryBookmark: (slug: string) => request<void>(`/glossary/bookmarks/${encodeURIComponent(slug)}`, { method: "DELETE" }),
   /** after: 마지막으로 본 기록의 ID. 주면 그보다 앞선 기록을 받는다 */
   getQuizAttempts: (after?: string) => request<QuizAttemptPage>(`/me/quiz-attempts${after ? `?after=${encodeURIComponent(after)}` : ""}`),
   /** unavailable: 문항이 내려가거나 없어져 목록에 싣지 못한 오답의 수 */

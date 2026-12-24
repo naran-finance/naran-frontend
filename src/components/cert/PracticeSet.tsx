@@ -3,6 +3,8 @@ import type { CertGradedItem, CertQuestionItem, CertQuestionsResponse, CertSubje
 import { scrollBehavior } from "../../lib/motion";
 import { BLANK, fitToSet, withGraded, type SetProgress } from "../../lib/practiceDraft";
 import TopicThread from "../community/TopicThread";
+import BookmarkButton from "../notebook/BookmarkButton";
+import NoteBox from "../notebook/NoteBox";
 import Notice from "../ui/Notice";
 import Segmented from "../ui/Segmented";
 import Tag from "../ui/Tag";
@@ -183,6 +185,11 @@ export default function PracticeSet({ set, query, active, kept, onKeep, jump, ne
               )}
             </div>
           </div>
+          {result && (
+            <NoteBox type="CERT_QUESTION" itemKey={question.id} heading="h3">
+              <BookmarkButton type="CERT_QUESTION" itemKey={question.id} label={question.prompt} />
+            </NoteBox>
+          )}
           {result && <TopicThread type="CERT_QUESTION" topicKey={result.questionId} label={result.topic} heading="h3" />}
         </article>
 

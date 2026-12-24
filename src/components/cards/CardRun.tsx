@@ -11,7 +11,7 @@ import { useUnsure } from "./useUnsure";
 
 const EMPTY: Partial<Record<Deck["kind"], { title: string; text: string }>> = {
   review: { title: "오늘 다시 볼 말이 없어요", text: "카드를 넘기다 헷갈려요를 고르면 다음 날부터 여기에 나와요." },
-  saved: { title: "아직 저장한 용어가 없어요", text: "용어 사전이나 기사 읽기에서 저장을 누르면 카드로 넘길 수 있어요." },
+  saved: { title: "아직 책갈피한 용어가 없어요", text: "용어 사전이나 기사 읽기에서 책갈피에 담기를 누르면 카드로 넘길 수 있어요." },
   picked: { title: "골라 온 말이 없어요", text: "기사 읽기에서 모르는 말을 고르거나, 다른 묶음을 골라 주세요." },
 };
 

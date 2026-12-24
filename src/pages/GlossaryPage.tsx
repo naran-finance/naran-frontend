@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import LoadError from "../components/LoadError";
 import { PageSkeleton } from "../components/Skeleton";
@@ -11,7 +11,6 @@ import { useSavedTerms, type SavedTerms } from "../components/glossary/useSavedT
 import PageHead from "../components/ui/PageHead";
 import Segmented from "../components/ui/Segmented";
 import Tabs from "../components/ui/Tabs";
-import { useAuth } from "../context/AuthContext";
 import { useLoad } from "../hooks/useLoad";
 import "../styles/glossary.css";
 
@@ -42,16 +41,16 @@ function useFilters() {
   return { params, change, urlOf };
 }
 
-/** 용어를 찾아 읽고, 저장하고, 확인 문제를 푸는 화면. 찾는 말과 고른 용어는 주소에 남아 뒤로 가기와 공유가 된다. */
+/** 용어를 찾아 읽고, 책갈피에 담고, 확인 문제를 푸는 화면. 찾는 말과 고른 용어는 주소에 남아 뒤로 가기와 공유가 된다. */
 export default function GlossaryPage() {
   const { params, change } = useFilters();
   const catalog = useLoad("catalog", loadCatalog);
-  const saved = useSavedTerms();
+  const saved = useSavedTerms(catalog.data);
   const wanted = params.get("tab");
   const tab: Tab = wanted === "saved" || wanted === "quiz" ? wanted : "find";
   const tabs = [
     { value: "find" as Tab, label: "사전" },
-    { value: "saved" as Tab, label: saved.terms?.length ? `저장한 용어 ${saved.terms.length}개` : "저장한 용어" },
+    { value: "saved" as Tab, label: saved.terms?.length ? `책갈피한 용어 ${saved.terms.length}개` : "책갈피한 용어" },
     { value: "quiz" as Tab, label: "확인 문제" },
   ];
 
@@ -59,7 +58,7 @@ export default function GlossaryPage() {
     <main className="page">
       <PageHead
         title="용어 사전"
-        lead="모르는 말을 찾아 뜻과 예시를 읽고, 저장해 두었다가 확인 문제로 다시 볼 수 있어요."
+        lead="모르는 말을 찾아 뜻과 예시를 읽고, 책갈피에 담아 두었다가 확인 문제로 다시 볼 수 있어요."
         actions={<><Link className="btn btn-primary btn-small" to="/glossary/cards">단어 카드</Link><Link className="btn btn-secondary btn-small" to="/reader">기사 읽기</Link></>}
       />
       <Tabs label="용어 사전 나눠 보기" tabs={tabs} value={tab} onChange={next => change({ tab: next === "find" ? "" : next }, false)}>
@@ -68,7 +67,7 @@ export default function GlossaryPage() {
             {catalog.failed ? <LoadError message="용어 사전을 불러오지 못했어요." onRetry={catalog.reload} /> : <PageSkeleton rows={8} variant="split" label="용어 사전을 불러오는 중이에요" />}
           </div>
         )
-          : tab === "find" ? <Find catalog={catalog.data} saved={saved} />
+          : tab === "find" ? <Find catalog={catalog.data} />
           : tab === "saved" ? <Saved catalog={catalog.data} saved={saved} />
           : <GlossaryQuiz catalog={catalog.data} category={params.get("category") ?? ""} onCategory={id => change({ category: id })} />}
       </Tabs>
@@ -76,7 +75,7 @@ export default function GlossaryPage() {
   );
 }
 
-function Find({ catalog, saved }: { catalog: Catalog; saved: SavedTerms }) {
+function Find({ catalog }: { catalog: Catalog }) {
   const { params, change, urlOf } = useFilters();
   const q = (params.get("q") ?? "").trim();
   const category = params.get("category") ?? "";
@@ -93,7 +92,7 @@ function Find({ catalog, saved }: { catalog: Catalog; saved: SavedTerms }) {
   const about = catalog.categories.find(item => item.id === category);
 
   return (
-    <TermBrowser terms={terms} similar={similar} grouped={!q && !category} picked={params.get("term")} urlOf={urlOf} catalog={catalog} saved={saved}>
+    <TermBrowser terms={terms} similar={similar} grouped={!q && !category} picked={params.get("term")} urlOf={urlOf} catalog={catalog}>
       <div className="gl-filters">
         <SearchField value={q} onSearch={word => change({ q: word })} label="용어 찾기" placeholder="용어나 궁금한 문장" />
         <select className="field-input" value={category} onChange={event => change({ category: event.target.value })} aria-label="분야">
@@ -120,32 +119,22 @@ function Find({ catalog, saved }: { catalog: Catalog; saved: SavedTerms }) {
 }
 
 function Saved({ catalog, saved }: { catalog: Catalog; saved: SavedTerms }) {
-  const { user, checkingSession } = useAuth();
-  const { pathname, search } = useLocation();
   const { params, change, urlOf } = useFilters();
 
-  if (!user && !checkingSession) {
-    return (
-      <div className="gl-wait empty">
-        <p>로그인하면 용어를 저장해 두고 어느 기기에서나 다시 볼 수 있어요.</p>
-        <Link className="btn btn-primary" to="/login" state={{ from: pathname + search }}>로그인</Link>
-      </div>
-    );
-  }
-  if (saved.failed) return <div className="gl-wait"><LoadError message="저장한 용어를 불러오지 못했어요." onRetry={saved.reload} /></div>;
-  if (!saved.terms) return <div className="gl-wait"><PageSkeleton rows={6} variant="split" label="저장한 용어를 불러오는 중이에요" /></div>;
+  if (saved.failed && !saved.terms) return <div className="gl-wait"><LoadError message="책갈피한 용어를 불러오지 못했어요." onRetry={saved.reload} /></div>;
+  if (!saved.terms) return <div className="gl-wait"><PageSkeleton rows={6} variant="split" label="책갈피한 용어를 불러오는 중이에요" /></div>;
   if (saved.terms.length === 0) {
     return (
       <div className="gl-wait empty">
-        <p>아직 저장한 용어가 없어요. 용어 설명에서 저장을 누르면 여기에 모여요.</p>
+        <p>아직 책갈피한 용어가 없어요. 용어 설명에서 책갈피에 담기를 누르면 여기에 모여요.</p>
         <button type="button" className="btn btn-secondary" onClick={() => change({ tab: "" }, false)}>사전에서 고르기</button>
       </div>
     );
   }
   return (
-    <TermBrowser terms={saved.terms} picked={params.get("term")} urlOf={urlOf} catalog={catalog} saved={saved}>
+    <TermBrowser terms={saved.terms} picked={params.get("term")} urlOf={urlOf} catalog={catalog}>
       <div className="gl-filters">
-        <Link className="btn btn-primary btn-small" to="/glossary/cards?deck=saved">저장한 용어를 카드로 외우기</Link>
+        <Link className="btn btn-primary btn-small" to="/glossary/cards?deck=saved">책갈피한 용어를 카드로 외우기</Link>
       </div>
     </TermBrowser>
   );

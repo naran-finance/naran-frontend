@@ -1,0 +1,21 @@
+/* 책갈피 단추와 메모 칸. 배우는 화면마다 끼워 넣는다. */
+.nb-mark { white-space: nowrap; }
+.nb-mark[aria-pressed="true"] svg { color: var(--primary); }
+
+.nb-note:not(:first-child) { margin-top: var(--sp-6); }
+.nb-note > .section-head { margin-bottom: var(--sp-3); }
+.nb-note > .section-head :is(h2, h3) { margin: 0; font-size: var(--fs-lead); font-weight: 700; line-height: 1.4; letter-spacing: var(--ls-title); }
+.nb-note textarea.field-input, .nb-edit textarea.field-input { display: block; width: 100%; min-height: 96px; max-height: 420px; field-sizing: content; }
+.nb-foot { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 8px; color: var(--text-muted); font-size: var(--fs-caption); line-height: 1.6; }
+.nb-foot > span:empty { display: none; }
+.nb-count { margin-left: auto; font-variant-numeric: tabular-nums; }
+.nb-failed { color: var(--danger-text); }
+.nb-failed button { padding: 0; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.nb-guest { margin: 0; color: var(--text-muted); font-size: 15px; line-height: 1.6; }
+.nb-guest a { font-weight: 600; }
+
+.nb-conflict { display: grid; justify-items: start; gap: var(--sp-3); }
+.nb-conflict > :first-child { width: 100%; }
+.nb-conflict > div:nth-child(2) { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 24px; width: 100%; }
+.nb-conflict h4 { margin: 0 0 6px; font-size: 15px; }
+.nb-conflict section p { max-height: 240px; margin: 0 0 12px; overflow: auto; font-size: 15px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }

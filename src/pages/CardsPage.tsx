@@ -1,4 +1,4 @@
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import LoadError from "../components/LoadError";
 import { PageSkeleton } from "../components/Skeleton";
@@ -7,7 +7,6 @@ import type { Front } from "../components/cards/CardDeck";
 import DeckPicker from "../components/cards/DeckPicker";
 import { levelName, loadCatalog, type Catalog } from "../components/glossary/terms";
 import { useSavedTerms } from "../components/glossary/useSavedTerms";
-import EmptyState from "../components/ui/EmptyState";
 import PageHead from "../components/ui/PageHead";
 import { useAuth } from "../context/AuthContext";
 import { useLoad } from "../hooks/useLoad";
@@ -22,7 +21,7 @@ const LEAD = "뜻을 보고 말을 떠올린 다음 카드를 뒤집어 확인�
 const deckTitle = (deck: Deck, catalog: Catalog | null): string => {
   switch (deck.kind) {
     case "review": return "오늘의 복습";
-    case "saved": return "저장한 용어";
+    case "saved": return "책갈피한 용어";
     case "picked": return "골라 온 말";
     case "all": return "전체에서 섞어서";
     case "level": return `${levelName(deck.level)} 용어`;
@@ -39,7 +38,7 @@ export default function CardsPage() {
   const [params, setParams] = useSearchParams();
   const { state, key } = useLocation();
   const catalog = useLoad("catalog", loadCatalog);
-  const saved = useSavedTerms();
+  const saved = useSavedTerms(catalog.data);
   const wrong = useLoad(user && !checkingSession ? user.id : null, api.getWrongAnswers);
   const picked = pickedSlugs(state);
   const deck = parseDeck(params.get("deck")) ?? (picked.length > 0 ? { kind: "picked" as const } : null);
@@ -66,10 +65,9 @@ export default function CardsPage() {
       return (
         <DeckPicker
           catalog={all}
-          member={!!user}
           due={marked ? known(marked.due).length : null}
           later={marked ? known(marked.later).length : null}
-          saved={user ? saved.terms?.length ?? null : null}
+          saved={saved.terms?.length ?? null}
           front={front}
           onFront={next => setParams(next === "term" ? { front: next } : {}, { replace: true })}
           deckUrl={deckUrl}
@@ -84,14 +82,7 @@ export default function CardsPage() {
       slugs = known(marked.due);
       later = known(marked.later);
     } else if (deck.kind === "saved") {
-      if (!user) {
-        return (
-          <EmptyState title="저장한 용어는 로그인하면 볼 수 있어요" action={<><Link className="btn btn-primary" to="/login" state={{ from: deckUrl("saved") }}>로그인</Link><Link className="btn btn-secondary" to={home}>다른 묶음 고르기</Link></>}>
-            분야별, 난이도별 카드는 로그인하지 않아도 넘길 수 있어요.
-          </EmptyState>
-        );
-      }
-      if (!saved.terms) return saved.failed ? <LoadError message="저장한 용어를 불러오지 못했어요." onRetry={saved.reload} /> : <PageSkeleton rows={4} variant="article" label="저장한 용어를 불러오는 중이에요" />;
+      if (!saved.terms) return saved.failed ? <LoadError message="책갈피한 용어를 불러오지 못했어요." onRetry={saved.reload} /> : <PageSkeleton rows={4} variant="article" label="책갈피한 용어를 불러오는 중이에요" />;
       slugs = known(saved.terms.map(term => term.slug));
     } else if (deck.kind === "picked") {
       slugs = known(picked);
@@ -102,7 +93,7 @@ export default function CardsPage() {
     }
 
     return (
-      // 이동할 때마다(key) 묶음을 새로 만든다. 넘기는 사이 저장 목록이나 복습 일정이 바뀌어도 하던 묶음은 그대로다.
+      // 이동할 때마다(key) 묶음을 새로 만든다. 넘기는 사이 책갈피나 복습 일정이 바뀌어도 하던 묶음은 그대로다.
       <CardRun
         key={`${deckValue(deck)}/${user?.id ?? ""}/${key}`}
         slugs={slugs}
