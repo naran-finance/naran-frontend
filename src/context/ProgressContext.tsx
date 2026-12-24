@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import { progressApi, type GoalFocus, type ProgressSummary } from "../api/progress";
 import AcornToast, { type AcornGain } from "../components/progress/AcornToast";
 import CelebrationHost from "../components/progress/CelebrationHost";
 import { notifyActivity, onActivity } from "../lib/activity";
 import {
-  celebrationsOf, diffProgress, mergeCelebrations, NO_CHANGE, type Celebration, type ProgressDelta,
+  celebrationsOf, diffProgress, isSolvingPath, mergeCelebrations, NO_CHANGE, type Celebration, type ProgressDelta,
 } from "../lib/progress";
 import { useAuth } from "./AuthContext";
 
@@ -55,8 +56,11 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const barrier = useRef(0);
   const inflight = useRef<Promise<ProgressDelta | null> | null>(null);
   const queued = useRef<Promise<ProgressDelta | null> | null>(null);
+  // 문제를 푸는 화면에서는 축하 창을 미룬다. 화면이 직접 미루거나(holdCelebrations) 주소로 가린다.
+  const { pathname } = useLocation();
+  const paused = holds > 0 || isSolvingPath(pathname);
   const holding = useRef(false);
-  useEffect(() => { holding.current = holds > 0; }, [holds]);
+  useEffect(() => { holding.current = paused; }, [paused]);
 
   const refresh = useCallback(function fetchSummary(): Promise<ProgressDelta | null> {
     const id = owner.current;
@@ -174,7 +178,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const mine = held !== null && held.owner === userId ? held : null;
   const shownGain = gain !== null && gain.owner === userId ? gain : null;
-  const next = holds === 0 && queue.owner === userId ? queue.items[0] ?? null : null;
+  const next = !paused && queue.owner === userId ? queue.items[0] ?? null : null;
   const value = useMemo<ProgressContextValue>(() => ({
     summary: mine?.summary ?? null,
     loading: userId !== null && mine === null,

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { FreshBadge, MyCourse, MyCourses, ProgressSummary } from "../api/progress.ts";
 import {
-  celebrationsOf, diffProgress, heatLevel, heatWeeks, levelProgress, mergeCelebrations, pickContinue, streakMilestone, weekCells,
+  celebrationsOf, diffProgress, heatLevel, heatWeeks, isSolvingPath, levelProgress, mergeCelebrations, pickContinue, streakMilestone, weekCells,
   weekDaysLeft, weekOutlook, withThisWeek,
 } from "./progress.ts";
 
@@ -116,6 +116,15 @@ test("화면에 떠 있는 축하는 합치지 않고 그 뒤에 줄을 세운�
   assert.deepEqual(next.map(item => item.kind), ["badges", "level", "badges"]);
   assert.deepEqual(next[0], shown[0]);
   assert.deepEqual(next[2].badges.map(one => one.code), ["DAILY_1"]);
+});
+
+test("문제를 푸는 화면에서는 축하 창을 미룬다", () => {
+  assert.equal(isSolvingPath("/academy/cert-lab"), true);
+  assert.equal(isSolvingPath("/academy/cert-lab/"), true);
+  assert.equal(isSolvingPath("/academy"), false);
+  assert.equal(isSolvingPath("/academy/cert-lab-guide"), false);
+  assert.equal(isSolvingPath("/today"), false);
+  assert.equal(isSolvingPath("/"), false);
 });
 
 test("이번 주 일곱 칸에 요일, 오늘, 아직 오지 않은 날을 붙인다", () => {

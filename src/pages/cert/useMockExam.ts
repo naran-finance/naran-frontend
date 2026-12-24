@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "../../api/client";
 import { certExamApi, type MockExamBlueprint, type MockExamPaper, type MockExamResult } from "../../api/certExam";
 import type { CertGradedItem } from "../../api/types";
+import { notifyActivity } from "../../lib/activity";
 import { clearSavedExam, readSavedExam, saveExam } from "./examStorage";
 
 /** 자동 제출이 통신 오류로 실패했을 때 다시 시도하는 횟수와 간격. 서버 유예 시간(30초) 안에 끝나도록 잡았다. */
@@ -146,6 +147,7 @@ export function useMockExam({ onSubmitted }: Options) {
       );
       clearSavedExam();
       setResult(graded);
+      notifyActivity("exam");
       setPaper(null);
       report.current(graded.items);
     } catch (err) {

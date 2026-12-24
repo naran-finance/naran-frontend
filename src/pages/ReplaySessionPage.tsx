@@ -17,6 +17,7 @@ import Segmented from "../components/ui/Segmented";
 import Tag from "../components/ui/Tag";
 import { pageLabel } from "../content/nav";
 import { useLoad } from "../hooks/useLoad";
+import { notifyActivity } from "../lib/activity";
 import { won } from "../lib/format";
 import { scrollBehavior } from "../lib/motion";
 import "../styles/replay.css";
@@ -97,7 +98,7 @@ function Session({ id }: { id: string }) {
             </div>
             <DecisionForm
               view={view}
-              onDecided={next => { setNewer(next); setTold(next.decisions[next.decisions.length - 1]); }}
+              onDecided={next => { setNewer(next); setTold(next.decisions[next.decisions.length - 1]); if (next.status === "COMPLETED") notifyActivity("replay"); }}
               onStale={() => api.getReplaySession(id).then(setNewer)}
             />
           </div>

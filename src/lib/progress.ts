@@ -95,6 +95,17 @@ export function mergeCelebrations(queue: Celebration[], incoming: Celebration[],
   return [...head, ...waiting];
 }
 
+/** 문제를 하나씩 풀며 바로 채점받는 화면의 주소. 오늘의 학습은 화면이 직접 미루므로(useCelebrationHold) 여기에 넣지 않는다. */
+const SOLVING_PATHS = ["/academy/cert-lab"];
+
+/**
+ * 문제를 풀고 있는 화면인지. 여기서는 축하 창이 풀이를 끊지 않게 미뤘다가 다른 화면으로 옮기면 띄운다.
+ * 얻은 도토리 한 줄은 그대로 뜬다.
+ */
+export function isSolvingPath(pathname: string): boolean {
+  return SOLVING_PATHS.some(path => pathname === path || pathname.startsWith(`${path}/`));
+}
+
 const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
 
 export interface WeekCell {
