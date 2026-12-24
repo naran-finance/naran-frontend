@@ -9,13 +9,22 @@ export interface Tally {
 }
 
 /**
- * 상품 시세를 쓰는 실험(예측 챌린지, 전략 백테스트, 차트 작도)의 자료 종류. 공용 Tag 안에 넣는 글자다.
+ * 상품 시세를 쓰는 실험(전략 백테스트, 차트 작도)의 자료 종류. 공용 Tag 안에 넣는 글자다.
  * 출처를 아직 받지 못했으면 null을 돌려준다. 모르는 것을 예시나 실제라고 적지 않는다.
  */
 export function priceKind(source: "PUBLIC_DATA" | "SAMPLE" | "NONE" | null): string | null {
-  if (source === "PUBLIC_DATA") return "실제 시세";
-  if (source === "SAMPLE") return "예시 시세";
-  return source === "NONE" ? "시세 준비 중" : null;
+  if (source === "PUBLIC_DATA") return "실제 자료";
+  if (source === "SAMPLE") return "예시 자료";
+  return source === "NONE" ? "자료 준비 중" : null;
+}
+
+/**
+ * 실제 환율과 금리로 하는 실험(예측 챌린지, 차트 복기의 장면)의 자료 종류.
+ * 받아 둔 기록이 있으면 실제 자료다. 없으면 예측 챌린지가 상품 시세로 문제를 내므로 그 종류를 적는다.
+ */
+export function roundKind(hasHistory: boolean | null, prices: string | null): string | null {
+  if (hasHistory === null) return null;
+  return hasHistory ? "실제 자료" : prices;
 }
 
 /** 시장 국면의 자료 종류. 응답을 아직 받지 못했으면 null */

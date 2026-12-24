@@ -83,7 +83,7 @@ function MemberReport() {
       {ready.length > 0 && (
         <section aria-labelledby="br-ready-title">
           <div className="section-head">
-            <h2 id="br-ready-title" className="br-tagged">지금까지 보이는 경향 {madeUp && <Tag>예시 데이터</Tag>}</h2>
+            <h2 id="br-ready-title" className="br-tagged">지금까지 보이는 경향 {madeUp && <Tag>예시 자료</Tag>}</h2>
             <p>
               점수가 높을수록 그 경향이 기록에 뚜렷해요. 막대의 금은 20점과 40점 자리이고, 40점부터 뚜렷한 편으로 봐요.
               {madeUp && " 만들어 낸 시세에서 한 판단은 실제 투자와 다를 수 있어요."}
