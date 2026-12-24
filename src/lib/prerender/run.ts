@@ -1,5 +1,5 @@
 import { GUIDES } from "../../content/guides.ts";
-import { LEGAL_DRAFT_NOTICE, PRIVACY_POLICY, TERMS_OF_SERVICE } from "../../content/legal.ts";
+import { LEGAL_DRAFT_NOTICE, LEGAL_IS_DRAFT, PRIVACY_POLICY, TERMS_OF_SERVICE } from "../../content/legal.ts";
 import { compose, composeShell } from "./html.ts";
 import {
   aboutPage, certPage, conceptPage, conceptTree, coursePage, coursesPage, crumbData, flatConcepts, frame, glossaryPage, guidePage,
@@ -167,7 +167,8 @@ export async function prerender(input: PrerenderInput): Promise<PrerenderOutput>
   });
   const cert = certPage(certBody);
   pages.push(guidesPage(), ...GUIDES.map(guidePage), aboutPage(), cert ? from(cert, LISTS.cert) : plainPage("/academy/cert-lab"), plainPage("/market"));
-  pages.push(legalPage(TERMS_OF_SERVICE, LEGAL_DRAFT_NOTICE), legalPage(PRIVACY_POLICY, LEGAL_DRAFT_NOTICE));
+  const draftNotice = LEGAL_IS_DRAFT ? LEGAL_DRAFT_NOTICE : null;
+  pages.push(legalPage(TERMS_OF_SERVICE, draftNotice), legalPage(PRIVACY_POLICY, draftNotice));
 
   const abs: Abs = path => (site ? site + path : undefined);
   const image = input.image ? (site ?? "") + input.image : null;
