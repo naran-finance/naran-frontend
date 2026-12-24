@@ -2,13 +2,15 @@ import type { Direction } from "../../api/predict";
 
 export type Product = "SPOT_1X" | "LEV_2X" | "INV_1X" | "CALL_OPT" | "PUT_OPT";
 
-export const DIRECTIONS: { key: Direction; label: string; rule: string }[] = [
-  { key: "UP", label: "오른다", rule: "1% 넘게 오름" },
-  { key: "FLAT", label: "횡보", rule: "위아래 1% 안" },
-  { key: "DOWN", label: "내린다", rule: "1% 넘게 내림" },
+export const DIRECTIONS: { key: Direction; label: string }[] = [
+  { key: "UP", label: "오른다" },
+  { key: "FLAT", label: "횡보" },
+  { key: "DOWN", label: "내린다" },
 ];
-/** 며칠 뒤(거래일)를 맞힐지. 차트의 가로축은 늘 가장 먼 날까지 그린다. */
+/** 며칠 뒤(거래일)를 맞힐지. 실제 기록은 주마다 한 점이라 1주, 2주, 3주 뒤로 보여 준다. */
 export const HORIZONS = [5, 10, 15];
+/** 평균선에 넣는 칸 수. 예시 시세는 20일, 실제 기록은 10주다. */
+export const averageOf = (step: "DAY" | "WEEK") => (step === "WEEK" ? 10 : 20);
 export const directionLabel = (key: Direction) => DIRECTIONS.find(item => item.key === key)?.label ?? "";
 
 /** 옵션을 산 값. 기초자산 가격의 3.5%로 가정한다. */

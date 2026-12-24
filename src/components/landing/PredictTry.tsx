@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiError } from "../../api/client";
 import { predictApi, type Direction, type PredictResult } from "../../api/predict";
+import { useOpening } from "../../hooks/useOpening";
+import { aheadText, movedText, periodText, ruleText, stepsOf } from "../../lib/predictRound";
+import { withJosa } from "../../lib/josa";
 import { useLoad } from "../../hooks/useLoad";
 import LoadError from "../LoadError";
 import RoundChart from "../predict/RoundChart";
@@ -20,11 +23,14 @@ export default function PredictTry() {
   const [answer, setAnswer] = useState<{ picked: Direction; result: PredictResult } | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const { opened, start } = useOpening();
 
   if (!question.data) {
     return question.failed ? <LoadError message="차트를 불러오지 못했어요." onRetry={question.reload} /> : <DemoWait />;
   }
-  const { id, past, sample } = question.data;
+  const { id, sample, step, measure, flatWithin, reach } = question.data;
+  const judged = stepsOf(DAYS, step);
+  const end = sample ? judged : reach;
 
   async function pick(direction: Direction) {
     if (sending || answer) return;
@@ -33,6 +39,7 @@ export default function PredictTry() {
     try {
       const result = await predictApi.answer(id, DAYS, direction);
       setAnswer({ picked: direction, result });
+      start(judged, end, () => {});
       addScore(loadScore(), result.correct);
     } catch (reason) {
       setError(reason instanceof ApiError ? reason.message : "채점하지 못했어요. 인터넷 연결을 확인하고 다시 골라 주세요.");
@@ -41,21 +48,23 @@ export default function PredictTry() {
     }
   }
 
-  const change = answer?.result.changePct ?? 0;
+  const known = answer !== null && opened >= judged;
+  const reveal = answer !== null && opened >= end ? answer.result.reveal : null;
   return (
     <div className="lp-predict">
-      <RoundChart values={past} closes={answer?.result.closes} days={DAYS} average />
+      <RoundChart question={question.data} result={answer?.result} opened={opened} days={DAYS} average />
       <div role="status">
-        <h4>{answer ? (answer.result.correct ? "맞혔어요" : "빗나갔어요") : `${DAYS}거래일 뒤 가격은 어떻게 될까요?`}</h4>
-        {answer && (
+        <h4>{known ? (answer.result.correct ? "맞혔어요" : "빗나갔어요") : answer ? "뒤를 열고 있어요" : `${aheadText(DAYS, step)} 어떻게 될까요?`}</h4>
+        {known && (
           <>
             <p className="lp-predict-result">
-              {DAYS}거래일 뒤 {Math.abs(change) < 0.005 ? "가격이 그대로였어요." : `${Math.abs(change).toFixed(2)}% ${change > 0 ? "올랐어요" : "내렸어요"}.`}
+              {aheadText(DAYS, step)} {movedText(answer.result.changePct, measure)}.
+              {reveal && ` ${periodText(answer.result.from, reveal.points[reveal.points.length - 1].date)}, ${withJosa(answer.result.name, "이었어요/였어요")}.`}
             </p>
             <dl className="facts">
               <div><dt>내 답</dt><dd>{directionLabel(answer.picked)}</dd></div>
               <div><dt>실제</dt><dd>{directionLabel(answer.result.actual)}</dd></div>
-              <div><dt>종목</dt><dd>{answer.result.name}</dd></div>
+              {sample && <div><dt>종목</dt><dd>{answer.result.name}</dd></div>}
             </dl>
           </>
         )}
@@ -67,15 +76,15 @@ export default function PredictTry() {
             {DIRECTIONS.map(direction => (
               <button key={direction.key} type="button" disabled={sending} onClick={() => void pick(direction.key)}>
                 <strong>{direction.label}</strong>
-                <span>{direction.rule}</span>
+                <span>{ruleText(direction.key, measure, flatWithin)}</span>
               </button>
             ))}
           </div>
         )}
       {error && <Notice tone="danger">{error}</Notice>}
       <p className="lp-demo-foot">
-        {sample ? <><Tag>예시 데이터</Tag> 만들어 낸 시세예요.</> : "실제 과거 시세예요."}
-        {!answer && " 종목과 날짜는 답을 고르면 보여 드려요."}
+        {sample ? <><Tag>예시 자료</Tag> 만들어 낸 시세예요.</> : <><Tag>실제 자료</Tag> 실제로 있었던 환율이나 금리예요.</>}
+        {!answer && " 무엇의 차트인지는 답을 고르면 보여 드려요."}
       </p>
     </div>
   );
