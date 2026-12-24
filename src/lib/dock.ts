@@ -8,6 +8,7 @@ import type { NavSection } from "../content/nav";
 const DOCKS: Record<GoalFocus, readonly NavSection["id"][]> = {
   BASICS: ["today", "learn", "tools", "market"],
   CERT: ["today", "cert", "learn", "tools"],
+  NEWS: ["today", "market", "tools", "learn"],
   LAB: ["today", "learn", "lab", "market"],
 };
 

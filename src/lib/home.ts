@@ -30,7 +30,7 @@ export const replayInProgress = (sessions: ReplaySessionSummary[] | null): Repla
   sessions?.find(session => session.status === "IN_PROGRESS") ?? null;
 
 export interface NextStep {
-  kind: "replay" | "cert" | "concept" | "courses";
+  kind: "replay" | "cert" | "concept" | "courses" | "read";
   /** 단추에 적을 말 */
   label: string;
   to: string;
@@ -40,7 +40,7 @@ export interface NextStep {
 
 /**
  * 오늘의 5문제를 마친 사람에게 권할 한 가지. 고른 목적을 먼저 따른다.
- * 차트 판단 연습을 고른 사람에게는 하던 복기를, 투운사 오늘 목표가 남은 사람에게는 문제 풀기를, 나머지는 이어서 배울 개념을 권한다.
+ * 차트 판단 연습을 고른 사람에게는 하던 복기를, 뉴스 이해하기를 고른 사람에게는 기사 읽기를, 투운사 오늘 목표가 남은 사람에게는 문제 풀기를, 나머지는 이어서 배울 개념을 권한다.
  * track은 방금 푼 오늘의 학습 과목이다. 투운사 과목으로 풀었으면 시험 준비를 고르지 않았어도 투운사 문제를 권한다.
  */
 export function nextStep({ focus, cert, replay, pick, track }: {
@@ -54,6 +54,9 @@ export function nextStep({ focus, cert, replay, pick, track }: {
     return replay
       ? { kind: "replay", label: "차트 복기 이어서 하기", to: `${REPLAY_PATH}/${encodeURIComponent(replay.id)}`, note: `${replay.scenarioTitle}, 판단 ${replay.step}/${replay.totalSteps}` }
       : { kind: "replay", label: "차트 복기 시작하기", to: REPLAY_PATH, note: "지난 장면에서 근거를 적고 판단해 봐요." };
+  }
+  if (focus === "NEWS" && track !== "CERT") {
+    return { kind: "read", label: "기사 하나 읽어 보기", to: "/reader", note: "모르는 말을 누르면 그 자리에서 뜻이 열려요." };
   }
   const left = certLeft(cert);
   if (left !== null && left > 0) {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_GOAL, FOCUS_OPTIONS, WEEKLY_OPTIONS, focusLabel, parseSkipped, withSkipped } from "./goal.ts";
+import { DEFAULT_GOAL, FIRST_STEP, FOCUS_OPTIONS, WEEKLY_OPTIONS, focusLabel, parseSkipped, withSkipped } from "./goal.ts";
 
 test("건너뛴 회원 목록은 문자열 배열만 받아들인다", () => {
   assert.deepEqual(parseSkipped(null), []);
@@ -27,4 +27,10 @@ test("목적의 짧은 이름", () => {
   assert.equal(focusLabel("BASICS"), "금융 기초");
   assert.equal(focusLabel("CERT"), "투운사 시험 준비");
   assert.equal(focusLabel("LAB"), "차트 판단 연습");
+  assert.equal(focusLabel("NEWS"), "경제 뉴스 이해");
+});
+
+test("목표마다 첫 행동은 서로 다른 화면 하나다", () => {
+  const paths = FOCUS_OPTIONS.map(option => FIRST_STEP[option.value].to);
+  assert.equal(new Set(paths).size, FOCUS_OPTIONS.length);
 });
