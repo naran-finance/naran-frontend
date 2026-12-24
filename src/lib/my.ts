@@ -40,6 +40,15 @@ export function reviewLine(item: ScheduleLine): string {
   return when ? `${missed} ${when}에 다시 풀어요.` : `${missed} 지금 다시 풀 때예요.`;
 }
 
+/** 푼 뒤에 문항이 바뀐 오답에 붙이는 한 줄. 정오는 푼 때의 것이고 글은 지금 것이라 그렇다고 알린다. */
+export const CHANGED_NOTE = "문항이 바뀌어 지금 글로 보여 드려요.";
+
+/** 문항이 내려가거나 없어져 보여 줄 수 없는 오답을 알리는 한 줄. 없으면 null */
+export function unavailableLine(count: number | undefined): string | null {
+  if (!count || count <= 0) return null;
+  return `지금은 볼 수 없는 문항이 ${count.toLocaleString("ko-KR")}개 있어요. 문항이 내려갔거나 없어져서예요.`;
+}
+
 /** 복습 일정의 차례: 지금 할 것, 틀린 것이 있는 것, 날짜가 가까운 것 순서 */
 export function sortSchedule<T extends ScheduleLine>(items: T[]): T[] {
   return [...items].sort((a, b) =>

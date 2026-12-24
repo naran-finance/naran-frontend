@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { MyCourse } from "../api/progress";
-import { groupCourses, myTab, myTabPath, plainPrompt, reviewLine, sortSchedule } from "./my.ts";
+import { groupCourses, myTab, myTabPath, plainPrompt, reviewLine, sortSchedule, unavailableLine } from "./my.ts";
 
 test("주소의 tab 값을 탭으로 바꾼다", () => {
   assert.equal(myTab(null), "summary");
@@ -85,4 +85,10 @@ test("과정을 하고 있는 것, 시작 전, 마친 것으로 나누고 로드
   assert.deepEqual(groups.fresh.map(item => item.id), ["fresh-a", "fresh-b"]);
   assert.deepEqual(groups.done.map(item => item.id), ["done"]);
   assert.deepEqual(groups.roadmaps.map(item => item.id), ["roadmap"]);
+});
+
+test("볼 수 없는 문항이 있을 때만 그 수를 알린다", () => {
+  assert.equal(unavailableLine(undefined), null);
+  assert.equal(unavailableLine(0), null);
+  assert.equal(unavailableLine(3), "지금은 볼 수 없는 문항이 3개 있어요. 문항이 내려갔거나 없어져서예요.");
 });
