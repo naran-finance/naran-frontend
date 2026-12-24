@@ -5,6 +5,7 @@ import { api } from "../../api/client";
 import { dailyApi } from "../../api/daily";
 import { progressApi, type ProgressSummary } from "../../api/progress";
 import type { GlossaryTermSummary, MarketSeries } from "../../api/types";
+import ThisWeek from "../../components/calendar/ThisWeek";
 import ProgressBand from "../../components/progress/ProgressBand";
 import { PageSkeleton } from "../../components/Skeleton";
 import Notice from "../../components/ui/Notice";
@@ -21,7 +22,7 @@ import { CertSection, ContinueSection, GoalLine, LabSection, NewsSection, OtherR
 import "../../styles/member-home.css";
 
 /**
- * 회원 홈. 위에서부터 오늘 할 일, 내 진도, 이어서 배울 것, 고른 목적에 맞는 칸, 다시 볼 것, 새 소식 차례다.
+ * 회원 홈. 위에서부터 오늘 할 일, 내 진도, 이어서 배울 것, 고른 목적에 맞는 칸, 다시 볼 것, 새 소식, 이번 주 경제 일정 차례다.
  * 목표를 아직 정하지 않은 회원은 가입 직후 안내로 먼저 보낸다. 건너뛴 회원은 그대로 홈을 본다.
  */
 export default function MemberHome() {
@@ -85,6 +86,7 @@ function Home({ userId, name, summary, progressFailed, onRetryProgress }: {
         )}
       </div>
 
+      <ThisWeek />
       <MarketLine />
       <Terms />
     </main>
