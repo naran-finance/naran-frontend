@@ -5,7 +5,7 @@ import { api } from "../../api/client";
 import type { DailyToday } from "../../api/daily";
 import { progressApi } from "../../api/progress";
 import { useAuth } from "../../context/AuthContext";
-import { useProgress } from "../../context/ProgressContext";
+import { useProgress } from "../../context/progressValue";
 import { useLoad } from "../../hooks/useLoad";
 import { useToast } from "../../hooks/useToast";
 import { finishLead, streakNote, tomorrowLine, weekNote } from "../../lib/dailyFinish";

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import type { DailyStats } from "../../api/daily";
 import { progressApi } from "../../api/progress";
 import { useAuth } from "../../context/AuthContext";
-import { useProgress } from "../../context/ProgressContext";
+import { useProgress } from "../../context/progressValue";
 import { useLoad } from "../../hooks/useLoad";
 import { streakLine, withThisWeek } from "../../lib/progress";
 import StudyHeatmap from "../progress/StudyHeatmap";

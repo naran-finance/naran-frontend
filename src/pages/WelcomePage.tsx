@@ -10,7 +10,7 @@ import IconTile from "../components/ui/IconTile";
 import Notice from "../components/ui/Notice";
 import type { CatTone } from "../components/ui/tone";
 import { useAuth } from "../context/AuthContext";
-import { useProgress } from "../context/ProgressContext";
+import { useProgress } from "../context/progressValue";
 import { DEFAULT_GOAL, FOCUS_OPTIONS, WEEKLY_OPTIONS, focusLabel, rememberWelcomeSkipped } from "../lib/goal";
 import type { ProgressDelta } from "../lib/progress";
 import "../styles/welcome.css";

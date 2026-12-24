@@ -8,6 +8,7 @@ import LiveChart from "../components/LiveChart";
 import SignupConsentFields, { NO_CONSENT, isAllAgreed } from "../components/SignupConsentFields";
 import MfaStep from "../components/auth/MfaStep";
 import SocialLogin from "../components/auth/SocialLogin";
+import WakeNotice from "../components/shell/WakeNotice";
 import Notice from "../components/ui/Notice";
 import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../api/client";
@@ -191,6 +192,7 @@ export default function LoginPage() {
           </form>
         )}
       </main>
+      <WakeNotice />
     </div>
   );
 }

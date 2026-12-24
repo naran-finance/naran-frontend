@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { conceptPath, courseHome, coursePath, currentPath, legacyConceptPath, pickCourse, pickResume, pickStart, reviewPath } from "./learnLinks.ts";
+import { conceptPath, courseHome, coursePath, currentPath, legacyConceptPath, pickCourse, reviewPath } from "./learnLinks.ts";
 
 test("개념과 과정 주소를 만든다", () => {
   assert.equal(conceptPath("risk-return"), "/learn/risk-return");
@@ -36,63 +36,6 @@ test("개념 화면은 주소에 적힌 과정을 따르고, 없으면 첫 주�
 test("성향별 교과서는 내게 맞춘 순서 화면으로 돌아간다", () => {
   assert.equal(courseHome(spots[1]), "/courses/track-foundations");
   assert.equal(courseHome(spots[2]), "/courses/mine");
-});
-
-const row = (id: string, kind: string, order: number, passedCount: number, total: number, lastStudiedAt: string | null) => ({
-  id, kind, order, passedCount,
-  percent: Math.round((passedCount / total) * 100),
-  nextConcept: passedCount < total ? { slug: `${id}-next` } : null,
-  lastStudiedAt,
-});
-
-test("이어서 배울 과정은 가장 최근에 공부한 진행 중 과정이다", () => {
-  const courses = [
-    row("track-securities", "TRACK", 10, 2, 6, "2026-12-20T01:00:00Z"),
-    row("track-economy", "TRACK", 60, 1, 13, "2026-12-23T01:00:00Z"),
-    row("track-tax-accounts", "TRACK", 80, 0, 12, null),
-  ];
-  assert.equal(pickResume(courses)?.id, "track-economy");
-});
-
-test("공부한 때가 같으면 더 많이 채운 과정을 고른다", () => {
-  const at = "2026-12-23T01:00:00Z";
-  const courses = [
-    row("track-securities", "TRACK", 10, 5, 6, at),
-    row("securities-intro", "PATH", 100, 5, 18, at),
-  ];
-  assert.equal(pickResume(courses)?.id, "track-securities");
-  assert.equal(pickResume([row("track-securities", "TRACK", 10, 6, 6, at), courses[1]])?.id, "securities-intro");
-});
-
-test("성향별 교과서는 내 것만 이어서 배울 과정에 든다", () => {
-  const at = "2026-12-23T01:00:00Z";
-  const courses = [
-    row("roadmap-stable", "ROADMAP", 210, 3, 11, at),
-    row("roadmap-neutral", "ROADMAP", 230, 2, 11, at),
-  ];
-  assert.equal(pickResume(courses), null);
-  assert.equal(pickResume(courses, "roadmap-neutral")?.id, "roadmap-neutral");
-});
-
-test("통과한 것이 없으면 이어서 배울 과정이 없고 입문 경로를 권한다", () => {
-  const courses = [
-    row("track-securities", "TRACK", 10, 0, 6, null),
-    row("securities-intro", "PATH", 100, 0, 18, null),
-  ];
-  assert.equal(pickResume(courses), null);
-  assert.equal(pickStart(courses)?.id, "securities-intro");
-});
-
-test("마친 과정만 있으면 아직 손대지 않은 맨 앞 과정을 권한다", () => {
-  const at = "2026-12-23T01:00:00Z";
-  const courses = [
-    row("track-securities", "TRACK", 10, 6, 6, at),
-    row("track-foundations", "TRACK", 20, 0, 20, null),
-    row("securities-intro", "PATH", 100, 18, 18, at),
-  ];
-  assert.equal(pickResume(courses), null);
-  assert.equal(pickStart(courses)?.id, "track-foundations");
-  assert.equal(pickStart([courses[0], courses[2]]), null);
 });
 
 test("다시 볼 것은 개념, 용어, 투운사 과목에 맞는 화면으로 보낸다", () => {

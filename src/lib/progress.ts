@@ -1,5 +1,6 @@
 import type { FreshBadge, MyCourse, MyCourses, NextConcept, ProgressDay, ProgressSummary } from "../api/progress";
 import { addDays, weekdayIndex } from "./day.ts";
+import { INTRO_COURSE } from "./learnLinks.ts";
 
 /** 요약을 다시 받았을 때 앞 값과 달라진 것. 점수는 서버가 정하고 여기서는 두 값의 차이만 본다. */
 export interface ProgressDelta {
@@ -221,9 +222,6 @@ export function levelProgress(summary: Pick<ProgressSummary, "points" | "level">
   return { gained, span, left: Math.max(0, summary.level.next - summary.points) };
 }
 
-/** 처음 온 사람에게 권하는 입문 경로 */
-export const INTRO_COURSE = "securities-intro";
-
 export interface ContinuePick {
   course: MyCourse;
   concept: NextConcept;
@@ -238,10 +236,11 @@ const studiedAt = (course: MyCourse) => (course.lastStudiedAt ? Date.parse(cours
 
 /**
  * 이어서 배울 과정과 개념을 고른다. 주제별 과정과 입문 경로 가운데 가장 최근에 공부했고 아직 남은 개념이 있는 과정이다.
- * 한 개념이 여러 과정에 들어 있어 공부한 때가 같으면 과정 목록(learnLinks의 pickResume)과 같이 더 많이 채운 과정, 주제별 과정, 목록 순서의 차례로 고른다.
+ * 한 개념이 여러 과정에 들어 있어 공부한 때가 같으면 더 많이 채운 과정, 주제별 과정, 목록 순서의 차례로 고른다.
+ * 홈, 과정 목록, 내 학습이 모두 이 함수로 고른다. 성향별 교과서의 개념은 주제별 과정에도 들어 있어 여기서는 견주지 않는다.
  * 기록이 없으면 입문 경로를, 공부하던 과정을 모두 마쳤으면 목록에서 다음 과정을 권한다. 남은 과정이 없으면 null.
  */
-export function pickContinue(mine: MyCourses): ContinuePick | null {
+export function pickContinue(mine: Pick<MyCourses, "passedCount" | "courses">): ContinuePick | null {
   const main = mine.courses.filter(isMain);
   const open = main.filter(course => course.nextConcept !== null);
   if (open.length === 0) return null;

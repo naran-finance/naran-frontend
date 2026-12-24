@@ -21,6 +21,8 @@ export default function SearchBox() {
   const [found, setFound] = useState<{ query: string; groups: SearchGroup[]; partial: boolean } | null>(null);
   const wanted = query.trim();
   const { data } = useCapabilities();
+  // 실제 상품 자료가 없으면 상품은 찾아 주지 않으므로 ETF를 찾는다고 말하지 않는다.
+  const targets = data.funds ? "용어, 개념, ETF" : "용어, 개념, 과정";
 
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -60,7 +62,7 @@ export default function SearchBox() {
   return (
     <>
       <button type="button" className="gnb-search" aria-haspopup="dialog" aria-keyshortcuts="/" onClick={() => dialog.current?.showModal()}>
-        <Icon name="search" size={18} /><span>용어, 개념, ETF 찾기</span><kbd aria-hidden="true">/</kbd>
+        <Icon name="search" size={18} /><span>{targets} 찾기</span><kbd aria-hidden="true">/</kbd>
       </button>
 
       <dialog
@@ -86,8 +88,8 @@ export default function SearchBox() {
               type="search"
               value={query}
               onChange={event => setQuery(event.target.value)}
-              placeholder="PER, 복리, 반도체 ETF"
-              aria-label="용어, 개념, ETF, 화면 이름"
+              placeholder={data.funds ? "PER, 복리, 반도체 ETF" : "PER, 복리, 채권 금리"}
+              aria-label={`${targets}, 화면 이름`}
               autoComplete="off"
               enterKeyHint="search"
             />

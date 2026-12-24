@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useProgress } from "../context/ProgressContext";
+import { useProgress } from "../context/progressValue";
 
 /**
  * 진도를 보여 주는 화면(홈, 내 학습)이 열릴 때 요약을 조용히 다시 받는다.

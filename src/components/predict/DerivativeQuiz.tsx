@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { scrollBehavior } from "../../lib/motion";
+import { conceptPath } from "../../lib/learnLinks";
 import Segmented from "../ui/Segmented";
 import Tag from "../ui/Tag";
 import Experiment from "./Experiment";
@@ -116,7 +117,7 @@ export default function DerivativeQuiz({ picks, onPicks }: {
               {left === undefined
                 ? <button type="button" className="btn btn-primary" onClick={() => { moved.current = true; setFinished(true); }}>결과 보기</button>
                 : <button type="button" className="btn btn-primary" onClick={() => open(left)}>다음 문제</button>}
-              <Link to={`/learn?concept=${question.concept.slug}`}>{question.concept.title}</Link>
+              <Link to={conceptPath(question.concept.slug)}>{question.concept.title}</Link>
             </div>
           </>
         )}
