@@ -15,7 +15,7 @@ export default function Footer() {
           </p>
         </div>
         <div className="foot-links">
-          <nav className="foot-map" aria-label="전체 화면">
+          <nav className="foot-map" aria-label="구역 바로 가기">
             {SECTIONS.map(section => <Link key={section.id} to={section.pages[0].to}>{section.label}</Link>)}
           </nav>
           <nav aria-label={SERVICE.label}>
