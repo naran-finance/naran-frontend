@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { api } from "../api/client";
+import { isSceneSession } from "../api/scenes";
 import type { ReplayDecisionResult, ReplayReview, ReplaySessionView } from "../api/types";
 import LoadError from "../components/LoadError";
 import ReplayChart, { ReplayTable } from "../components/ReplayChart";
@@ -12,6 +13,7 @@ import DecisionHistory from "../components/replay/DecisionHistory";
 import Disclosures from "../components/replay/Disclosures";
 import Review from "../components/replay/Review";
 import { stockName } from "../components/replay/words";
+import SceneSession from "../components/scene/SceneSession";
 import PageHead from "../components/ui/PageHead";
 import Segmented from "../components/ui/Segmented";
 import Tag from "../components/ui/Tag";
@@ -30,7 +32,7 @@ const BACK = { to: "/replay", label: pageLabel("/replay") };
  */
 export default function ReplaySessionPage() {
   const { sessionId = "" } = useParams();
-  return <Session key={sessionId} id={sessionId} />;
+  return isSceneSession(sessionId) ? <SceneSession key={sessionId} id={sessionId} /> : <Session key={sessionId} id={sessionId} />;
 }
 
 function Session({ id }: { id: string }) {
@@ -67,7 +69,7 @@ function Session({ id }: { id: string }) {
         title={scenario.title}
         lead={scenario.summary}
         back={BACK}
-        actions={<><Tag>예시 데이터</Tag>{view.practice && <Tag>연습</Tag>}</>}
+        actions={<><Tag>예시 자료</Tag>{view.practice && <Tag>연습</Tag>}</>}
       />
       <section className="rp-now" aria-labelledby="rp-now-title">
         <h2 id="rp-now-title" ref={heading} tabIndex={-1}>
@@ -97,8 +99,20 @@ function Session({ id }: { id: string }) {
               <Disclosures events={view.events} />
             </div>
             <DecisionForm
-              view={view}
-              onDecided={next => { setNewer(next); setTold(next.decisions[next.decisions.length - 1]); if (next.status === "COMPLETED") notifyActivity("replay"); }}
+              title={`${view.visibleUntilDay}일째 종가로 판단하기`}
+              question="얼마나 보유할까요?"
+              choice="보유 비중"
+              hint="지금 보이는 가격과 공시 가운데 무엇을 믿고, 어떤 위험을 받아들이는지 적어 보세요."
+              step={view.step}
+              last={view.step + 1 === view.totalSteps}
+              positions={view.positions}
+              tags={view.tags}
+              onSend={async payload => {
+                const next = await api.decideReplay(view.id, payload);
+                setNewer(next);
+                setTold(next.decisions[next.decisions.length - 1]);
+                if (next.status === "COMPLETED") notifyActivity("replay");
+              }}
               onStale={() => api.getReplaySession(id).then(setNewer)}
             />
           </div>
