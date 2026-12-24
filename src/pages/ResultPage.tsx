@@ -37,7 +37,7 @@ export default function ResultPage() {
         </div>
       ) : data ? <ResultPending failed={data.status === "FAILED"} onCheck={reload} />
         : failed ? <LoadError message="진단 결과를 불러오지 못했어요." onRetry={reload} />
-        : <PageSkeleton variant="article" label="진단 결과를 불러오는 중입니다" />}
+        : <PageSkeleton variant="article" label="진단 결과를 불러오는 중이에요" />}
     </main>
   );
 }

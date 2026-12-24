@@ -47,7 +47,7 @@ export default function CoursesPage() {
     <main className="page">
       <PageHead title="학습 과정" lead="개념을 순서대로 읽고 확인 문제를 통과하며 쌓아 가요. 어느 과정부터 해도 괜찮아요." />
       {list.failed && <LoadError message="학습 과정을 불러오지 못했어요." onRetry={list.reload} />}
-      {!list.data && !list.failed && <PageSkeleton rows={6} variant="cards" label="학습 과정을 불러오는 중입니다" />}
+      {!list.data && !list.failed && <PageSkeleton rows={6} variant="cards" label="학습 과정을 불러오는 중이에요" />}
       {list.data && (
         <>
           <Hero courses={courses} my={my} summary={summary.data} />
@@ -71,7 +71,7 @@ export default function CoursesPage() {
             <section className="section" aria-labelledby="mine-title">
               <SectionHead id="mine-title" title="내게 맞춘 순서" lead="성향 진단 결과에 따라 먼저 볼 주제를 앞에 둔 순서예요." />
               {user && !roadmap.data && !roadmap.failed
-                ? <PageSkeleton rows={1} variant="cards" label="내게 맞춘 순서를 불러오는 중입니다" />
+                ? <PageSkeleton rows={1} variant="cards" label="내게 맞춘 순서를 불러오는 중이에요" />
                 : <Mine own={own} row={own ? courses.find(course => course.id === own.course.id) : undefined} signedIn={!!user} />}
             </section>
           </div>

@@ -27,7 +27,7 @@ export default function MyCourses({ userId, courses }: { userId: string; courses
   if (!courses.data) {
     return courses.failed
       ? <LoadError message="과정 진도를 불러오지 못했어요." onRetry={courses.reload} />
-      : <PageSkeleton rows={5} label="과정 진도를 불러오는 중입니다" />;
+      : <PageSkeleton rows={5} label="과정 진도를 불러오는 중이에요" />;
   }
 
   const { going, fresh, done, roadmaps } = groupCourses(courses.data.courses);
@@ -61,7 +61,7 @@ export default function MyCourses({ userId, courses }: { userId: string; courses
           <SectionHead id="my-path-title" title="내게 맞춘 순서" to={coursePath(MINE)} linkLabel="순서대로 보기" lead={path.data ? <PathBasis path={path.data} /> : undefined} />
           {path.data ? <PathSteps path={path.data} />
             : path.failed ? <LoadError message="내게 맞춘 순서를 불러오지 못했어요." onRetry={path.reload} />
-              : <PageSkeleton rows={2} label="내게 맞춘 순서를 불러오는 중입니다" />}
+              : <PageSkeleton rows={2} label="내게 맞춘 순서를 불러오는 중이에요" />}
         </section>
       )}
     </>

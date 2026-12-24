@@ -156,7 +156,7 @@ function MemberFinish({ today, correct }: { today: DailyToday; correct: number }
             <Link className="btn btn-primary btn-large" to={step.to}>{step.label}</Link>
           </>
         ) : (
-          <div role="status" aria-busy="true" aria-label="이어서 할 것을 고르는 중입니다"><Skeleton width={260} height={20} /></div>
+          <div role="status" aria-busy="true" aria-label="이어서 할 것을 고르는 중이에요"><Skeleton width={260} height={20} /></div>
         )}
       </div>
       {needsGoal && !askGoal && (

@@ -31,7 +31,7 @@ export default function KoreanStockChart() {
   return (
     <section className="section" aria-labelledby="mk-kr-title">
       <div className="section-head"><h2 id="mk-kr-title">국내 주식 일별 시세</h2></div>
-      {loading && <PageSkeleton rows={2} label="국내 시세를 불러오는 중입니다" />}
+      {loading && <PageSkeleton rows={2} label="국내 시세를 불러오는 중이에요" />}
       {catalog.failed && !catalog.data && <LoadError message="국내 종목 목록을 불러오지 못했어요." onRetry={catalog.reload} />}
       {catalog.data && stocks.length === 0 && <div className="empty"><p>지금 보여 드릴 수 있는 국내 종목이 없어요. 해외 종목은 위의 차트에서 볼 수 있어요.</p></div>}
       {closed && <>

@@ -97,7 +97,7 @@ function Game({ userId }: { userId: string | null }) {
         <div className="pr-chart">
           {question.data && <RoundChart values={question.data.past} closes={answer?.result.closes} days={days} average={average} />}
           {!question.data && question.failed && <LoadError message="차트를 불러오지 못했어요." onRetry={question.reload} />}
-          {!question.data && !question.failed && <div role="status" aria-label="차트를 불러오는 중입니다"><Skeleton height="var(--pr-wait)" radius={8} /></div>}
+          {!question.data && !question.failed && <div role="status" aria-label="차트를 불러오는 중이에요"><Skeleton height="var(--pr-wait)" radius={8} /></div>}
         </div>
 
         <div ref={side} className="pr-side">

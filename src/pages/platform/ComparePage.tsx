@@ -75,7 +75,7 @@ export default function ComparePage() {
           <Link className="btn btn-primary" to="/funds">{pageLabel("/funds")}</Link>
         </div>
       )}
-      {codes.length > 0 && !data && !failed && <PageSkeleton rows={8} label="고른 상품을 불러오는 중입니다" />}
+      {codes.length > 0 && !data && !failed && <PageSkeleton rows={8} label="고른 상품을 불러오는 중이에요" />}
       {(data === "missing" || (failed && !data)) && (
         <>
           {failed

@@ -23,7 +23,7 @@ export default function BiasReportPage() {
     <main className="page">
       <PageHead title="편향 리포트" lead="진단이 아니라, 지금까지의 내 기록에서 판단이 어느 쪽으로 쏠렸는지 보여 드려요." />
       {checkingSession
-        ? <PageSkeleton rows={4} label="로그인 상태를 확인하는 중입니다" />
+        ? <PageSkeleton rows={4} label="로그인 상태를 확인하는 중이에요" />
         // 계정이 바뀌면 앞사람의 리포트가 남지 않게 새로 만든다.
         : user ? <MemberReport key={user.id} /> : <GuestReport />}
     </main>
@@ -63,7 +63,7 @@ function MemberReport() {
   if (!report.data) {
     return report.failed
       ? <LoadError message="편향 리포트를 불러오지 못했어요." onRetry={report.reload} />
-      : <PageSkeleton rows={5} label="편향 리포트를 계산하는 중입니다" />;
+      : <PageSkeleton rows={5} label="편향 리포트를 계산하는 중이에요" />;
   }
 
   const views = toIndicatorViews(report.data);
@@ -129,7 +129,7 @@ function MemberReport() {
             ? <BiasTrend series={toTrendSeries(report.data, history.data)} />
             : history.failed
               ? <LoadError message="날짜별 기록을 불러오지 못했어요." onRetry={history.reload} />
-              : <PageSkeleton rows={2} label="날짜별 기록을 불러오는 중입니다" />}
+              : <PageSkeleton rows={2} label="날짜별 기록을 불러오는 중이에요" />}
         </section>
       )}
       <section className="section" aria-labelledby="br-weak-title">

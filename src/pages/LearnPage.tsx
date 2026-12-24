@@ -69,7 +69,7 @@ function ConceptIndex() {
         />
       </div>
       {tree.failed && <LoadError message="개념 목록을 불러오지 못했어요." onRetry={tree.reload} />}
-      {!tree.data && !tree.failed && <PageSkeleton rows={6} label="개념 목록을 불러오는 중입니다" />}
+      {!tree.data && !tree.failed && <PageSkeleton rows={6} label="개념 목록을 불러오는 중이에요" />}
       {tree.data && needle && (
         <section aria-label="찾은 개념">
           <p className="cx-found" role="status">

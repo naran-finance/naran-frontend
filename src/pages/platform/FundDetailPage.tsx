@@ -56,7 +56,7 @@ export default function FundDetailPage() {
             <PageHead title="상품 상세" back={BACK} />
             <LoadError message="상품 정보를 불러오지 못했어요." onRetry={() => { fund.reload(); history.reload(); peers.reload(); }} />
           </>
-        ) : <PageSkeleton variant="article" label="상품 정보를 불러오는 중입니다" />}
+        ) : <PageSkeleton variant="article" label="상품 정보를 불러오는 중이에요" />}
       </ShelfLayout>
     );
   }
@@ -168,7 +168,7 @@ function Similar({ fund, peers, failed, onRetry }: { fund: FundDetail; peers: Pe
         )}
       </div>
       {failed && !peers && <LoadError message="비슷한 상품을 불러오지 못했어요." onRetry={onRetry} />}
-      {!failed && !peers && <PageSkeleton rows={3} label="비슷한 상품을 불러오는 중입니다" />}
+      {!failed && !peers && <PageSkeleton rows={3} label="비슷한 상품을 불러오는 중이에요" />}
       {peers && (items.length > 0
         ? <FundTable rows={items} label="비슷한 상품" sort={{ key: "netAssets", dir: "desc" }} />
         : <p className="ef-fine">같은 지수나 같은 분류의 다른 상품이 아직 없어요.</p>)}

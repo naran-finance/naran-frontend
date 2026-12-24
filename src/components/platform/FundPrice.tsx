@@ -84,7 +84,7 @@ export default function FundPrice({ fund, points, failed, onRetry }: {
             {now}
             {failed
               ? <LoadError message="지난 가격을 불러오지 못했어요." onRetry={onRetry} />
-              : <div role="status" aria-label="지난 가격을 불러오는 중입니다"><Skeleton height={260} radius={8} /></div>}
+              : <div role="status" aria-label="지난 가격을 불러오는 중이에요"><Skeleton height={260} radius={8} /></div>}
           </>
         )}
       </div>

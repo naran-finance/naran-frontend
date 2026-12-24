@@ -87,7 +87,7 @@ export default function Practice({ owner, active, overview, overviewFailed, onGr
     <div className="ct-tab" hidden={!active}>
       <PracticeFilters query={query} overview={overview} onChange={change} onShuffle={shuffle} />
       {set.failed ? <LoadError message="문제를 불러오지 못했어요." onRetry={set.reload} />
-        : !set.data || !key ? <PageSkeleton variant="article" label="문제를 불러오는 중입니다" />
+        : !set.data || !key ? <PageSkeleton variant="article" label="문제를 불러오는 중이에요" />
         : set.data.questions.length === 0 ? (
           <div className="empty">
             <p>{set.data.totalMatched === 0 ? "이 조건에 맞는 문제가 아직 없어요. 형식이나 난이도를 바꿔 보세요." : "이 조건의 문제는 여기까지예요."}</p>

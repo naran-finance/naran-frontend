@@ -28,7 +28,7 @@ const FOCUS_LOOK: Record<GoalFocus, { icon: IconName; tone: CatTone }> = {
 export default function WelcomePage() {
   const { user } = useAuth();
   const { summary, loading } = useProgress();
-  if (!user || loading) return <main className="page welcome"><PageSkeleton rows={4} label="학습 목표를 불러오는 중입니다" /></main>;
+  if (!user || loading) return <main className="page welcome"><PageSkeleton rows={4} label="학습 목표를 불러오는 중이에요" /></main>;
   // 요약을 받지 못했어도 기본값으로 정할 수 있게 둔다.
   return <GoalFlow key={user.id} userId={user.id} name={user.name} start={summary} />;
 }

@@ -101,7 +101,7 @@ export default function ConceptPage() {
           }}
         />
       ) : loaded.failed ? <LoadError message="개념을 불러오지 못했어요." onRetry={loaded.reload} />
-        : <PageSkeleton variant="article" label="개념을 불러오는 중입니다" />}
+        : <PageSkeleton variant="article" label="개념을 불러오는 중이에요" />}
     </main>
   );
 }

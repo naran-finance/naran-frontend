@@ -39,7 +39,7 @@ export default function SettingsPage() {
       <PageHead title="계정 설정" lead="이름과 로그인 방법, 알림을 바꾸고 어디서 로그인했는지 볼 수 있어요." />
       {notice && <div className="set-notice"><Notice tone="good">{notice}</Notice></div>}
       {failed && <div className="set-notice"><LoadError message="계정 정보를 불러오지 못했어요." onRetry={reload} /></div>}
-      {!failed && !data && <PageSkeleton rows={6} label="계정 정보를 불러오는 중입니다" />}
+      {!failed && !data && <PageSkeleton rows={6} label="계정 정보를 불러오는 중이에요" />}
       {data && (
         <>
           <SettingGroup id="profile" title="내 정보">

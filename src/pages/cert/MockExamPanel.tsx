@@ -49,7 +49,7 @@ export default function MockExamPanel({ active, isAuthenticated, onSubmitted, on
   return (
     <div className="ct-tab" hidden={!active}>
       {!exam.paper && problem}
-      {loading ? <PageSkeleton variant="article" label="모의고사를 불러오는 중입니다" />
+      {loading ? <PageSkeleton variant="article" label="모의고사를 불러오는 중이에요" />
         : exam.paper ? (
           <MockExamRunner
             active={active}

@@ -30,7 +30,7 @@ export default function EditPost({ id, postUrl, onSave }: { id: string; postUrl:
           <p>고칠 수 없는 글이에요. 내가 쓴 글만 고칠 수 있고, 가려진 글은 고칠 수 없어요.</p>
           <Link className="btn btn-primary" to={postUrl}>글로 돌아가기</Link>
         </div>
-      ) : failed ? <LoadError message="글을 불러오지 못했어요." onRetry={reload} /> : <PageSkeleton variant="article" label="글을 불러오는 중입니다" />}
+      ) : failed ? <LoadError message="글을 불러오지 못했어요." onRetry={reload} /> : <PageSkeleton variant="article" label="글을 불러오는 중이에요" />}
     </>
   );
 }

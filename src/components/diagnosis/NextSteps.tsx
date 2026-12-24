@@ -20,7 +20,7 @@ export default function NextSteps({ assessmentId }: { assessmentId: string }) {
         {!data ? (
           failed
             ? <LoadError message="먼저 배울 개념을 불러오지 못했어요." onRetry={reload} />
-            : <PageSkeleton rows={3} label="먼저 배울 개념을 고르는 중입니다" />
+            : <PageSkeleton rows={3} label="먼저 배울 개념을 고르는 중이에요" />
         ) : concepts.length > 0 ? (
           <ol className="rows">
             {concepts.map(step => (

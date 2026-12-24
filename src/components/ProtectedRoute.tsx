@@ -8,7 +8,7 @@ import { PageSkeleton } from "./Skeleton";
 export default function ProtectedRoute({ children }: { children: ReactNode }) {
   const { isAuthenticated, checkingSession } = useAuth();
   const location = useLocation();
-  if (checkingSession) return <main className="page"><PageSkeleton label="로그인을 확인하는 중입니다" /></main>;
+  if (checkingSession) return <main className="page"><PageSkeleton label="로그인을 확인하는 중이에요" /></main>;
   if (!isAuthenticated) return <Navigate to="/login" replace state={{ from: formatReturnPath(location, "/start") }} />;
   return <>{children}</>;
 }

@@ -34,7 +34,7 @@ function MemberNotes({ onGraded, onPractice }: { onGraded: (items: CertGradedIte
   const notes = useLoad("wrong-notes", api.getCertWrongNotes);
   const [shown, setShown] = useState(PAGE);
   if (notes.failed) return <LoadError message="틀린 문제를 불러오지 못했어요." onRetry={notes.reload} />;
-  if (!notes.data) return <PageSkeleton variant="article" label="틀린 문제를 불러오는 중입니다" />;
+  if (!notes.data) return <PageSkeleton variant="article" label="틀린 문제를 불러오는 중이에요" />;
   const { items } = notes.data;
   if (items.length === 0) return <Empty text="다시 풀 문제가 없어요. 문제를 풀다 틀리면 여기에 모여요." onPractice={onPractice} />;
   return (

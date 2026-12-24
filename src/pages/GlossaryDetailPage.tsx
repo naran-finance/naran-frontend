@@ -35,7 +35,7 @@ export default function GlossaryDetailPage() {
             </div>
           )
           : failed ? <LoadError message="용어 설명을 불러오지 못했어요." onRetry={reload} />
-          : <PageSkeleton variant="article" label="용어 설명을 불러오는 중입니다" />}
+          : <PageSkeleton variant="article" label="용어 설명을 불러오는 중이에요" />}
         {term && <TopicThread type="TERM" topicKey={term.slug} label={term.term} />}
       </div>
     </main>

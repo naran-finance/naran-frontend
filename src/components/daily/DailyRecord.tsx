@@ -20,7 +20,7 @@ export default function DailyRecord({ stats, today }: { stats: DailyStats | null
 
   if (!summary) {
     if (failed && stats) return <StreakCalendar stats={stats} today={today} />;
-    return <div role="status" aria-busy="true" aria-label="학습 기록을 불러오는 중입니다"><Skeleton height={190} /></div>;
+    return <div role="status" aria-busy="true" aria-label="학습 기록을 불러오는 중이에요"><Skeleton height={190} /></div>;
   }
   const { streak } = summary;
   const fresh = streak.current === 0 && streak.longest === 0;

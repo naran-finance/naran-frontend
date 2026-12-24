@@ -132,7 +132,7 @@ function Reader({ slug, urlOf, catalog, saved }: { slug: string; urlOf: UrlOf; c
       )}
       {term.data ? <TermText term={term.data} catalog={catalog} urlOf={urlOf} heading="h3" />
         : term.failed ? <LoadError message="용어 설명을 불러오지 못했어요." onRetry={term.reload} />
-        : <PageSkeleton variant="article" label="용어 설명을 불러오는 중입니다" />}
+        : <PageSkeleton variant="article" label="용어 설명을 불러오는 중이에요" />}
     </article>
   );
 }

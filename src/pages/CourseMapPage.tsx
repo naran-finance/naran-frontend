@@ -63,7 +63,7 @@ export default function CourseMapPage() {
         trail={[{ to: "/courses", label: "학습 과정" }]}
       />
       {failed && <LoadError message="학습 과정을 불러오지 못했어요." onRetry={reload} />}
-      {!data && !failed && <PageSkeleton rows={5} label="학습 과정을 불러오는 중입니다" />}
+      {!data && !failed && <PageSkeleton rows={5} label="학습 과정을 불러오는 중이에요" />}
       {course && (
         <>
           {data?.roadmap && <Basis roadmap={data.roadmap} signedIn={!!user} />}

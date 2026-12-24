@@ -38,7 +38,7 @@ export default function AppLayout() {
       <SectionTabs />
       <div id="content" ref={content} className="shell-content" tabIndex={-1}>
         <ErrorBoundary key={`${round}${pathname}`}>
-          <Suspense fallback={<main className="page"><PageSkeleton rows={4} variant="cards" label="화면을 불러오는 중입니다" /></main>}>
+          <Suspense fallback={<main className="page"><PageSkeleton rows={4} variant="cards" label="화면을 불러오는 중이에요" /></main>}>
             <Outlet />
           </Suspense>
         </ErrorBoundary>

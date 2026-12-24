@@ -61,7 +61,7 @@ export default function GlossaryPage() {
       <Tabs label="용어 사전 나눠 보기" tabs={tabs} value={tab} onChange={next => change({ tab: next === "find" ? "" : next }, false)}>
         {!catalog.data ? (
           <div className="gl-wait">
-            {catalog.failed ? <LoadError message="용어 사전을 불러오지 못했어요." onRetry={catalog.reload} /> : <PageSkeleton rows={8} variant="split" label="용어 사전을 불러오는 중입니다" />}
+            {catalog.failed ? <LoadError message="용어 사전을 불러오지 못했어요." onRetry={catalog.reload} /> : <PageSkeleton rows={8} variant="split" label="용어 사전을 불러오는 중이에요" />}
           </div>
         )
           : tab === "find" ? <Find catalog={catalog.data} saved={saved} />
@@ -129,7 +129,7 @@ function Saved({ catalog, saved }: { catalog: Catalog; saved: SavedTerms }) {
     );
   }
   if (saved.failed) return <div className="gl-wait"><LoadError message="저장한 용어를 불러오지 못했어요." onRetry={saved.reload} /></div>;
-  if (!saved.terms) return <div className="gl-wait"><PageSkeleton rows={6} variant="split" label="저장한 용어를 불러오는 중입니다" /></div>;
+  if (!saved.terms) return <div className="gl-wait"><PageSkeleton rows={6} variant="split" label="저장한 용어를 불러오는 중이에요" /></div>;
   if (saved.terms.length === 0) {
     return (
       <div className="gl-wait empty">

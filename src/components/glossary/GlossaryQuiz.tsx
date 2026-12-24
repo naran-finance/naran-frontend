@@ -33,7 +33,7 @@ export default function GlossaryQuiz({ category, onCategory, catalog }: {
         </label>
       </div>
       {quiz.failed ? <LoadError message="확인 문제를 불러오지 못했어요." onRetry={quiz.reload} />
-        : !quiz.data ? <PageSkeleton rows={3} variant="article" label="확인 문제를 불러오는 중입니다" />
+        : !quiz.data ? <PageSkeleton rows={3} variant="article" label="확인 문제를 불러오는 중이에요" />
         : quiz.data.questions.length === 0 ? (
           <div className="empty">
             <p>이 분야에는 아직 문제가 없어요.</p>

@@ -24,7 +24,7 @@ export default function MyRecords({ userId }: { userId: string }) {
         />
         {!attempts.data ? (
           attempts.failed ? <LoadError message="채점 기록을 불러오지 못했어요." onRetry={attempts.reload} />
-            : <PageSkeleton rows={4} label="채점 기록을 불러오는 중입니다" />
+            : <PageSkeleton rows={4} label="채점 기록을 불러오는 중이에요" />
         ) : attempts.data.items.length === 0 ? (
           <p className="my-empty-line">아직 채점한 기록이 없어요. <Link to="/today">오늘의 학습</Link>을 풀면 여기에 남아요.</p>
         ) : (

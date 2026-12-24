@@ -144,7 +144,7 @@ function Progress({ questions, index, onSelect }: { questions: Question[]; index
 
 function DailySkeleton() {
   return (
-    <div className="daily-layout" role="status" aria-busy="true" aria-label="오늘의 문제를 불러오는 중입니다">
+    <div className="daily-layout" role="status" aria-busy="true" aria-label="오늘의 문제를 불러오는 중이에요">
       <div className="daily-main">
         <Skeleton width={220} height={32} />
         <Skeleton width="70%" height={28} style={{ marginTop: 28 }} />

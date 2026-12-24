@@ -35,7 +35,7 @@ export default function StartPage() {
       <Stepper current="start" />
       {data ? <AssessmentAvailability value={data.availability} latest={data.latest} answered={answered} />
         : failed ? <LoadError message="이번 달에 진단할 수 있는지 확인하지 못했어요." onRetry={reload} />
-        : <PageSkeleton rows={1} label="이번 달에 진단할 수 있는지 확인하는 중입니다" />}
+        : <PageSkeleton rows={1} label="이번 달에 진단할 수 있는지 확인하는 중이에요" />}
 
       <div className="dg-about">
         <section>

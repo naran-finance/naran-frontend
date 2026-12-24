@@ -52,7 +52,7 @@ function Account({ record }: { record: RecordLoad }) {
   if (!data) {
     return record.failed
       ? <LoadError message="내 기록을 불러오지 못했어요." onRetry={record.reload} />
-      : <PageSkeleton rows={2} label="내 기록을 불러오는 중입니다" />;
+      : <PageSkeleton rows={2} label="내 기록을 불러오는 중이에요" />;
   }
   if (data.total === 0) {
     return <div className="empty"><p>아직 계정에 남은 답이 없어요. 위 차트에서 방향을 고르면 여기에 쌓여요.</p></div>;

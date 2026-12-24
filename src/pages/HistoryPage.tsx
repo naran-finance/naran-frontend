@@ -35,7 +35,7 @@ export default function HistoryPage() {
       {!data ? (
         failed
           ? <LoadError message="진단 이력을 불러오지 못했어요." onRetry={reload} />
-          : <PageSkeleton rows={4} label="진단 이력을 불러오는 중입니다" />
+          : <PageSkeleton rows={4} label="진단 이력을 불러오는 중이에요" />
       ) : items.length === 0 ? (
         <div className="empty">
           <p>{page > 0 ? "이 페이지에는 진단 기록이 없어요." : "아직 마친 진단이 없어요. 진단을 하면 여기에 하나씩 쌓여요."}</p>

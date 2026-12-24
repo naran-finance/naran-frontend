@@ -119,7 +119,7 @@ function Checkup() {
       )}
       {place === "account" && user && !stored.data && (stored.failed
         ? <LoadError message="계정에 저장한 자산을 불러오지 못했어요." onRetry={stored.reload} />
-        : <PageSkeleton rows={3} label="계정에 저장한 자산을 불러오는 중입니다" />)}
+        : <PageSkeleton rows={3} label="계정에 저장한 자산을 불러오는 중이에요" />)}
 
       {(place === "browser" || stored.data) && <>
         <section className="section we-input" aria-labelledby="we-input-title">
