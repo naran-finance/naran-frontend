@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { MarketObs, MarketSeries } from "../api/types";
 import { MARKET_EVENTS } from "../content/marketEvents.ts";
-import { GROUPS, SERIES_COPY, SOURCE_NOTES, copyOf } from "../content/marketSeries.ts";
+import { GROUPS, SERIES_COPY, SOURCE_NOTES, copyOf, seriesOfConcept } from "../content/marketSeries.ts";
 import {
   against, changeFrom, dayFull, eventsWithin, exchanged, formatValue, hasThinned, headlines, markLabels, moved, nearestIndex,
   pricedNow, quietText, sinceText, timeScale, timeTicks, valueRange, yearInterest,
@@ -143,4 +143,13 @@ test("글자와 계산", () => {
   assert.equal(exchanged(10000, 900, 100), 90000);
   assert.equal(yearInterest(1_000_000, 3.5), 35000);
   assert.equal(Math.round(pricedNow(1_000_000, 2.5)), 1_025_000);
+});
+
+test("개념 화면은 이어지는 시리즈 하나로 간다", () => {
+  assert.equal(seriesOfConcept("exchange-rates")?.id, "USD_KRW");
+  assert.equal(seriesOfConcept("interest-rates")?.id, "US_EFFR");
+  assert.equal(seriesOfConcept("bond-price-yield")?.id, "US_T10Y");
+  assert.equal(seriesOfConcept("yield-curve-reading")?.id, "US_T10Y2Y");
+  assert.equal(seriesOfConcept("inflation-prices")?.id, "US_CPI_YOY");
+  assert.equal(seriesOfConcept("compound-interest"), undefined);
 });

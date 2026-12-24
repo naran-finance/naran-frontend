@@ -1,5 +1,6 @@
 import { GUIDES, type Guide } from "../../content/guides.ts";
 import type { LegalDocument } from "../../content/legal.ts";
+import { SERIES_COPY, type SeriesCopy } from "../../content/marketSeries.ts";
 import {
   HOME_TITLE, SITE_DESCRIPTION, SITE_NAME, closed, conceptMeta, courseMeta, guideMeta, slugOk, staticMeta, termMeta,
   type PageMeta,
@@ -191,6 +192,23 @@ export function plainPage(path: string, links: LinkRow[] = []): Page {
   return {
     path, meta, kind: "website", crumbs: [{ name: heading(meta), path }],
     main: html`<h1>${heading(meta)}</h1><p class="pre-lead">${meta.description}</p>${linkList(links)}`,
+    data: () => [], wait: "",
+  };
+}
+
+/** 시장 지표. 값은 날마다 바뀌므로 정적 HTML에는 넣지 않고, 어떤 시리즈가 있는지만 적는다. */
+export function marketPage(): Page {
+  return plainPage("/market", SERIES_COPY.map(series => ({ to: `/market/${series.id}`, name: series.name, note: series.short })));
+}
+
+/** 시리즈 하나. 읽는 법과 이어 볼 곳처럼 바뀌지 않는 글만 넣는다. 지금 값은 앱이 뜬 뒤에 불러온다. */
+export function marketSeriesPage(series: SeriesCopy): Page {
+  const path = `/market/${series.id}`;
+  const links = [...series.concepts, ...series.terms].map(link => ({ to: link.to, name: link.label }));
+  return {
+    path, meta: fixed(path), kind: "website",
+    crumbs: [{ name: heading(fixed("/market")), path: "/market" }, { name: series.name, path }],
+    main: html`<h1>${series.name}</h1><p class="pre-lead">${series.short}</p>${part("읽는 법", bullets([...series.read], true))}${part("더 알아보기", linkList(links))}<p class="pre-note">지금 값과 지나온 값은 화면이 열리면 불러와요.</p>`,
     data: () => [], wait: "",
   };
 }

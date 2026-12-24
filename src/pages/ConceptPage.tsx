@@ -19,6 +19,7 @@ import PageHead from "../components/ui/PageHead";
 import ProgressBar from "../components/ui/ProgressBar";
 import Tag from "../components/ui/Tag";
 import { diagramOf } from "../content/conceptDiagrams";
+import { seriesOfConcept } from "../content/marketSeries";
 import FigureSlot from "../components/figures/FigureSlot";
 import { useConceptFigure } from "../components/figures/useConceptFigure";
 import { useAuth } from "../context/AuthContext";
@@ -277,6 +278,7 @@ function Concept({ concept, course, detail, passScore, progress, waiting, onGrad
 
         {concept.aiAvailable && <Ask slug={concept.slug} />}
 
+        {seriesOfConcept(concept.slug) && <p className="page-note">실제 값으로 보기: <Link to={`/market/${seriesOfConcept(concept.slug)!.id}`}>{seriesOfConcept(concept.slug)!.name}의 지금 값과 지나온 값</Link></p>}
         <p className="page-note cp-source">
           출처: {concept.sourceUrl
             ? <a href={concept.sourceUrl} target="_blank" rel="noreferrer">{concept.sourceName}<span className="sr-only"> (새 창)</span></a>

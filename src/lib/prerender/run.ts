@@ -1,9 +1,10 @@
 import { GUIDES } from "../../content/guides.ts";
 import { LEGAL_DRAFT_NOTICE, LEGAL_IS_DRAFT, PRIVACY_POLICY, TERMS_OF_SERVICE } from "../../content/legal.ts";
+import { SERIES_COPY } from "../../content/marketSeries.ts";
 import { compose, composeShell } from "./html.ts";
 import {
   aboutPage, certPage, conceptPage, conceptTree, coursePage, coursesPage, crumbData, flatConcepts, frame, glossaryPage, guidePage,
-  guidesPage, learnPage, legalPage, listedCourses, plainPage, shellMain, siteData, termPage, termRows,
+  guidesPage, learnPage, legalPage, listedCourses, marketPage, marketSeriesPage, plainPage, shellMain, siteData, termPage, termRows,
   type Abs, type Names, type Page,
 } from "./pages.ts";
 
@@ -166,7 +167,7 @@ export async function prerender(input: PrerenderInput): Promise<PrerenderOutput>
     else skipped.push({ what: item.route, why: "응답 모양이 다름" });
   });
   const cert = certPage(certBody);
-  pages.push(guidesPage(), ...GUIDES.map(guidePage), aboutPage(), cert ? from(cert, LISTS.cert) : plainPage("/academy/cert-lab"), plainPage("/market"));
+  pages.push(guidesPage(), ...GUIDES.map(guidePage), aboutPage(), cert ? from(cert, LISTS.cert) : plainPage("/academy/cert-lab"), marketPage(), ...SERIES_COPY.map(marketSeriesPage));
   const draftNotice = LEGAL_IS_DRAFT ? LEGAL_DRAFT_NOTICE : null;
   pages.push(legalPage(TERMS_OF_SERVICE, draftNotice), legalPage(PRIVACY_POLICY, draftNotice));
 
