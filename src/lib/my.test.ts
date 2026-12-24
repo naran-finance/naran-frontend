@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { MyCourse } from "../api/progress";
-import { groupCourses, myTab, myTabPath, plainPrompt, reviewLine, sortSchedule, unavailableLine } from "./my.ts";
+import type { QuizAttemptSummary } from "../api/types";
+import { appendAttempts, attemptCountLine, groupCourses, myTab, myTabPath, nextAttemptCursor, plainPrompt, reviewLine, sortSchedule, unavailableLine } from "./my.ts";
 
 test("주소의 tab 값을 탭으로 바꾼다", () => {
   assert.equal(myTab(null), "summary");
@@ -91,4 +92,36 @@ test("볼 수 없는 문항이 있을 때만 그 수를 알린다", () => {
   assert.equal(unavailableLine(undefined), null);
   assert.equal(unavailableLine(0), null);
   assert.equal(unavailableLine(3), "지금은 볼 수 없는 문항이 3개 있어요. 문항이 내려갔거나 없어져서예요.");
+});
+
+const attempt = (id: string): QuizAttemptSummary => ({
+  id, slug: "inflation", attemptedAt: "2026-12-25T01:00:00Z", contentVersion: "v1", total: 3, answered: 3, correctCount: 2, scorePercent: 67,
+});
+
+test("다음 쪽이 있을 때만 다음에 부를 값을 준다", () => {
+  assert.equal(nextAttemptCursor({ hasNext: true, nextCursor: "a20" }), "a20");
+  assert.equal(nextAttemptCursor({ hasNext: false, nextCursor: null }), null);
+  assert.equal(nextAttemptCursor({ hasNext: true, nextCursor: null }), null);
+});
+
+test("이전 백엔드처럼 쪽 정보가 없으면 다음 쪽이 없는 것으로 본다", () => {
+  assert.equal(nextAttemptCursor({}), null);
+});
+
+test("새로 받은 기록을 뒤에 붙이고 이미 보이는 기록은 다시 붙이지 않는다", () => {
+  const shown = [attempt("a3"), attempt("a2")];
+  const joined = appendAttempts(shown, [attempt("a2"), attempt("a1")]);
+  assert.deepEqual(joined.map(item => item.id), ["a3", "a2", "a1"]);
+  assert.deepEqual(shown.map(item => item.id), ["a3", "a2"]);
+});
+
+test("기록이 모두 몇 번인지와 보고 있는 수를 알린다", () => {
+  assert.equal(attemptCountLine(60, 20), "모두 60번 가운데 최근 20번을 보고 있어요.");
+  assert.equal(attemptCountLine(60, 60), "모두 60번이에요.");
+  assert.equal(attemptCountLine(1234, 40), "모두 1,234번 가운데 최근 40번을 보고 있어요.");
+});
+
+test("전체 수를 모르면 수를 말하지 않는다", () => {
+  assert.equal(attemptCountLine(undefined, 20), null);
+  assert.equal(attemptCountLine(0, 0), null);
 });

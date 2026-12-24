@@ -55,6 +55,7 @@ test("주소만으로 정해지는 화면의 제목과 설명", () => {
   assert.deepEqual(staticMeta("/"), { title: HOME_TITLE, description: SITE_DESCRIPTION });
   assert.equal(staticMeta("/glossary/")?.title, "금융 용어 사전 | 나란");
   assert.equal(staticMeta("/privacy")?.title, "개인정보 처리방침 | 나란");
+  assert.equal(staticMeta("/reader")?.title, "경제 기사 읽기 | 나란");
   const guide = GUIDES[0];
   assert.equal(staticMeta(`/guide/${guide.slug}`)?.title, `${guide.title} | 나란`);
   assert.equal(staticMeta("/guide/no-such-guide"), null);
@@ -71,7 +72,7 @@ test("주소만으로 정해지는 화면의 제목과 설명", () => {
 test("검색에 올리는 화면만 대표 주소를 갖는다", () => {
   assert.equal(cleanPath("/glossary/per/"), "/glossary/per");
   assert.equal(cleanPath("/"), "/");
-  for (const path of ["/", "/courses", "/learn", "/glossary", "/guide", "/about", "/market", "/terms", "/privacy", "/academy/cert-lab"]) assert.equal(indexedPath(path), path);
+  for (const path of ["/", "/courses", "/learn", "/glossary", "/reader", "/guide", "/about", "/market", "/terms", "/privacy", "/academy/cert-lab"]) assert.equal(indexedPath(path), path);
   assert.equal(indexedPath("/glossary/per/"), "/glossary/per");
   assert.equal(indexedPath("/learn/etf"), "/learn/etf");
   assert.equal(indexedPath("/courses/track-tax-accounts"), "/courses/track-tax-accounts");

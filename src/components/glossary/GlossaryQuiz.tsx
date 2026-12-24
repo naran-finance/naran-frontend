@@ -40,12 +40,13 @@ export default function GlossaryQuiz({ category, onCategory, catalog }: {
             <button type="button" className="btn btn-secondary" onClick={() => onCategory("")}>전체 분야에서 풀기</button>
           </div>
         )
-        : <Sheet key={`${category}/${round}`} quiz={quiz.data} catalog={catalog} onRenew={renew} />}
+        : <QuizSheet key={`${category}/${round}`} quiz={quiz.data} catalog={catalog} onRenew={renew} />}
     </div>
   );
 }
 
-function Sheet({ quiz, catalog, onRenew }: { quiz: Quiz; catalog: Catalog; onRenew: () => void }) {
+/** 문제지 한 장. 기사 읽기와 단어 카드도 고른 용어의 문제를 이 문제지로 푼다. onRenew가 없으면 새 문제를 받는 단추를 그리지 않는다. */
+export function QuizSheet({ quiz, catalog, onRenew }: { quiz: Quiz; catalog: Catalog; onRenew?: () => void }) {
   const { user } = useAuth();
   const { pathname, search } = useLocation();
   const { busy, error, run } = useAction();
@@ -110,10 +111,10 @@ function Sheet({ quiz, catalog, onRenew }: { quiz: Quiz; catalog: Catalog; onRen
       </ol>
       {error && <p className="error-text gl-quiz-error" role="alert">{error}</p>}
       <div className="gl-quiz-actions">
-        {graded ? <button type="button" className="btn btn-primary" onClick={onRenew}>새 문제 풀기</button> : (
+        {graded ? onRenew && <button type="button" className="btn btn-primary" onClick={onRenew}>새 문제 풀기</button> : (
           <>
             <button type="button" className="btn btn-primary" disabled={left > 0 || busy} onClick={() => void run(grade)}>{busy ? "채점하는 중" : left > 0 ? `${left}문제 남았어요` : "채점하기"}</button>
-            <button type="button" className="btn btn-secondary" disabled={busy} onClick={onRenew}>다른 문제 받기</button>
+            {onRenew && <button type="button" className="btn btn-secondary" disabled={busy} onClick={onRenew}>다른 문제 받기</button>}
           </>
         )}
       </div>
