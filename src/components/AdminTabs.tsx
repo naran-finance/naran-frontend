@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 
 const PAGES: { to: string; label: string; need: Permission }[] = [
   { to: "/admin", label: "운영 현황", need: "OVERVIEW_READ" },
+  { to: "/admin/community", label: "운영팀 글", need: "COMMUNITY_MODERATE" },
   { to: "/admin/glossary", label: "용어", need: "CONTENT_EDIT" },
   { to: "/admin/learning", label: "학습 개념", need: "CONTENT_EDIT" },
   { to: "/admin/cert", label: "투운사 문항", need: "CERT_REVIEW" },
