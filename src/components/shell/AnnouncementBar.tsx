@@ -49,6 +49,8 @@ export default function AnnouncementBar() {
     } catch {
       /* 저장하지 못하면 이번에만 닫힌다. */
     }
+    // 누른 닫기 단추가 사라지므로 초점을 본문 처음(건너뛰기 링크가 가는 곳)으로 옮긴다.
+    document.getElementById("content")?.focus({ preventScroll: true });
     setFound(null);
   };
 
