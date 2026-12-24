@@ -3,7 +3,7 @@ import { matchPath, useLocation } from "react-router-dom";
 import { onResponse } from "../../api/client";
 import { locate } from "../../content/nav";
 import { applyHead, baked } from "../../lib/pageHead";
-import { SITE_DESCRIPTION, cleanPath, pageTitle, responseMeta, staticMeta, type PageMeta } from "../../lib/pageMeta";
+import { SITE_DESCRIPTION, cleanPath, pageOfResponse, pageTitle, responseMeta, staticMeta, type PageMeta } from "../../lib/pageMeta";
 
 /** 메뉴에 없거나 메뉴 이름과 제목이 다른 화면. 나머지는 메뉴 이름을 그대로 쓴다. */
 const TITLES: [string, string][] = [
@@ -51,11 +51,12 @@ export default function PageTitle() {
   }, [pathname]);
   useEffect(() => onResponse((method, apiPath, body) => {
     if (method !== "GET") return;
-    const here = window.location.pathname;
-    const meta = responseMeta(here, apiPath, body);
+    // 지금 화면이 아닌 것도 적어 둔다. 화면이 미리 받아 둔 개념은 열 때 요청이 다시 나가지 않는다.
+    const target = pageOfResponse(apiPath);
+    const meta = target && responseMeta(target, apiPath, body);
     if (!meta) return;
-    learned.set(cleanPath(here), meta);
-    applyHead(meta, here);
+    learned.set(target, meta);
+    if (cleanPath(window.location.pathname) === target) applyHead(meta, target);
   }), []);
   return null;
 }

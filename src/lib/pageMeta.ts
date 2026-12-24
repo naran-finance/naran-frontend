@@ -160,6 +160,14 @@ export function courseMeta(course: unknown): PageMeta | null {
   };
 }
 
+/** 상세 응답의 API 경로(물음표 앞까지)를 그 내용을 보여 주는 화면의 주소로 바꾼다. 상세 응답이 아니면 null이다. */
+export function pageOfResponse(apiPath: string): string | null {
+  const match = /^\/(glossary\/terms|learning\/concepts|learning\/courses|me\/courses)\/([^/]+)$/.exec(apiPath);
+  if (!match) return null;
+  const base = match[1] === "glossary/terms" ? "/glossary" : match[1] === "learning/concepts" ? "/learn" : "/courses";
+  return slugOk(match[2]) ? `${base}/${match[2]}` : null;
+}
+
 /**
  * 상세 화면이 받은 응답으로 제목과 설명을 정한다. 지금 보는 화면의 응답이 아니면 null이다.
  * apiPath는 물음표 앞까지의 API 경로다.

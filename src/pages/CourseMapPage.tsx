@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { coursesApi, type CourseDetail, type Roadmap } from "../api/courses";
@@ -45,10 +44,6 @@ export default function CourseMapPage() {
   });
   const course = data?.course ?? null;
   const title = mine ? "내게 맞춘 순서" : course?.title;
-
-  useEffect(() => {
-    if (title) document.title = `${title} | 나란`;
-  }, [title]);
 
   if (data && !course) {
     return (

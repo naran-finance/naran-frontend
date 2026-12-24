@@ -2,8 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { GUIDES } from "../content/guides.ts";
 import {
-  HOME_TITLE, SITE_DESCRIPTION, brief, cleanPath, closed, conceptMeta, courseMeta, indexedPath, responseMeta, siteOrigin, slugOk, staticMeta, termMeta,
-} from "./pageMeta.ts";
+  HOME_TITLE, SITE_DESCRIPTION, brief, cleanPath, closed, conceptMeta, courseMeta, indexedPath, responseMeta, siteOrigin, slugOk, staticMeta, termMeta, pageOfResponse } from "./pageMeta.ts";
 
 test("주소에 쓰는 이름은 영문 소문자, 숫자, 하이픈만 받는다", () => {
   for (const ok of ["per", "etf-premium-discount", "k200", "track-tax-accounts"]) assert.equal(slugOk(ok), true, ok);
@@ -94,4 +93,12 @@ test("SITE_URL에서 사이트 주소만 꺼낸다", () => {
   assert.equal(siteOrigin(" https://naran.example/some/path?x=1 "), "https://naran.example");
   assert.equal(siteOrigin("http://localhost:5173"), "http://localhost:5173");
   for (const bad of [undefined, "", "   ", "naran.example", "ftp://naran.example", "javascript:alert(1)"]) assert.equal(siteOrigin(bad), null, String(bad));
+});
+
+test("상세 응답의 경로에서 그 내용을 보여 주는 화면을 찾는다", () => {
+  assert.equal(pageOfResponse("/glossary/terms/per"), "/glossary/per");
+  assert.equal(pageOfResponse("/learning/concepts/etf"), "/learn/etf");
+  assert.equal(pageOfResponse("/learning/courses/track-basics"), "/courses/track-basics");
+  assert.equal(pageOfResponse("/me/courses/track-basics"), "/courses/track-basics");
+  for (const other of ["/glossary/terms", "/learning/concepts/etf/quiz", "/me/courses", "/community/posts/1"]) assert.equal(pageOfResponse(other), null);
 });
