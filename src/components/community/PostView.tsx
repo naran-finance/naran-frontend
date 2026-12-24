@@ -151,6 +151,7 @@ function OfficialTools({ post, onChanged, notify }: { post: CommunityPostDetail;
             {post.pinned ? "고정 풀기" : "맨 위에 고정"}
           </button>
           <button type="button" className="btn btn-secondary btn-small" disabled={busy} onClick={() => mark(false, false, "운영팀 글 표시를 껐어요.")}>운영팀 글 표시 끄기</button>
+          <Link className="btn btn-secondary btn-small" to={`/admin/community?post=${encodeURIComponent(post.id)}`}>글 고치기</Link>
         </>
       ) : (
         <button type="button" className="btn btn-secondary btn-small" disabled={busy} onClick={() => mark(true, false, "운영팀 글로 표시했어요.")}>운영팀 글로 표시</button>

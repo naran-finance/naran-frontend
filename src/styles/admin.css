@@ -88,6 +88,16 @@
 .ad-pane a > span:not(.ad-tags) { display: block; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.5; }
 .ad-pane .ad-tags { margin-top: 4px; }
 .ad-pane a:is(:hover, [aria-current]) .tag { background: var(--surface); }
+.ad-pane ol { margin: 0; padding: 0; list-style: none; }
+.ad-group { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 0 6px; padding: 0 10px; font-size: 15px; font-weight: 700; }
+.ad-group:first-child { margin-top: 0; }
+.ad-group ~ .ad-note { padding: 0 10px; }
+.ad-pinned { display: flex; align-items: center; gap: 2px; }
+.ad-pinned a { flex: 1; min-width: 0; }
+.ad-move { display: grid; flex: none; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--text-muted); }
+.ad-move:not(:disabled):hover { background: var(--surface-soft); color: var(--text); }
+.ad-move:disabled { color: var(--border-strong); }
+.ad-move.is-up svg { transform: rotate(180deg); }
 .ad-pane .is-level-2 a { padding-left: 24px; }
 .ad-pane .is-level-3 a { padding-left: 38px; }
 .ad-work { max-width: 760px; min-width: 0; }
