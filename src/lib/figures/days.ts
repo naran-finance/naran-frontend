@@ -40,3 +40,28 @@ export const redeem: Model = vals => {
     },
   };
 };
+
+/**
+ * 배당을 받으려면: 주식은 산 지 2영업일 뒤에 결제돼야 주주가 된다. 기준일이 금요일이면 수요일까지 사야 하고, 목요일은 배당락일이다.
+ */
+export const exDividend: Model = vals => {
+  const bought = Math.max(0, NAMES.indexOf(str(vals, "day", "수")));
+  const record = 4;
+  const settled = bought + 2;
+  const gets = settled <= record;
+  return {
+    scene: {
+      kind: "days",
+      days: strip(8, [{ day: bought, n: 1, tone: "ink" }, { day: settled, n: 2, tone: gets ? "a" : "down" }, { day: record, n: 3, tone: "b" }]),
+      keys: [
+        { n: 1, tone: "ink", text: `${dayName(bought)}: 주식을 사요.` },
+        { n: 2, tone: gets ? "a" : "down", text: `${dayName(settled)}: 결제가 끝나 주주 명단에 올라요.` },
+        { n: 3, tone: "b", text: `${dayName(record)}: 배당 기준일이에요. 이날 명단에 있는 주주가 배당을 받아요.` },
+      ],
+    },
+    sentence: gets
+      ? `${dayName(bought)}에 사면 ${dayName(settled)}에 결제돼 기준일에 주주예요. 배당을 받아요.`
+      : `${dayName(bought)}에 사면 ${dayName(settled)}에 결제돼 기준일에는 아직 주주가 아니에요. 배당을 받지 못해요.${bought === record - 1 ? " 이날이 배당락일이고, 값이 배당만큼 낮아져서 시작하는 편이에요." : ""}`,
+    table: { head: ["산 날", "결제되는 날", "배당"], rows: NAMES.map((_, index) => [dayName(index), dayName(index + 2), index + 2 <= record ? "받아요" : "못 받아요"]) },
+  };
+};

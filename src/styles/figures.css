@@ -80,7 +80,8 @@
 .fr-big[data-tone="down"] strong { color: var(--down-text); }
 .fr-rows { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .fr-row { display: grid; grid-template-columns: minmax(84px, 26%) minmax(0, 1fr) minmax(64px, auto); grid-template-areas: "label track value" ". names names"; align-items: center; gap: 2px 12px; transition: opacity var(--dur-base) var(--ease-out); }
-.fr-row.is-dim { opacity: .28; }
+.fr-row.is-dim .fr-seg { opacity: .3; }
+.fr-row.is-dim .fr-value { font-weight: 400; color: var(--text-muted); }
 .fr-label { grid-area: label; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.35; word-break: keep-all; }
 .fr-value { grid-area: value; font-size: var(--fs-small); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .fr-row.is-strong .fr-label, .fr-row.is-strong .fr-value { color: var(--text); font-weight: 700; }

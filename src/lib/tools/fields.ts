@@ -109,6 +109,15 @@ export function reading(field: NumberField, value: number): string {
   return "";
 }
 
+/** 칸의 값을 글로 적는다. "10,000,000원", "3.5%", 고른 것의 이름. 정적 HTML이 어떤 값으로 계산했는지 적을 때 쓴다. */
+export function valueText(field: Field, value: Value | undefined): string {
+  if (field.kind === "number") return typeof value === "number" && Number.isFinite(value) ? `${comma(value, field.decimals)}${field.unit}` : "";
+  if (field.kind === "choice") return field.options.find(option => option.value === value)?.label ?? "";
+  return parseLots(typeof value === "string" ? value : "")
+    .filter(lot => Number.isFinite(lot.price) && Number.isFinite(lot.count))
+    .map(lot => `${comma(lot.price, 2)}${field.unit}에 ${comma(lot.count, 4)}주`).join(", ");
+}
+
 /* ---------- 주소 ---------- */
 
 function encode(field: Field, value: Value): string {

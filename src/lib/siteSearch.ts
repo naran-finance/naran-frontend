@@ -4,6 +4,7 @@ import { fundsApi } from "../api/funds";
 import type { LearningTreeNode } from "../api/types";
 import { ACCOUNT, SECTIONS, SERVICE, shownPages, type NavData } from "../content/nav";
 import { conceptPath, coursePath } from "./learnLinks";
+import { TOOLS_PATH, findTools, toolPath } from "./tools/list";
 
 export interface SearchHit { to: string; title: string; note: string }
 export interface SearchGroup { label: string; hits: SearchHit[]; more?: { to: string; label: string } }
@@ -49,7 +50,7 @@ const best = (hits: SearchHit[], needle: string, keepAll = false) => hits
   .map(item => item.hit);
 
 /**
- * 화면, 용어, 과정, 개념, 상품, 글을 한 번에 찾는다. 하나가 실패해도 나머지는 보여 준다.
+ * 화면, 용어, 계산기, 과정, 개념, 상품, 글을 한 번에 찾는다. 하나가 실패해도 나머지는 보여 준다.
  * 실제 상품 자료가 없으면(data.funds가 거짓) 상품은 찾지 않고, 메뉴에서 뺀 화면도 결과에 넣지 않는다.
  */
 export async function searchSite(query: string, data: NavData = { funds: false }): Promise<{ groups: SearchGroup[]; partial: boolean }> {
@@ -70,6 +71,12 @@ export async function searchSite(query: string, data: NavData = { funds: false }
       hits: terms.status === "fulfilled"
         ? best(terms.value.terms.map(term => ({ to: `/glossary/${term.slug}`, title: term.term, note: term.definition })), needle, true) : [],
       more: { to: `/glossary?q=${encodeURIComponent(q)}`, label: "용어 사전에서 더 보기" },
+    },
+    {
+      // 계산기는 이름 말고도 "세후 이자", "원리금균등" 같은 다른 말로 찾는다. 목록이 앱 안에 있어 서버 없이도 나온다.
+      label: "계산기",
+      hits: findTools(q).slice(0, LIMIT).map(tool => ({ to: toolPath(tool.id), title: tool.name, note: tool.short })),
+      more: { to: `${TOOLS_PATH}?q=${encodeURIComponent(q)}`, label: "계산기 모음에서 더 보기" },
     },
     {
       label: "과정",

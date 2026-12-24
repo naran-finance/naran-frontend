@@ -1,4 +1,5 @@
-import { fixed, num, won } from "./format.ts";
+import { bar, rowsOf, seg } from "./build.ts";
+import { fixed, man, num, pct, str, won } from "./format.ts";
 import type { Level, Model } from "./types.ts";
 
 /** 주문과 차트 과정의 본문과 같은 호가창 */
@@ -44,5 +45,101 @@ export const fill: Model = vals => {
         ...BIDS.map(level => [won(level.price), "-", `${fixed(level.qty)}주`, "-"]),
       ],
     },
+  };
+};
+
+const BOOKS: Record<string, { name: string; asks: Level[]; bids: Level[] }> = {
+  busy: { name: "거래가 많은 종목", asks: [{ price: 10020, qty: 4200 }, { price: 10010, qty: 5000 }], bids: [{ price: 10000, qty: 4800 }, { price: 9990, qty: 5200 }] },
+  quiet: { name: "거래가 적은 종목", asks: [{ price: 10300, qty: 120 }, { price: 10150, qty: 80 }], bids: [{ price: 9950, qty: 60 }, { price: 9800, qty: 150 }] },
+};
+
+/** 스프레드: 가장 싸게 팔겠다는 값과 가장 비싸게 사겠다는 값의 틈. 거래가 적은 종목일수록 넓다. */
+export const spread: Model = vals => {
+  const key = str(vals, "book", "busy");
+  const one = BOOKS[key] ?? BOOKS.busy;
+  const ask = one.asks[one.asks.length - 1].price;
+  const bid = one.bids[0].price;
+  const gap = ask - bid;
+  const share = (gap / ask) * 100;
+  return {
+    scene: { kind: "book", asks: one.asks, bids: one.bids, gap: `호가 사이의 틈 ${won(gap)}` },
+    sentence: `${one.name}은 가장 싸게 팔겠다는 값 ${won(ask)}과 가장 비싸게 사겠다는 값 ${won(bid)}의 틈이 ${won(gap)}(${pct(share)})이에요. 사자마자 팔면 그만큼 잃어요.`,
+    table: { head: ["종목", "가장 싼 매도 호가", "가장 비싼 매수 호가", "틈"], rows: Object.values(BOOKS).map(item => { const a = item.asks[item.asks.length - 1].price; const b = item.bids[0].price; return [item.name, won(a), won(b), `${won(a - b)} (${pct(((a - b) / a) * 100)})`]; }) },
+  };
+};
+
+/** 주문의 종류: 시장가는 지금 있는 호가에 바로 체결되고, 지정가는 내가 정한 값에 줄을 선다. */
+export const types: Model = vals => {
+  const kind = str(vals, "kind", "market");
+  const quantity = num(vals, "qty", 100);
+  const limit = BIDS[0].price;
+  const best = ASKS[ASKS.length - 1];
+  return {
+    scene: {
+      kind: "book",
+      asks: ASKS.map(level => (kind === "market" && level.price === best.price ? { ...level, take: quantity } : level)),
+      bids: BIDS.map(level => (kind === "limit" && level.price === limit ? { ...level, mine: quantity } : level)),
+      gap: `호가 사이의 틈 ${won(best.price - limit)}`,
+    },
+    sentence: kind === "market"
+      ? `시장가 ${fixed(quantity)}주는 지금 가장 싼 ${won(best.price)}에 바로 체결돼요. 대신 값을 내가 정하지 못해요.`
+      : `${won(limit)} 지정가 ${fixed(quantity)}주는 그 값에 팔겠다는 사람이 나올 때까지 줄을 서요. 먼저 온 ${fixed(BIDS[0].qty)}주 다음 차례이고, 체결되지 않을 수도 있어요.`,
+    table: { head: ["주문", "체결되는 값", "체결되는 때"], rows: [["시장가", `지금 가장 싼 매도 호가(${won(best.price)})`, "바로"], ["지정가", `내가 정한 값(${won(limit)})`, "그 값에 팔 사람이 나올 때"]] },
+  };
+};
+
+/** 숫자 실험과 같은 식: 값을 밀어내는 비용(%)은 하루 거래대금에서 내 주문이 차지하는 몫의 제곱근에 비례한다. */
+export const impactCost = (amount: number, dailyVolume: number) => Math.sqrt(amount / dailyVolume) * 1;
+
+/** 거래대금과 내 주문: 하루 거래대금에 비해 내 주문이 클수록 값을 밀어내며 팔게 된다. */
+export const liquidity: Model = vals => {
+  const volume = num(vals, "volume", 20000);
+  const amount = num(vals, "amount", 5000);
+  const half = num(vals, "spread", 0.2) / 2;
+  const share = (amount / volume) * 100;
+  const cost = half + impactCost(amount, volume);
+  return {
+    scene: rowsOf(0, volume, [
+      bar("하루 거래대금", volume, "quiet", man(volume)),
+      bar("내가 팔 금액", amount, "b", `${man(amount)} (${pct(share, 0)})`, { strong: true }),
+    ], { big: { label: "팔면서 치르는 비용", value: `약 ${pct(cost, 2)}`, tone: "down" } }),
+    sentence: `하루 거래대금이 ${man(volume)}인 종목에서 ${man(amount)}을 한 번에 팔면 하루 거래의 ${pct(share, 0)}예요. 값을 약 ${pct(cost, 2)}(${man((amount * cost) / 100)}) 밀어내며 팔게 돼요.`,
+    table: { head: ["팔 금액", "하루 거래에서 차지하는 몫", "치르는 비용"], rows: [1000, 5000, 10000, 20000].map(value => [man(value), pct((value / volume) * 100, 0), pct(half + impactCost(value, volume), 2)]) },
+  };
+};
+
+/** 시장 충격: 같은 금액을 여러 날에 나눠 팔면 하루에 차지하는 몫이 줄어 값을 덜 밀어낸다. */
+export const split: Model = vals => {
+  const volume = num(vals, "volume", 200000);
+  const amount = num(vals, "amount", 5000);
+  const days = num(vals, "days", 1);
+  const at = (count: number) => impactCost(amount / count, volume);
+  const once = at(1);
+  const now = at(days);
+  return {
+    scene: rowsOf(0, once * 1.1, [
+      bar("하루에 다 팔 때", once, "quiet", pct(once, 2)),
+      bar(`${days}일에 나눠 팔 때`, now, "b", pct(now, 2), { strong: true }),
+    ]),
+    sentence: days === 1 ? `${man(amount)}을 하루에 다 팔면 값을 약 ${pct(once, 2)} 밀어내요. 밀대로 날을 나눠 보세요.` : `${days}일에 나눠 팔면 값을 밀어내는 비용이 ${pct(now, 2)}로, 하루에 다 팔 때의 ${pct((now / once) * 100, 0)}예요. 대신 그 ${days}일 동안 값이 움직이는 위험을 져요.`,
+    table: { head: ["나눠 파는 날 수", "값을 밀어내는 비용", "하루에 다 팔 때와 견주면"], rows: [1, 2, 4, 10].map(value => [`${value}일`, pct(at(value), 2), pct((at(value) / once) * 100, 0)]) },
+  };
+};
+
+/** 오갈 때마다 깎임: 사는 값과 파는 값의 틈만큼, 값이 그대로여도 사고팔 때마다 돈이 줄어든다. */
+export const roundTrips: Model = vals => {
+  const start = num(vals, "start", 1000);
+  const ask = num(vals, "ask", 10050);
+  const bid = num(vals, "bid", 9950);
+  const trips = num(vals, "trips", 1);
+  const left = (count: number) => start * (bid / ask) ** count;
+  const now = left(trips);
+  return {
+    scene: rowsOf(0, start, [
+      bar("처음", start, "quiet", man(start)),
+      { label: `${trips}번 사고판 뒤`, value: man(now), strong: true, segs: [seg(0, now, "a"), seg(now, start, "down", `호가 틈으로 나간 돈 ${man(start - now)}`, true)] },
+    ]),
+    sentence: `${won(ask)}에 사서 바로 ${won(bid)}에 팔면 ${pct((1 - bid / ask) * 100)}를 잃어요. 값이 그대로여도 ${trips}번 오가면 ${man(start)}이 ${man(now)}이 돼요.`,
+    table: { head: ["사고판 횟수", "남은 돈", "나간 돈"], rows: [1, 5, 10, 20].map(value => [`${value}번`, man(left(value)), man(start - left(value))]) },
   };
 };

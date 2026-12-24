@@ -8,8 +8,12 @@ import { clearSavedExam, readSavedExam, saveExam, watchSavedExam } from "./examS
 /** 자동 제출이 통신 오류로 실패했을 때 다시 시도하는 횟수와 간격. 서버 유예 시간(30초) 안에 끝나도록 잡았다. */
 const AUTO_RETRY_LIMIT = 4;
 const AUTO_RETRY_DELAY_MS = 5_000;
-/** 다시 보내도 결과가 달라지지 않는 오류. 저장한 응시를 지우고 처음 화면으로 돌아간다. */
-const DEAD_EXAM_CODES = new Set(["EXAM_TOKEN_INVALID", "EXAM_TOKEN_EXPIRED", "EXAM_PAPER_CHANGED", "EXAM_ABANDONED"]);
+/**
+ * 다시 보내도 결과가 달라지지 않는 오류. 저장한 응시를 지우고 처음 화면으로 돌아간다.
+ * EXAM_NOT_YOURS는 이 브라우저에서 다른 회원이 받아 둔 시험지다. 지금 회원은 열거나 낼 수 없다.
+ * 로그인이 풀려 못 낸 것(EXAM_LOGIN_REQUIRED)은 여기에 넣지 않는다. 답안을 둔 채 다시 로그인하면 낼 수 있다.
+ */
+const DEAD_EXAM_CODES = new Set(["EXAM_TOKEN_INVALID", "EXAM_TOKEN_EXPIRED", "EXAM_PAPER_CHANGED", "EXAM_ABANDONED", "EXAM_NOT_YOURS"]);
 
 function messageOf(err: unknown, fallback: string) {
   return err instanceof ApiError ? err.message : fallback;

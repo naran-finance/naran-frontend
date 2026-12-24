@@ -44,6 +44,10 @@
 .cp-example li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 10px; padding: 12px 0; line-height: 1.7; counter-increment: line; }
 .cp-example li + li { border-top: 1px solid var(--border); }
 .cp-example li::before { content: counter(line); color: var(--text-faint); font-weight: 700; }
+/* 개념에 맞는 계산기로 가는 한 줄. 상자 없이 글자와 링크만 둔다. */
+.cp-tool { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 16px 0 0; font-size: var(--fs-body); line-height: 1.6; }
+.cp-tool > span { color: var(--text-muted); font-size: var(--fs-small); font-weight: 700; }
+.cp-tool a { display: inline-flex; align-items: center; gap: 4px; padding: 9px 0; font-weight: 600; }
 .cp-fine { margin: 0; padding-top: 12px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: var(--fs-small); line-height: 1.65; font-variant-numeric: tabular-nums; }
 
 .rows.cp-terms > li > div { display: grid; gap: 8px; width: 100%; padding: 3px 0; }
@@ -95,8 +99,6 @@
 .cf-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 12px; }
 .cf-head h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.5; }
 .cf figcaption { margin-top: 10px; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.65; font-variant-numeric: tabular-nums; }
-.cp-sec .concept-diagram { margin: 0; }
-.cf + .concept-diagram { margin-top: 24px; }
 
 /* 막대와 선. 상자의 폭은 그림에 맞추고, 읽어 주는 줄과 범례는 그 폭 안에서 줄을 바꾼다. */
 .cf-chart { min-width: 0; }

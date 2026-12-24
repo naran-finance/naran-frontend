@@ -29,7 +29,7 @@ export default function MockExamIntro({ blueprint, isAuthenticated, starting, ha
           <li>이 화면을 열어 두면 시간이 끝날 때 자동으로 제출돼요. 닫아 두었다가 {blueprint.submitGraceSeconds}초 넘게 늦으면 채점만 하고 합격 여부는 판정하지 않아요.</li>
           <li>시험이 끝나고 {blueprint.lateReviewHours}시간이 지나면 채점할 수 없어요.</li>
           <li>풀다가 그만둘 수 있어요. 그만두면 고른 답과 기록이 남지 않아요.</li>
-          <li>{isAuthenticated ? "제시간에 처음 낸 답안만 내 기록에 저장돼요." : "로그인하지 않으면 성적은 저장되지 않고, 틀린 문제만 이 브라우저의 오답 복습에 남아요."}</li>
+          <li>{isAuthenticated ? "제시간에 처음 낸 답안만 내 기록에 저장돼요." : "로그인하지 않으면 성적은 저장되지 않고, 틀린 문제만 이 브라우저의 오답 복습에 남아요. 도토리는 로그인하고 시작한 시험에만 적혀요."}</li>
         </ul>
         {!blueprint.complete && <Notice tone="warn">문제가 모자라 계획한 {blueprint.plannedCount}문제 대신 {blueprint.paperCount}문제로 봐요. 같은 문제를 되풀이해 채우지 않아요.</Notice>}
         {!blueprint.available && <Notice tone="danger">지금은 실전 모의고사를 볼 수 없어요. 문제 풀기는 그대로 쓸 수 있어요.</Notice>}

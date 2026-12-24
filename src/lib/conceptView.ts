@@ -41,14 +41,14 @@ export function figureLabel(type: string | null): string {
   if (type === "STEPS") return "순서로 보기";
   if (type === "COMPARE") return "나란히 보기";
   if (type === "BARS" || type === "LINE") return "차트로 보기";
-  return "그림으로 보기";
+  return "자료로 보기";
 }
 
 export interface SectionFacts {
   /** 개념 그림(프런트의 그림 표)이 있는지. 설명 첫 문단 바로 뒤에 나온다. */
   picture: boolean;
   hasExample: boolean;
-  /** 본문에 딸린 자료(표, 순서, 견주기, 차트)의 종류. 옛 구조 그림만 있으면 아무 이름이나, 없으면 null */
+  /** 본문에 딸린 자료(표, 순서, 견주기, 차트)의 종류. 없으면 null */
   figure: string | null;
   keyPoints: number;
   hasMyth: boolean;
