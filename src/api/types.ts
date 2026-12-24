@@ -524,6 +524,9 @@ export interface GlossaryTermSummary {
   categoryId: string;
   level: "BASIC" | "INTERMEDIATE" | "ADVANCED";
   definition: string;
+  /** 풀어 쓴 이름과 다른 이름. 용어 목록(GET /glossary/terms)에 실려 오고, 기사 읽기가 글에서 용어를 찾는 데 쓴다. */
+  fullName?: string | null;
+  aliases?: string[];
 }
 
 export interface GlossaryTerm extends GlossaryTermSummary {
