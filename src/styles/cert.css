@@ -2,7 +2,7 @@
 .ct-tab { padding-top: 24px; }
 .ct-tab > .notice { margin-bottom: 20px; }
 .ct-source { margin: -14px 0 14px; border: 0; color: var(--text-muted); font-size: var(--fs-small); }
-.ct-source summary { padding: 8px 0; font-weight: 400; }
+.ct-source summary { min-height: 44px; padding: 8px 0; font-weight: 400; }
 .ct-source > :not(summary) { max-width: 760px; margin-bottom: 8px; }
 
 /* 문제 조건 */
