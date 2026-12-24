@@ -13,6 +13,8 @@ export interface PracticeQuery {
   unit: string;
   /** 핵심 정리의 단원(slug). 전체면 "ALL" */
   chapter: string;
+  /** 책갈피한 문제만 */
+  saved: boolean;
   format: (typeof FORMATS)[number];
   difficulty: (typeof DIFFICULTIES)[number];
   size: number;
@@ -43,6 +45,7 @@ export function readPracticeQuery(params: URLSearchParams, units?: CertUnitSumma
     subject,
     unit: fits ? wanted : "ALL",
     chapter: params.get("chapter") || "ALL",
+    saved: params.get("saved") === "1",
     format: pick(FORMATS, params.get("format")),
     difficulty: pick(DIFFICULTIES, params.get("difficulty")),
     size: SIZES.includes(size) ? size : SIZES[0],
@@ -66,6 +69,8 @@ export function withConditions(params: URLSearchParams, changes: Record<string, 
   next.delete("seed");
   // 과목이나 단원을 새로 고르면 정리에서 넘어올 때 정한 단원은 푼다. 함께 두면 맞는 문제가 없기 쉽다.
   if ("subject" in changes || "unit" in changes) next.delete("chapter");
+  // 책갈피한 문제는 조건을 나누지 않고 모두 푼다. 조건을 고르면 전체 문제로 돌아간다.
+  if (Object.keys(changes).length > 0) next.delete("saved");
   for (const [name, value] of Object.entries(changes)) {
     if (value === "ALL") next.delete(name);
     else next.set(name, value);

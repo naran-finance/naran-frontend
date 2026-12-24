@@ -147,6 +147,8 @@
 }
 
 @media (max-width: 720px) {
+  /* 첫 달 이름은 "2026년 1월"처럼 길어서 바로 뒤 눈금과 겹친다. */
+  .ms-x .is-start + span { display: none; }
   .mk-top { padding: 18px; }
   .stat-tiles.mk-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
   .mk-tiles .stat-value { font-size: 24px; }

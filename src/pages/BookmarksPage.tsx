@@ -6,9 +6,10 @@ import PageHead from "../components/ui/PageHead";
 import { useAuth } from "../context/AuthContext";
 import { useBookmarks } from "../hooks/useBookmarks";
 import { MAX_GUEST_BOOKMARKS } from "../lib/bookmarks";
+import { myTabPath } from "../lib/my";
 import { studyHref, studyId, studyName } from "../lib/studyItem";
 
-const NOTES = "/me?tab=notes";
+const NOTES = myTabPath("notes");
 
 /** 비회원이 이 기기에 담은 책갈피. 회원의 것은 내 노트에 있어 그리로 보낸다. */
 export default function BookmarksPage() {

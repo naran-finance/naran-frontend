@@ -21,3 +21,25 @@
 .nb-conflict > div:nth-child(2) { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 24px; width: 100%; }
 .nb-conflict h4 { margin: 0 0 6px; font-size: 15px; }
 .nb-conflict section p { max-height: 240px; margin: 0 0 12px; overflow: auto; font-size: 15px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* 내 노트 */
+.nb-review { margin-bottom: 44px; }
+.nb-download { display: grid; justify-items: end; }
+.nb-tools { margin-bottom: 12px; }
+.nb-total { margin: 0 0 10px; color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.nb-items > li:focus-visible { outline-offset: -2px; }
+.nb-item { width: 100%; }
+.nb-item h3 a { color: var(--text); }
+.nb-item h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.nb-item p.nb-kind { margin: 0 0 2px; font-variant-numeric: tabular-nums; }
+.nb-item p.nb-gone { color: var(--danger-text); }
+.nb-item p.nb-body { max-width: var(--measure); margin-top: 10px; color: var(--text); font-size: 15px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nb-edit { margin-top: 10px; }
+.nb-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+
+@media (max-width: 720px) {
+  .nb-review { margin-bottom: 36px; }
+  .nb-download { justify-items: start; }
+  .nb-tools > form { flex: 1 1 100%; }
+  .nb-tools > form .field-input { width: 100%; }
+}

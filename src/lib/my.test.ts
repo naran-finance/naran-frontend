@@ -9,6 +9,7 @@ test("주소의 tab 값을 탭으로 바꾼다", () => {
   assert.equal(myTab("badges"), "badges");
   assert.equal(myTab("courses"), "courses");
   assert.equal(myTab("review"), "review");
+  assert.equal(myTab("notes"), "notes");
   assert.equal(myTab("records"), "records");
   assert.equal(myTab("없는탭"), "summary");
 });
