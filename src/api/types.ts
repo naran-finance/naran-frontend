@@ -576,6 +576,16 @@ export interface QuizAttemptSummary {
   scorePercent: number;
 }
 
+/** 채점 기록 한 쪽. 이전 백엔드는 total, hasNext, nextCursor를 보내지 않는다. */
+export interface QuizAttemptPage {
+  items: QuizAttemptSummary[];
+  /** 회원의 채점 기록 전체 수 */
+  total?: number;
+  hasNext?: boolean;
+  /** 다음 쪽을 부를 때 after에 넣는 값. 더 없으면 null */
+  nextCursor?: string | null;
+}
+
 export interface WrongAnswerSummary {
   slug: string;
   target: "CONCEPT" | "TERM" | "CERT";

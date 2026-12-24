@@ -1,5 +1,5 @@
 import type { MyCourse } from "../api/progress";
-import type { ReviewScheduleSummary } from "../api/types";
+import type { QuizAttemptPage, QuizAttemptSummary, ReviewScheduleSummary } from "../api/types";
 import { unmaskTerm } from "./dailyRecap.ts";
 import { dayLabel, dayOf } from "./day.ts";
 
@@ -47,6 +47,24 @@ export const CHANGED_NOTE = "문항이 바뀌어 지금 글로 보여 드려요.
 export function unavailableLine(count: number | undefined): string | null {
   if (!count || count <= 0) return null;
   return `지금은 볼 수 없는 문항이 ${count.toLocaleString("ko-KR")}개 있어요. 문항이 내려갔거나 없어져서예요.`;
+}
+
+/** 다음 쪽을 부를 때 쓸 값. 더 없거나 이전 백엔드라 값을 주지 않으면 null */
+export function nextAttemptCursor(page: Pick<QuizAttemptPage, "hasNext" | "nextCursor">): string | null {
+  return page.hasNext && page.nextCursor ? page.nextCursor : null;
+}
+
+/** 보고 있던 기록 뒤에 새로 받은 쪽을 붙인다. 이미 보이는 기록은 다시 붙이지 않는다. */
+export function appendAttempts(shown: QuizAttemptSummary[], more: QuizAttemptSummary[]): QuizAttemptSummary[] {
+  const seen = new Set(shown.map(item => item.id));
+  return [...shown, ...more.filter(item => !seen.has(item.id))];
+}
+
+/** 기록이 모두 몇 번이고 그 가운데 몇 번을 보고 있는지. 전체 수를 모르면 null */
+export function attemptCountLine(total: number | undefined, shown: number): string | null {
+  if (total === undefined || total <= 0) return null;
+  const all = total.toLocaleString("ko-KR");
+  return shown >= total ? `모두 ${all}번이에요.` : `모두 ${all}번 가운데 최근 ${shown.toLocaleString("ko-KR")}번을 보고 있어요.`;
 }
 
 /** 복습 일정의 차례: 지금 할 것, 틀린 것이 있는 것, 날짜가 가까운 것 순서 */
