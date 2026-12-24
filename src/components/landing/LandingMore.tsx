@@ -16,83 +16,84 @@ import Reveal from "../ui/Reveal";
 import StatTile, { StatTiles } from "../ui/StatTile";
 import Tag from "../ui/Tag";
 import type { CatTone } from "../ui/tone";
-import DemoWait from "./DemoWait";
+import ErrorBoundary from "../ErrorBoundary";
+import { openMenu } from "../shell/openers";
 import "../../styles/daily.css";
 import "../../styles/landing-more.css";
 
-// 체험 카드는 그 구역이 보일 때 코드와 자료를 불러온다.
-const CoursePeek = lazy(() => import("./CoursePeek"));
-const CertTry = lazy(() => import("./CertTry"));
-const PredictTry = lazy(() => import("./PredictTry"));
+// 조각마다 가까워졌을 때 코드와 자료를 불러온다.
+const RatePiece = lazy(() => import("./RatePiece"));
+const SavingsPiece = lazy(() => import("./SavingsPiece"));
+const ReadPiece = lazy(() => import("./ReadPiece"));
+const CoverPiece = lazy(() => import("./CoverPiece"));
+const FigurePiece = lazy(() => import("./FigurePiece"));
 
 /** 홈 첫 화면 아래의 구역들. 첫 화면 스크립트에 싣지 않으려고 따로 불러온다. */
 export default function LandingMore() {
   return (
     <>
-      <Features />
-      <Numbers />
+      <Pieces />
+      <Doors />
       <Flow />
-      <Audiences />
-      <Trust />
+      <Numbers />
       <Faq />
       <Closing />
     </>
   );
 }
 
-/** 화면에 가까워지면 안의 체험 카드를 연다. 카드가 높이를 미리 잡고 있어 아래가 밀리지 않는다. */
-function Demo({ children }: { children: ReactNode }) {
-  const [ref, seen] = useInView<HTMLDivElement>("200px");
+/** 가까워지면 조각을 연다. 조각 하나가 잘못돼도 그것만 빠지고 화면은 그대로 쓴다. */
+function Piece({ children, className }: { children: ReactNode; className?: string }) {
+  const [ref, near] = useInView<HTMLDivElement>("500px");
   return (
-    <div ref={ref} className="lp-demo">
-      {seen ? <Suspense fallback={<DemoWait />}>{children}</Suspense> : <DemoWait />}
+    <div ref={ref} className={className}>
+      {near && <ErrorBoundary fallback={null}><Suspense fallback={null}>{children}</Suspense></ErrorBoundary>}
     </div>
   );
 }
 
-function Feature({ icon, tone, kicker, title, children, to, link, demo, flip }: {
-  icon: IconName; tone: CatTone; kicker: string; title: string; children: ReactNode; to: string; link: string; demo: ReactNode; flip?: boolean;
-}) {
+/** 설명 대신 그 자리에서 만져 보는 조각 다섯. 조각마다 생김새가 그 기능을 닮는다. */
+function Pieces() {
   return (
-    <Reveal className={`lp-feature${flip ? " is-flip" : ""}`}>
-      <div className="lp-feature-copy">
-        <IconTile icon={icon} tone={tone} size={56} />
-        <p className="lp-kicker">{kicker}</p>
-        <h3>{title}</h3>
-        <p>{children}</p>
-        <Link className="btn btn-secondary" to={to}>{link}<Icon name="arrow" size={18} /></Link>
+    <section className="lp-band is-paper lp-pieces" aria-labelledby="lp-pieces-title">
+      <div className="lp-wrap">
+        <header className="lp-head">
+          <h2 id="lp-pieces-title">읽지 말고 눌러 보세요</h2>
+          <p>모두 지금 서비스에 있는 기능이에요. 가입하지 않아도 돼요.</p>
+        </header>
+        <Piece><RatePiece /></Piece>
+        <div className="lp-pair">
+          <Piece className="lp-calc-slot"><SavingsPiece /></Piece>
+          <Piece className="lp-read-slot"><ReadPiece /></Piece>
+        </div>
+        <Piece><CoverPiece /></Piece>
+        <Piece className="lp-figure-slot"><FigurePiece /></Piece>
       </div>
-      <Demo>{demo}</Demo>
-    </Reveal>
+    </section>
   );
 }
 
-function Features() {
+const DOORS: { say: string; to: string; go: string }[] = [
+  { say: "금융이 처음이에요", to: "/courses/securities-intro", go: "입문 과정부터 차례로" },
+  { say: "투운사 시험을 준비해요", to: "/academy/cert-lab", go: `문제 ${FACTS.certQuestions}개와 120분 모의고사` },
+  { say: "경제 뉴스를 알아듣고 싶어요", to: "/market/calendar", go: "이번 주 금리와 물가 발표" },
+  { say: "내 판단을 시험해 보고 싶어요", to: "/predict", go: "가려진 차트의 다음 방향 맞히기" },
+];
+
+/** 무엇을 하러 왔는지에 따라 첫 화면 하나로 바로 보낸다. */
+function Doors() {
   return (
-    <section className="lp-band is-paper" aria-labelledby="lp-features-title">
-      <div className="lp-wrap">
+    <section className="lp-band" aria-labelledby="lp-doors-title">
+      <div className="lp-wrap lp-doors">
         <header className="lp-head">
-          <h2 id="lp-features-title">배우고, 시험을 준비하고,<br />판단을 연습해요</h2>
-          <p>아래 세 가지는 꾸민 그림이 아니에요. 지금 서비스에 있는 그대로라서 여기서 바로 눌러 볼 수 있어요.</p>
+          <h2 id="lp-doors-title">무엇을 하러 오셨나요?</h2>
+          <button type="button" className="lp-go" onClick={openMenu}>모든 기능 한눈에 보기</button>
         </header>
-        <Feature
-          icon="book" tone="moss" kicker="배우기" title="순서대로 따라가는 학습 과정"
-          to="/courses" link="학습 과정 보기" demo={<CoursePeek />}
-        >
-          증권이 무엇인지부터 파생상품까지 네 단계로 나눈 개념을 차례로 배워요. 개념마다 확인 문제가 있어서 이해했는지 바로 알 수 있어요.
-        </Feature>
-        <Feature
-          icon="award" tone="plum" kicker="투운사 시험" title="근거가 붙은 투운사 문제"
-          to="/academy/cert-lab" link="투운사 문제 풀기" demo={<CertTry />} flip
-        >
-          투자자산운용사 시험 세 과목을 문제 {FACTS.certQuestions}개로 준비해요. 문항마다 근거로 삼은 법령과 자료를 함께 보여 줘요. 근거 자료는 모두 {FACTS.certSources}가지예요.
-        </Feature>
-        <Feature
-          icon="target" tone="teal" kicker="실험실" title="가려진 차트로 판단 연습"
-          to="/predict" link="예측 챌린지 해 보기" demo={<PredictTry />}
-        >
-          뒤쪽을 가린 차트를 보고 다음 방향을 골라요. 답을 고르면 그 뒤 흐름과 언제 무엇이었는지가 열려요. 실제 기록에는 실제 자료, 연습용으로 만든 시세에는 예시 자료라고 적어 둬요.
-        </Feature>
+        <ul>
+          {DOORS.map(door => (
+            <li key={door.to}><Link to={door.to}><strong>{door.say}</strong><span>{door.go}</span><Icon name="arrow" size={20} /></Link></li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -175,67 +176,6 @@ function Flow() {
   );
 }
 
-const WHO: { icon: IconName; tone: CatTone; title: string; body: string; to: string; go: string }[] = [
-  { icon: "seed", tone: "moss", title: "금융이 처음인 분", body: "증권 시장이 어떻게 돌아가는지부터 순서대로 읽고, 개념마다 확인 문제를 풀어요.", to: "/courses/securities-intro", go: "학습 과정 시작하기" },
-  { icon: "award", tone: "plum", title: "투운사 시험을 준비하는 분", body: "세 과목 문제를 해설과 함께 풀고, 실제 시험처럼 120분 모의고사로 점검해요.", to: "/academy/cert-lab", go: "투운사 문제 풀기" },
-  { icon: "target", tone: "teal", title: "판단을 연습해 보고 싶은 분", body: "뒤를 가린 차트로 방향을 맞히고, 지난 장면에서 근거를 적어 판단해 봐요.", to: "/predict", go: "예측 챌린지 해 보기" },
-];
-
-function Audiences() {
-  return (
-    <section className="lp-band is-paper" aria-labelledby="lp-who-title">
-      <div className="lp-wrap">
-        <header className="lp-head">
-          <h2 id="lp-who-title">이런 분께 맞아요</h2>
-        </header>
-        <ul className="lp-who">
-          {WHO.map((who, index) => (
-            <Reveal as="li" key={who.to} delay={index * 70}>
-              <Link className="tile" to={who.to}>
-                <IconTile icon={who.icon} tone={who.tone} size={56} />
-                <h3>{who.title}</h3>
-                <p>{who.body}</p>
-                <span className="lp-who-go">{who.go}<Icon name="arrow" size={18} /></span>
-              </Link>
-            </Reveal>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-const TRUST: { icon: IconName; title: string; body: string }[] = [
-  { icon: "doc", title: "출처를 적어요", body: "투운사 문항에는 근거로 삼은 법령과 자료를, 시장 자료에는 출처와 기준일을 함께 적어요. 만든 숫자에는 예시라고 표시해요." },
-  { icon: "shield", title: "사라고 권하지 않아요", body: "나란은 배우는 곳이에요. 종목 추천, 매매 주문, 투자 자문을 하지 않아요." },
-  { icon: "gift", title: "베타 동안 무료예요", body: "지금은 모든 기능을 무료로 써요. 결제 정보를 받는 곳이 없어요." },
-  { icon: "forbid", title: "광고가 없어요", body: "지금은 광고도 없어요. 나중에 싣게 되면 광고라고 적은 자리에만 넣고, 상품 순서나 계산 결과에는 영향을 주지 않을 거예요." },
-];
-
-function Trust() {
-  return (
-    <section className="lp-band" aria-labelledby="lp-trust-title">
-      <div className="lp-wrap">
-        <header className="lp-head">
-          <h2 id="lp-trust-title">믿고 쓸 수 있게 지키는 것</h2>
-        </header>
-        <ul className="lp-trust">
-          {TRUST.map(item => (
-            <li key={item.title}>
-              <IconTile icon={item.icon} tone="plain" />
-              <div><h3>{item.title}</h3><p>{item.body}</p></div>
-            </li>
-          ))}
-        </ul>
-        <p className="lp-trust-links">
-          <Link to="/about">서비스 소개 읽기<Icon name="next" size={16} /></Link>
-          <Link to="/pricing">이용 요금 보기<Icon name="next" size={16} /></Link>
-        </p>
-      </div>
-    </section>
-  );
-}
-
 const FAQ: AccordionItem[] = [
   {
     title: "정말 무료인가요?",
@@ -244,6 +184,10 @@ const FAQ: AccordionItem[] = [
   {
     title: "종목을 추천해 주나요?",
     body: <p>아니요. 나란은 금융을 배우는 곳이에요. 종목 추천, 매매 주문, 투자 자문을 하지 않아요. 차트로 하는 연습도 판단하는 법을 익히려는 것이에요.</p>,
+  },
+  {
+    title: "광고가 있나요?",
+    body: <p>지금은 없어요. 나중에 싣게 되면 광고라고 적은 자리에만 넣고, 상품 순서나 계산 결과에는 영향을 주지 않을 거예요.</p>,
   },
   {
     title: "투운사 문제는 기출문제인가요?",
@@ -269,7 +213,7 @@ function Faq() {
       <div className="lp-wrap lp-faq">
         <header className="lp-head">
           <h2 id="lp-faq-title">자주 묻는 질문</h2>
-          <p>더 궁금한 것은 <Link to="/feedback">의견 보내기</Link>로 물어봐 주세요.</p>
+          <p>더 자세한 것은 <Link to="/about">서비스 소개</Link>에 있어요. 궁금한 것은 <Link to="/feedback">의견 보내기</Link>로 물어봐 주세요.</p>
         </header>
         <Accordion items={FAQ} />
       </div>

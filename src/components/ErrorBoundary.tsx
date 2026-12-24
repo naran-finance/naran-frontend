@@ -1,7 +1,11 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { reportBoundaryError } from "../lib/clientErrors";
 
-type Props = { children: ReactNode };
+type Props = {
+  children: ReactNode;
+  /** 화면의 한 조각만 감쌀 때 대신 보여 줄 것. null이면 그 조각만 빠지고 나머지는 그대로 쓴다. */
+  fallback?: ReactNode;
+};
 type State = { failed: boolean };
 
 /**
@@ -23,6 +27,7 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (!this.state.failed) return this.props.children;
+    if (this.props.fallback !== undefined) return this.props.fallback;
     return (
       <main className="page lost" role="alert">
         <h1>화면을 보여 드리지 못했어요</h1>
