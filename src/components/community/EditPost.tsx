@@ -18,7 +18,7 @@ export default function EditPost({ id, postUrl, onSave }: { id: string; postUrl:
     return (
       <>
         <LeaveGuard when={changed !== null} />
-        <PostForm editing draft={changed ?? draftOf(data.post)} onDraft={setChanged} back={back} onSave={onSave} />
+        <PostForm editing draft={changed ?? draftOf(data.post)} topic={data.post.topic} onDraft={setChanged} back={back} onSave={onSave} />
       </>
     );
   }

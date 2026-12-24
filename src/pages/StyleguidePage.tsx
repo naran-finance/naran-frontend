@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
+import { TopicThreadView } from "../components/community/TopicThread";
 import { WakeMessage } from "../components/shell/WakeNotice";
 import Accordion from "../components/ui/Accordion";
 import CountUp from "../components/ui/CountUp";
@@ -198,6 +199,24 @@ export default function StyleguidePage() {
           </div>
         </div>
         <Reveal className="panel sg-gap">스크롤해서 보일 때 한 번 떠오르는 상자예요(Reveal).</Reveal>
+      </Block>
+
+      <Block title="배우는 화면의 질문 칸" note="개념, 용어, 투운사 문항 화면에 끼워 넣는 부품이에요(TopicThread). 글이 있을 때와 아직 없을 때의 모습이에요.">
+        <div className="sg-two">
+          <div>
+            <TopicThreadView type="TERM" topicKey="etf" label="ETF" heading="h3" summary={{
+              total: 12,
+              recent: [
+                { id: "sample-1", title: "ETF 총보수는 언제 빠져나가나요", commentCount: 3, createdAt: "2026-12-21T02:10:00Z" },
+                { id: "sample-2", title: "괴리율과 추적오차가 어떻게 다른지 헷갈려요", commentCount: 1, createdAt: "2026-12-18T09:40:00Z" },
+                { id: "sample-3", title: "분배금을 받으면 기준가는 왜 내려가나요", commentCount: 0, createdAt: "2026-12-11T12:00:00Z" },
+              ],
+            }} />
+          </div>
+          <div>
+            <TopicThreadView type="CONCEPT" topicKey="bond-basics" label="채권의 기본" heading="h3" summary={{ total: 0, recent: [] }} />
+          </div>
+        </div>
       </Block>
 
       {modal && (
