@@ -1,4 +1,4 @@
-import { SITE_NAME } from "../pageMeta.ts";
+import { SHARE_IMAGE, SITE_NAME } from "../pageMeta.ts";
 
 /**
  * 정적 HTML을 글자로 조립하는 도구. 응답에 든 글이 태그로 읽히지 않게 이스케이프를 기본으로 한다.
@@ -68,7 +68,7 @@ export interface Head {
   kind: "website" | "article";
   /** 대표 주소(절대 주소). 사이트 주소를 모르면 null */
   canonical: string | null;
-  /** 공유 그림(절대 주소) */
+  /** 공유 그림의 주소(크기와 설명은 SHARE_IMAGE). 사이트 주소를 모르면 /로 시작하는 경로 */
   image: string | null;
   /** 구조화 데이터(JSON-LD) */
   data: unknown[];
@@ -78,8 +78,8 @@ const TAG = (names: string) => new RegExp(`<meta\\b[^>]*\\b(?:name|property)="(?
 const DATA_BLOCK = /<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/gi;
 /** 화면마다 새로 쓰는 머리 태그 */
 const PER_PAGE = [/<title>[\s\S]*?<\/title>\s*/gi, TAG("description|og:[^\"]*|twitter:[^\"]*"), /<link\b[^>]*\brel="canonical"[^>]*>\s*/gi, DATA_BLOCK];
-/** 틀에는 없고 빌드할 때만 더하는 머리 태그 */
-const ADDED = [TAG("og:image|twitter:[^\"]*"), DATA_BLOCK];
+/** 정적 HTML이 따로 없는 화면의 틀에서 새로 쓰는 머리 태그 */
+const ADDED = [TAG("og:image[^\"]*|twitter:[^\"]*"), DATA_BLOCK];
 const ROOT = /<div id="root">(?:<!--baked-->[\s\S]*?<!--\/baked-->)?<\/div>/;
 
 function lines(tags: (Markup | null)[]): string {
@@ -88,7 +88,10 @@ function lines(tags: (Markup | null)[]): string {
 
 const share = (head: Pick<Head, "image" | "title" | "description">, withText: boolean) => [
   head.image ? html`<meta property="og:image" content="${head.image}" />` : null,
-  html`<meta name="twitter:card" content="summary" />`,
+  head.image ? html`<meta property="og:image:width" content="${SHARE_IMAGE.width}" />` : null,
+  head.image ? html`<meta property="og:image:height" content="${SHARE_IMAGE.height}" />` : null,
+  head.image ? html`<meta property="og:image:alt" content="${SHARE_IMAGE.alt}" />` : null,
+  html`<meta name="twitter:card" content="${head.image ? "summary_large_image" : "summary"}" />`,
   withText ? html`<meta name="twitter:title" content="${head.title}" />` : null,
   withText ? html`<meta name="twitter:description" content="${head.description}" />` : null,
 ];

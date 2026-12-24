@@ -63,7 +63,7 @@ test("이름이 바뀌지 않는 파일은 다시 확인하고, 그림은 한 �
   for (const file of ["/theme-init.js", "/tradingview-chart.js", "/tradingview-chart.html", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest"]) {
     assert.equal(cache(file), "no-cache", file);
   }
-  for (const image of ["/favicon.svg", "/icons/app-512.png", "/brand/mascot-hero.png", "/images/finance-campus.webp"]) assert.equal(cache(image), "max-age=3600", image);
+  for (const image of ["/favicon.svg", "/icons/app-512.png", "/brand/mascot-hero.png", "/images/finance-campus.webp", "/images/share.png"]) assert.equal(cache(image), "max-age=3600", image);
 });
 
 test("보안 머리글 규칙은 그대로다", () => {
