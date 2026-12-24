@@ -482,7 +482,8 @@ export const api = {
     request<WealthDiagnosisResponse>("/wealth/portfolio/diagnose", { method: "POST" }),
 
   // 커뮤니티 글, 댓글, 대화, 반응. 목록 읽기는 components/community, 신고와 차단은 api/communitySafety에 있다.
-  createCommunityPost: (payload: CommunityPostInput & { strategyRunId?: string | null }) =>
+  /** 주제(topicType, topicKey)는 쓸 때만 묶는다. 주제 이름은 서버가 채운다. */
+  createCommunityPost: (payload: CommunityPostInput & { strategyRunId?: string | null; topicType?: CommunityTopic["type"] | null; topicKey?: string | null }) =>
     request<CommunityPostDetail>("/community/posts", {
       method: "POST",
       body: JSON.stringify(payload),
@@ -721,7 +722,7 @@ export interface WealthDiagnosisResponse {
   }[];
 }
 
-export type PostCategory = "FREE" | "MARKET" | "QUANT" | "STUDY";
+export type PostCategory = "FREE" | "MARKET" | "QUANT" | "STUDY" | "QUESTION";
 export type ChatChannel = "LOUNGE" | "MARKET" | "QUANT";
 
 export interface CommunityReactionItem {
@@ -748,6 +749,23 @@ export interface CommunityPostInput {
   stickerCode?: string | null;
 }
 
+/** 글을 묶은 배우는 내용. key는 개념 slug, 용어 slug, 투운사 문항 ID, 과정 id이고 label은 글을 쓸 때의 주제 이름이다. */
+export interface CommunityTopic {
+  type: "CONCEPT" | "TERM" | "CERT_QUESTION" | "COURSE";
+  key: string;
+  label: string;
+}
+
+/** 글의 목록과 상세에 함께 오는 것 */
+interface CommunityPostMarks {
+  /** 묶은 주제. 없으면 null */
+  topic: CommunityTopic | null;
+  /** 운영팀이 쓴 글 */
+  isOfficial: boolean;
+  /** 목록 맨 위에 고정한 글 */
+  pinned: boolean;
+}
+
 /** 글, 댓글, 대화가 함께 갖는 것. 쓴 사람의 회원 번호는 서버가 보내지 않는다. */
 interface CommunityContent {
   id: string;
@@ -760,7 +778,7 @@ interface CommunityContent {
   hidden: boolean;
 }
 
-export interface CommunityPostSummary extends CommunityContent {
+export interface CommunityPostSummary extends CommunityContent, CommunityPostMarks {
   category: PostCategory;
   title: string;
   excerpt: string;
@@ -777,7 +795,7 @@ export interface CommunityCommentDto extends CommunityContent {
   editedAt: string | null;
 }
 
-export interface CommunityPostDetail extends CommunityContent {
+export interface CommunityPostDetail extends CommunityContent, CommunityPostMarks {
   category: PostCategory;
   title: string;
   body: string;

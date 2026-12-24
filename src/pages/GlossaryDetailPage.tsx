@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import LoadError from "../components/LoadError";
 import { PageSkeleton } from "../components/Skeleton";
+import TopicThread from "../components/community/TopicThread";
 import SaveTerm from "../components/glossary/SaveTerm";
 import TermText from "../components/glossary/TermText";
 import { loadCatalog, loadTerm } from "../components/glossary/terms";
@@ -35,6 +36,7 @@ export default function GlossaryDetailPage() {
           )
           : failed ? <LoadError message="용어 설명을 불러오지 못했어요." onRetry={reload} />
           : <PageSkeleton variant="article" label="용어 설명을 불러오는 중입니다" />}
+        {term && <TopicThread type="TERM" topicKey={term.slug} label={term.term} />}
       </div>
     </main>
   );
