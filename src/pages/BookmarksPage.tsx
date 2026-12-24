@@ -34,9 +34,9 @@ export default function BookmarksPage() {
                 </li>
               ))}
             </ul>
-            <section className="section">
-              <p className="page-note">가입하면 담아 둔 것을 계정으로 옮겨 어느 기기에서나 보고, 메모도 남길 수 있어요.</p>
-              <div className="btn-row">{login}</div>
+            <section className="section nb-join">
+              <p>가입하면 담아 둔 것을 계정으로 옮겨 어느 기기에서나 보고, 메모도 남길 수 있어요.</p>
+              {login}
             </section>
           </>
         )}

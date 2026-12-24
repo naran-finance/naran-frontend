@@ -2,6 +2,7 @@ import { useBookmarks } from "../../hooks/useBookmarks";
 import type { StudyRef } from "../../lib/studyItem";
 import Icon from "../Icon";
 import { tellBookmark } from "./tellBookmark";
+import "../../styles/notebook.css";
 
 const FAILED = "책갈피를 바꾸지 못했어요. 잠시 뒤 다시 눌러 주세요.";
 

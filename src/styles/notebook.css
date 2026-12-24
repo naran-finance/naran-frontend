@@ -1,6 +1,8 @@
 /* 책갈피 단추와 메모 칸. 배우는 화면마다 끼워 넣는다. */
 .nb-mark { white-space: nowrap; }
 .nb-mark[aria-pressed="true"] svg { color: var(--primary); }
+.nb-join { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.nb-join p { margin: 0; color: var(--text-muted); font-size: 15px; line-height: 1.6; }
 
 .nb-note:not(:first-child) { margin-top: var(--sp-6); }
 .nb-note > .section-head { margin-bottom: var(--sp-3); }
