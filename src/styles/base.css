@@ -232,6 +232,15 @@
   --down-text: var(--ink-down);
   --sk-base: var(--ink-soft);
   --sk-shine: var(--ink-track);
+  --doran-body: #597c6e;
+  --doran-dark: #2d443b;
+  --doran-ivory: #edf0ec;
+  --doran-ink: #131e1a;
+  --doran-cheek: #de8e7a;
+  --doran-acorn: #f59e3b;
+  --doran-cap: #96572b;
+  --doran-lens: #cfe0d8;
+  --doran-shadow: rgba(0, 0, 0, 0.4);
   background: var(--ink);
   color: var(--on-ink);
 }
@@ -281,16 +290,18 @@ summary { cursor: pointer; }
   min-height: 46px;
   padding: 10px 20px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--r-ctl);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.35;
   text-align: center;
-  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform 0.1s;
 }
 
 .btn:not(:disabled):active { transform: scale(0.985); }
 .btn-small { min-height: 38px; padding: 7px 14px; font-size: var(--fs-small); }
+/* 화면에서 가장 중요한 행동 하나에만 쓴다(홈의 시작 단추). */
+.btn-large { min-height: 54px; padding: 14px 26px; border-radius: var(--r-3); font-size: 17px; font-weight: 700; }
 .btn-block { width: 100%; }
 .btn-primary { background: var(--primary); color: var(--on-primary); }
 .btn-primary:not(:disabled):hover { background: var(--primary-dark); color: var(--on-primary); }
