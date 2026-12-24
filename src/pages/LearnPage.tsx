@@ -1,198 +1,131 @@
-import { useMemo, useRef, useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useMemo } from "react";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { api } from "../api/client";
-import type { LearningAiExplainResponse, LearningConceptDetail, LearningTreeNode } from "../api/types";
-import ConceptDiagram from "../components/ConceptDiagram";
-import ConceptTree from "../components/ConceptTree";
+import { coursesApi } from "../api/courses";
+import type { LearningTreeNode } from "../api/types";
 import Icon from "../components/Icon";
 import LoadError from "../components/LoadError";
-import QuizPanel from "../components/QuizPanel";
-import SimulatorPanel from "../components/SimulatorPanel";
 import { PageSkeleton } from "../components/Skeleton";
-import TopicThread from "../components/community/TopicThread";
 import PageHead from "../components/ui/PageHead";
-import Tabs from "../components/ui/Tabs";
 import { useLoad } from "../hooks/useLoad";
-import { useReadingScroll } from "../hooks/useReadingScroll";
-import "../styles/learn.css";
+import { useParam } from "../hooks/useParam";
+import { conceptPath, coursePath, legacyConceptPath } from "../lib/learnLinks";
+import "../styles/courses.css";
 
-const START_SLUG = "risk-return";
-type Tab = "read" | "quiz" | "try";
-
-const conceptUrl = (slug: string) => `/learn?concept=${encodeURIComponent(slug)}`;
-
-/** 트리를 위에서 아래로 읽는 순서대로 편다. 이전, 다음 개념을 정할 때 쓴다. */
-function flatten(nodes: LearningTreeNode[]): LearningTreeNode[] {
-  return nodes.flatMap(node => [node, ...flatten(node.children)]);
+/** 전체 개념. 예전 주소(/learn?concept=)로 들어오면 개념 화면으로 돌린다. */
+export default function LearnPage() {
+  const legacy = legacyConceptPath(useLocation().search);
+  return legacy ? <Navigate to={legacy} replace /> : <ConceptIndex />;
 }
 
-/**
- * 왼쪽에서 개념을 고르고 오른쪽에서 읽는 화면. 고른 개념은 주소(?concept=)에 남아 뒤로 가기와 공유가 된다.
- * 좁은 화면에서는 목록과 본문을 따로 보여 준다.
- */
-export default function LearnPage() {
-  const [params] = useSearchParams();
-  const picked = params.get("concept");
-  const slug = picked ?? START_SLUG;
+interface Found {
+  node: LearningTreeNode;
+  /** 이 개념이 속한 주제 */
+  topic: string;
+}
+
+const plain = (text: string) => text.toLowerCase().replace(/\s+/g, "");
+
+/** 주제별로 모은 개념 목록. 찾는 말을 넣으면 주제와 상관없이 맞는 개념만 보여 준다. */
+function ConceptIndex() {
   const tree = useLoad("tree", api.getLearningTree);
-  const concept = useLoad(slug, () => api.getLearningConcept(slug));
-  const order = useMemo(() => flatten(tree.data?.roots ?? []), [tree.data]);
-  const body = useRef<HTMLDivElement>(null);
-  useReadingScroll(picked !== null, slug, body);
+  // 주제마다 과정 지도로 가는 길을 붙인다. 못 불러와도 목록은 그대로 보여 준다.
+  const courses = useLoad("courses", coursesApi.list);
+  const [query, setQuery] = useParam("q");
+  const needle = plain(query);
+
+  const all = useMemo(() => {
+    const flat: Found[] = [];
+    const walk = (node: LearningTreeNode, topic: string) => { flat.push({ node, topic }); node.children.forEach(child => walk(child, topic)); };
+    (tree.data?.roots ?? []).forEach(root => walk(root, root.title));
+    return flat;
+  }, [tree.data]);
+  // 제목이 딱 맞는 것, 제목 앞이 맞는 것, 제목에 든 것, 설명에 든 것 순서. 같은 순위는 배우는 차례를 지킨다.
+  const rank = ({ node }: Found) => {
+    const title = plain(node.title);
+    return title === needle ? 0 : title.startsWith(needle) ? 1 : title.includes(needle) ? 2 : plain(node.summary).includes(needle) ? 3 : 4;
+  };
+  const found = needle
+    ? all.map((item, index) => ({ item, index, rank: rank(item) })).filter(entry => entry.rank < 4)
+      .sort((a, b) => a.rank - b.rank || a.index - b.index).map(entry => entry.item)
+    : [];
+  const trackOf = (root: LearningTreeNode) => courses.data?.courses.find(course => course.kind === "TRACK" && course.id === `track-${root.slug}`);
 
   return (
     <main className="page">
-      <PageHead title="개념 학습" lead="개념을 고르면 설명을 읽고, 확인 문제를 풀고, 숫자를 바꿔 가며 실험할 수 있어요." />
-      <div className={`learn${picked ? " is-reading" : ""}`}>
-        <aside className="learn-list">
-          {tree.data ? <ConceptTree roots={tree.data.roots} selected={slug} />
-            : tree.failed ? <LoadError message="개념 목록을 불러오지 못했어요." onRetry={tree.reload} />
-            : <PageSkeleton rows={6} label="개념 목록을 불러오는 중입니다" />}
-        </aside>
-        <div ref={body} className="learn-body" tabIndex={-1}>
-          <Link className="page-back learn-back" to="/learn"><Icon name="prev" size={18} />개념 목록</Link>
-          {concept.data ? <Concept key={concept.data.slug} concept={concept.data} order={order} />
-            : concept.failed ? <LoadError message="개념을 불러오지 못했어요." onRetry={concept.reload} />
-            : <PageSkeleton variant="article" label="개념을 불러오는 중입니다" />}
-        </div>
+      <PageHead
+        title="개념 학습"
+        lead={tree.data ? `개념 ${tree.data.conceptCount}개를 주제별로 모았어요. 순서대로 배우려면 학습 과정에서 시작해 보세요.` : "개념을 주제별로 모았어요."}
+        actions={<Link className="btn btn-secondary" to="/courses">학습 과정 보기</Link>}
+      />
+      <div className="toolbar">
+        <input
+          className="field-input"
+          type="search"
+          value={query}
+          onChange={event => setQuery(event.target.value)}
+          placeholder="개념 찾기. 예: 금리, 분산, ETF"
+          aria-label="개념 찾기"
+        />
       </div>
+      {tree.failed && <LoadError message="개념 목록을 불러오지 못했어요." onRetry={tree.reload} />}
+      {!tree.data && !tree.failed && <PageSkeleton rows={6} label="개념 목록을 불러오는 중입니다" />}
+      {tree.data && needle && (
+        <section aria-label="찾은 개념">
+          <p className="cx-found" role="status">
+            {found.length > 0 ? `‘${query.trim()}’에 맞는 개념 ${found.length}개` : `‘${query.trim()}’에 맞는 개념이 없어요.`}
+          </p>
+          {found.length > 0 ? (
+            <ul className="rows">
+              {found.map(({ node, topic }) => (
+                <li key={node.slug}>
+                  <Link to={conceptPath(node.slug)}><strong>{node.title}</strong><span>{node.summary}</span></Link>
+                  <span className="cx-where">{topic}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="empty">
+              <p>낱말을 줄이거나 다른 말로 찾아보세요. 용어의 뜻을 찾는다면 용어 사전이 더 빨라요.</p>
+              <Link className="btn btn-secondary btn-small" to={`/glossary?q=${encodeURIComponent(query.trim())}`}>용어 사전에서 찾기</Link>
+            </div>
+          )}
+        </section>
+      )}
+      {tree.data && !needle && tree.data.roots.map(root => {
+        const track = trackOf(root);
+        return (
+          <section key={root.slug} className="section" aria-labelledby={`topic-${root.slug}`}>
+            <div className="section-head">
+              <h2 id={`topic-${root.slug}`}><Link className="cx-topic" to={conceptPath(root.slug)}>{root.title}</Link></h2>
+              {track && <Link className="section-more" to={coursePath(track.id)}>과정 지도로 배우기<Icon name="next" size={16} /></Link>}
+              <p>{root.summary}<span className="cx-count">개념 {root.descendantCount + 1}개</span></p>
+            </div>
+            <ul className="cx-groups">
+              {root.children.map(node => (
+                <li key={node.slug}>
+                  <Row node={node} />
+                  {node.children.length > 0 && (
+                    <ul className="cx-sub">
+                      {node.children.map(child => <li key={child.slug}><Row node={child} /></li>)}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+      {tree.data && <p className="page-note">{tree.data.notice}</p>}
     </main>
   );
 }
 
-function Concept({ concept, order }: { concept: LearningConceptDetail; order: LearningTreeNode[] }) {
-  const [params, setParams] = useSearchParams();
-  const at = order.findIndex(node => node.slug === concept.slug);
-  const canTry = at >= 0 && order[at].hasSimulation;
-  const wanted = params.get("tab");
-  const tab: Tab = wanted === "quiz" && concept.quizCount > 0 ? "quiz" : wanted === "try" && canTry ? "try" : "read";
-  const tabs = [
-    { value: "read" as Tab, label: "설명" },
-    ...(concept.quizCount > 0 ? [{ value: "quiz" as Tab, label: `확인 문제 ${concept.quizCount}개` }] : []),
-    ...(canTry ? [{ value: "try" as Tab, label: "숫자로 실험" }] : []),
-  ];
-
-  function open(next: Tab) {
-    setParams(next === "read" ? { concept: concept.slug } : { concept: concept.slug, tab: next }, { replace: true });
-  }
-
-  const parents = concept.breadcrumb.filter(crumb => crumb.slug !== concept.slug);
+function Row({ node }: { node: LearningTreeNode }) {
   return (
-    <article>
-      <header className="concept-head">
-        {parents.length > 0 && (
-          <nav aria-label="상위 개념">
-            {parents.map(crumb => <Link key={crumb.slug} to={conceptUrl(crumb.slug)}>{crumb.title}</Link>)}
-          </nav>
-        )}
-        <h2>{concept.title}</h2>
-        <p>{concept.oneLiner}</p>
-      </header>
-      <Tabs label="학습 방법" tabs={tabs} value={tab} onChange={open}>
-        {tab === "read" && <Reading concept={concept} order={order} onQuiz={() => { open("quiz"); window.scrollTo({ top: 0, behavior: "instant" }); }} />}
-        {tab === "quiz" && <QuizPanel slug={concept.slug} />}
-        {tab === "try" && <SimulatorPanel slug={concept.slug} />}
-      </Tabs>
-      <TopicThread type="CONCEPT" topicKey={concept.slug} label={concept.title} heading="h3" />
-      {at >= 0 && (
-        <nav className="concept-pager" aria-label="이전, 다음 개념">
-          {order[at - 1] ? <Link to={conceptUrl(order[at - 1].slug)}><span>이전</span>{order[at - 1].title}</Link> : <span />}
-          {order[at + 1] && <Link to={conceptUrl(order[at + 1].slug)}><span>다음</span>{order[at + 1].title}</Link>}
-        </nav>
-      )}
-    </article>
-  );
-}
-
-function Reading({ concept, order, onQuiz }: { concept: LearningConceptDetail; order: LearningTreeNode[]; onQuiz: () => void }) {
-  const related = concept.relatedSlugs.flatMap(slug => order.find(node => node.slug === slug) ?? []);
-  return (
-    <div className="concept-text">
-      <ConceptDiagram kind={concept.diagramKey} />
-      {concept.explanation.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-      {concept.keyPoints.length > 0 && (
-        <section>
-          <h3>기억할 점</h3>
-          <ul>{concept.keyPoints.map(point => <li key={point}>{point}</li>)}</ul>
-        </section>
-      )}
-      {concept.misconception && (
-        <section>
-          <h3>자주 하는 오해</h3>
-          <p>{concept.misconception}</p>
-        </section>
-      )}
-      {concept.checklist.length > 0 && (
-        <section>
-          <h3>실제 상품에서 확인할 것</h3>
-          <ul>{concept.checklist.map(item => <li key={item}>{item}</li>)}</ul>
-        </section>
-      )}
-      {concept.aiAvailable && <Ask slug={concept.slug} />}
-      {concept.quizCount > 0 && (
-        <button type="button" className="btn btn-primary concept-quiz" onClick={onQuiz}>확인 문제 {concept.quizCount}개 풀기</button>
-      )}
-      {concept.children.length > 0 && (
-        <section>
-          <h3>더 자세히</h3>
-          <ul className="rows">
-            {concept.children.map(child => (
-              <li key={child.slug}><Link to={conceptUrl(child.slug)}><strong>{child.title}</strong><span>{child.summary}</span></Link></li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {related.length > 0 && (
-        <p className="concept-related">
-          <strong>함께 볼 개념</strong>
-          {related.map(node => <Link key={node.slug} to={conceptUrl(node.slug)}>{node.title}</Link>)}
-        </p>
-      )}
-      <p className="page-note">출처: <a href={concept.sourceUrl} target="_blank" rel="noreferrer">{concept.sourceName}</a></p>
-    </div>
-  );
-}
-
-/** 이 개념의 본문만 근거로 답하는 질문 칸. 서버에서 답할 준비가 된 때만 나온다. */
-function Ask({ slug }: { slug: string }) {
-  const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState<LearningAiExplainResponse | null>(null);
-  const [state, setState] = useState<"idle" | "sending" | "failed">("idle");
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (state === "sending") return;
-    setState("sending");
-    try {
-      setAnswer(await api.askLearningConcept(slug, question));
-      setState("idle");
-    } catch {
-      setState("failed");
-    }
-  }
-
-  return (
-    <section className="concept-ask">
-      <h3 id="ask-title">궁금한 점 물어보기</h3>
-      <form onSubmit={submit}>
-        <input
-          className="field-input"
-          value={question}
-          onChange={event => setQuestion(event.target.value)}
-          maxLength={300}
-          required
-          placeholder="금리가 오르면 왜 가격이 떨어지나요?"
-          aria-labelledby="ask-title"
-        />
-        <button className="btn btn-secondary" type="submit" disabled={state === "sending"}>{state === "sending" ? "답을 쓰는 중" : "물어보기"}</button>
-      </form>
-      {state === "failed" && <p className="error-text" role="alert">답을 받지 못했어요. 잠시 뒤 다시 물어봐 주세요.</p>}
-      {answer && (
-        <div className="concept-answer" role="status">
-          <p>{answer.answer}</p>
-          <small>{answer.source === "CLAUDE" ? "AI가 위 설명을 근거로 쓴 답이에요. 틀릴 수 있으니 출처를 함께 확인해 주세요." : "이 질문에는 답을 만들지 못해 요약을 대신 보여 드려요."}</small>
-        </div>
-      )}
-    </section>
+    <Link className="cx-row" to={conceptPath(node.slug)}>
+      <span><strong>{node.title}</strong><span>{node.summary}</span></span>
+      {node.quizCount > 0 && <em>문제 {node.quizCount}개</em>}
+    </Link>
   );
 }

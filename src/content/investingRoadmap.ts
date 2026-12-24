@@ -63,8 +63,8 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
       "곧 써야 할 돈을 가격 변동이 큰 자산에 넣는 경우",
     ],
     practice: [
-      { to: "/course", label: "학습 과정", note: "계좌, 상품, 위험 등급 같은 기본 구조를 순서대로 읽습니다." },
-      { to: "/roadmap", label: "학습 과정, 내 성향 맞춤", note: "성향 진단 결과에 맞춘 개념 학습 순서를 확인합니다." },
+      { to: "/courses", label: "학습 과정", note: "계좌, 상품, 위험 등급 같은 기본 구조를 순서대로 읽습니다." },
+      { to: "/courses/mine", label: "학습 과정, 내 성향 맞춤", note: "성향 진단 결과에 맞춘 개념 학습 순서를 확인합니다." },
       { to: "/glossary?q=복리", label: "용어 사전, 복리", note: "출처가 표시된 정의로 기본 용어를 확인합니다." },
     ],
     nextCriteria: "비상금과 투자금이 분리되어 있고, 고금리 부채의 상환 계획이 있으며, 목표마다 쓸 시점을 설명할 수 있으면 다음 단계로 넘어갑니다.",

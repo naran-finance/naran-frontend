@@ -77,7 +77,7 @@ function Features() {
         </header>
         <Feature
           icon="book" tone="moss" kicker="배우기" title="순서대로 따라가는 학습 과정"
-          to="/course" link="학습 과정 보기" demo={<CoursePeek />}
+          to="/courses" link="학습 과정 보기" demo={<CoursePeek />}
         >
           증권이 무엇인지부터 파생상품까지 네 단계로 나눈 개념을 차례로 배워요. 개념마다 확인 문제가 있어서 이해했는지 바로 알 수 있어요.
         </Feature>
@@ -176,7 +176,7 @@ function Flow() {
 }
 
 const WHO: { icon: IconName; tone: CatTone; title: string; body: string; to: string; go: string }[] = [
-  { icon: "seed", tone: "moss", title: "금융이 처음인 분", body: "증권 시장이 어떻게 돌아가는지부터 순서대로 읽고, 개념마다 확인 문제를 풀어요.", to: "/course", go: "학습 과정 시작하기" },
+  { icon: "seed", tone: "moss", title: "금융이 처음인 분", body: "증권 시장이 어떻게 돌아가는지부터 순서대로 읽고, 개념마다 확인 문제를 풀어요.", to: "/courses/securities-intro", go: "학습 과정 시작하기" },
   { icon: "award", tone: "plum", title: "투운사 시험을 준비하는 분", body: "세 과목 문제를 해설과 함께 풀고, 실제 시험처럼 120분 모의고사로 점검해요.", to: "/academy/cert-lab", go: "투운사 문제 풀기" },
   { icon: "target", tone: "teal", title: "판단을 연습해 보고 싶은 분", body: "뒤를 가린 차트로 방향을 맞히고, 지난 장면에서 근거를 적어 판단해 봐요.", to: "/predict", go: "예측 챌린지 해 보기" },
 ];

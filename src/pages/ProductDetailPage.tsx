@@ -42,7 +42,7 @@ export default function ProductDetailPage() {
                   <section aria-labelledby="dg-concepts">
                     <h2 id="dg-concepts">먼저 배울 개념</h2>
                     <ul className="rows">
-                      {notes.concepts.map(({ slug, title }) => <li key={slug}><Link to={`/learn?concept=${encodeURIComponent(slug)}`}><strong>{title}</strong></Link></li>)}
+                      {notes.concepts.map(({ slug, title }) => <li key={slug}><Link to={`/learn/${encodeURIComponent(slug)}`}><strong>{title}</strong></Link></li>)}
                     </ul>
                   </section>
                 </>

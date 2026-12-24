@@ -27,7 +27,7 @@ export default function Landing() {
             <p className="lp-lead">용어 하나에서 시작해 투자자산운용사 시험과 차트 읽는 연습까지 이어져요. 오늘 풀 문제는 나란이 골라 드려요.</p>
             <div className="lp-actions">
               <Link className="btn btn-primary btn-large" to="/login" state={{ tab: "signup" }}>무료로 시작하기</Link>
-              <Link className="btn btn-secondary btn-large" to="/course">처음부터 배우기</Link>
+              <Link className="btn btn-secondary btn-large" to="/courses/securities-intro">처음부터 배우기</Link>
             </div>
             <ul className="lp-points">
               {POINTS.map(point => <li key={point}><Icon name="check" size={18} />{point}</li>)}

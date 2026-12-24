@@ -76,7 +76,7 @@ function ConceptLink({ slug }: { slug: string }) {
   return (
     <ul className="rows">
       <li>
-        <Link to={`/learn?concept=${encodeURIComponent(slug)}`}>
+        <Link to={`/learn/${encodeURIComponent(slug)}`}>
           <strong>{concept?.title ?? "개념 학습에서 이어 읽기"}</strong>
           {concept && <span>{concept.summary}</span>}
         </Link>

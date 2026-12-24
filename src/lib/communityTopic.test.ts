@@ -5,9 +5,9 @@ import { topicAskHref, topicFrom, topicHeading, topicHref, topicKind, topicListH
 const params = (query: string) => new URLSearchParams(query);
 
 test("주제는 종류마다 배우는 화면의 주소가 다르다", () => {
-  assert.equal(topicHref({ type: "CONCEPT", key: "etf" }), "/learn?concept=etf");
+  assert.equal(topicHref({ type: "CONCEPT", key: "etf" }), "/learn/etf");
   assert.equal(topicHref({ type: "TERM", key: "etf" }), "/glossary/etf");
-  assert.equal(topicHref({ type: "COURSE", key: "track-economy" }), "/course");
+  assert.equal(topicHref({ type: "COURSE", key: "track-economy" }), "/courses/track-economy");
 });
 
 test("투운사 문항은 문항 하나를 여는 주소가 없어 투운사 첫 화면으로 간다", () => {

@@ -1,24 +1,10 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-
-/** 이미 쓰던 사람의 기록이 이어지도록 예전 키와 항목 이름을 그대로 쓴다. */
-const STORAGE_KEY = "naran.academy.membership.v1";
-const STREAK_BONUS = 3;
-const STREAK_BONUS_MAX = 15;
-
-/** 푼 문제마다 맞혔는지. 한 번이라도 맞힌 문제는 true로 남는다. */
-export type Answered = Record<string, boolean>;
-
-interface Progress {
-  xp: number;
-  streak: number;
-  answeredIds: Answered;
-  regAnsweredIds: Answered;
-}
+import { ACADEMY_KEY, EMPTY, answer, onAcademyCleared, parseProgress, streakBonus, type Answered, type Part, type Progress } from "../lib/academyRecord";
 
 interface MembershipContextValue {
   /** 모은 점수 */
   score: number;
-  /** 연속으로 맞힌 횟수 */
+  /** 처음 고른 답으로 연속해서 맞힌 횟수 */
   streak: number;
   /** 단계별 퀴즈를 푼 기록 */
   quizzes: Answered;
@@ -30,20 +16,9 @@ interface MembershipContextValue {
   resetProgress: () => void;
 }
 
-const EMPTY: Progress = { xp: 0, streak: 0, answeredIds: {}, regAnsweredIds: {} };
-
-const count = (value: unknown) => (typeof value === "number" && value >= 0 ? value : 0);
-const answers = (value: unknown) => (value && typeof value === "object" ? (value as Answered) : {});
-
 function load(): Progress {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<Progress>;
-    return {
-      xp: count(saved.xp),
-      streak: count(saved.streak),
-      answeredIds: answers(saved.answeredIds),
-      regAnsweredIds: answers(saved.regAnsweredIds),
-    };
+    return parseProgress(localStorage.getItem(ACADEMY_KEY));
   } catch {
     return EMPTY;
   }
@@ -51,29 +26,37 @@ function load(): Progress {
 
 const MembershipContext = createContext<MembershipContextValue | null>(null);
 
-/** 단계별 퀴즈의 점수와 푼 기록. 로그인과 상관없이 이 브라우저에만 남는다. */
+/** 단계별 퀴즈의 점수와 푼 기록. 계정이 아니라 이 브라우저에만 남고, 로그아웃하면 지워진다. */
 export function MembershipProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState(load);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      // 빈 기록은 적지 않는다. 지운 뒤에 빈 값이 다시 남지 않게 한다.
+      if (progress === EMPTY) localStorage.removeItem(ACADEMY_KEY);
+      else localStorage.setItem(ACADEMY_KEY, JSON.stringify(progress));
     } catch {
       /* 저장소를 쓸 수 없으면 이 창을 보는 동안만 남는다. */
     }
   }, [progress]);
 
-  /** 점수는 처음 맞힐 때 한 번만 준다. */
-  function record(part: "answeredIds" | "regAnsweredIds", id: string, correct: boolean, points: number) {
-    const known = progress[part][id] === true;
-    const gained = correct && !known ? points : 0;
-    setProgress({
-      ...progress,
-      xp: progress.xp + gained,
-      streak: correct ? progress.streak + 1 : 0,
-      [part]: { ...progress[part], [id]: known || correct },
-    });
-    return gained;
+  useEffect(() => {
+    // 다른 탭에서 풀거나 지운 기록을 따라간다. 따라가지 않으면 이 탭이 옛 기록을 다시 적어 넣는다.
+    const follow = (event: StorageEvent) => {
+      if (event.key === ACADEMY_KEY || event.key === null) setProgress(load());
+    };
+    const stop = onAcademyCleared(() => setProgress(EMPTY));
+    window.addEventListener("storage", follow);
+    return () => {
+      stop();
+      window.removeEventListener("storage", follow);
+    };
+  }, []);
+
+  function record(part: Part, id: string, correct: boolean, points: number) {
+    const next = answer(progress, part, id, correct, points);
+    setProgress(next.progress);
+    return next.gained;
   }
 
   return (
@@ -83,7 +66,7 @@ export function MembershipProvider({ children }: { children: ReactNode }) {
         streak: progress.streak,
         quizzes: progress.answeredIds,
         offers: progress.regAnsweredIds,
-        recordQuizAnswer: (id, correct, points) => record("answeredIds", id, correct, points + Math.min(STREAK_BONUS_MAX, progress.streak * STREAK_BONUS)),
+        recordQuizAnswer: (id, correct, points) => record("answeredIds", id, correct, points + streakBonus(progress.streak)),
         recordOfferAnswer: (id, correct, points) => record("regAnsweredIds", id, correct, points),
         resetProgress: () => setProgress(EMPTY),
       }}

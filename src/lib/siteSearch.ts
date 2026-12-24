@@ -1,13 +1,16 @@
 import { api } from "../api/client";
+import { coursesApi, type CourseCard } from "../api/courses";
 import { fundsApi } from "../api/funds";
 import type { LearningTreeNode } from "../api/types";
 import { ACCOUNT, SECTIONS, SERVICE, shownPages, type NavData } from "../content/nav";
+import { conceptPath, coursePath } from "./learnLinks";
 
 export interface SearchHit { to: string; title: string; note: string }
 export interface SearchGroup { label: string; hits: SearchHit[]; more?: { to: string; label: string } }
 
 const LIMIT = 5;
 let concepts: Promise<LearningTreeNode[]> | null = null;
+let courses: Promise<CourseCard[]> | null = null;
 
 function loadConcepts(): Promise<LearningTreeNode[]> {
   concepts ??= api.getLearningTree()
@@ -19,6 +22,14 @@ function loadConcepts(): Promise<LearningTreeNode[]> {
     })
     .catch(error => { concepts = null; throw error; });
   return concepts;
+}
+
+/** 과정 목록에 보이는 주제별 과정과 입문 경로. 성향별 교과서는 내게 맞춘 순서 화면에서만 본다. */
+function loadCourses(): Promise<CourseCard[]> {
+  courses ??= coursesApi.list()
+    .then(list => list.courses.filter(course => course.kind !== "ROADMAP"))
+    .catch(error => { courses = null; throw error; });
+  return courses;
 }
 
 /** 제목이 딱 맞는 것, 제목 앞이 맞는 것, 제목에 든 것, 설명에 든 것 순서. 띄어쓰기는 무시한다. */
@@ -38,15 +49,16 @@ const best = (hits: SearchHit[], needle: string, keepAll = false) => hits
   .map(item => item.hit);
 
 /**
- * 화면, 용어, 개념, 상품, 글을 한 번에 찾는다. 하나가 실패해도 나머지는 보여 준다.
+ * 화면, 용어, 과정, 개념, 상품, 글을 한 번에 찾는다. 하나가 실패해도 나머지는 보여 준다.
  * 실제 상품 자료가 없으면(data.funds가 거짓) 상품은 찾지 않고, 메뉴에서 뺀 화면도 결과에 넣지 않는다.
  */
 export async function searchSite(query: string, data: NavData = { funds: false }): Promise<{ groups: SearchGroup[]; partial: boolean }> {
   const q = query.trim();
   const needle = plain(q);
-  const [terms, tree, funds, guides] = await Promise.allSettled([
+  const [terms, tree, paths, funds, guides] = await Promise.allSettled([
     api.getGlossaryTerms({ q }),
     loadConcepts(),
+    loadCourses(),
     data.funds ? fundsApi.list({ q, size: LIMIT }) : null,
     import("../content/guides"),
   ]);
@@ -60,9 +72,14 @@ export async function searchSite(query: string, data: NavData = { funds: false }
       more: { to: `/glossary?q=${encodeURIComponent(q)}`, label: "용어 사전에서 더 보기" },
     },
     {
+      label: "과정",
+      hits: paths.status === "fulfilled"
+        ? best(paths.value.map(course => ({ to: coursePath(course.id), title: course.title, note: course.summary })), needle) : [],
+    },
+    {
       label: "개념",
       hits: tree.status === "fulfilled"
-        ? best(tree.value.map(node => ({ to: `/learn?concept=${encodeURIComponent(node.slug)}`, title: node.title, note: node.summary })), needle) : [],
+        ? best(tree.value.map(node => ({ to: conceptPath(node.slug), title: node.title, note: node.summary })), needle) : [],
     },
     {
       label: "ETF와 펀드",
@@ -81,6 +98,6 @@ export async function searchSite(query: string, data: NavData = { funds: false }
   ];
   return {
     groups: groups.filter(group => group.hits.length > 0),
-    partial: [terms, tree, funds, guides].some(result => result.status === "rejected"),
+    partial: [terms, tree, paths, funds, guides].some(result => result.status === "rejected"),
   };
 }
