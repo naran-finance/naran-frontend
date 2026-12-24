@@ -1,0 +1,59 @@
+/* 오늘의 학습: 과목 안내와 다 푼 화면. 문제와 달력은 daily.css에 있다. */
+
+/* 과목 단추와 바꿀 수 없는 까닭 */
+.today-track { display: grid; justify-items: end; gap: 6px; }
+.page-head .today-track-note { max-width: 26em; margin: 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.5; text-align: right; }
+
+/* 다 푼 화면 */
+.daily-finished h2:focus { outline: none; }
+.daily-finished > p { line-height: 1.65; }
+
+.df-stats { margin-top: 24px; padding: 22px 0 24px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.df-stats .stat-value { font-size: 32px; }
+.df-stats .stat-value small { font-size: var(--fs-body); }
+.df-stats .stat-note { margin-top: 6px; }
+.df-acorns { display: flex; align-items: center; gap: 6px; }
+.daily-finished > .notice { margin-top: 16px; }
+
+.daily-finished > .df-tomorrow { display: flex; align-items: flex-start; gap: 8px; margin: 16px 0 0; color: var(--text); font-size: 15px; line-height: 1.6; }
+.df-tomorrow svg { flex: none; margin-top: 3px; color: var(--text-muted); }
+
+/* 지금 이어서 할 한 가지 */
+.df-step { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; min-height: 96px; margin-top: 20px; padding: 20px 24px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); }
+.df-step > div:first-child { flex: 1 1 240px; min-width: 0; }
+.df-step p { margin: 0; }
+.df-step-cap { color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; line-height: 1.5; }
+.df-step-note { margin-top: 2px; color: var(--text); font-size: 17px; font-weight: 700; line-height: 1.5; letter-spacing: var(--ls-title); }
+.df-step p.df-step-more { margin-top: 4px; color: var(--text-muted); font-size: 15px; line-height: 1.6; }
+.df-step .btn-large { flex: none; min-width: 200px; }
+.df-step-act { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.df-step-act a:not(.btn) { font-size: var(--fs-small); font-weight: 600; }
+.daily-finished > .df-goal { margin-top: 12px; font-size: var(--fs-small); }
+.df-goal a { font-weight: 600; }
+
+/* 오늘 푼 문제 */
+.df-recap-title { margin: 36px 0 0; font-size: var(--fs-lead); font-weight: 700; line-height: 1.4; letter-spacing: var(--ls-title); }
+.df-recap-title + .daily-recap { margin-top: 12px; }
+.df-recap-act { display: flex; align-items: baseline; gap: 16px; white-space: nowrap; }
+.df-recap-act button { min-height: 28px; padding: 0; border: 0; background: none; color: var(--link); font-size: var(--fs-small); font-weight: 600; }
+.df-recap-act button:hover { color: var(--primary-dark); }
+.daily-finished > .daily-next { margin-top: 24px; }
+
+/* 회원의 학습 기록 */
+.daily-record-more { margin: 14px 0 0; font-size: var(--fs-small); font-weight: 600; }
+
+@media (max-width: 720px) {
+  .today-track { justify-items: start; }
+  .page-head .today-track-note { text-align: left; }
+}
+
+/* 휴대폰에서는 이어서 할 것의 단추가 첫 화면 가까이 오게 사이를 줄인다. */
+@media (max-width: 560px) {
+  .df-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; padding: 16px 0 18px; }
+  .df-stats .stat-value { font-size: 28px; }
+  .daily-finished > .df-tomorrow { margin-top: 12px; }
+  .df-step { gap: 12px; min-height: 0; margin-top: 14px; padding: 16px 18px; }
+  .df-step .btn-large { flex: 1 1 100%; }
+  .df-step-act { flex: 1 1 100%; }
+  .df-recap-act { grid-column: 2; }
+}
