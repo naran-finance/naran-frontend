@@ -11,12 +11,13 @@ import { todayKst } from "../lib/day";
 import { MY_TABS, myTab, type MyTab } from "../lib/my";
 import MyBadges from "./my/MyBadges";
 import MyCourses from "./my/MyCourses";
+import MyNotes from "./my/MyNotes";
 import MyRecords from "./my/MyRecords";
 import MyReview from "./my/MyReview";
 import MySummary from "./my/MySummary";
 import "../styles/my.css";
 
-/** 내가 쌓은 것을 보는 화면. 요약, 배지, 과정, 다시 볼 것, 기록을 탭으로 나눈다. 탭은 주소의 ?tab= 에 남는다. */
+/** 내가 쌓은 것을 보는 화면. 요약, 배지, 과정, 다시 볼 것, 노트, 기록을 탭으로 나눈다. 탭은 주소의 ?tab= 에 남는다. */
 export default function MyPage() {
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -45,6 +46,7 @@ export default function MyPage() {
           {tab === "badges" && <MyBadges userId={userId} />}
           {tab === "courses" && <MyCourses userId={userId} courses={courses} />}
           {tab === "review" && <MyReview userId={userId} />}
+          {tab === "notes" && <MyNotes userId={userId} />}
           {tab === "records" && <MyRecords userId={userId} />}
         </Tabs>
       )}

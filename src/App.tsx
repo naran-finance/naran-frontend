@@ -83,6 +83,7 @@ const PredictArenaPage = lazy(() => import("./pages/PredictArenaPage"));
 const FeedbackPage = lazy(() => import("./pages/FeedbackPage"));
 const BookmarksPage = lazy(() => import("./pages/BookmarksPage"));
 const MailSettingsPage = lazy(() => import("./pages/MailSettingsPage"));
+const WeeklyPage = lazy(() => import("./pages/WeeklyPage"));
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const CommunityPage = lazy(() => import("./pages/CommunityPage"));
 const WealthPage = lazy(() => import("./pages/WealthPage"));
@@ -194,6 +195,7 @@ function Screens() {
                   <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
                   <Route path="/me" element={<ProtectedRoute><MyPage /></ProtectedRoute>} />
                   <Route path="/welcome" element={<ProtectedRoute><WelcomePage /></ProtectedRoute>} />
+                  <Route path="/me/weekly" element={<ProtectedRoute><WeeklyPage /></ProtectedRoute>} />
                   <Route path="/me/bias-report" element={<BiasReportPage />} />
                   <Route path="/bookmarks" element={<BookmarksPage />} />
                   <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
