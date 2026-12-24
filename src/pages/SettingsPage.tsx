@@ -14,6 +14,7 @@ import NameSetting from "../components/settings/NameSetting";
 import PasswordSetting from "../components/settings/PasswordSetting";
 import ReminderSetting from "../components/settings/ReminderSetting";
 import SettingGroup from "../components/settings/SettingGroup";
+import WeeklyMailSetting from "../components/settings/WeeklyMailSetting";
 import WithdrawSetting from "../components/settings/WithdrawSetting";
 import Notice from "../components/ui/Notice";
 import PageHead from "../components/ui/PageHead";
@@ -55,6 +56,7 @@ export default function SettingsPage() {
           </SettingGroup>
           <SettingGroup id="more" title="알림과 그 밖의 설정">
             <ReminderSetting />
+            <WeeklyMailSetting />
             <BlockedMembers />
             <WithdrawSetting hasPassword={data.security.hasPassword} />
           </SettingGroup>
