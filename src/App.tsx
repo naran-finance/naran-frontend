@@ -42,6 +42,8 @@ const ReplayListPage = lazy(() => import("./pages/ReplayListPage"));
 const CoursesPage = lazy(() => import("./pages/CoursesPage"));
 const CourseMapPage = lazy(() => import("./pages/CourseMapPage"));
 const ConceptPage = lazy(() => import("./pages/ConceptPage"));
+const ToolsPage = lazy(() => import("./pages/ToolsPage"));
+const ToolPage = lazy(() => import("./pages/ToolPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const ReplaySessionPage = lazy(() => import("./pages/ReplaySessionPage"));
@@ -152,6 +154,8 @@ function Screens() {
                   <Route path="/course" element={<Navigate to="/courses/securities-intro" replace />} />
                   <Route path="/roadmap" element={<Navigate to="/courses/mine" replace />} />
                   <Route path="/investing-roadmap" element={<InvestingRoadmapPage />} />
+                  <Route path="/tools" element={<ToolsPage />} />
+                  <Route path="/tools/:id" element={<ToolPage />} />
                   <Route path="/market" element={<MarketPage />} />
                   <Route path="/privacy" element={<PrivacyLegalPage />} />
                   <Route path="/terms" element={<TermsLegalPage />} />

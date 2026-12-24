@@ -20,6 +20,7 @@ export const PERSONAL_KEYS = [
   "naran.wealth.localHoldings.v1",
   "naran.diagnosis.draft.v1",
   "naran.guestSync.choice.v1",
+  "naran.tools.v1",
 ];
 
 /** 남겨 두는 키. 기기 설정, 이미 본 안내의 표시, 탭을 닫으면 사라지는 기술용 임시 값이다. */
