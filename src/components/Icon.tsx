@@ -9,6 +9,8 @@ import {
   RiAwardLine,
   RiBarChartLine,
   RiBook2Line,
+  RiBookmarkFill,
+  RiBookmarkLine,
   RiCalendarCheckLine,
   RiChat3Line,
   RiCheckLine,
@@ -43,7 +45,7 @@ import {
 
 export type IconName = "arrow" | "book" | "compass" | "chart" | "replay" | "check" | "stock" | "search" | "pause" | "play" | "prev" | "next" | "plus" | "user" | "list" | "time" | "alert" | "inbox"
   | "calendar" | "flask" | "line" | "menu" | "close" | "down" | "sun" | "moon" | "bell" | "more"
-  | "award" | "chat" | "doc" | "fire" | "target" | "forbid" | "gift" | "repeat" | "seed" | "shield";
+  | "award" | "chat" | "doc" | "fire" | "target" | "forbid" | "gift" | "repeat" | "seed" | "shield" | "bookmark" | "bookmarked";
 
 const icons: Record<IconName, RemixiconComponentType> = {
   arrow: RiArrowRightLine,
@@ -84,6 +86,8 @@ const icons: Record<IconName, RemixiconComponentType> = {
   repeat: RiRepeat2Line,
   seed: RiSeedlingLine,
   shield: RiShieldCheckLine,
+  bookmark: RiBookmarkLine,
+  bookmarked: RiBookmarkFill,
 };
 
 /** Remix Icon 기반 공통 아이콘. 색은 글자색(currentColor)을 따른다. */

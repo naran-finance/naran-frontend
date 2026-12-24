@@ -6,10 +6,9 @@ import SectionHead from "../ui/SectionHead";
 import Segmented from "../ui/Segmented";
 import type { Front } from "./CardDeck";
 
-/** 어떤 묶음을 넘길지 고르는 화면. 다시 볼 것과 저장한 것이 먼저 오고, 난이도와 분야는 누구나 고를 수 있다. */
-export default function DeckPicker({ catalog, member, due, later, saved, front, onFront, deckUrl }: {
+/** 어떤 묶음을 넘길지 고르는 화면. 다시 볼 것과 책갈피한 것이 먼저 오고, 난이도와 분야는 누구나 고를 수 있다. */
+export default function DeckPicker({ catalog, due, later, saved, front, onFront, deckUrl }: {
   catalog: Catalog;
-  member: boolean;
   /** 오늘 다시 볼 말의 수. 아직 모르면 null */
   due: number | null;
   /** 헷갈렸지만 아직 다시 볼 날이 아닌 말의 수 */
@@ -26,8 +25,8 @@ export default function DeckPicker({ catalog, member, due, later, saved, front, 
   const mine = [
     { to: "review", icon: "repeat" as const, title: "오늘의 복습", note: reviewNote, count: due || null },
     {
-      to: "saved", icon: "book" as const, title: "저장한 용어",
-      note: !member ? "로그인하면 저장해 둔 용어를 카드로 넘길 수 있어요." : saved === 0 ? "아직 저장한 용어가 없어요. 용어 사전이나 기사 읽기에서 저장해 보세요." : "최근에 저장한 것부터 나와요.",
+      to: "saved", icon: "bookmark" as const, title: "책갈피한 용어",
+      note: saved === 0 ? "아직 책갈피한 용어가 없어요. 용어 사전이나 기사 읽기에서 담아 보세요." : "최근에 담은 것부터 나와요.",
       count: saved || null,
     },
     { to: "all", icon: "seed" as const, title: "전체에서 섞어서", note: `용어 사전에서 아무 말이나 ${ROUND}장을 뽑아요.`, count: catalog.terms.length },

@@ -43,6 +43,7 @@ export const SECTIONS: NavSection[] = [
       { to: "/learn", label: "개념 학습", desc: "개념 설명과 확인 문제" },
       { to: "/glossary", label: "용어 사전", desc: "주식과 금융 용어 풀이" },
       { to: "/glossary/cards", label: "단어 카드", desc: "넘기며 외우는 금융 용어" },
+      { to: "/bookmarks", label: "책갈피", desc: "다시 보려고 담아 둔 것" },
       { to: "/reader", label: "기사 읽기", desc: "붙여 넣은 글의 용어 풀이" },
       { to: "/tools", label: "계산기", desc: "이자, 대출, 투자 비용을 바로 계산" },
       { to: "/academy", label: "단계별 퀴즈", desc: "초급부터 고급까지" },

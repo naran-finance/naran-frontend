@@ -11,6 +11,8 @@ import SectionNav from "../components/learn/SectionNav";
 import { useSectionSpy } from "../components/learn/useSectionSpy";
 import LoadError from "../components/LoadError";
 import QuizPanel from "../components/QuizPanel";
+import BookmarkButton from "../components/notebook/BookmarkButton";
+import NoteBox from "../components/notebook/NoteBox";
 import SimulatorPanel from "../components/SimulatorPanel";
 import { PageSkeleton, Skeleton } from "../components/Skeleton";
 import EmptyState from "../components/ui/EmptyState";
@@ -196,7 +198,7 @@ function Concept({ concept, course, detail, passScore, progress, waiting, onGrad
   return (
     <article className="cp">
       <div className="cp-head">
-        <PageHead title={concept.title} lead={concept.oneLiner} trail={trail} />
+        <PageHead title={concept.title} lead={concept.oneLiner} trail={trail} actions={<BookmarkButton type="CONCEPT" itemKey={concept.slug} label={concept.title} />} />
         {(passedHere || course || topics.length > 0) && (
           <div className="cp-meta">
             {passedHere && <Tag tone="good">통과</Tag>}
@@ -334,6 +336,7 @@ function Concept({ concept, course, detail, passScore, progress, waiting, onGrad
           </Section>
         )}
 
+        <NoteBox type="CONCEPT" itemKey={concept.slug} />
         <TopicThread type="CONCEPT" topicKey={concept.slug} label={concept.title} />
 
         {course && (course.prev || course.next) && (

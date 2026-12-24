@@ -11,6 +11,7 @@ import { share } from "../../lib/share";
 import { DoranEmoticon } from "../DoranEmoticon";
 import LoadError from "../LoadError";
 import { PageSkeleton } from "../Skeleton";
+import BookmarkButton from "../notebook/BookmarkButton";
 import Notice from "../ui/Notice";
 import PageHead from "../ui/PageHead";
 import Tag from "../ui/Tag";
@@ -167,6 +168,7 @@ function PostReactions({ post, onChanged, notify }: { post: CommunityPostDetail;
       {!post.hidden && (
         <button type="button" className="btn btn-secondary btn-small" onClick={() => void share(post.title, `/community/${post.id}`).then(text => { if (text) notify(text); })}>공유하기</button>
       )}
+      {!post.hidden && !post.isDemo && <BookmarkButton type="COMMUNITY_POST" itemKey={post.id} label={post.title} />}
       <ReactionList state={reactions} />
     </div>
   );

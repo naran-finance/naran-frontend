@@ -13,6 +13,8 @@ import NoteTable from "../../components/cert/notes/NoteTable";
 import { CoverContext, useCover } from "../../components/cert/notes/cover";
 import { useChapterRecords, useReadChapters } from "../../components/cert/notes/useNotes";
 import { usePrintOpen } from "../../components/cert/notes/usePrintOpen";
+import BookmarkButton from "../../components/notebook/BookmarkButton";
+import NoteBox from "../../components/notebook/NoteBox";
 import Icon from "../../components/Icon";
 import Notice from "../../components/ui/Notice";
 import PageHead from "../../components/ui/PageHead";
@@ -47,7 +49,7 @@ function Chapter({ chapter }: { chapter: CertChapter }) {
   const done = read.includes(chapter.slug);
   return (
     <main className="page">
-      <PageHead title={chapter.name} trail={[{ to: NOTES_PATH, label: "핵심 정리" }]} lead={chapter.asks.join(" ")} />
+      <PageHead title={chapter.name} trail={[{ to: NOTES_PATH, label: "핵심 정리" }]} lead={chapter.asks.join(" ")} actions={<BookmarkButton type="CERT_NOTE" itemKey={chapter.slug} label={chapter.name} />} />
       <NoteSource {...chapter} />
       {chapter.change && <Notice tone="warn">{chapter.change.text}</Notice>}
       <div className="split cn-split">
@@ -97,6 +99,7 @@ function Chapter({ chapter }: { chapter: CertChapter }) {
           </ul>
         </details>
       </section>
+      <NoteBox type="CERT_NOTE" itemKey={chapter.slug} />
       <div className="cn-done">
         <button type="button" className={done ? "btn btn-secondary" : "btn btn-primary"} aria-pressed={done} onClick={() => toggle(chapter.slug)}>
           {done ? <><Icon name="check" size={18} />읽었어요</> : "다 읽었어요"}

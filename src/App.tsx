@@ -8,6 +8,7 @@ import { MembershipProvider } from "./context/MembershipContext";
 import { ProgressProvider } from "./context/ProgressContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AccountNotice from "./components/AccountNotice";
+import BookmarkNotice from "./components/notebook/BookmarkNotice";
 import AppLayout from "./components/shell/AppLayout";
 import PageTitle from "./components/shell/PageTitle";
 import UsageTracker from "./components/shell/UsageTracker";
@@ -80,6 +81,7 @@ const StrategyStudioPage = lazy(() => import("./pages/StrategyStudioPage"));
 const ChartLabPage = lazy(() => import("./pages/ChartLabPage"));
 const PredictArenaPage = lazy(() => import("./pages/PredictArenaPage"));
 const FeedbackPage = lazy(() => import("./pages/FeedbackPage"));
+const BookmarksPage = lazy(() => import("./pages/BookmarksPage"));
 const MailSettingsPage = lazy(() => import("./pages/MailSettingsPage"));
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const CommunityPage = lazy(() => import("./pages/CommunityPage"));
@@ -126,6 +128,7 @@ function Screens() {
             <PageTitle />
             <UsageTracker />
             <AccountNotice />
+            <BookmarkNotice />
             <Suspense fallback={null}>
               <Routes>
                 <Route path="/login" element={<LoginPage />} />
@@ -192,6 +195,7 @@ function Screens() {
                   <Route path="/me" element={<ProtectedRoute><MyPage /></ProtectedRoute>} />
                   <Route path="/welcome" element={<ProtectedRoute><WelcomePage /></ProtectedRoute>} />
                   <Route path="/me/bias-report" element={<BiasReportPage />} />
+                  <Route path="/bookmarks" element={<BookmarksPage />} />
                   <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
                   <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
                   {ADMIN_ENABLED && (
