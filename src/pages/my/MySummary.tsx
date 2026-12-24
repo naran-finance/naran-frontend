@@ -41,7 +41,7 @@ export default function MySummary({ userId, summary, failed, onRetry, courses, t
   if (!summary) {
     return failed
       ? <LoadError message="도토리와 연속 학습을 불러오지 못했어요." onRetry={onRetry} />
-      : <div role="status" aria-busy="true" aria-label="내 진도를 불러오는 중입니다"><Skeleton height={200} radius={16} /></div>;
+      : <div role="status" aria-busy="true" aria-label="내 진도를 불러오는 중이에요"><Skeleton height={200} radius={16} /></div>;
   }
 
   const days = history.data ? withThisWeek(history.data.days, summary.week.days) : null;
@@ -79,14 +79,14 @@ export default function MySummary({ userId, summary, failed, onRetry, courses, t
         <SectionHead id="my-heat-title" title="최근 12주" lead="도토리를 하나라도 얻은 날이 학습한 날이에요. 많이 얻은 날일수록 칸이 짙어요." />
         {days ? <StudyHeatmap days={days} today={today} />
           : history.failed ? <LoadError message="최근 12주 기록을 불러오지 못했어요." onRetry={history.reload} />
-            : <div role="status" aria-busy="true" aria-label="최근 12주 기록을 불러오는 중입니다"><Skeleton height={170} /></div>}
+            : <div role="status" aria-busy="true" aria-label="최근 12주 기록을 불러오는 중이에요"><Skeleton height={170} /></div>}
       </section>
 
       <section className="section" aria-labelledby="my-going-title">
         <SectionHead id="my-going-title" title="과정 진도" to={myTabPath("courses")} linkLabel="과정 모두 보기" />
         {!courses.data ? (
           courses.failed ? <LoadError message="과정 진도를 불러오지 못했어요." onRetry={courses.reload} />
-            : <div role="status" aria-busy="true" aria-label="과정 진도를 불러오는 중입니다"><Skeleton height={96} /></div>
+            : <div role="status" aria-busy="true" aria-label="과정 진도를 불러오는 중이에요"><Skeleton height={96} /></div>
         ) : going.length > 0 ? (
           <CourseRows courses={going} level={3} />
         ) : pick ? (

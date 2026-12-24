@@ -12,7 +12,7 @@ export default function TryToday() {
   if (today) return <Card key={`${today.date}:${today.track}`} today={today} onAnswer={answer} />;
   if (error) return <p className="lp-try-error" role="alert">오늘의 문제를 불러오지 못했어요. {error}</p>;
   return (
-    <div role="status" aria-busy="true" aria-label="오늘의 문제를 불러오는 중입니다">
+    <div role="status" aria-busy="true" aria-label="오늘의 문제를 불러오는 중이에요">
       <Skeleton width={110} height={18} />
       <Skeleton width="80%" height={26} style={{ marginTop: 30 }} />
       {Array.from({ length: 4 }, (_, index) => <Skeleton key={index} height={52} style={{ marginTop: 10 }} />)}

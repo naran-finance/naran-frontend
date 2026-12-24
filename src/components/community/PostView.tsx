@@ -58,7 +58,7 @@ export default function PostView({ id, title, listUrl, editUrl, onChanged, onLef
     return (
       <>
         <PageHead title={title ?? "커뮤니티 글"} back={back} />
-        {failed ? <LoadError message="글을 불러오지 못했어요." onRetry={reload} /> : <PageSkeleton variant="article" label="글을 불러오는 중입니다" />}
+        {failed ? <LoadError message="글을 불러오지 못했어요." onRetry={reload} /> : <PageSkeleton variant="article" label="글을 불러오는 중이에요" />}
       </>
     );
   }

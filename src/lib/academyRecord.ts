@@ -1,13 +1,10 @@
 /**
  * 단계별 퀴즈와 투자 사기 가려내기의 기록. 계정이 아니라 이 브라우저에만 남는다.
- * 점수를 주는 규칙과 저장한 값을 읽는 일, 로그아웃할 때 지우는 일을 여기 둔다.
+ * 점수를 주는 규칙과 저장한 값을 읽는 일을 여기 둔다. 로그아웃할 때 지우는 일은 personalRecords.ts가 한다.
  */
 
 /** 이미 쓰던 사람의 기록이 이어지도록 예전 키와 항목 이름을 그대로 쓴다. */
 export const ACADEMY_KEY = "naran.academy.membership.v1";
-/** 이 앞머리로 시작하는 키만 단계별 퀴즈의 기록이다. */
-const ACADEMY_PREFIX = "naran.academy.";
-const CLEARED = "naran:academy-cleared";
 
 const STREAK_BONUS = 3;
 const STREAK_BONUS_MAX = 15;
@@ -66,29 +63,4 @@ export function answer(progress: Progress, part: Part, id: string, correct: bool
       [part]: { ...progress[part], [id]: before === true || correct },
     },
   };
-}
-
-/** 저장소의 키 가운데 단계별 퀴즈의 것만 고른다. 예측 기록이나 관심 상품 같은 다른 키는 고르지 않는다. */
-export const academyKeys = (keys: string[]) => keys.filter(key => key.startsWith(ACADEMY_PREFIX));
-
-/**
- * 이 브라우저에 남은 단계별 퀴즈 기록을 지우고, 열려 있는 화면에도 알린다.
- * 로그아웃할 때 부른다. 같은 기기를 쓰는 다음 사람에게 앞사람의 점수가 보이지 않게 하려는 것이다.
- */
-export function clearAcademyRecords(): void {
-  if (typeof window === "undefined") return;
-  try {
-    const keys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index) ?? "");
-    for (const key of academyKeys(keys)) localStorage.removeItem(key);
-  } catch {
-    /* 저장소를 쓸 수 없으면 남은 기록도 없다. */
-  }
-  window.dispatchEvent(new Event(CLEARED));
-}
-
-/** 기록을 지웠다는 신호를 듣는다. 듣기를 그만둘 때 부를 함수를 돌려준다. */
-export function onAcademyCleared(listener: () => void): () => void {
-  if (typeof window === "undefined") return () => undefined;
-  window.addEventListener(CLEARED, listener);
-  return () => window.removeEventListener(CLEARED, listener);
 }

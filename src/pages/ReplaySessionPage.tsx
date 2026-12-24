@@ -54,7 +54,7 @@ function Session({ id }: { id: string }) {
         <PageHead title="차트 복기" back={BACK} />
         {loaded.failed
           ? <LoadError message="이 복기를 불러오지 못했어요. 다시 시도하거나 목록에서 다시 열어 주세요." onRetry={loaded.reload} />
-          : <PageSkeleton rows={4} variant="article" label="복기를 불러오는 중입니다" />}
+          : <PageSkeleton rows={4} variant="article" label="복기를 불러오는 중이에요" />}
       </main>
     );
   }
@@ -150,7 +150,7 @@ function Finished({ id, view }: { id: string; view: ReplaySessionView }) {
         ? <Review review={review} onChange={setSaved} />
         : loaded.failed
           ? <div className="section"><LoadError message="회고를 불러오지 못했어요. 판단 기록은 저장되어 있어요." onRetry={loaded.reload} /></div>
-          : <div className="section"><PageSkeleton rows={4} label="회고를 불러오는 중입니다" /></div>}
+          : <div className="section"><PageSkeleton rows={4} label="회고를 불러오는 중이에요" /></div>}
       <CostNote model={view.costModel} />
     </>
   );

@@ -61,7 +61,7 @@ export default function QuizPanel({ slug, passScore, onGraded, whenPassed }: {
   }, [round]);
 
   if (quiz.failed) return <LoadError message="확인 문제를 불러오지 못했어요." onRetry={quiz.reload} />;
-  if (!quiz.data) return <PageSkeleton rows={3} variant="article" label="확인 문제를 불러오는 중입니다" />;
+  if (!quiz.data) return <PageSkeleton rows={3} variant="article" label="확인 문제를 불러오는 중이에요" />;
   const { questions, contentVersion } = quiz.data;
   const left = questions.length - Object.keys(answers).length;
   const passed = graded && passScore !== null ? graded.scorePercent >= passScore : null;

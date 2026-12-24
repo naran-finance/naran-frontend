@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import type { CertGradedItem, CertQuestionItem, CertSubjectCode } from "../../api/types";
+import { useAuth } from "../../context/AuthContext";
 import { scrollBehavior } from "../../lib/motion";
 import Notice from "../ui/Notice";
 import ReviewList from "./ReviewList";
@@ -38,7 +39,7 @@ function scoreByUnit(questions: CertQuestionItem[], graded: Record<string, CertG
 export default function SetResult({ questions, graded, saved, unit, nextSet, linkToUnit, onResume, onShuffle, onOpenWrongNotes }: {
   questions: CertQuestionItem[];
   graded: Record<string, CertGradedItem>;
-  /** 서버가 계정에 기록했는지 */
+  /** 푼 답을 서버가 모두 계정에 기록했는지 */
   saved: boolean;
   /** 지금 고른 단원. 전체면 "ALL" */
   unit: string;
@@ -49,6 +50,7 @@ export default function SetResult({ questions, graded, saved, unit, nextSet, lin
   onOpenWrongNotes: () => void;
 }) {
   const { pathname, search } = useLocation();
+  const { isAuthenticated } = useAuth();
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
@@ -76,7 +78,8 @@ export default function SetResult({ questions, graded, saved, unit, nextSet, lin
         {left > 0 && nextSet && <Link className="btn btn-secondary" {...nextSet}>다음 묶음 풀기</Link>}
         {wrong > 0 && <button type="button" className="btn btn-secondary" onClick={onOpenWrongNotes}>오답 복습</button>}
       </div>
-      {saved ? <p className="ct-note">푼 기록을 계정에 저장했어요.</p> : (
+      {saved ? <p className="ct-note">푼 기록을 계정에 저장했어요.</p>
+        : isAuthenticated ? <p className="ct-note">로그인하기 전에 푼 답은 계정의 푼 기록에 들어가지 않았어요.</p> : (
         <Notice action={<Link className="btn btn-secondary btn-small" to="/login" state={{ from: pathname + search }}>로그인</Link>}>
           {wrong > 0 && "틀린 문제는 이 브라우저에만 남아요. "}로그인하고 풀면 기록이 계정에 저장돼요.
         </Notice>

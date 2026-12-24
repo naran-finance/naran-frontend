@@ -1,14 +1,29 @@
+import { useState } from "react";
 import { api } from "../../api/client";
 import { useLoad } from "../../hooks/useLoad";
 import { pct } from "../../lib/format";
+import LoadError from "../LoadError";
+import { PageSkeleton } from "../Skeleton";
 import { DIRECTIONS } from "./round";
 
 /**
  * 이 화면을 쓴 모두의 선택. 번호가 바뀔 때마다 방금 고른 답까지 담아 다시 읽는다.
- * 표본이 모자라면 서버가 비율을 주지 않는다. 그때는 구역을 통째로 그리지 않는다. 읽는 중이거나 읽지 못했을 때도 자리를 잡지 않는다.
+ * 표본이 모자라면 서버가 비율을 주지 않는다. 그때는 구역을 통째로 그리지 않는다. 처음 읽는 동안에도 자리를 잡지 않는다.
+ * 읽지 못하면 다시 시도하는 단추를 둔다. 제한 시간이 짧아 서버가 막 깨는 동안에는 실패할 수 있다.
  */
 export default function CrowdRecord({ turn }: { turn: number }) {
   const summary = useLoad(`${turn}`, () => api.getInsightSummary());
+  const [retried, setRetried] = useState(false);
+  if (!summary.data && (summary.failed || retried)) {
+    return (
+      <section className="section" aria-labelledby="pr-crowd-title">
+        <div className="section-head"><h2 id="pr-crowd-title">모두의 기록</h2></div>
+        {summary.failed
+          ? <LoadError message="모두의 기록을 불러오지 못했어요." onRetry={() => { setRetried(true); summary.reload(); }} />
+          : <PageSkeleton rows={2} label="모두의 기록을 불러오는 중이에요" />}
+      </section>
+    );
+  }
   const crowd = summary.data?.byType.find(item => item.experimentType === "PREDICT_CHALLENGE");
   if (!crowd || crowd.successRatePct === null) return null;
 

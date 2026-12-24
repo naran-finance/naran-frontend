@@ -20,7 +20,7 @@ export default function MyReview({ userId }: { userId: string }) {
   if (!wrong.data || !schedule.data) {
     return wrong.failed || schedule.failed
       ? <LoadError message="다시 볼 것을 불러오지 못했어요." onRetry={() => { wrong.reload(); schedule.reload(); }} />
-      : <PageSkeleton rows={4} label="다시 볼 것을 불러오는 중입니다" />;
+      : <PageSkeleton rows={4} label="다시 볼 것을 불러오는 중이에요" />;
   }
 
   const missed = wrong.data.items;

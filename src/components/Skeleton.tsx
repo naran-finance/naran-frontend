@@ -32,7 +32,7 @@ export function Skeleton({
 export function PageSkeleton({
   rows = 5,
   variant = "list",
-  label = "불러오는 중입니다",
+  label = "불러오는 중이에요",
 }: {
   rows?: number;
   variant?: "list" | "cards" | "article" | "split";

@@ -27,7 +27,7 @@ export default function MyBadges({ userId }: { userId: string }) {
   if (!badges.data) {
     return badges.failed
       ? <LoadError message="배지를 불러오지 못했어요." onRetry={badges.reload} />
-      : <PageSkeleton rows={4} variant="cards" label="배지를 불러오는 중입니다" />;
+      : <PageSkeleton rows={4} variant="cards" label="배지를 불러오는 중이에요" />;
   }
 
   const all = badges.data.badges;

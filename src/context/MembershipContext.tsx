@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { ACADEMY_KEY, EMPTY, answer, onAcademyCleared, parseProgress, streakBonus, type Answered, type Part, type Progress } from "../lib/academyRecord";
+import { ACADEMY_KEY, EMPTY, answer, parseProgress, streakBonus, type Answered, type Part, type Progress } from "../lib/academyRecord";
+import { onRecordsCleared } from "../lib/personalRecords";
 
 interface MembershipContextValue {
   /** 모은 점수 */
@@ -45,7 +46,7 @@ export function MembershipProvider({ children }: { children: ReactNode }) {
     const follow = (event: StorageEvent) => {
       if (event.key === ACADEMY_KEY || event.key === null) setProgress(load());
     };
-    const stop = onAcademyCleared(() => setProgress(EMPTY));
+    const stop = onRecordsCleared(() => setProgress(EMPTY));
     window.addEventListener("storage", follow);
     return () => {
       stop();

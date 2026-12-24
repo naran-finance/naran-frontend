@@ -1,5 +1,6 @@
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { onRecordsCleared } from "../../lib/personalRecords";
 import ErrorBoundary from "../ErrorBoundary";
 import { PageSkeleton } from "../Skeleton";
 import AnnouncementBar from "./AnnouncementBar";
@@ -18,6 +19,10 @@ export default function AppLayout() {
   const shown = useRef(pathname);
   useScrollMemory(content);
 
+  // 로그아웃하며 기록을 지우면 보던 화면도 새로 그린다. 화면이 들고 있던 앞사람의 값이 남지 않게 한다.
+  const [round, setRound] = useState(0);
+  useEffect(() => onRecordsCleared(() => setRound(value => value + 1)), []);
+
   // 메뉴에서 화면을 옮기면 키보드와 화면 낭독기가 새 내용부터 읽게 한다.
   useEffect(() => {
     if (shown.current === pathname) return;
@@ -32,8 +37,8 @@ export default function AppLayout() {
       <Header />
       <SectionTabs />
       <div id="content" ref={content} className="shell-content" tabIndex={-1}>
-        <ErrorBoundary key={pathname}>
-          <Suspense fallback={<main className="page"><PageSkeleton rows={4} variant="cards" label="화면을 불러오는 중입니다" /></main>}>
+        <ErrorBoundary key={`${round}${pathname}`}>
+          <Suspense fallback={<main className="page"><PageSkeleton rows={4} variant="cards" label="화면을 불러오는 중이에요" /></main>}>
             <Outlet />
           </Suspense>
         </ErrorBoundary>

@@ -99,7 +99,7 @@ export default function FeedbackPage() {
         <section className="section" aria-labelledby="fb-mine">
           <div className="section-head"><h2 id="fb-mine">내가 보낸 의견</h2></div>
           {mine.failed && <LoadError message="보낸 의견을 불러오지 못했어요." onRetry={mine.reload} />}
-          {!mine.failed && !mine.data && <PageSkeleton rows={2} label="보낸 의견을 불러오는 중입니다" />}
+          {!mine.failed && !mine.data && <PageSkeleton rows={2} label="보낸 의견을 불러오는 중이에요" />}
           {mine.data?.items.length === 0 && <div className="empty"><p>아직 보낸 의견이 없어요.</p></div>}
           {mine.data && mine.data.items.length > 0 && <ul className="fb-list">{mine.data.items.map(item => <SentItem key={item.id} item={item} />)}</ul>}
         </section>

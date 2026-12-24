@@ -67,7 +67,7 @@ export default function ReplayListPage() {
         </div>
         {error && <Notice tone="danger">{error}</Notice>}
         {catalog.failed && <LoadError message="시나리오를 불러오지 못했어요." onRetry={catalog.reload} />}
-        {!catalog.failed && (!catalog.data || !settled) && <PageSkeleton rows={5} label="시나리오를 불러오는 중입니다" />}
+        {!catalog.failed && (!catalog.data || !settled) && <PageSkeleton rows={5} label="시나리오를 불러오는 중이에요" />}
         {catalog.data && settled && (scenarios.length === 0 ? <p className="empty">지금 열려 있는 시나리오가 없어요. 나중에 다시 들러 주세요.</p> : (
           <ul className="rows rp-list">
             {scenarios.map(scenario => (

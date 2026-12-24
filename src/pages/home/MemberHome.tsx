@@ -25,7 +25,7 @@ import "../../styles/member-home.css";
 export default function MemberHome() {
   const { user } = useAuth();
   const { summary, loading, failed, refresh } = useFreshProgress();
-  if (!user || loading) return <main className="page member-home"><PageSkeleton rows={4} label="홈을 불러오는 중입니다" /></main>;
+  if (!user || loading) return <main className="page member-home"><PageSkeleton rows={4} label="홈을 불러오는 중이에요" /></main>;
   if (summary && !summary.goal.chosen && !hasSkippedWelcome(user.id)) return <Navigate to="/welcome" replace />;
   return <Home key={user.id} userId={user.id} name={user.name} summary={summary} progressFailed={failed} onRetryProgress={() => void refresh()} />;
 }

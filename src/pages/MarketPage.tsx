@@ -42,7 +42,7 @@ function Rates() {
         {received.length > 0 && <p>{sourcesOf(received).map(([name]) => name).join(", ")}에서 받은 값이에요. 관측한 날 기준이라 실시간 시세나 은행에서 환전하는 가격과는 달라요.</p>}
       </div>
       {failed && <LoadError message={data ? "새 값을 불러오지 못했어요. 아래는 앞서 받은 값이에요." : "금리와 환율을 불러오지 못했어요."} onRetry={reload} />}
-      {!data && !failed && <PageSkeleton rows={4} label="금리와 환율을 불러오는 중입니다" />}
+      {!data && !failed && <PageSkeleton rows={4} label="금리와 환율을 불러오는 중이에요" />}
       {data && (received.length > 0 ? <>
         <IndicatorList indicators={data.indicators} />
         <p className="mk-next">금리나 환율이 크게 움직이면 내 배분의 손익이 얼마나 달라지는지 <Link to="/practice">{pageLabel("/practice")}</Link>에서 계산해 볼 수 있어요.</p>

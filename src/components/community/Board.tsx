@@ -88,7 +88,7 @@ export default function Board({ posts, filter, scope, onFilter, postUrl, writeUr
         {!inviting && write}
       </div>
 
-      {data === null && (failed ? <LoadError message="글을 불러오지 못했어요." onRetry={reload} /> : <PageSkeleton rows={6} label="글을 불러오는 중입니다" />)}
+      {data === null && (failed ? <LoadError message="글을 불러오지 못했어요." onRetry={reload} /> : <PageSkeleton rows={6} label="글을 불러오는 중이에요" />)}
       {blank && (
         <EmptyState
           pose="reading"

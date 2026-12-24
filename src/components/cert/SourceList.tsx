@@ -10,7 +10,7 @@ import "../../styles/references.css";
 export default function SourceList() {
   const { data, failed, reload } = useLoad("cert-sources", api.getCertSources);
   if (failed) return <div className="ct-tab"><LoadError message="근거 자료를 불러오지 못했어요." onRetry={reload} /></div>;
-  if (!data) return <div className="ct-tab"><PageSkeleton rows={6} label="근거 자료를 불러오는 중입니다" /></div>;
+  if (!data) return <div className="ct-tab"><PageSkeleton rows={6} label="근거 자료를 불러오는 중이에요" /></div>;
 
   const total = data.groups.reduce((sum, group) => sum + group.items.length, 0);
   return (

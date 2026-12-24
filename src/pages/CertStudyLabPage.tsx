@@ -24,7 +24,7 @@ const isTab = (value: string | null): value is Tab => TABS.some(tab => tab === v
 
 /** 투자자산운용사 시험 준비: 문제 풀기, 실전 모의고사, 오답 복습, 내 현황, 근거 자료. 보는 탭은 주소(?tab=)에 있다. */
 export default function CertStudyLabPage() {
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const [params, setParams] = useSearchParams();
   const overview = useLoad(isAuthenticated ? "member" : "guest", api.getCertOverview);
   const guest = useGuestWrongNotes();
@@ -72,7 +72,7 @@ export default function CertStudyLabPage() {
           <div className="ct-tab"><LoadError message="과목과 단원 정보를 불러오지 못했어요. 문제는 그대로 풀 수 있어요." onRetry={overview.reload} /></div>
         )}
         {opened.practice && (
-          <Practice active={tab === "practice"} overview={overview.data} overviewFailed={overview.failed} onGraded={record} onOpenWrongNotes={() => jumpTo("wrong")} />
+          <Practice key={user?.id ?? "guest"} owner={user?.id ?? null} active={tab === "practice"} overview={overview.data} overviewFailed={overview.failed} onGraded={record} onOpenWrongNotes={() => jumpTo("wrong")} />
         )}
         {opened.exam && (
           <MockExamPanel active={tab === "exam"} isAuthenticated={isAuthenticated} onSubmitted={record} onRunningChange={setRunning} onReportChange={setReported} onOpenWrongNotes={() => jumpTo("wrong")} />

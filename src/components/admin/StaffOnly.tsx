@@ -27,7 +27,7 @@ export default function StaffOnly({ need, children }: { need: Permission; childr
     );
   }
   if (failed) return <main className="page"><LoadError message="계정 상태를 확인하지 못했어요." onRetry={reload} /></main>;
-  if (!security) return <main className="page"><PageSkeleton rows={6} label="계정 상태를 확인하는 중입니다" /></main>;
+  if (!security) return <main className="page"><PageSkeleton rows={6} label="계정 상태를 확인하는 중이에요" /></main>;
   if (security.mfaRequired && !security.mfaEnabled) {
     return (
       <Closed>

@@ -47,7 +47,7 @@ export default function PostForm({ editing, draft, topic, onDraft, back, onSave 
     return (
       <>
         {head}
-        {checkingSession ? <PageSkeleton variant="article" label="로그인을 확인하는 중입니다" /> : (
+        {checkingSession ? <PageSkeleton variant="article" label="로그인을 확인하는 중이에요" /> : (
           <div className="empty">
             <p>글을 쓰려면 로그인이 필요해요. 로그인하면 이 화면으로 돌아와요.</p>
             <Link className="btn btn-primary" to="/login" state={{ from: pathname + search }}>로그인</Link>

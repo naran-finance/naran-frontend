@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { EMPTY, academyKeys, answer, parseProgress, streakBonus, type Progress } from "./academyRecord.ts";
+import { EMPTY, answer, parseProgress, streakBonus, type Progress } from "./academyRecord.ts";
 
 const quiz = (progress: Progress, id: string, correct: boolean, points = 25) => answer(progress, "answeredIds", id, correct, points);
 
@@ -95,12 +95,4 @@ test("저장한 값을 그대로 읽고 다시 적으면 같은 글이 된다", 
   assert.equal(progress.xp, 75);
   assert.equal(progress.answeredIds.q2, false);
   assert.equal(JSON.stringify(progress), saved);
-});
-
-test("로그아웃할 때는 단계별 퀴즈의 키만 고른다", () => {
-  const keys = [
-    "naran.academy.membership.v1", "naran.academy.other", "naran.predict.stats.v1", "naran.daily.guest.v1",
-    "naran.cert.am.wrongNotes.v1", "finmate.user", "finmate.watch", "naran.academyx", "x.naran.academy.y",
-  ];
-  assert.deepEqual(academyKeys(keys), ["naran.academy.membership.v1", "naran.academy.other"]);
 });

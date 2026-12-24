@@ -39,7 +39,7 @@ export default function MyPage() {
         lead={`${user?.name ?? ""} 님이 쌓은 것과 다시 볼 것을 모았어요.`}
         actions={todayLink}
       />
-      {!userId ? <PageSkeleton rows={4} label="내 학습을 불러오는 중입니다" /> : (
+      {!userId ? <PageSkeleton rows={4} label="내 학습을 불러오는 중이에요" /> : (
         <Tabs label="내 학습" tabs={MY_TABS} value={tab} onChange={select}>
           {tab === "summary" && <MySummary userId={userId} summary={summary} failed={failed} onRetry={() => void refresh()} courses={courses} today={todayKst()} />}
           {tab === "badges" && <MyBadges userId={userId} />}

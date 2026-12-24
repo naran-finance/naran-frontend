@@ -34,7 +34,7 @@ export default function ChatRoom({ room, onRoom, notify }: { room: ChatChannel; 
       </div>
 
       {chat.items === null ? (
-        chat.lost ? <LoadError message="대화를 불러오지 못했어요." onRetry={chat.refresh} /> : <PageSkeleton rows={5} label="대화를 불러오는 중입니다" />
+        chat.lost ? <LoadError message="대화를 불러오지 못했어요." onRetry={chat.refresh} /> : <PageSkeleton rows={5} label="대화를 불러오는 중이에요" />
       ) : (
         <Stream
           key={room}

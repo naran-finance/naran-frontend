@@ -49,6 +49,13 @@ export function readPracticeQuery(params: URLSearchParams, units?: CertUnitSumma
   };
 }
 
+/** 주소에서 보는 탭을 뺀 문제 조건. 아무 조건이 없으면 빈 글이다. */
+export function conditionsOf(params: URLSearchParams): string {
+  const rest = new URLSearchParams(params);
+  rest.delete("tab");
+  return rest.toString();
+}
+
 /** 조건을 바꾼 주소. 첫 묶음부터 다시 시작하고, 기본값인 "ALL"은 주소에 남기지 않는다. */
 export function withConditions(params: URLSearchParams, changes: Record<string, string>): URLSearchParams {
   const next = new URLSearchParams(params);

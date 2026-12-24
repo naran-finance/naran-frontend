@@ -54,7 +54,7 @@ export function TodayHead({ name, today, daily, failed, onRetry, step, todayPoin
         <h1>{title}</h1>
         {lead ? <p className="mh-lead">{lead}</p>
           : failed ? <LoadError message="오늘의 학습 기록을 불러오지 못했어요." onRetry={onRetry} />
-            : <p className="mh-lead" role="status" aria-label="오늘의 학습을 불러오는 중입니다"><Skeleton width={220} height={18} /></p>}
+            : <p className="mh-lead" role="status" aria-label="오늘의 학습을 불러오는 중이에요"><Skeleton width={220} height={18} /></p>}
         {todayPoints !== null && (
           todayPoints > 0 ? <p className="mh-acorns">오늘 얻은 도토리 <AcornCount value={todayPoints} size={18} /></p>
             : <p className="mh-acorns">오늘은 아직 도토리가 없어요. 문제를 풀 때마다 쌓여요.</p>
@@ -102,7 +102,7 @@ export function ContinueSection({ courses, failed, onRetry, pick }: {
       <SectionHead id="mh-continue-title" title={pick && !pick.started ? "첫 개념 배우기" : "이어서 배우기"} to={COURSES_PATH} linkLabel="과정 모두 보기" />
       {!courses ? (
         failed ? <LoadError message="과정 진도를 불러오지 못했어요." onRetry={onRetry} />
-          : <div className="panel" role="status" aria-busy="true" aria-label="과정 진도를 불러오는 중입니다"><Skeleton width="42%" height={14} /><Skeleton width="64%" height={24} style={{ margin: "10px 0 18px" }} /><Skeleton height={8} /></div>
+          : <div className="panel" role="status" aria-busy="true" aria-label="과정 진도를 불러오는 중이에요"><Skeleton width="42%" height={14} /><Skeleton width="64%" height={24} style={{ margin: "10px 0 18px" }} /><Skeleton height={8} /></div>
       ) : pick ? (
         <div className="panel mh-course">
           <div className="mh-course-text">
@@ -150,7 +150,7 @@ export function CertSection({ plan, failed, onRetry }: { plan: CertPlanToday | n
       <SectionHead id="mh-cert-title" title="투운사 시험 준비" to={CERT_STATUS_PATH} linkLabel="내 현황 보기" />
       {!plan ? (
         failed ? <LoadError message="투운사 시험 계획을 불러오지 못했어요." onRetry={onRetry} />
-          : <div className="panel" role="status" aria-busy="true" aria-label="투운사 시험 계획을 불러오는 중입니다"><Skeleton width="36%" height={24} /><Skeleton height={8} style={{ marginTop: 18 }} /></div>
+          : <div className="panel" role="status" aria-busy="true" aria-label="투운사 시험 계획을 불러오는 중이에요"><Skeleton width="36%" height={24} /><Skeleton height={8} style={{ marginTop: 18 }} /></div>
       ) : left === null ? (
         <div className="panel mh-cert">
           <div className="mh-cert-text">

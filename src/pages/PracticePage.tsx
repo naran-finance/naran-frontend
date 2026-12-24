@@ -27,7 +27,7 @@ export default function PracticePage() {
       <PageHead title={pageLabel("/practice")} lead="금리나 주가가 크게 변하면 내 배분이 얼마나 흔들리는지 미리 계산해 볼 수 있어요." />
       {catalog.data ? <Lab products={catalog.data[0]} scenarios={catalog.data[1]} />
         : catalog.failed ? <LoadError message="실험에 쓸 상품을 불러오지 못했어요." onRetry={catalog.reload} />
-        : <PageSkeleton rows={5} label="실험을 준비하는 중입니다" />}
+        : <PageSkeleton rows={5} label="실험을 준비하는 중이에요" />}
     </main>
   );
 }

@@ -29,7 +29,7 @@ export default function MyRecord({ signedIn, record, score }: { signedIn: boolea
         {signedIn && <p>로그인한 채로 낸 답만 세요. 같은 문제에 다시 답해도 처음 낸 답만 남아요.</p>}
       </div>
       {signedIn ? <Account record={record} /> : <Device score={score} />}
-      <p className="pr-fine">이 기기에서 센 횟수는 로그인해도 계정으로 옮기지 않아요. 서버에 남은 기록이 아니라서 맞는지 확인할 수 없어요.</p>
+      <p className="pr-fine">이 기기에서 센 횟수는 로그인해도 계정으로 옮기지 않아요. 서버에 남은 기록이 아니라서 맞는지 확인할 수 없어요.{signedIn && " 로그아웃하면 지워져요."}</p>
     </section>
   );
 }
@@ -52,7 +52,7 @@ function Account({ record }: { record: RecordLoad }) {
   if (!data) {
     return record.failed
       ? <LoadError message="내 기록을 불러오지 못했어요." onRetry={record.reload} />
-      : <PageSkeleton rows={2} label="내 기록을 불러오는 중입니다" />;
+      : <PageSkeleton rows={2} label="내 기록을 불러오는 중이에요" />;
   }
   if (data.total === 0) {
     return <div className="empty"><p>아직 계정에 남은 답이 없어요. 위 차트에서 방향을 고르면 여기에 쌓여요.</p></div>;

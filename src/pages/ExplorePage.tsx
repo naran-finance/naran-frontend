@@ -47,7 +47,7 @@ export default function ExplorePage() {
       {!data ? (
         failed
           ? <LoadError message="상품 종류를 불러오지 못했어요." onRetry={reload} />
-          : <PageSkeleton rows={4} label="상품 종류를 불러오는 중입니다" />
+          : <PageSkeleton rows={4} label="상품 종류를 불러오는 중이에요" />
       ) : data.kinds.length === 0 ? (
         <div className="empty">
           <p>아직 보여 드릴 상품 종류가 없어요. 진단을 마치면 볼 수 있어요.</p>
