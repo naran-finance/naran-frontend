@@ -119,7 +119,7 @@ export interface View { scene: Scene; sentence: string; table: Table }
 export type Vals = Record<string, number | string>;
 export type Model = (vals: Vals) => View;
 
-export type Fmt = "pct" | "pct1" | "pp" | "won" | "man" | "times" | "days" | "years" | "count" | "shares" | "plain" | "hour" | "bp";
+export type Fmt = "pct" | "pct1" | "pp" | "won" | "man" | "times" | "days" | "years" | "count" | "shares" | "plain" | "hour" | "bp" | "eok";
 
 export type Control =
   | { key: string; type: "range"; label: string; min: number; max: number; step: number; value: number; fmt: Fmt }

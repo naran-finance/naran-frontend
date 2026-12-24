@@ -10,10 +10,15 @@ export const LOADERS: Record<string, () => Promise<Record<string, unknown>>> = {
   economy: () => import("../../lib/figures/economy.ts"),
   flow: () => import("../../lib/figures/flow.ts"),
   growth: () => import("../../lib/figures/growth.ts"),
+  margin: () => import("../../lib/figures/margin.ts"),
+  market: () => import("../../lib/figures/market.ts"),
   mix: () => import("../../lib/figures/mix.ts"),
+  multiple: () => import("../../lib/figures/multiple.ts"),
   payoff: () => import("../../lib/figures/payoff.ts"),
+  rates: () => import("../../lib/figures/rates.ts"),
   recover: () => import("../../lib/figures/recover.ts"),
   spread: () => import("../../lib/figures/spread.ts"),
+  statement: () => import("../../lib/figures/statement.ts"),
   tax: () => import("../../lib/figures/tax.ts"),
 };
 

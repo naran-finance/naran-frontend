@@ -99,8 +99,6 @@
 .cf-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 12px; }
 .cf-head h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.5; }
 .cf figcaption { margin-top: 10px; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.65; font-variant-numeric: tabular-nums; }
-.cp-sec .concept-diagram { margin: 0; }
-.cf + .concept-diagram { margin-top: 24px; }
 
 /* 막대와 선. 상자의 폭은 그림에 맞추고, 읽어 주는 줄과 범례는 그 폭 안에서 줄을 바꾼다. */
 .cf-chart { min-width: 0; }

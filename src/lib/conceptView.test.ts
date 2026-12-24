@@ -12,9 +12,9 @@ test("구역은 읽는 차례대로 나온다", () => {
 
 test("내용이 없는 구역은 만들지 않는다", () => {
   assert.deepEqual(sectionsOf(nothing), [{ id: "read", label: "설명" }]);
-  // 옛 개념: 구조 그림과 확인 문제, 숫자 실험만 있다.
-  const old = sectionsOf({ ...nothing, figure: "DIAGRAM", keyPoints: 3, hasMyth: true, checklist: 3, quizCount: 2, hasExperiment: true });
-  assert.deepEqual(old.map(section => section.id), ["read", "data", "points", "myth", "check", "quiz", "try"]);
+  // 숫자로 보기와 딸린 자료가 없는 개념: 개념 그림과 확인 문제, 숫자 실험만 있다.
+  const plain = sectionsOf({ ...nothing, picture: true, keyPoints: 3, hasMyth: true, checklist: 3, quizCount: 2, hasExperiment: true });
+  assert.deepEqual(plain.map(section => section.id), ["read", "figure", "points", "myth", "check", "quiz", "try"]);
 });
 
 test("그림 구역의 이름은 그림의 종류를 따른다", () => {
@@ -23,7 +23,8 @@ test("그림 구역의 이름은 그림의 종류를 따른다", () => {
   assert.equal(figureLabel("TABLE"), "표로 보기");
   assert.equal(figureLabel("STEPS"), "순서로 보기");
   assert.equal(figureLabel("COMPARE"), "나란히 보기");
-  assert.equal(figureLabel("DIAGRAM"), "그림으로 보기");
+  // 모르는 종류에는 개념 그림의 이름("그림으로 보기")을 쓰지 않는다.
+  assert.equal(figureLabel("DIAGRAM"), "자료로 보기");
   assert.equal(sectionsOf({ ...nothing, figure: "TABLE" })[1].label, "표로 보기");
 });
 

@@ -10,15 +10,20 @@ import * as days from "./days.ts";
 import * as economy from "./economy.ts";
 import * as flow from "./flow.ts";
 import * as growth from "./growth.ts";
+import * as margin from "./margin.ts";
+import * as market from "./market.ts";
 import * as mix from "./mix.ts";
+import * as multiple from "./multiple.ts";
 import * as payoff from "./payoff.ts";
+import * as rates from "./rates.ts";
 import * as recover from "./recover.ts";
 import * as spread from "./spread.ts";
+import * as statement from "./statement.ts";
 import * as tax from "./tax.ts";
 import { initialVals } from "./format.ts";
 import type { FigureEntry, Model, View } from "./types.ts";
 
-export const FAMILIES: Record<string, Record<string, unknown>> = { bond, book, candle, daily, days, economy, flow, growth, mix, payoff, recover, spread, tax };
+export const FAMILIES: Record<string, Record<string, unknown>> = { bond, book, candle, daily, days, economy, flow, growth, margin, market, mix, multiple, payoff, rates, recover, spread, statement, tax };
 
 /** "묶음.이름"으로 계산을 찾는다. 없으면 null */
 export function modelOf(name: string): Model | null {

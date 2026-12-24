@@ -118,7 +118,8 @@
 .ad-adder { display: flex; gap: 8px; }
 .ad-adder .field-input { flex: 1; min-width: 0; }
 .ad-adder .btn { flex: none; min-height: 46px; }
-.ad-diagram .concept-diagram { margin: 0; }
+.ad-figure .ad-note { display: block; }
+.ad-figure .fgs { margin-top: 12px; }
 
 .ad-quizzes { margin-top: 16px; padding-top: 28px; border-top: 1px solid var(--border-strong); }
 .ad-quizzes h3 { margin: 0; font-size: 18px; font-weight: 700; }
