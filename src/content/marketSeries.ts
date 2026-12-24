@@ -162,6 +162,9 @@ export const GROUPS: { id: SeriesGroup; title: string; lead: string }[] = [
 
 export const copyOf = (id: string): SeriesCopy | undefined => SERIES_COPY.find(item => item.id === id);
 
+/** 이 개념과 이어지는 시리즈. 개념 화면이 실제 값으로 가는 링크 한 줄을 달 때 쓴다. 여러 개면 목록에서 먼저 나오는 것이다. */
+export const seriesOfConcept = (slug: string): SeriesCopy | undefined => SERIES_COPY.find(item => item.concepts.some(link => link.to === `/learn/${slug}`));
+
 /** 출처마다 화면에 붙여야 하는 말. 기관이 요구한 문구는 원문 그대로 둔다(omf-docs/architecture/market-data-sources.md). */
 export const SOURCE_NOTES: Record<string, { credit: string; terms?: string }> = {
   FRB_H10: { credit: "미국 연방준비제도 이사회(Board of Governors of the Federal Reserve System), H.10" },
