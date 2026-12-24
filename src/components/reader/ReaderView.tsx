@@ -48,7 +48,7 @@ export default function ReaderView({ text, catalog, lexicon, onChange, onLeave }
   onChange: (next: ReaderText) => void;
   onLeave: () => void;
 }) {
-  const saved = useSavedTerms();
+  const saved = useSavedTerms(catalog);
   const [size, setSize] = useFontSize();
   const [open, setOpen] = useState<Spot | null>(null);
   const article = useRef<HTMLElement>(null);
@@ -193,7 +193,6 @@ export default function ReaderView({ text, catalog, lexicon, onChange, onLeave }
                 ref={pop}
                 key={open.slug}
                 found={opened}
-                saved={saved}
                 style={{ top: open.top, left: open.left, width: open.width }}
                 onClose={() => close(true)}
               />

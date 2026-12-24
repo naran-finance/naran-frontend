@@ -7,6 +7,8 @@ import { PageSkeleton } from "../components/Skeleton";
 import SeriesCalc from "../components/market/SeriesCalc";
 import SeriesChart from "../components/market/SeriesChart";
 import SourceNotes from "../components/market/SourceNotes";
+import BookmarkButton from "../components/notebook/BookmarkButton";
+import NoteBox from "../components/notebook/NoteBox";
 import EmptyState from "../components/ui/EmptyState";
 import PageHead from "../components/ui/PageHead";
 import Segmented from "../components/ui/Segmented";
@@ -48,7 +50,7 @@ function SeriesView({ copy }: { copy: SeriesCopy }) {
 
   return (
     <main className="page">
-      <PageHead title={copy.name} lead={copy.short} back={{ to: "/market", label: pageLabel("/market") }} />
+      <PageHead title={copy.name} lead={copy.short} back={{ to: "/market", label: pageLabel("/market") }} actions={<BookmarkButton type="MARKET_SERIES" itemKey={copy.id} label={copy.name} />} />
       {failed && <LoadError message={shown ? "새 값을 불러오지 못했어요. 아래는 앞서 받은 값이에요." : "값을 불러오지 못했어요."} onRetry={reload} />}
       {!shown && !failed && <PageSkeleton rows={5} label="값을 불러오는 중이에요" />}
       {shown && (shown.series.value === null ? <Waiting history={shown} /> : <>
@@ -67,6 +69,7 @@ function SeriesView({ copy }: { copy: SeriesCopy }) {
           {copy.terms.map(link => <li key={link.to}><Link to={link.to}>{link.label}<small>용어</small></Link></li>)}
         </ul>
       </section>
+      <NoteBox type="MARKET_SERIES" itemKey={copy.id} />
       {list.data && shown && <SourceNotes sources={list.data.sources} only={shown.series.sourceId} thinned={shown.dailyFrom !== null} />}
     </main>
   );

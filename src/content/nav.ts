@@ -50,6 +50,7 @@ export const SECTIONS: NavSection[] = [
       { to: "/learn", label: "개념 학습", desc: "개념마다 그림, 설명, 확인 문제", words: ["공부", "주식", "채권", "파생상품"] },
       { to: "/glossary", label: "용어 사전", desc: "주식과 금융 용어를 쉬운 말로", words: ["단어", "뜻", "PER", "ETF"] },
       { to: "/glossary/cards", label: "단어 카드", desc: "용어를 카드로 넘기며 외우기", within: "/glossary", words: ["암기", "플래시카드", "외우기"] },
+      { to: "/bookmarks", label: "책갈피", desc: "다시 보려고 담아 둔 것", within: "/learn", words: ["저장", "담기", "북마크"] },
       { to: "/academy", label: "단계별 퀴즈", desc: "초급부터 고급까지, 미니게임도", words: ["게임", "투자 사기", "레버리지"] },
       { to: "/investing-roadmap", label: "투자 로드맵", desc: "무엇부터 공부할지와 점검 기준", words: ["순서", "기법"] },
     ],
