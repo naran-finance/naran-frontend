@@ -2,13 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "../../api/client";
 import { certExamApi, type MockExamBlueprint, type MockExamPaper, type MockExamResult } from "../../api/certExam";
 import type { CertGradedItem } from "../../api/types";
-import { clearSavedExam, readSavedExam, saveExam } from "./examStorage";
+import { notifyActivity } from "../../lib/activity";
+import { clearSavedExam, readSavedExam, saveExam, watchSavedExam } from "./examStorage";
 
 /** 자동 제출이 통신 오류로 실패했을 때 다시 시도하는 횟수와 간격. 서버 유예 시간(30초) 안에 끝나도록 잡았다. */
 const AUTO_RETRY_LIMIT = 4;
 const AUTO_RETRY_DELAY_MS = 5_000;
 /** 다시 보내도 결과가 달라지지 않는 오류. 저장한 응시를 지우고 처음 화면으로 돌아간다. */
-const DEAD_EXAM_CODES = new Set(["EXAM_TOKEN_INVALID", "EXAM_TOKEN_EXPIRED", "EXAM_PAPER_CHANGED"]);
+const DEAD_EXAM_CODES = new Set(["EXAM_TOKEN_INVALID", "EXAM_TOKEN_EXPIRED", "EXAM_PAPER_CHANGED", "EXAM_ABANDONED"]);
 
 function messageOf(err: unknown, fallback: string) {
   return err instanceof ApiError ? err.message : fallback;
@@ -96,7 +97,8 @@ export function useMockExam({ onSubmitted }: Options) {
     setLoadNonce(n => n + 1);
   }, []);
 
-  const start = useCallback(async () => {
+  /** 새 시험지를 받아 연다. onOpened는 시험지가 열리는 바로 그때 불러, 바깥 화면이 시험 화면과 같은 때에 바뀌게 한다. */
+  const start = useCallback(async (onOpened?: () => void) => {
     setStarting(true);
     setError(null);
     try {
@@ -104,6 +106,7 @@ export function useMockExam({ onSubmitted }: Options) {
       setSaveFailed(!saveExam({ token: next.token, answers: {}, currentIdx: 0 }));
       setResumeFailed(false);
       openPaper(next, {}, 0);
+      onOpened?.();
     } catch (err) {
       setError(messageOf(err, "모의고사를 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요."));
     } finally {
@@ -148,6 +151,7 @@ export function useMockExam({ onSubmitted }: Options) {
       setResult(graded);
       setPaper(null);
       report.current(graded.items);
+      notifyActivity("exam");
     } catch (err) {
       if (isDeadExam(err)) {
         clearSavedExam();
@@ -159,6 +163,30 @@ export function useMockExam({ onSubmitted }: Options) {
       setSubmitting(false);
     }
   }, [answers, paper]);
+
+  /**
+   * 풀던 시험을 버린다. 성적, 풀이 기록, 오답 어디에도 남지 않는다. 버렸으면 true.
+   * 이 브라우저에서 먼저 지우므로 서버에 알리지 못해도 여기서는 이어 풀 수 없다.
+   */
+  const abandon = useCallback(() => {
+    if (!paper || submittingRef.current) return false;
+    clearSavedExam();
+    setPaper(null);
+    setError(null);
+    // 같은 시험지를 다른 곳에서 내지 못하게 서버에도 알린다. 이미 끝난 일이라 실패해도 따로 알리지 않는다.
+    void certExamApi.abandon(paper.token).catch(() => undefined);
+    return true;
+  }, [paper]);
+
+  // 다른 창에서 이 시험을 내거나 그만두면 여기서 더 풀어도 낼 수 없다. 시험지를 닫고 까닭을 알린다.
+  useEffect(() => {
+    if (!paper) return;
+    return watchSavedExam(saved => {
+      if (saved?.token === paper.token || submittingRef.current) return;
+      setPaper(null);
+      setError("다른 창에서 이 모의고사를 내거나 그만뒀어요. 이 창에서는 이어 풀 수 없어요.");
+    });
+  }, [paper]);
 
   useEffect(() => {
     if (!paper) return;
@@ -190,6 +218,6 @@ export function useMockExam({ onSubmitted }: Options) {
   return {
     blueprint, paper, answers, currentIdx, result, remainingMs, timeUp,
     loading, starting, submitting, error, resumeFailed, saveFailed,
-    reload, start, selectAnswer, goTo, submit, closeResult,
+    reload, start, selectAnswer, goTo, submit, abandon, closeResult,
   };
 }

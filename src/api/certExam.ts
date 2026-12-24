@@ -77,6 +77,10 @@ export interface MockExamUnitResult {
   total: number;
   answered: number;
   correctCount: number;
+  /** 답을 골랐지만 틀린 문제 */
+  wrongCount: number;
+  /** 답하지 않은 문제. 점수에서는 틀린 것으로 세고 오답 복습에는 넣지 않는다. */
+  unansweredCount: number;
   scorePercent: number;
 }
 
@@ -87,6 +91,8 @@ export interface MockExamSubjectResult {
   total: number;
   answered: number;
   correctCount: number;
+  wrongCount: number;
+  unansweredCount: number;
   scorePercent: number;
   minimumCorrect: number;
   failed: boolean;
@@ -108,6 +114,8 @@ export interface MockExamResult {
   complete: boolean;
   answered: number;
   correctCount: number;
+  wrongCount: number;
+  unansweredCount: number;
   scorePercent: number;
   minimumCorrect: number;
   subjects: MockExamSubjectResult[];
@@ -133,4 +141,6 @@ export const certExamApi = {
   /** 새로고침 뒤 같은 시험지와 서버 기준 시각을 다시 받는다. 시간은 늘어나지 않는다. */
   resume: (token: string) => post<MockExamPaper>("/resume", { token }),
   submit: (token: string, answers: CertGradeAnswer[]) => post<MockExamResult>("/submit", { token, answers }),
+  /** 풀던 시험을 버린다. 서버에는 아무 기록도 남지 않고, 그 시험지는 다시 이어 풀거나 낼 수 없다. */
+  abandon: (token: string) => post<void>("/abandon", { token }),
 };

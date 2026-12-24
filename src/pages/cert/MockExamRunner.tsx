@@ -3,7 +3,9 @@ import type { MockExamPaper, MockExamQuestion } from "../../api/certExam";
 import Choices from "../../components/cert/Choices";
 import NumberBoard from "../../components/cert/NumberBoard";
 import { useAnswerKeys, useQuestionFocus } from "../../components/cert/questionHooks";
+import Modal from "../../components/ui/Modal";
 import Notice from "../../components/ui/Notice";
+import Tag from "../../components/ui/Tag";
 import { scrollBehavior } from "../../lib/motion";
 
 const WARNING_MS = 10 * 60 * 1000;
@@ -24,6 +26,8 @@ interface Props {
   onSelect: (questionId: string, choiceId: string) => void;
   onGoTo: (idx: number) => void;
   onSubmit: () => void;
+  /** 기록을 남기지 않고 시험을 버린다. */
+  onAbandon: () => void;
 }
 
 function formatRemaining(ms: number) {
@@ -42,11 +46,12 @@ function groupBySubject(questions: MockExamQuestion[]) {
   return groups;
 }
 
-/** 시험을 보는 화면. 문제, 남은 시간, 답안 표시판만 둔다. */
+/** 시험을 보는 화면. 문제, 남은 시간, 답안 표시판, 그리고 나갈 길(그만두기)만 둔다. */
 export default function MockExamRunner({
-  active, paper, answers, currentIdx, remainingMs, timeUp, submitting, saveFailed, problem, jump, onSelect, onGoTo, onSubmit,
+  active, paper, answers, currentIdx, remainingMs, timeUp, submitting, saveFailed, problem, jump, onSelect, onGoTo, onSubmit, onAbandon,
 }: Props) {
   const [confirming, setConfirming] = useState(false);
+  const [quitting, setQuitting] = useState(false);
   const { questions } = paper;
   const question = questions[currentIdx];
   const groups = useMemo(() => groupBySubject(questions), [questions]);
@@ -66,7 +71,7 @@ export default function MockExamRunner({
   }, [confirming]);
 
   useAnswerKeys({
-    enabled: active && !locked && !confirming,
+    enabled: active && !locked && !confirming && !quitting,
     question,
     onChoose: choiceId => onSelect(question.id, choiceId),
     onMove: by => onGoTo(currentIdx + by),
@@ -76,7 +81,8 @@ export default function MockExamRunner({
     <section aria-label="실전 모의고사">
       <div className="ct-exam-bar">
         <p><strong>{currentIdx + 1} / {questions.length}</strong> {answered}문제 답함</p>
-        <p className={short ? "is-short" : undefined} role="timer" aria-label="남은 시간">남은 시간 <strong>{formatRemaining(remainingMs)}</strong></p>
+        <p className={short ? "is-short" : undefined} role="timer" aria-label="남은 시간"><span>남은 시간</span> <strong>{formatRemaining(remainingMs)}</strong></p>
+        <button type="button" className="btn btn-secondary btn-small" disabled={submitting} onClick={() => setQuitting(true)}>그만두기</button>
       </div>
       {short && !timeUp && <Notice tone="warn">10분도 남지 않았어요. 시간이 끝나면 자동으로 제출돼요.</Notice>}
       {saveFailed && <Notice tone="danger">이 브라우저에 답안을 저장하지 못했어요. 새로고침하거나 창을 닫으면 답안이 사라져요.</Notice>}
@@ -84,7 +90,11 @@ export default function MockExamRunner({
       <div className="split ct-stage">
         <article>
           <div ref={head} className="ct-question-head" tabIndex={-1}>
-            <p className="ct-meta"><strong>{question.subjectName}</strong><span>{question.unitName}</span></p>
+            <p className="ct-meta">
+              <strong>{question.subjectName}</strong>
+              <span>{question.unitName}</span>
+              {question.reviewed && <Tag tone="good">검수 완료</Tag>}
+            </p>
             <h2>{currentIdx + 1}. {question.prompt}</h2>
           </div>
           <Choices
@@ -104,7 +114,7 @@ export default function MockExamRunner({
             <div ref={confirmBox} className="panel ct-confirm" role="group" aria-labelledby="ct-confirm-title" tabIndex={-1}>
               <h3 id="ct-confirm-title">답안을 제출할까요?</h3>
               <p>
-                {left > 0 ? `아직 답하지 않은 문제가 ${left}개 있어요. 답하지 않은 문제는 틀린 것으로 채점해요.` : "모든 문제에 답했어요."}
+                {left > 0 ? `아직 답하지 않은 문제가 ${left}개 있어요. 점수에서는 틀린 것으로 세고, 오답 복습에는 넣지 않아요.` : "모든 문제에 답했어요."}
                 {" "}제출하면 답을 바꿀 수 없어요.
               </p>
               <div className="ct-actions">
@@ -147,6 +157,20 @@ export default function MockExamRunner({
           <p className="ct-keys">숫자 키로 답을 고르고, 같은 답을 한 번 더 누르면 지워져요. 좌우 화살표로 문제를 옮길 수 있어요.</p>
         </aside>
       </div>
+
+      {quitting && (
+        <Modal labelledBy="ct-quit-title" onClose={() => setQuitting(false)}>
+          <form method="dialog" onSubmit={() => { setQuitting(false); onAbandon(); }}>
+            <h2 id="ct-quit-title">모의고사를 그만둘까요?</h2>
+            <p>지금까지 고른 답은 남지 않아요. 성적과 오답 복습에도 기록되지 않고, 이 시험지는 다시 이어 풀 수 없어요.</p>
+            <div className="modal-actions">
+              {/* 창이 열리면 첫 단추에 초점이 간다. Enter를 눌러도 버려지지 않게 계속 풀기를 앞에 둔다. */}
+              <button type="button" className="btn btn-secondary" onClick={() => setQuitting(false)}>계속 풀기</button>
+              <button type="submit" className="btn btn-danger" disabled={submitting}>그만두기</button>
+            </div>
+          </form>
+        </Modal>
+      )}
     </section>
   );
 }

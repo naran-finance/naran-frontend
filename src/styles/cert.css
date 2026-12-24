@@ -19,10 +19,11 @@
 .ct-question-head { scroll-margin: 64px 0 40px; }
 .ct-question-head:focus { outline: none; }
 .ct-question-head h2 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.5; letter-spacing: -0.01em; text-wrap: pretty; }
-.ct-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0 0 6px; color: var(--text-muted); font-size: var(--fs-small); }
+.ct-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin: 0 0 6px; color: var(--text-muted); font-size: var(--fs-small); }
 .ct-meta strong { color: var(--text); }
 .ct-meta .is-correct { color: var(--good-text); font-weight: 700; }
 .ct-meta .is-wrong { color: var(--danger-text); font-weight: 700; }
+.ct-meta .is-skipped { font-weight: 700; }
 
 .ct-choices { display: grid; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; }
 .ct-choices.is-ox { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -92,6 +93,18 @@
 .ct-link:hover, .ct-peek summary:hover { color: var(--text); }
 .ct-more { margin-top: 20px; }
 
+/* 문제별 해설: 볼 범위를 고르고, 모의고사는 과목마다 접어 둔다. */
+.ct-review .section-head, .ct-fold { max-width: 840px; }
+.ct-review .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.ct-fold > summary > span:last-child { flex: none; color: var(--text-muted); font-size: var(--fs-small); font-weight: 400; font-variant-numeric: tabular-nums; }
+.ct-fold > .ct-list { margin: 0; border-top-color: var(--border); color: var(--text); line-height: inherit; }
+.ct-fold > .ct-list > li:last-child { border-bottom: 0; }
+.ct-fold > .ct-more { margin: 4px 0 24px; }
+/* 공용 접는 줄(.fold summary)의 모양이 과목 안쪽의 근거 줄까지 내려오지 않게 되돌린다. */
+.ct-fold .refs summary { display: revert; min-height: 0; font-weight: revert; list-style: revert; }
+.ct-fold .refs summary::after { content: none; }
+.ct-fold .refs summary::-webkit-details-marker { display: revert; }
+
 .ct-subjects > li > div:first-child { flex: 1; }
 .ct-progress { display: flex; align-items: center; gap: 12px; margin-top: 10px; color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 .ct-progress .bar-track { flex: 1; max-width: 240px; }
@@ -107,8 +120,11 @@
 .ct-plan .facts > div { padding: 8px 0; }
 .ct-plan .facts dd { flex: none; }
 
-.ct-exam-bar { position: sticky; z-index: 5; top: var(--header-height); display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 24px; padding: 12px 0; border-bottom: 1px solid var(--border-strong); background: var(--bg); }
+.ct-exam-bar { position: sticky; z-index: 5; top: var(--header-height); display: flex; align-items: center; gap: 16px; margin-bottom: 24px; padding: 8px 0; border-bottom: 1px solid var(--border-strong); background: var(--bg); }
 .ct-exam-bar p { margin: 0; color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+/* 남은 시간과 그만두기는 오른쪽 끝에 붙인다. 자리가 모자라면 왼쪽 글만 두 줄이 된다. */
+.ct-exam-bar p:first-child { flex: 1; min-width: 0; }
+.ct-exam-bar [role="timer"], .ct-exam-bar .btn { flex: none; white-space: nowrap; }
 .ct-exam-bar strong { margin-right: 10px; color: var(--text); font-size: 20px; }
 .ct-exam-bar [role="timer"] strong { margin: 0 0 0 6px; }
 .ct-exam-bar .is-short strong { color: var(--danger-text); }
@@ -124,6 +140,7 @@
 .ct-confirm .ct-actions { margin-top: 16px; }
 
 .ct-plan .ct-subject-score { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-variant-numeric: tabular-nums; }
+.ct-plan .ct-subject-count { font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 .ct-subject-score strong { color: var(--text); font-size: 22px; }
 .ct-score { position: relative; margin: 12px 0 4px; }
 .ct-score.is-failed .bar-track > i { background: var(--danger); }
@@ -149,6 +166,9 @@
 }
 
 @media (max-width: 560px) {
+  /* 좁은 화면에서는 시간만 남긴다. 이름은 화면 낭독기가 읽는다. */
+  .ct-exam-bar { gap: 10px; }
+  .ct-exam-bar [role="timer"] span { display: none; }
   .is-ox .ct-choice { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .ct-units > li, .ct-subjects > li { flex-direction: column; align-items: stretch; }
   .ct-subjects .tag { align-self: flex-start; }

@@ -3,6 +3,7 @@ import type { CertGradedItem, CertQuestionItem, CertQuestionsResponse, CertSubje
 import { scrollBehavior } from "../../lib/motion";
 import Notice from "../ui/Notice";
 import Segmented from "../ui/Segmented";
+import Tag from "../ui/Tag";
 import Choices from "./Choices";
 import Explanation from "./Explanation";
 import NumberBoard from "./NumberBoard";
@@ -152,6 +153,7 @@ export default function PracticeSet({ set, query, active, kept, onKeep, jump, ne
               <strong>{question.unitName}</strong>
               <span>{question.topic}</span>
               <span>{DIFFICULTY_LABEL[question.difficulty]}</span>
+              {question.reviewed && <Tag tone="good">검수 완료</Tag>}
             </p>
             <h2>{question.prompt}</h2>
           </div>
@@ -195,7 +197,7 @@ export default function PracticeSet({ set, query, active, kept, onKeep, jump, ne
           <p>
             {doneCount}문제를 풀었어요.
             {each && doneCount > 0 && ` 그중 ${questions.filter(item => graded[item.id]?.correct).length}문제를 맞혔어요.`}
-            {!each && doneCount > 0 && firstOpen !== -1 && ` 지금 채점하면 안 푼 ${questions.length - doneCount}문제는 틀린 것으로 세요.`}
+            {!each && doneCount > 0 && firstOpen !== -1 && ` 지금 채점하면 안 푼 ${questions.length - doneCount}문제는 점수에서 틀린 것으로 세고, 오답 복습에는 넣지 않아요.`}
           </p>
           {doneCount > 0 && firstOpen !== -1 && (
             <button type="button" className="btn btn-secondary btn-small" disabled={busy} onClick={() => void finish()}>
