@@ -8,6 +8,7 @@ import ActivitySetting from "../components/settings/ActivitySetting";
 import BlockedMembers from "../components/settings/BlockedMembers";
 import DevicesSetting from "../components/settings/DevicesSetting";
 import EmailSetting from "../components/settings/EmailSetting";
+import ExportSetting from "../components/settings/ExportSetting";
 import LinkedAccounts from "../components/settings/LinkedAccounts";
 import MfaSetting from "../components/settings/MfaSetting";
 import NameSetting from "../components/settings/NameSetting";
@@ -58,6 +59,7 @@ export default function SettingsPage() {
             <ReminderSetting />
             <WeeklyMailSetting />
             <BlockedMembers />
+            <ExportSetting hasPassword={data.security.hasPassword} onDone={reload} />
             <WithdrawSetting hasPassword={data.security.hasPassword} />
           </SettingGroup>
         </>

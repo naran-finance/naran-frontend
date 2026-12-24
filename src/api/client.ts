@@ -92,6 +92,8 @@ export interface RequestOptions extends RequestInit {
    * 하던 요청을 다시 보낼 때 틀린 코드가 된다.
    */
   confirmByPassword?: boolean;
+  /** JSON이 아니라 파일을 받는 요청. Blob을 돌려준다. */
+  file?: boolean;
 }
 
 /**
@@ -191,7 +193,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 }
 
 async function send<T>(path: string, options: RequestOptions): Promise<T> {
-  const { timeoutMs = DEFAULT_TIMEOUT_MS, skipAuthHandler: _, confirmByPassword: __, signal: externalSignal, headers: rawHeaders, ...fetchOptions } = options;
+  const { timeoutMs = DEFAULT_TIMEOUT_MS, skipAuthHandler: _, confirmByPassword: __, file = false, signal: externalSignal, headers: rawHeaders, ...fetchOptions } = options;
   const headers = new Headers(rawHeaders);
   if (!headers.has("Content-Type") && !(fetchOptions.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
@@ -233,7 +235,7 @@ async function send<T>(path: string, options: RequestOptions): Promise<T> {
       throw new ApiError(res.status, body);
     }
     if (res.status === 204) return undefined as T;
-    return (await res.json()) as T;
+    return (await (file ? res.blob() : res.json())) as T;
   } catch (err) {
     if (timedOut) throw timeoutError();
     if (err instanceof TypeError) throw networkError();
