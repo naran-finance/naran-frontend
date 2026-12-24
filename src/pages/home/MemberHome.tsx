@@ -4,7 +4,7 @@ import { certPlanApi } from "../../api/certPlan";
 import { api } from "../../api/client";
 import { dailyApi } from "../../api/daily";
 import { progressApi, type ProgressSummary } from "../../api/progress";
-import type { GlossaryTermSummary, MarketIndicator } from "../../api/types";
+import type { GlossaryTermSummary, MarketSeries } from "../../api/types";
 import ProgressBand from "../../components/progress/ProgressBand";
 import { PageSkeleton } from "../../components/Skeleton";
 import Notice from "../../components/ui/Notice";
@@ -12,8 +12,10 @@ import { useAuth } from "../../context/AuthContext";
 import { useFreshProgress } from "../../hooks/useFreshProgress";
 import { useLoad } from "../../hooks/useLoad";
 import { dayLabel, todayKst } from "../../lib/day";
+import { copyOf } from "../../content/marketSeries";
 import { DEFAULT_GOAL, hasSkippedWelcome } from "../../lib/goal";
 import { nextStep, replayInProgress, reviewCounts } from "../../lib/home";
+import { against, formatValue } from "../../lib/marketSeries";
 import { pickContinue, withThisWeek } from "../../lib/progress";
 import { CertSection, ContinueSection, GoalLine, LabSection, NewsSection, OtherRows, ReviewSection, StudyDays, TodayHead } from "./MemberSections";
 import "../../styles/member-home.css";
@@ -89,15 +91,16 @@ function Home({ userId, name, summary, progressFailed, onRetryProgress }: {
   );
 }
 
-const DIGITS: Record<string, number> = { DEXUSEU: 4 };
+/** 홈에 한 줄로 보여 줄 넷. 환율, 짧은 금리, 긴 금리, 물가에서 하나씩 */
+const MARKET_LINE = ["USD_KRW", "US_EFFR", "US_T10Y", "US_CPI_YOY"];
 
-/** 실제로 받은 금리와 환율이 있을 때만 한 줄로 보여 준다. 빈 표는 만들지 않는다. */
+/** 실제로 받은 값이 있을 때만 한 줄로 보여 준다. 빈 표는 만들지 않는다. */
 function MarketLine() {
-  const [items, setItems] = useState<MarketIndicator[]>([]);
+  const [items, setItems] = useState<MarketSeries[]>([]);
   useEffect(() => {
     let current = true;
-    api.getMarketIndicators()
-      .then(data => { if (current) setItems(data.indicators.filter(item => item.status === "AVAILABLE" && item.value !== null).slice(0, 4)); })
+    api.getMarketSeries()
+      .then(data => { if (current) setItems(MARKET_LINE.flatMap(id => data.series.filter(item => item.id === id && item.value !== null && item.asOf !== null))); })
       .catch(() => undefined);
     return () => { current = false; };
   }, []);
@@ -107,16 +110,16 @@ function MarketLine() {
       <h2 id="home-market-title">시장 지표</h2>
       <dl>
         {items.map(item => {
-          const digits = DIGITS[item.id] ?? 2;
-          const format = (value: number) => value.toLocaleString("ko-KR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+          const digits = copyOf(item.id)?.digits ?? 2;
+          const change = against(item, item.previous, digits);
           return (
             <div key={item.id}>
-              <dt>{item.name}</dt>
+              <dt><Link to={`/market/${item.id}`}>{item.name}</Link></dt>
               <dd>
-                {format(item.value!)}
-                {item.change !== null && item.change !== 0 && <span className={item.change > 0 ? "is-up" : "is-down"}>{item.change > 0 ? "+" : ""}{format(item.change)}</span>}
+                {formatValue(item.value!, digits)}
+                {change && change.direction !== "flat" && <span className={change.direction === "up" ? "is-up" : "is-down"}>{change.direction === "up" ? "+" : "−"}{formatValue(change.diff, digits)}</span>}
               </dd>
-              <dd className="home-market-date">{item.asOf ? dayLabel(item.asOf) : ""}</dd>
+              <dd className="home-market-date">{item.frequency === "MONTHLY" ? `${Number(item.asOf!.slice(5, 7))}월` : dayLabel(item.asOf!)}</dd>
             </div>
           );
         })}

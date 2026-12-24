@@ -35,7 +35,9 @@ export function round(value: number, digits = 0): number {
 export function comma(value: number, digits = 0): string {
   if (!Number.isFinite(value)) return "-";
   const rounded = round(value, digits);
-  const [whole, fraction = ""] = Math.abs(rounded).toFixed(digits).split(".");
+  const size = Math.abs(rounded);
+  // 아주 큰 수는 toFixed가 "1e+27"처럼 적으므로 정수로 바꿔 자릿수를 모두 적는다.
+  const [whole, fraction = ""] = size >= 1e21 ? [BigInt(size).toString()] : size.toFixed(digits).split(".");
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   const tail = fraction.replace(/0+$/, "");
   return `${rounded < 0 ? "−" : ""}${grouped}${tail ? `.${tail}` : ""}`;

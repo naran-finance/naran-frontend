@@ -9,7 +9,7 @@ import SectionHead from "../components/ui/SectionHead";
 import { useToast } from "../hooks/useToast";
 import { compute, findTool } from "../lib/tools/defs";
 import { fromQuery, hasQuery, initialValues, isInitial, problems, toQuery } from "../lib/tools/fields";
-import { TOOLS_PATH, nextTools, toolPath } from "../lib/tools/list";
+import { TOOLS_PATH, TOOL_NOTE, nextTools, toolPath } from "../lib/tools/list";
 import { keepValues, opened } from "../lib/tools/recent";
 import { RULES_AS_OF } from "../lib/tools/rules";
 import type { ToolDef, Value, Values } from "../lib/tools/types";
@@ -162,7 +162,7 @@ function Calculator({ tool }: { tool: ToolDef }) {
         </section>
       )}
 
-      <p className="page-note">배우려고 쓰는 계산기예요. 실제 금액은 금융회사의 계산 방식과 가입 조건에 따라 달라질 수 있고, 어떤 상품도 권하지 않아요.</p>
+      <p className="page-note">{TOOL_NOTE}</p>
       {toast.node}
     </main>
   );

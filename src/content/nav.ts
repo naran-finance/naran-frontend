@@ -42,6 +42,7 @@ export const SECTIONS: NavSection[] = [
       { to: "/courses", label: "학습 과정", desc: "순서대로 따라가는 개념", also: ["/course", "/roadmap"] },
       { to: "/learn", label: "개념 학습", desc: "개념 설명과 확인 문제" },
       { to: "/glossary", label: "용어 사전", desc: "주식과 금융 용어 풀이" },
+      { to: "/tools", label: "계산기", desc: "이자, 대출, 투자 비용을 바로 계산" },
       { to: "/academy", label: "단계별 퀴즈", desc: "초급부터 고급까지" },
       { to: "/investing-roadmap", label: "투자 로드맵", desc: "공부 순서와 점검 기준" },
     ],
@@ -73,7 +74,7 @@ export const SECTIONS: NavSection[] = [
     label: "ETF와 시장",
     short: "시장",
     pages: [
-      { to: "/market", label: "시장 지표", desc: "금리, 환율, 주식 차트" },
+      { to: "/market", label: "시장 지표", desc: "환율, 금리, 물가, 주식 차트" },
       { to: "/guide", label: "ETF 가이드", desc: "처음 고를 때 읽는 글" },
       { to: "/wealth", label: "보유 자산 점검", desc: "쏠림과 연간 보수 계산" },
       { to: "/etf", label: "ETF 둘러보기", desc: "주제별로 훑어보기", needs: "funds" },

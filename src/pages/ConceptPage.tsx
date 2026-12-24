@@ -17,6 +17,7 @@ import EmptyState from "../components/ui/EmptyState";
 import PageHead from "../components/ui/PageHead";
 import ProgressBar from "../components/ui/ProgressBar";
 import Tag from "../components/ui/Tag";
+import { seriesOfConcept } from "../content/marketSeries";
 import FigureSlot from "../components/figures/FigureSlot";
 import { useConceptFigure } from "../components/figures/useConceptFigure";
 import { useAuth } from "../context/AuthContext";
@@ -25,6 +26,7 @@ import { useLoad } from "../hooks/useLoad";
 import { afterPass, dayText, drawableType, figureLabel, sectionOfTab, sectionsOf, type SectionId } from "../lib/conceptView";
 import { conceptPath, courseHome, pickCourse } from "../lib/learnLinks";
 import { scrollBehavior } from "../lib/motion";
+import { toolForConcept, toolPath } from "../lib/tools/list";
 import "../styles/learn.css";
 import "../styles/concept.css";
 
@@ -125,6 +127,8 @@ function Concept({ concept, course, detail, passScore, progress, waiting, onGrad
   const figureType = drawableType(concept.figure);
   // 그림 표를 불러오는 동안에는 그림이 있다고 보고 자리를 잡아 둔다.
   const picture = useConceptFigure(concept.slug);
+  // 이 개념을 숫자로 바꿔 볼 계산기. 맞는 것이 있을 때만 한 줄을 단다.
+  const tool = toolForConcept(concept.slug);
 
   const glossary = useLoad(concept.terms.length > 0 ? "terms" : null, loadTermIndex);
   const terms = glossary.data ? concept.terms.flatMap(slug => glossary.data?.get(slug) ?? []) : null;
@@ -235,6 +239,13 @@ function Concept({ concept, course, detail, passScore, progress, waiting, onGrad
           </Section>
         )}
 
+        {tool && (
+          <p className="cp-tool">
+            <span>계산기</span>
+            <Link to={toolPath(tool.id)}>{tool.invite}<Icon name="next" size={16} /></Link>
+          </p>
+        )}
+
         {has("data") && (
           <Section id="data" title={figureLabel(figureType)}>
             {figureType && concept.figure && <ConceptFigure figure={concept.figure} />}
@@ -273,6 +284,7 @@ function Concept({ concept, course, detail, passScore, progress, waiting, onGrad
 
         {concept.aiAvailable && <Ask slug={concept.slug} />}
 
+        {seriesOfConcept(concept.slug) && <p className="page-note">실제 값으로 보기: <Link to={`/market/${seriesOfConcept(concept.slug)!.id}`}>{seriesOfConcept(concept.slug)!.name}의 지금 값과 지나온 값</Link></p>}
         <p className="page-note cp-source">
           출처: {concept.sourceUrl
             ? <a href={concept.sourceUrl} target="_blank" rel="noreferrer">{concept.sourceName}<span className="sr-only"> (새 창)</span></a>

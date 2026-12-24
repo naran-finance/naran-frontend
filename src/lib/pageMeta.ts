@@ -1,4 +1,5 @@
 import { GUIDES } from "../content/guides.ts";
+import { SERIES_COPY } from "../content/marketSeries.ts";
 import { toolInfo } from "./tools/list.ts";
 
 /**
@@ -77,8 +78,12 @@ const FIXED: Record<string, PageMeta> = {
   },
   "/market": {
     title: pageTitle("시장 지표"),
-    description: "미국 금리와 환율, 주식 차트를 한 화면에서 봐요. 지표마다 출처와 기준일을 적어요.",
+    description: "환율, 미국 금리, 미국 물가가 지금 얼마이고 한 달 전, 1년 전과 얼마나 다른지 봐요. 지표마다 출처와 기준일을 적어요.",
   },
+  ...Object.fromEntries(SERIES_COPY.map(series => [`/market/${series.id}`, {
+    title: pageTitle(`${series.name} 추이`),
+    description: `${series.short} 1년부터 수십 년까지의 값을 그림과 표로 보고, 읽는 법을 배워요.`,
+  }])),
   "/terms": { title: pageTitle("이용약관"), description: "나란을 쓰는 규칙을 적었어요." },
   "/privacy": { title: pageTitle("개인정보 처리방침"), description: "나란이 받는 정보와 그 정보를 지키는 방법을 적었어요." },
 };

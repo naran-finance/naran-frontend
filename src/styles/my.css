@@ -53,6 +53,8 @@
 .my-wrong dl > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px; font-size: 15px; line-height: 1.6; }
 .my-wrong dt { color: var(--text-muted); }
 .my-wrong dd { margin: 0; }
+.my-wrong p.my-changed { color: var(--text-muted); font-size: var(--fs-small); }
+.rows + .my-gone { margin-top: 14px; }
 
 @media (max-width: 720px) {
   .my-page [role="tabpanel"] { padding-top: 22px; }

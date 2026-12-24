@@ -8,7 +8,7 @@ import Tag from "../../components/ui/Tag";
 import { useLoad } from "../../hooks/useLoad";
 import { dayLabel, dayOf } from "../../lib/day";
 import { reviewPath } from "../../lib/learnLinks";
-import { TARGET_LABEL, plainPrompt, reviewLine, sortSchedule } from "../../lib/my";
+import { CHANGED_NOTE, TARGET_LABEL, plainPrompt, reviewLine, sortSchedule, unavailableLine } from "../../lib/my";
 
 const number = (value: number) => value.toLocaleString("ko-KR");
 
@@ -24,8 +24,9 @@ export default function MyReview({ userId }: { userId: string }) {
   }
 
   const missed = wrong.data.items;
+  const gone = unavailableLine(wrong.data.unavailable);
   const plan = sortSchedule(schedule.data.items);
-  if (missed.length === 0 && plan.length === 0) {
+  if (missed.length === 0 && plan.length === 0 && !gone) {
     return (
       // 오늘의 학습으로 가는 단추는 화면 머리에 이미 있어 여기에 다시 두지 않는다.
       <EmptyState title="아직 다시 볼 것이 없어요">
@@ -43,13 +44,14 @@ export default function MyReview({ userId }: { userId: string }) {
           title={missed.length > 0 ? `아직 틀린 문제 ${number(missed.length)}개` : "아직 틀린 문제"}
           lead={missed.length > 0 ? "다시 풀어서 맞히면 여기에서 빠져요." : undefined}
         />
-        {missed.length === 0 ? <p className="my-empty-line">지금은 틀린 채로 남은 문제가 없어요.</p> : (
+        {missed.length === 0 ? !gone && <p className="my-empty-line">지금은 틀린 채로 남은 문제가 없어요.</p> : (
           <ul className="rows my-wrong">
             {missed.map(item => (
               <li key={`${item.slug}-${item.questionId}`}>
                 <div>
                   <p>{TARGET_LABEL[item.target]}, {item.title}, {dayLabel(dayOf(item.lastAttemptedAt))}에 풀었어요</p>
                   <h3>{plainPrompt(item.prompt, item.correctRationale)}</h3>
+                  {item.contentState === "CHANGED" && <p className="my-changed">{CHANGED_NOTE}</p>}
                   <dl>
                     <div><dt>내가 고른 답</dt><dd>{item.selectedRationale}</dd></div>
                     <div><dt>맞는 답</dt><dd>{item.correctRationale}</dd></div>
@@ -63,6 +65,7 @@ export default function MyReview({ userId }: { userId: string }) {
             ))}
           </ul>
         )}
+        {gone && <p className="my-empty-line my-gone">{gone}</p>}
       </section>
 
       <section className="section" aria-labelledby="my-schedule-title">

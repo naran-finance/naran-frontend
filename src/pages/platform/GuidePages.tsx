@@ -103,7 +103,7 @@ export function AboutPage() {
           <dl>
             <div>
               <dt>실제 데이터</dt>
-              <dd>{pageLabel("/market")}의 미국 금리와 환율은 미국 연준이 발표한 값이고, 미국 주식 차트는 TradingView가 보여 주는 화면이에요.</dd>
+              <dd>{pageLabel("/market")}의 환율, 금리, 물가는 미국 연준, 유럽중앙은행, 미국 노동통계국이 발표한 값이고, 미국 주식 차트는 TradingView가 보여 주는 화면이에요.</dd>
             </div>
             <div>
               <dt>예시 데이터</dt>

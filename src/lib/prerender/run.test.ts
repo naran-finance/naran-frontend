@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { GUIDES } from "../../content/guides.ts";
+import { SERIES_COPY } from "../../content/marketSeries.ts";
+import { TOOL_LIST, toolPath } from "../tools/list.ts";
 import { LISTS, chooseSource, fixtureBody, fixtureFile, prerender, robotsWithSitemap, sitemapXml } from "./run.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
@@ -81,13 +83,16 @@ const fileOf = (output: Awaited<ReturnType<typeof run>>, file: string) => output
 /** 화면에 보이는 본문(#root 안) */
 const bodyOf = (page: string) => page.slice(page.indexOf("<!--baked-->"), page.indexOf("<!--/baked-->"));
 
+/** 응답 없이 만드는 화면: 계산기 모음과 계산기 하나하나 */
+const TOOL_ROUTES = ["/tools", ...TOOL_LIST.map(tool => toolPath(tool.id))];
 const EXPECTED = [
   "/", "/courses", "/learn", "/glossary",
   "/courses/track-basics", "/courses/intro",
   "/learn/basics", "/learn/interest", "/learn/etf",
   "/glossary/per", "/glossary/risky",
+  ...TOOL_ROUTES,
   "/guide", ...GUIDES.map(guide => `/guide/${guide.slug}`),
-  "/about", "/academy/cert-lab", "/market", "/terms", "/privacy",
+  "/about", "/academy/cert-lab", "/market", ...SERIES_COPY.map(series => `/market/${series.id}`), "/terms", "/privacy",
 ];
 
 test("응답을 읽을 곳: 폴더가 먼저고, 둘 다 없으면 건너뛴다", () => {
@@ -107,21 +112,87 @@ test("fixture 파일 이름과 내용 읽기", () => {
   assert.equal(fixtureBody("JSON이 아닌 글"), null);
 });
 
-test("서버에 닿지 못하면 아무 파일도 만들지 않는다", async () => {
+test("서버에 닿지 못하면 응답 없이 만드는 계산기 화면만 만든다", async () => {
   const output = await prerender({ template: TEMPLATE, load: async () => null, site: SITE, image: null, robots: ROBOTS });
-  assert.deepEqual(output.files, []);
-  assert.deepEqual(output.routes, []);
+  assert.deepEqual(output.routes, ["/", ...TOOL_ROUTES]);
+  assert.deepEqual(output.files.map(file => file.path), [
+    "index.html", ...TOOL_ROUTES.map(route => `${route.slice(1)}/index.html`), "sitemap.xml", "robots.txt",
+  ]);
+  assert.deepEqual(output.skipped, []);
   assert.ok(output.stopped);
+  assert.equal(count(fileOf(output, "sitemap.xml"), "<loc>"), TOOL_ROUTES.length + 1);
   // 읽다가 던져도 빌드를 멈추지 않는다.
   const thrown = await prerender({ template: TEMPLATE, load: async () => { throw new Error("연결 실패"); }, site: SITE, image: null, robots: ROBOTS });
-  assert.deepEqual(thrown.files, []);
+  assert.deepEqual(thrown.files, output.files);
   assert.ok(thrown.stopped);
 });
 
-test("응답의 모양이 달라 목록이 모두 비어도 만들지 않는다", async () => {
+test("응답의 모양이 달라 목록이 모두 비면 응답으로 만드는 화면은 만들지 않는다", async () => {
   const output = await run(new Map<string, unknown>([[LISTS.tree, { error: "점검 중" }], [LISTS.courses, []], [LISTS.terms, "글자"]]));
-  assert.deepEqual(output.files, []);
+  assert.deepEqual(output.routes, ["/", ...TOOL_ROUTES]);
   assert.ok(output.stopped);
+});
+
+test("틀에서 본문 자리를 찾지 못하면 아무 파일도 만들지 않는다", async () => {
+  for (const responses of [sample(), new Map<string, unknown>()]) {
+    const output = await run(responses, SITE, "<html><body><main></main></body></html>");
+    assert.deepEqual(output.files, []);
+    assert.deepEqual(output.routes, []);
+    assert.ok(output.stopped);
+  }
+});
+
+test("계산기 화면에는 처음 값으로 계산한 보기와 설명이 글로 들어간다", async () => {
+  const offline = await run(new Map<string, unknown>());
+  const list = fileOf(offline, "tools/index.html");
+  assert.ok(list.includes("<title>금융 계산기 | 나란</title>"));
+  assert.ok(list.includes(`<link rel="canonical" href="${SITE}/tools" />`) && list.includes(`"@type":"ItemList"`));
+  for (const tool of TOOL_LIST) assert.ok(bodyOf(list).includes(`<a href="${toolPath(tool.id)}">${tool.name}</a>`), tool.id);
+  for (const group of ["모으기", "빌리기", "투자", "환전과 물가"]) assert.ok(bodyOf(list).includes(`<h2>${group}</h2>`), group);
+
+  const deposit = fileOf(offline, "tools/deposit-interest/index.html");
+  assert.ok(deposit.includes("<title>예금 이자 계산기 | 나란</title>"));
+  assert.ok(deposit.includes(`"@type":"WebApplication"`) && deposit.includes(`"@type":"BreadcrumbList"`));
+  const body = bodyOf(deposit);
+  // 넣는 값, 결과 문장, 계산식, 오해, 기준일과 출처가 화면과 같은 원본에서 나온다.
+  assert.ok(body.includes(`<th scope="row">맡기는 돈</th><td>10,000,000원</td>`), "넣는 값");
+  assert.ok(body.includes("253,800원"), "세후 이자");
+  for (const title of ["처음 값으로 계산한 보기", "계산식", "자주 하는 오해", "계산 방식과 기준", "이어서 쓸 계산기"]) assert.ok(body.includes(`<h2>${title}</h2>`), title);
+  assert.ok(body.includes("2026년 12월 25일 기준이에요") && body.includes("소득세법 제14조, 제129조"));
+  assert.ok(body.includes("값을 바꿔 다시 계산하려면 자바스크립트를 켜야 해요."));
+  // 수익률처럼 가정한 값은 그 까닭을 함께 적는다.
+  assert.ok(bodyOf(fileOf(offline, "tools/compound-cost/index.html")).includes(`<p class="pre-sub">가정한 값이에요. `));
+  assert.ok(body.includes(`<a href="/tools/savings-interest">적금 이자 계산기</a>`));
+  // 서버 목록을 읽지 못했으면 계산기에 적어 둔 이름으로 개념과 용어를 건다.
+  assert.ok(body.includes(`<a href="/learn/compounding">복리와 시간</a>`) && body.includes(`<a href="/glossary/compound-interest">복리</a>`));
+  // 달마다 표는 앞의 열두 줄만 적는다.
+  const loan = bodyOf(fileOf(offline, "tools/loan-repayment/index.html"));
+  assert.ok(loan.includes("<h2>달마다 표: 원리금균등</h2>") && loan.includes("처음 12줄만 적었어요. 모두 120줄이에요."));
+  // 화면마다 제목 하나, 본문이 든 표시가 하나씩 있다.
+  for (const route of TOOL_ROUTES) {
+    const page = fileOf(offline, `${route.slice(1)}/index.html`);
+    assert.equal(count(page, "<h1>"), 1, route);
+    assert.ok(page.includes(`<div class="pre" data-baked="${route}" data-wait="">`), route);
+    assert.ok(!page.includes("undefined") && !page.includes("NaN"), route);
+  }
+});
+
+test("계산기 화면은 서버 목록에 있는 개념과 용어로만 링크를 건다", async () => {
+  const responses = sample();
+  (responses.get(LISTS.tree) as { roots: unknown[] }).roots.push({ slug: "compounding", title: "복리의 힘", children: [] });
+  responses.set("/learning/concepts/compounding", { slug: "compounding", title: "복리의 힘" });
+  const output = await run(responses);
+  // 개념 화면에는 맞는 계산기로 가는 한 줄이 들어간다. 맞는 계산기가 없는 개념에는 없다.
+  assert.ok(bodyOf(fileOf(output, "learn/compounding/index.html")).includes(`<p>계산기: <a href="/tools/compound-cost">보수 차이가 긴 시간 뒤에 만드는 차이를 계산해 보기</a></p>`));
+  assert.ok(!bodyOf(fileOf(output, "learn/etf/index.html")).includes(`href="/tools/`));
+  const body = bodyOf(fileOf(output, "tools/deposit-interest/index.html"));
+  // 목록에 있는 개념은 서버의 이름으로 걸고, 없는 개념과 용어는 걸지 않는다.
+  assert.ok(body.includes(`<a href="/learn/compounding">복리의 힘</a>`));
+  assert.ok(!body.includes("/learn/cash") && !body.includes("/glossary/compound-interest") && !body.includes("<h2>관련 용어</h2>"));
+  // 용어 목록만 읽지 못했으면 용어는 계산기에 적어 둔 이름으로 건다.
+  responses.delete(LISTS.terms);
+  const noTerms = bodyOf(fileOf(await run(responses), "tools/deposit-interest/index.html"));
+  assert.ok(noTerms.includes(`<a href="/glossary/compound-interest">복리</a>`) && !noTerms.includes("/learn/cash"));
 });
 
 test("목록 응답에서 정적 HTML을 만들 주소를 정한다", async () => {
@@ -231,6 +302,8 @@ test("본문을 만든 응답의 경로를 적어 둔다", async () => {
   assert.equal(mark("privacy/index.html"), `<div class="pre" data-baked="/privacy" data-wait="">`);
   assert.equal(mark("about/index.html"), `<div class="pre" data-baked="/about" data-wait="">`);
   assert.equal(mark("market/index.html"), `<div class="pre" data-baked="/market" data-wait="">`);
+  assert.equal(mark("tools/index.html"), `<div class="pre" data-baked="/tools" data-wait="">`);
+  assert.equal(mark("tools/bond-price/index.html"), `<div class="pre" data-baked="/tools/bond-price" data-wait="">`);
   const noCert = sample();
   noCert.delete(LISTS.cert);
   assert.equal(/<div class="pre"[^>]*>/.exec(fileOf(await run(noCert), "academy/cert-lab/index.html"))?.[0], `<div class="pre" data-baked="/academy/cert-lab" data-wait="">`);
@@ -269,6 +342,15 @@ test("응답에 든 글은 태그가 되지 못한다", async () => {
   // 목록 화면에 실린 이름과 뜻풀이도 같다.
   const list = bodyOf(fileOf(await run(sample()), "glossary/index.html"));
   assert.ok(list.includes(`<a href="/glossary/risky">&lt;b&gt;굵게&lt;/b&gt;</a>`) && list.includes("&lt;i&gt;기울임&lt;/i&gt;"));
+});
+
+test("시장 시리즈 화면은 읽는 법만 담고 값은 담지 않는다", async () => {
+  const output = await run(sample());
+  const page = bodyOf(fileOf(output, "market/USD_KRW/index.html"));
+  assert.ok(page.includes("<h1>원/달러 환율</h1>"));
+  assert.ok(page.includes("읽는 법") && page.includes(`href="/learn/exchange-rates"`));
+  assert.ok(page.includes("지금 값과 지나온 값은 화면이 열리면 불러와요."));
+  assert.ok(bodyOf(fileOf(output, "market/index.html")).includes(`href="/market/US_CPI_YOY"`));
 });
 
 test("사이트 주소를 모르면 대표 주소와 sitemap을 만들지 않고 공유 그림은 경로로 둔다", async () => {

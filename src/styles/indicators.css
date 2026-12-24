@@ -1,21 +1,27 @@
-/* 시장 지표: 금리와 환율, 해외 주식 차트, 국내 주식 일별 시세 */
-.section.mk-rates { margin-top: 0; }
-.mk-rates .section-head { align-items: center; }
-.mk-rates .notice { margin-bottom: 14px; }
+/* 시장 지표: 환율과 금리와 물가, 한 시리즈의 긴 기록, 해외 주식 차트, 국내 주식 일별 시세 */
+.mk-top { padding: 24px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); }
+.notice + .mk-top { margin-top: 16px; }
+.mk-top .section-head { margin-bottom: 18px; }
+.stat-tiles.mk-tiles { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.mk-tiles .stat-value { font-size: 30px; }
+.mk-tiles .stat-value small { font-size: 16px; }
+.mk-tiles .stat-note > * { display: block; font-variant-numeric: tabular-nums; }
+.mk-lines { display: grid; gap: 6px; margin: 22px 0 0; padding: 18px 0 0 20px; border-top: 1px solid var(--border); color: var(--text); font-size: 15px; line-height: 1.7; font-variant-numeric: tabular-nums; }
 
-.rows.mk-list > li { display: grid; grid-template: "name now trend" auto "mean now trend" 1fr / minmax(0, 1fr) minmax(0, 290px) 260px; gap: 2px 32px; align-items: start; padding: 22px 24px; }
-.mk-list h3 { grid-area: name; }
-.mk-now { grid-area: now; }
-.mk-mean { grid-area: mean; }
+.rows.mk-list > li { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 200px) minmax(0, 270px) 220px; gap: 8px 28px; align-items: start; padding: 22px 24px; }
+.mk-list h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.mk-list h3 a { color: var(--text); }
+.mk-list h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mk-list h3 small { color: var(--text-muted); font-size: var(--fs-caption); font-weight: 400; }
+.mk-more { display: inline-flex; align-items: center; min-height: 38px; font-size: var(--fs-small); font-weight: 600; }
 .mk-now p:first-child { margin-top: 0; }
-.mk-now .tag { margin-right: 4px; }
-.mk-list .mk-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
-.mk-links a { display: inline-flex; align-items: center; min-height: 38px; font-weight: 600; }
+.rows .mk-none { grid-column: 2 / -1; margin: 0; }
+.mk-changes { display: grid; gap: 4px; margin: 0; padding: 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; list-style: none; }
 
 .mk-value, .rows .mk-value { margin: 0; color: var(--text); font-size: 15px; line-height: 1.4; }
 .mk-value strong { font-size: 25px; font-weight: 700; letter-spacing: -0.02em; }
 
-.mk-trend { grid-area: trend; min-width: 0; margin: 0; }
+.mk-trend { min-width: 0; margin: 0; }
 .mk-trend svg { display: block; width: 100%; max-width: 320px; height: auto; touch-action: pan-y; }
 .mk-trend polyline { fill: none; stroke: var(--text-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .mk-trend line { stroke: var(--border-strong); }
@@ -58,15 +64,101 @@
 .mk-prices span { position: absolute; left: 0; transform: translateY(-50%); color: var(--text-muted); font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
 .mk-days { display: flex; justify-content: space-between; margin-top: 6px; color: var(--text-muted); font-size: var(--fs-caption); }
 
-@media (max-width: 960px) {
-  .rows.mk-list > li { grid-template: "name trend" auto "now trend" 1fr "mean mean" auto / minmax(0, 1fr) 260px; }
-  .mk-mean { margin-top: 8px; }
+/* 받은 값이 없을 때, 출처, 아직 보여 드리지 못하는 것 */
+.mk-waiting { display: grid; justify-items: center; gap: 10px; color: var(--text-muted); font-size: 15px; text-align: center; }
+.mk-waiting > p { margin: 8px 0 0; }
+.mk-waiting .mk-names { justify-content: center; }
+.mk-sources ul { display: grid; gap: 10px; margin: 0 0 12px; padding: 0; list-style: none; }
+.mk-sources p { max-width: 60em; margin: 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.65; }
+.mk-sources p[lang="en"] { margin-top: 2px; color: var(--text-faint); font-size: var(--fs-caption); }
+.mk-blank { margin: var(--sp-6) 0 0; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: var(--fs-small); line-height: 1.65; }
+
+/* 한 시리즈의 긴 기록 */
+.ms-now { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 56px; padding: 24px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); }
+.ms-big { margin: 0; color: var(--text); font-size: var(--fs-lead); font-weight: 600; line-height: 1.2; }
+.ms-big strong { margin: 0 2px; font-size: 44px; font-weight: 800; letter-spacing: var(--ls-tight); }
+.ms-when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 0 0; color: var(--text-muted); font-size: var(--fs-small); }
+.ms-since { display: grid; flex: 1 1 420px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 32px; margin: 0; }
+.ms-since dt { color: var(--text-muted); font-size: var(--fs-small); }
+.ms-since dd { margin: 2px 0 0; font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.ms-since dt + dd { color: var(--text); font-size: var(--fs-body); font-weight: 600; }
+
+.ms-history .section-head { align-items: center; }
+.ms-frame { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; transition: opacity var(--dur-fast) var(--ease-out); }
+.ms-frame.is-pending { opacity: 0.5; }
+.ms-frame > p { margin: 0; }
+.ms-plot { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; padding: 20px 22px 14px 18px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); }
+.ms-read { grid-column: 1 / -1; min-height: 3em; margin: 0 0 6px; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.5; font-variant-numeric: tabular-nums; }
+.ms-read strong { margin-left: 6px; color: var(--text); font-size: var(--fs-lead); font-weight: 700; }
+.ms-marks { position: relative; grid-column: 2; height: 22px; color: var(--text-muted); font-size: var(--fs-caption); font-weight: 600; line-height: 22px; font-variant-numeric: tabular-nums; }
+.ms-marks span, .ms-x span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.ms-marks .is-start, .ms-x .is-start { transform: none; }
+.ms-marks .is-end, .ms-x .is-end { transform: translateX(-100%); }
+.ms-y { position: relative; grid-row: 3; grid-column: 1; color: var(--text-faint); font-size: var(--fs-caption); line-height: 1; font-variant-numeric: tabular-nums; }
+.ms-y span { position: absolute; right: 0; transform: translateY(-50%); white-space: nowrap; }
+.ms-y .ms-gauge { position: static; visibility: hidden; transform: none; }
+.ms-area { position: relative; grid-row: 3; grid-column: 2; min-width: 0; height: 340px; border-bottom: 1px solid var(--border-strong); cursor: crosshair; touch-action: pan-y; }
+.ms-area:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+.ms-area svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ms-area svg > * { fill: none; vector-effect: non-scaling-stroke; }
+.ms-grid { stroke: var(--border); }
+.ms-zero { stroke: var(--border-strong); }
+.ms-mark { stroke: var(--text-faint); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.ms-line { stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ms-cursor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--text-muted); pointer-events: none; }
+.ms-spot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 2px solid var(--surface); border-radius: 50%; background: var(--text); pointer-events: none; }
+.ms-spot.is-edge { border-color: var(--text); background: var(--surface); }
+.ms-tip { position: absolute; padding: 0 4px; border-radius: var(--r-1); background: var(--surface); color: var(--text-muted); font-size: var(--fs-caption); font-weight: 600; line-height: 1.3; white-space: nowrap; pointer-events: none; transform: translate(-50%, -150%); }
+.ms-tip.is-low { transform: translate(-50%, 50%); }
+.ms-tip.is-start { transform: translate(-4px, -150%); }
+.ms-tip.is-low.is-start { transform: translate(-4px, 50%); }
+.ms-tip.is-end { transform: translate(calc(-100% + 4px), -150%); }
+.ms-tip.is-low.is-end { transform: translate(calc(-100% + 4px), 50%); }
+.ms-x { position: relative; grid-row: 4; grid-column: 2; height: 26px; color: var(--text-faint); font-size: var(--fs-caption); line-height: 1; font-variant-numeric: tabular-nums; }
+.ms-x span { top: 9px; }
+
+.ms-edges { display: flex; flex-wrap: wrap; gap: 12px 48px; margin: 0; }
+.ms-edges dt { color: var(--text-muted); font-size: var(--fs-small); }
+.ms-edges dd { margin: 2px 0 0; color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.ms-edges dd strong { margin-right: 6px; color: var(--text); font-size: var(--fs-body); }
+.ms-events h3 { margin: 0 0 4px; font-size: var(--fs-body); font-weight: 700; }
+.ms-events ol { display: grid; gap: 8px; max-width: 60em; margin: 12px 0 0; padding-left: 26px; color: var(--text-muted); font-size: 15px; line-height: 1.65; }
+.ms-events li::marker { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ms-events time { margin-right: 4px; color: var(--text); font-weight: 600; }
+.ms-events a { font-size: var(--fs-small); font-weight: 600; white-space: nowrap; }
+.ms-table { max-height: 440px; overflow-y: auto; }
+.ms-table thead th { position: sticky; top: 0; }
+
+.ms-read-how ol { display: grid; gap: 8px; max-width: var(--measure); margin: 0; padding-left: 24px; line-height: 1.7; }
+.ms-calc-in { max-width: 280px; }
+.ms-calc-out { max-width: var(--measure); margin: 14px 0 0; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); color: var(--text-muted); font-size: 15px; line-height: 1.65; }
+.ms-calc-out p { margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+.ms-calc-out p:last-child { margin-bottom: 0; }
+.ms-calc-out strong { color: var(--text); font-size: var(--fs-section); font-weight: 700; letter-spacing: var(--ls-title); }
+.ms-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ms-links a { display: inline-flex; align-items: baseline; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--r-ctl); background: var(--surface); color: var(--text); font-weight: 600; }
+.ms-links a:hover { border-color: var(--border-strong); }
+.ms-links small { color: var(--text-muted); font-size: var(--fs-caption); font-weight: 400; }
+
+@media (max-width: 1100px) {
+  .rows.mk-list > li { grid-template-columns: minmax(0, 1fr) 220px; }
+  .mk-list .mk-name { grid-row: span 3; }
+  .mk-list .mk-none { grid-column: 2; }
 }
 
 @media (max-width: 720px) {
-  .rows.mk-list > li { grid-template: "name" auto "now" auto "mean" auto "trend" auto / minmax(0, 1fr); padding: 18px; }
-  .mk-trend { margin-top: 8px; }
+  .mk-top { padding: 18px; }
+  .stat-tiles.mk-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+  .mk-tiles .stat-value { font-size: 24px; }
+  .mk-tiles .stat-value small { font-size: 14px; }
+  .rows.mk-list > li { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+  .mk-list .mk-name { grid-row: auto; }
+  .mk-list .mk-none { grid-column: 1; }
   .mk-bar .seg button { flex: 1 0 auto; padding: 0 9px; }
   .mk-frame { height: 440px; }
   .mk-frame iframe { height: 438px; }
+  .ms-now { padding: 18px; }
+  .ms-big strong { font-size: 34px; }
+  .ms-plot { padding: 16px 16px 10px 12px; column-gap: 8px; }
+  .ms-area { height: 240px; }
 }

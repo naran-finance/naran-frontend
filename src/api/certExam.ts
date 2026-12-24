@@ -121,6 +121,8 @@ export interface MockExamResult {
   subjects: MockExamSubjectResult[];
   persisted: boolean;
   alreadySubmitted: boolean;
+  /** 저장은 했지만 도토리를 적지 않은 까닭. GUEST_PAPER는 로그인하지 않고 받은 시험지다. 까닭이 없으면 null */
+  rewardNote?: "GUEST_PAPER" | null;
   referenceYear: string;
   lawStandardNotice: string;
   copyrightNotice: string;
