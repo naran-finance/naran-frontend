@@ -1,19 +1,20 @@
 import { api } from "../../api/client";
 import { useLoad } from "../../hooks/useLoad";
 import { pct } from "../../lib/format";
-import LoadError from "../LoadError";
-import { PageSkeleton } from "../Skeleton";
-import { DIRECTIONS, type Score } from "./round";
+import { DIRECTIONS } from "./round";
 
-/** 이 화면을 쓴 모두의 선택과 내 기록. 번호가 바뀔 때마다 방금 고른 답까지 담아 다시 읽는다. */
-export default function CrowdRecord({ turn, score }: { turn: number; score: Score }) {
+/**
+ * 이 화면을 쓴 모두의 선택. 번호가 바뀔 때마다 방금 고른 답까지 담아 다시 읽는다.
+ * 표본이 모자라면 서버가 비율을 주지 않는다. 그때는 구역을 통째로 그리지 않는다. 읽는 중이거나 읽지 못했을 때도 자리를 잡지 않는다.
+ */
+export default function CrowdRecord({ turn }: { turn: number }) {
   const summary = useLoad(`${turn}`, () => api.getInsightSummary());
-  const mine = summary.data?.byType.find(item => item.experimentType === "PREDICT_CHALLENGE");
-  const total = mine?.totalCount ?? 0;
-  const enough = summary.data?.minSampleThreshold ?? 30;
+  const crowd = summary.data?.byType.find(item => item.experimentType === "PREDICT_CHALLENGE");
+  if (!crowd || crowd.successRatePct === null) return null;
+
   // 서버는 "방향 / 상품"을 한 묶음으로 센다. 화면에서는 방향끼리 다시 더한다.
   const picks = DIRECTIONS.map(direction => {
-    const parts = (mine?.topPatterns ?? []).filter(pattern => pattern.key.split(" / ")[0] === `DIRECTION_${direction.key}`);
+    const parts = crowd.topPatterns.filter(pattern => pattern.key.split(" / ")[0] === `DIRECTION_${direction.key}`);
     const judged = parts.filter(part => part.successRatePct !== null);
     const tries = judged.reduce((sum, part) => sum + part.count, 0);
     return {
@@ -30,27 +31,20 @@ export default function CrowdRecord({ turn, score }: { turn: number; score: Scor
         <h2 id="pr-crowd-title">모두의 기록</h2>
         <p>누가 골랐는지는 모으지 않고, 고른 방향과 결과만 세요.</p>
       </div>
-      {summary.failed && <LoadError message="모두의 기록을 불러오지 못했어요." onRetry={summary.reload} />}
-      {!summary.data && !summary.failed && <PageSkeleton rows={2} label="모두의 기록을 불러오는 중입니다" />}
-      {summary.data && (
-        <>
-          <dl className="stats">
-            <div><dt>내 적중률</dt><dd>{pct((score.wins / Math.max(score.played, 1)) * 100, 0)}</dd><dd>이 기기에서 푼 {score.played}번</dd></div>
-            <div><dt>모두의 적중률</dt><dd>{pct(mine?.successRatePct, 0)}</dd><dd>지금까지 {total.toLocaleString("ko-KR")}번{total < enough && `, ${enough}번이 안 돼 참고만 하세요`}</dd></div>
-            <div><dt>아무거나 골랐을 때</dt><dd>33%</dd><dd>셋 가운데 하나를 찍는 경우</dd></div>
-          </dl>
-          {picks.length > 0 && (
-            <ul className="pr-picks" aria-label="많이 고른 방향">
-              {picks.map(pick => (
-                <li key={pick.key}>
-                  <span>{pick.label}</span>
-                  <i style={{ width: `${(pick.count / most) * 100}%` }} />
-                  <span>{pick.count.toLocaleString("ko-KR")}번, {pct(pick.hitPct, 0)} 맞힘</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
+      <dl className="stats">
+        <div><dt>모두의 적중률</dt><dd>{pct(crowd.successRatePct, 0)}</dd><dd>지금까지 {crowd.totalCount.toLocaleString("ko-KR")}번</dd></div>
+        <div><dt>아무거나 골랐을 때</dt><dd>33%</dd><dd>셋 가운데 하나를 찍는 경우</dd></div>
+      </dl>
+      {picks.length > 0 && (
+        <ul className="pr-picks" aria-label="많이 고른 방향">
+          {picks.map(pick => (
+            <li key={pick.key}>
+              <span>{pick.label}</span>
+              <i style={{ width: `${(pick.count / most) * 100}%` }} />
+              <span>{pick.count.toLocaleString("ko-KR")}번{pick.hitPct !== null && `, ${pct(pick.hitPct, 0)} 맞힘`}</span>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );

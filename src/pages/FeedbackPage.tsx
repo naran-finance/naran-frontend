@@ -8,8 +8,9 @@ import PageHead from "../components/ui/PageHead";
 import Segmented from "../components/ui/Segmented";
 import Tag from "../components/ui/Tag";
 import { feedbackApi, type FeedbackKind, type MyFeedback } from "../api/feedback";
-import { ACCOUNT, SECTIONS, SERVICE, locate, pageLabel } from "../content/nav";
+import { ACCOUNT, SECTIONS, SERVICE, isShown, locate, pageLabel } from "../content/nav";
 import { useAuth } from "../context/AuthContext";
+import { useCapabilities } from "../context/CapabilitiesContext";
 import { useAction } from "../hooks/useAction";
 import { useLoad } from "../hooks/useLoad";
 import { withTarget, type FeedbackTarget } from "../lib/feedbackTarget";
@@ -35,6 +36,7 @@ const targetHint = ({ kind, id }: FeedbackTarget) => (kind === "question"
 
 export default function FeedbackPage() {
   const { isAuthenticated } = useAuth();
+  const { data } = useCapabilities();
   const { from, target } = (useLocation().state ?? {}) as { from?: string; target?: FeedbackTarget };
   const [kind, setKind] = useState<FeedbackKind>("BUG");
   const [page, setPage] = useState(() => (from && locate(from)?.page.to) || "");
@@ -71,7 +73,8 @@ export default function FeedbackPage() {
             <option value="">정하지 않음</option>
             {[...SECTIONS, ACCOUNT, SERVICE].map(section => (
               <optgroup key={section.id} label={section.label}>
-                {section.pages.map(item => <option key={item.to} value={item.to}>{item.label}</option>)}
+                {/* 메뉴에서 뺀 화면은 고르는 목록에서도 뺀다. 그 화면에서 넘어온 때만 남긴다. */}
+                {section.pages.filter(item => item.to === page || isShown(item, data)).map(item => <option key={item.to} value={item.to}>{item.label}</option>)}
               </optgroup>
             ))}
           </select>
