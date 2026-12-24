@@ -68,6 +68,45 @@
 .lp-cover-line .cn-word.is-open { background: none; color: var(--link); }
 .lp-cover-act { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin-top: 24px; }
 
+/* 실험실과 과정: 왼쪽은 흰 판 위의 가려진 차트, 오른쪽은 판 없이 이어지는 길. 한쪽을 받지 못하면 남은 쪽만 두고, 둘 다 없으면 간격도 없앤다. */
+.lp-pair.is-lab { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+.lp-pair.is-lab:has(> :empty) { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.lp-pieces .lp-wrap > .lp-pair.is-lab:not(:has(> :not(:empty))) { margin-top: 0; }
+
+.lp-predict { --rp-height: 250px; display: grid; gap: 16px; padding: 28px 30px 24px; border: 1px solid var(--border); border-radius: var(--r-4); background: var(--surface); }
+.lp-predict .rp-plot-read { margin-bottom: 10px; }
+.lp-predict h4 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.45; }
+.lp-predict-say p { margin: 6px 0 0; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.lp-predict-say .lp-predict-luck { color: var(--text-muted); font-size: 15px; }
+.lp-predict .pr-directions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lp-predict .pr-directions button { flex-direction: column; justify-content: center; gap: 2px; padding: 8px 6px; text-align: center; }
+.lp-predict .btn { justify-self: start; }
+.lp-predict-foot { margin: 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+
+/* 과정 지도의 큰길. 네모 마디 사이를 길이 잇고, 연 단계의 설명이 길 옆에 놓인다. */
+.lp-course { padding-top: 28px; }
+.lp-course-lead { margin: 10px 0 18px; color: var(--text-muted); font-size: var(--fs-body); line-height: 1.6; }
+.lp-road { margin: 0 0 14px; padding: 0; list-style: none; }
+.lp-road li { position: relative; padding-bottom: 10px; }
+.lp-road li:not(:last-child)::before { content: ""; position: absolute; top: 26px; bottom: -26px; left: 18px; width: 4px; background: var(--border-strong); transform-origin: top; }
+.lp-road button { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; min-height: 52px; padding: 6px 0; border: 0; background: none; color: var(--text); text-align: left; }
+.lp-road-mark { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--border-strong); border-radius: var(--r-ctl); background: var(--surface); color: var(--text-muted); font-size: 17px; font-weight: 800; line-height: 1; transition: border-color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out); }
+.lp-road button:hover .lp-road-mark { border-color: var(--text-faint); }
+.lp-road .is-open .lp-road-mark { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.lp-road strong { font-size: 18px; font-weight: 700; line-height: 1.4; letter-spacing: var(--ls-title); }
+.lp-road-count { color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.lp-road-stage { padding: 0 0 8px 54px; }
+.lp-road-stage p { margin: 0; line-height: 1.6; }
+@media (prefers-reduced-motion: no-preference) {
+  .lp-predict:not(.is-in) .rp-line { clip-path: inset(-10% 100% -10% 0); }
+  .lp-predict.is-in .rp-line.is-main { animation: lp-draw 1.2s var(--ease-out) both; }
+  .lp-road li::before { transition: transform 360ms var(--ease-out); }
+  .lp-road li:nth-child(2)::before { transition-delay: 240ms; }
+  .lp-road li:nth-child(3)::before { transition-delay: 480ms; }
+  .lp-road li:nth-child(n + 4)::before { transition-delay: 720ms; }
+  .lp-course:not(.is-in) .lp-road li::before { transform: scaleY(0); }
+}
+
 /* 만지는 개념 그림 */
 .lp-figure { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
 .lp-figure h3 { font-size: 28px; }
@@ -92,7 +131,6 @@
 .lp-numbers .stat-tile dt { font-size: var(--fs-body); }
 .lp-numbers .stat-value { font-size: clamp(40px, 3vw + 14px, 60px); }
 .lp-numbers .stat-value small { color: var(--text-muted); font-size: 20px; }
-.lp-numbers-note { margin: 32px 0 0; color: var(--text-faint); font-size: var(--fs-small); }
 
 /* 하루의 흐름 */
 .lp-flow { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: center; }
@@ -124,7 +162,7 @@
 .lp-closing .lp-actions { justify-content: center; }
 
 @media (max-width: 960px) {
-  .lp-rate, .lp-pair, .lp-figure, .lp-doors, .lp-flow, .lp-faq { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .lp-rate, .lp-pair, .lp-pair.is-lab, .lp-figure, .lp-doors, .lp-flow, .lp-faq { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .lp-pair { gap: var(--sp-8); }
   .lp-numbers .stat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
   .lp-sample { max-width: 420px; }
@@ -134,6 +172,8 @@
   .lp-head { margin-bottom: var(--sp-6); }
   .lp-head p { font-size: var(--fs-body); }
   .lp-pair { gap: 52px; }
+  .lp-predict { --rp-height: 160px; gap: 12px; margin: 0 -4px; padding: 20px 16px 16px; }
+  .lp-course { padding-top: 0; }
   .lp-rate { gap: 16px; }
   .lp-rate .ms-area { height: 200px; }
   .lp-rate-now p, .lp-figure h3 + p { font-size: var(--fs-body); }
