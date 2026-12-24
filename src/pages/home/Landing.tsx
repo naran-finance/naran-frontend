@@ -10,11 +10,7 @@ import "../../styles/landing.css";
 const DoranCampusScene = lazy(() => import("../../components/DoranCampusScene"));
 const LandingMore = lazy(() => import("../../components/landing/LandingMore"));
 
-const POINTS = [
-  "가입하지 않아도 오늘 문제를 바로 풀 수 있어요.",
-  "베타 동안 모든 기능이 무료예요.",
-  "종목을 추천하거나 매매를 권하지 않아요.",
-];
+const POINTS = ["가입 없이 바로 풀어요", "베타 동안 무료예요", "매매를 권하지 않아요"];
 
 /** 처음 온 사람의 홈. 첫 화면에서 무엇을 하는 곳인지 보여 주고 오늘의 문제를 바로 풀게 한다. */
 export default function Landing() {
@@ -30,6 +26,9 @@ export default function Landing() {
               <Link className="btn btn-primary btn-large" to="/login" state={{ tab: "signup" }}>무료로 시작하기</Link>
               <Link className="btn btn-secondary btn-large" to="/course">처음부터 배우기</Link>
             </div>
+            <ul className="lp-points">
+              {POINTS.map(point => <li key={point}><Icon name="check" size={18} />{point}</li>)}
+            </ul>
           </div>
 
           <div className="lp-stage">
@@ -37,8 +36,8 @@ export default function Landing() {
             <div className="lp-stage-top ink" aria-hidden="true">
               <div className="lp-charts">
                 <span><LiveChart /></span>
-                <span><LiveChart /></span>
-                <span><LiveChart /></span>
+                <span><LiveChart start="area" /></span>
+                <span><LiveChart start="bar" /></span>
               </div>
               <p className="lp-stage-note">움직이는 차트는 꾸민 그림이에요. 실제 시세가 아니에요.</p>
             </div>
@@ -46,9 +45,6 @@ export default function Landing() {
           </div>
 
           <div className="lp-hero-extra">
-            <ul className="lp-points">
-              {POINTS.map(point => <li key={point}><Icon name="check" size={18} />{point}</li>)}
-            </ul>
             <div className="lp-doran"><Suspense fallback={null}><DoranCampusScene /></Suspense></div>
           </div>
         </div>

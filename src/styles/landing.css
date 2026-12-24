@@ -15,14 +15,14 @@
 .lp-hero-copy h1 { margin: 0; color: var(--text); font-size: var(--fs-display); font-weight: 800; line-height: var(--lh-tight); letter-spacing: var(--ls-tight); }
 .lp-lead { max-width: 27em; margin: 20px 0 0; color: var(--text-muted); font-size: var(--fs-lead); line-height: 1.65; }
 
-.lp-hero-extra { grid-area: extra; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 280px); gap: 16px 24px; align-items: end; }
-.lp-points { display: grid; align-self: start; gap: 10px; margin: 0; padding: 0; color: var(--text-muted); font-size: 15px; line-height: 1.55; list-style: none; }
-.lp-points li { display: flex; align-items: flex-start; gap: 8px; }
-.lp-points svg { flex: none; margin-top: 2px; color: var(--text); }
+.lp-points { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 22px 0 0; padding: 0; color: var(--text-muted); font-size: 15px; line-height: 1.55; list-style: none; }
+.lp-points li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.lp-points svg { flex: none; color: var(--text); }
+.lp-hero-extra { grid-area: extra; display: flex; align-items: flex-end; justify-content: flex-end; }
 /* 도란 그림이 늦게 와도 자리가 밀리지 않게 높이를 잡아 둔다. */
-.lp-doran { min-height: 276px; }
+.lp-doran { width: min(100%, 316px); min-height: 306px; margin-right: 8px; }
 
-.lp-stage { grid-area: stage; position: relative; display: grid; align-content: start; gap: 12px; padding: 18px; }
+.lp-stage { grid-area: stage; position: relative; display: grid; align-content: start; align-self: start; gap: 12px; padding: 18px; }
 .lp-stage-bg { position: absolute; inset: 0; border-radius: var(--r-4); background: var(--ink); }
 .lp-stage-top { position: relative; background: none; }
 .lp-charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -44,8 +44,6 @@
 
 @media (max-width: 1120px) {
   .lp-hero-grid { gap: 32px 48px; }
-  .lp-hero-extra { grid-template-columns: minmax(0, 1fr); }
-  .lp-doran { width: min(100%, 300px); }
 }
 
 @media (max-width: 960px) {
@@ -53,8 +51,8 @@
   .lp-hero-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "copy" "stage" "extra"; gap: 28px; }
   .lp-hero-copy { padding-top: 0; }
   .lp-try { min-height: 420px; }
-  .lp-hero-extra { grid-template-columns: minmax(0, 1fr) minmax(0, 240px); align-items: center; }
-  .lp-doran { min-height: 240px; }
+  .lp-hero-extra { justify-content: center; }
+  .lp-doran { margin-right: 0; }
 }
 
 @media (max-width: 720px) {
@@ -67,6 +65,6 @@
   .lp-charts { gap: 8px; }
   .lp-charts > span { padding: 8px 8px 2px; }
   .lp-try { padding: 18px 16px 20px; }
-  .lp-hero-extra { grid-template-columns: minmax(0, 1fr); }
-  .lp-doran { justify-self: center; width: min(100%, 300px); min-height: 290px; }
+  .lp-points { margin-top: 18px; font-size: var(--fs-small); }
+  .lp-doran { width: min(100%, 250px); min-height: 250px; }
 }
