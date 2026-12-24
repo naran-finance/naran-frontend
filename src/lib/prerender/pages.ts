@@ -1,9 +1,15 @@
 import { GUIDES, type Guide } from "../../content/guides.ts";
 import type { LegalDocument } from "../../content/legal.ts";
 import {
-  HOME_TITLE, SITE_DESCRIPTION, SITE_NAME, closed, conceptMeta, courseMeta, guideMeta, slugOk, staticMeta, termMeta,
+  HOME_TITLE, SITE_DESCRIPTION, SITE_NAME, closed, conceptMeta, courseMeta, guideMeta, slugOk, staticMeta, termMeta, toolMeta,
   type PageMeta,
 } from "../pageMeta.ts";
+import { TOOLS, exampleOf } from "../tools/defs.ts";
+import { initialValues, shown, valueText } from "../tools/fields.ts";
+import { GROUPS, TOOLS_PATH, TOOL_NOTE, nextTools, toolForConcept, toolPath } from "../tools/list.ts";
+import { comma } from "../tools/money.ts";
+import { RULES_AS_OF } from "../tools/rules.ts";
+import type { Ref, ToolDef } from "../tools/types.ts";
 import { EMPTY, html, outerLink, type Markup } from "./html.ts";
 import { CONCEPT_FIGURES } from "../../content/conceptFigures.ts";
 import { describeFigure } from "../figures/index.ts";
@@ -162,6 +168,7 @@ export interface Names {
 const HUBS: { path: string; name: string }[] = [
   { path: "/courses", name: "배우기" },
   { path: "/glossary", name: "용어 사전" },
+  { path: TOOLS_PATH, name: "계산기" },
   { path: "/academy/cert-lab", name: "투운사 시험" },
   { path: "/guide", name: "ETF 가이드" },
   { path: "/about", name: "서비스 소개" },
@@ -336,6 +343,8 @@ export function conceptPage(slug: string, response: unknown, names: Names): Page
   const explanation = Array.isArray(concept.explanation) ? concept.explanation.flatMap(paragraphs) : paragraphs(concept.explanation);
   // 개념 그림은 화면과 같이 설명 첫 문단 바로 뒤에 둔다. 글로 읽을 수 있게 한 문장과 표로 옮긴다.
   const body = [explanation[0] ?? EMPTY, picture(slug), ...explanation.slice(1)];
+  // 이 개념을 숫자로 바꿔 볼 계산기. 화면과 같은 자리(숫자로 보기 다음)에 한 줄로 둔다.
+  const tool = toolForConcept(slug);
   return {
     path, meta, kind: "article",
     crumbs: [
@@ -345,7 +354,7 @@ export function conceptPage(slug: string, response: unknown, names: Names): Page
     ],
     main: html`<h1>${title}</h1>${lead ? html`<p class="pre-lead">${lead}</p>` : ""}${body}${example && text(example.title)
       ? html`<section><h2>숫자로 보기: ${text(example.title)}</h2>${bullets(texts(example.steps), true)}${text(example.note) ? html`<p class="pre-sub">${text(example.note)}</p>` : ""}</section>` : ""}${
-      figure(concept.figure)}${part("기억할 점", bullets(texts(concept.keyPoints)))}${part("자주 하는 오해", paragraphs(concept.misconception))}${
+      tool ? html`<p>계산기: <a href="${toolPath(tool.id)}">${tool.invite}</a></p>` : ""}${figure(concept.figure)}${part("기억할 점", bullets(texts(concept.keyPoints)))}${part("자주 하는 오해", paragraphs(concept.misconception))}${
       part("실제로 확인할 것", bullets(texts(concept.checklist)))}${part("관련 용어", linkList(named(concept.terms, names.terms, "/glossary")))}${
       part("이 개념 아래의 개념", linkList(records(concept.children).filter(child => slugOk(child.slug) && text(child.title)).map(child => ({
         to: `/learn/${text(child.slug)}`, name: text(child.title), note: text(child.summary),
@@ -467,6 +476,84 @@ export function certPage(overview: unknown): Page | null {
         return html`<li><strong>${text(subject.name)}</strong>${text(subject.description) ? html` <span>${text(subject.description)}</span>` : ""}${extra ? html` <small>${extra}</small>` : ""}</li>`;
       })}</ul>`)}${[text(body.lawStandardNotice), text(body.notice)].filter(Boolean).map(line => html`<p class="pre-note">${line}</p>`)}`,
   };
+}
+
+/* ---------- 계산기: 응답 없이 만든다 ---------- */
+
+/** 계산기 모음. 묶음과 차례는 화면과 같다. */
+export function toolsPage(): Page {
+  const meta = fixed(TOOLS_PATH);
+  return {
+    path: TOOLS_PATH, meta, kind: "website", crumbs: [{ name: heading(meta), path: TOOLS_PATH }],
+    main: html`<h1>${heading(meta)}</h1><p class="pre-lead">${meta.description}</p><p class="pre-sub">계산기 ${num(TOOLS.length)}개</p>${GROUPS.map(group =>
+      html`<section><h2>${group.name}</h2><p>${group.lead}</p>${linkList(TOOLS.filter(tool => tool.group === group.id).map(tool => ({
+        to: toolPath(tool.id), name: tool.name, note: tool.short,
+      })))}</section>`)}`,
+    data: abs => [{
+      "@context": "https://schema.org", "@type": "ItemList", name: heading(meta), numberOfItems: TOOLS.length,
+      itemListElement: TOOLS.map((tool, index) => ({ "@type": "ListItem", position: index + 1, name: tool.name, url: abs(toolPath(tool.id)) })),
+    }],
+    wait: "",
+  };
+}
+
+/** 표에 넣는 달마다 줄 수. 나머지는 앱 화면에서 본다. */
+const TABLE_ROWS = 12;
+
+/** 서버 목록에서 읽은 개념과 용어의 이름. 읽지 못한 쪽은 null이다. */
+export interface KnownNames {
+  concepts: Map<string, string> | null;
+  terms: Map<string, string> | null;
+}
+
+const UNKNOWN: KnownNames = { concepts: null, terms: null };
+
+/**
+ * 계산기 하나. 숫자를 넣는 칸은 앱이 그리므로, 여기에는 처음 값으로 계산한 보기와 설명을 글과 표로 적는다.
+ * 서버 목록을 읽었으면 거기 있는 개념과 용어만 그 이름으로 걸고, 읽지 못했으면 계산기에 적어 둔 이름으로 건다.
+ */
+export function toolPage(tool: ToolDef, known: KnownNames = UNKNOWN): Page {
+  const meta = toolMeta(tool);
+  const path = toolPath(tool.id);
+  const values = initialValues(tool.fields);
+  const result = exampleOf(tool);
+  const { figure: chart, tables = [], cautions = [] } = result;
+  const inputs = tool.fields.filter(field => shown(field, values)).map(field => [field.label, valueText(field, values[field.id])]);
+  const assumed = tool.fields.flatMap(field => (field.kind === "number" && field.assumed && shown(field, values) ? [`${field.label}: ${field.assumed}`] : []));
+  const refs = (list: Ref[], from: Map<string, string> | null, base: string): LinkRow[] =>
+    list.filter(ref => !from || from.has(ref.slug)).map(ref => ({ to: `${base}/${ref.slug}`, name: from?.get(ref.slug) ?? ref.title }));
+  const monthly = tables[0];
+  return {
+    path, meta, kind: "website",
+    crumbs: [{ name: heading(fixed(TOOLS_PATH)), path: TOOLS_PATH }, { name: tool.name, path }],
+    main: html`<h1>${tool.name}</h1><p class="pre-lead">${tool.lead}</p><section><h2>처음 값으로 계산한 보기</h2>${table(["넣는 값", "보기"], inputs)}<p>${
+      result.sentence}</p>${table(["결과", "값"], result.stats.map(stat => [stat.label, stat.note ? `${stat.value} (${stat.note})` : stat.value]))}${
+      cautions.map(line => html`<p>${line}</p>`)}${assumed.length > 0 ? html`<p class="pre-sub">가정한 값이에요. ${assumed.map(closed).join(" ")}</p>` : ""}<noscript><p class="pre-sub">값을 바꿔 다시 계산하려면 자바스크립트를 켜야 해요.</p></noscript></section><section><h2>${
+      chart.title}</h2>${table(
+      [`단위: ${chart.unit}`, ...chart.series.map(one => one.name)],
+      chart.labels.map((label, index) => [label, ...chart.series.map(one => { const value = one.values[index]; return Number.isFinite(value) ? comma(value, chart.money ? 0 : 2) : ""; })]),
+    )}<p class="pre-sub">${chart.caption}</p></section>${part("계산식", bullets(result.steps, true))}${monthly
+      ? html`<section><h2>달마다 표: ${monthly.title}</h2>${table(monthly.columns, monthly.rows.slice(0, TABLE_ROWS))}${
+        monthly.rows.length > TABLE_ROWS ? html`<p class="pre-sub">처음 ${num(TABLE_ROWS)}줄만 적었어요. 모두 ${num(monthly.rows.length)}줄이에요.</p>` : ""}</section>` : ""}${
+      part("자주 하는 오해", tool.myths.map(item => html`<h3>${item.myth}</h3><p>${item.fact}</p>`))}${part("계산 방식과 기준", html`${bullets(tool.method)}<p class="pre-sub">${
+        dayText(RULES_AS_OF)} 기준이에요. 세율과 제도가 바뀌면 결과도 달라져요.</p>${tool.sources.length > 0 ? html`<ul class="pre-links">${tool.sources.map(source => {
+        const link = outerLink(source.url);
+        return html`<li>${link ? html`<a href="${link}">${source.name}</a>` : source.name}</li>`;
+      })}</ul>` : ""}`)}${part("관련 개념", linkList(refs(tool.concepts, known.concepts, "/learn")))}${
+      part("관련 용어", linkList(refs(tool.terms, known.terms, "/glossary")))}${
+      part("이어서 쓸 계산기", linkList(nextTools(tool).map(next => ({ to: toolPath(next.id), name: next.name, note: next.short }))))}<p class="pre-note">${TOOL_NOTE}</p>`,
+    data: abs => [{
+      "@context": "https://schema.org", "@type": "WebApplication", name: tool.name, description: meta.description, inLanguage: "ko",
+      applicationCategory: "FinanceApplication", operatingSystem: "Any", isAccessibleForFree: true, url: abs(path), provider: organization(abs),
+      offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
+    }],
+    wait: "",
+  };
+}
+
+/** 응답 없이 만드는 계산기 화면 전부. 서버에 닿지 못한 빌드에서도 만든다. */
+export function toolPages(known: KnownNames = UNKNOWN): Page[] {
+  return [toolsPage(), ...TOOLS.map(tool => toolPage(tool, known))];
 }
 
 /** 지나온 길의 구조화 데이터. 절대 주소가 있어야 뜻이 있으므로 사이트 주소를 모르면 만들지 않는다. */

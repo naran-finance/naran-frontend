@@ -6,6 +6,8 @@ import type { GroupId, ToolInfo } from "./types.ts";
  */
 
 export const TOOLS_PATH = "/tools";
+/** 계산기 화면 맨 아래에 적는 안내. 화면과 정적 HTML이 같은 글을 쓴다. */
+export const TOOL_NOTE = "배우려고 쓰는 계산기예요. 실제 금액은 금융회사의 계산 방식과 가입 조건에 따라 달라질 수 있고, 어떤 상품도 권하지 않아요.";
 export const toolPath = (id: string) => `${TOOLS_PATH}/${id}`;
 
 export const GROUPS: { id: GroupId; name: string; lead: string }[] = [
@@ -46,8 +48,8 @@ export const TOOL_LIST: ToolInfo[] = [
     keywords: ["적금", "정기적금", "적금 이자", "세후 이자", "만기 수령액", "이자소득세", "15.4%", "단리", "월복리", "적금 이자 절반"],
     invite: "매달 넣을 돈과 금리로 적금의 세후 이자를 계산해 보기",
     concepts: [
-      { slug: "interest-dividend-tax", title: "이자와 배당에 붙는 세금" },
       { slug: "cash", title: "예금과 현금성 자산" },
+      { slug: "interest-dividend-tax", title: "이자와 배당에 붙는 세금" },
       { slug: "goal-based", title: "목적자금과 만기 매칭" },
     ],
     terms: [
@@ -182,10 +184,10 @@ export const TOOL_LIST: ToolInfo[] = [
     keywords: ["배당금", "배당 세금", "배당소득세", "세후 배당", "15.4%", "해외 주식 배당", "미국 주식 배당", "배당 실수령"],
     invite: "배당금에서 세금을 떼고 받는 돈을 계산해 보기",
     concepts: [
+      { slug: "interest-dividend-tax", title: "이자와 배당에 붙는 세금" },
       { slug: "dividend", title: "배당" },
       { slug: "ex-dividend-rights", title: "배당락과 권리락" },
       { slug: "financial-income-tax", title: "금융소득종합과세" },
-      { slug: "interest-dividend-tax", title: "이자와 배당에 붙는 세금" },
     ],
     terms: [
       { slug: "dividend-income-tax", title: "배당소득세" },
@@ -226,7 +228,6 @@ export const TOOL_LIST: ToolInfo[] = [
     concepts: [
       { slug: "exchange-rates", title: "환율" },
       { slug: "currency-exposure", title: "환노출과 환헤지" },
-      { slug: "trading-cost", title: "매매비용과 스프레드" },
     ],
     terms: [
       { slug: "exchange-rate", title: "환율" },
