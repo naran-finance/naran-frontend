@@ -4,7 +4,7 @@ import { progressApi } from "../../api/progress";
 import { useAuth } from "../../context/AuthContext";
 import { useProgress } from "../../context/ProgressContext";
 import { useLoad } from "../../hooks/useLoad";
-import { withThisWeek } from "../../lib/progress";
+import { streakLine, withThisWeek } from "../../lib/progress";
 import StudyHeatmap from "../progress/StudyHeatmap";
 import { Skeleton } from "../Skeleton";
 import StreakCalendar from "./StreakCalendar";
@@ -34,10 +34,7 @@ export default function DailyRecord({ stats, today }: { stats: DailyStats | null
       ) : (
         <>
           <p className="streak-now"><strong>{streak.current}</strong>일 연속</p>
-          <p className="streak-meta">
-            {streak.doneToday ? "오늘도 이어 갔어요." : streak.current > 0 ? "오늘 풀면 하루가 더해져요." : "오늘 풀면 다시 1일부터 이어져요."}
-            {streak.longest > streak.current ? ` 가장 길게는 ${streak.longest}일이에요.` : ""}
-          </p>
+          <p className="streak-meta">{streakLine(streak)}</p>
         </>
       )}
       {history.data ? <StudyHeatmap days={withThisWeek(history.data.days, summary.week.days)} today={today} compact />

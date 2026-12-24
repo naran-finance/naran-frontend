@@ -49,10 +49,10 @@
 
 /* 휴대폰에서는 이어서 할 것의 단추가 첫 화면 가까이 오게 사이를 줄인다. */
 @media (max-width: 560px) {
-  .df-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; padding: 16px 0 18px; }
+  .df-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin-top: 16px; padding: 14px 0 16px; }
   .df-stats .stat-value { font-size: 28px; }
   .daily-finished > .df-tomorrow { margin-top: 12px; }
-  .df-step { gap: 12px; min-height: 0; margin-top: 14px; padding: 16px 18px; }
+  .df-step { gap: 12px; min-height: 0; margin-top: 12px; padding: 14px 18px 16px; }
   .df-step .btn-large { flex: 1 1 100%; }
   .df-step-act { flex: 1 1 100%; }
   .df-recap-act { grid-column: 2; }

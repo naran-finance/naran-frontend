@@ -131,6 +131,17 @@ export function weekCells(days: ProgressDay[], today: string): WeekCell[] {
   }));
 }
 
+/**
+ * 연속 학습일 옆에 적는 한마디. 0일이면 어떻게 시작하는지, 오늘 아직 안 했으면 오늘 하면 며칠째인지,
+ * 오늘 했으면 이어 간 것과 가장 긴 기록을 말한다. 첫날에는 "이어 갔다"고 하지 않는다.
+ */
+export function streakLine({ current, longest, doneToday }: ProgressSummary["streak"]): string {
+  if (current === 0) return longest > 0 ? "오늘 풀면 다시 1일부터 이어져요." : "한 문제만 풀어도 연속 학습이 시작돼요.";
+  if (!doneToday) return `오늘 학습하면 ${current + 1}일째예요.`;
+  if (current === 1) return longest > 1 ? `오늘 다시 시작했어요. 가장 길게는 ${longest}일이에요.` : "오늘 시작했어요. 내일도 하면 2일째예요.";
+  return longest > current ? `오늘도 이어 갔어요. 가장 길게는 ${longest}일이에요.` : "오늘도 이어 갔어요. 지금이 가장 긴 기록이에요.";
+}
+
 /** 이번 주 목표까지 남은 날. 이미 채웠으면 0. */
 export const weekDaysLeft = (week: ProgressSummary["week"]) => Math.max(0, week.goalDays - week.doneDays);
 

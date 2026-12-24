@@ -22,7 +22,7 @@ interface Load<T> {
 const number = (value: number) => value.toLocaleString("ko-KR");
 
 function streakNote({ current, longest }: ProgressSummary["streak"]): string {
-  if (longest === 0) return "한 문제만 풀어도 시작돼요.";
+  if (longest === 0) return "아직 기록이 없어요.";
   if (current >= longest) return "지금 이어 가는 기록이에요.";
   return current > 0 ? `지금은 ${number(current)}일째예요.` : "오늘 풀면 다시 1일부터 이어져요.";
 }
@@ -69,7 +69,7 @@ export default function MySummary({ userId, summary, failed, onRetry, courses, t
           <div className="stat-tile"><dt>통과한 개념</dt><dd className="stat-note">{courses.failed ? "불러오지 못했어요." : <Skeleton width={90} height={36} />}</dd></div>
         )}
         {studied !== null && points !== null ? (
-          <StatTile label="최근 12주에 학습한 날" value={studied} unit="일" note={studied > 0 ? `도토리 ${number(points)}개를 얻었어요.` : "문제를 풀면 오늘 칸부터 채워져요."} />
+          <StatTile label="최근 12주에 학습한 날" value={studied} unit="일" note={studied > 0 ? `도토리 ${number(points)}개를 얻었어요.` : undefined} />
         ) : (
           <div className="stat-tile"><dt>최근 12주에 학습한 날</dt><dd className="stat-note">{history.failed ? "불러오지 못했어요." : <Skeleton width={90} height={36} />}</dd></div>
         )}

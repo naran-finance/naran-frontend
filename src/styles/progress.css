@@ -124,20 +124,27 @@
   .heat-tables { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 
-/* 휴대폰: 레벨과 연속 학습을 한 줄에, 이번 주 목표를 그 아래에 둔다. 첫 화면에 다 들어오도록 낮게 잡는다. */
+/*
+ * 휴대폰: 레벨과 연속 학습의 숫자를 한 줄에 두고, 두 칸의 설명은 그 아래에 한 줄씩 길게 적는다. 이번 주 목표는 그 아래.
+ * 설명이 띠의 너비를 다 쓰도록 두 칸의 틀을 풀어(display: contents) 안의 줄을 띠의 격자에 바로 놓는다.
+ */
 @media (max-width: 560px) {
-  .progress-band dl { grid-template-columns: minmax(0, 1fr) auto; }
-  .progress-band dl > div { padding: 18px 18px 18px; }
-  .progress-band dl > div:nth-child(2) { min-width: 104px; }
-  .progress-band dl > div:nth-child(2) .band-note { display: none; }
+  .progress-band dl { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 14px; padding: 18px 18px 0; }
+  .progress-band dl > div:not(.band-week) { display: contents; }
   .band-value { font-size: 26px; }
-  .band-level { column-gap: 14px; }
-  .band-level .band-ring { grid-row: 1 / span 2; }
+  .progress-band .band-level .band-ring { grid-column: 1; grid-row: 1 / span 2; }
   .band-level .band-ring .ring { width: 56px !important; height: 56px !important; }
   .band-level .band-ring svg { width: 100%; height: 100%; }
   .band-level .ring-label { font-size: 20px; }
-  .band-level .band-note { grid-column: 1 / -1; margin-top: 10px; }
-  .progress-band dl > .band-week { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; padding-top: 14px; }
+  .progress-band .band-level > dt { grid-column: 2; grid-row: 1; }
+  .progress-band .band-level > .band-value { grid-column: 2; grid-row: 2; }
+  .progress-band .band-streak > dt { grid-column: 3; grid-row: 1; }
+  .progress-band .band-streak > .band-value { grid-column: 3; grid-row: 2; }
+  .progress-band .band-streak > dt, .progress-band .band-streak > .band-value { padding-left: 18px; border-left: 1px solid var(--border); }
+  .progress-band .band-level > .band-value, .progress-band .band-streak > .band-value { margin-top: 0; padding-top: 2px; }
+  .progress-band .band-level > .band-note { grid-column: 1 / -1; grid-row: 3; margin-top: 12px; }
+  .progress-band .band-streak > .band-note { grid-column: 1 / -1; grid-row: 4; margin-top: 2px; }
+  .progress-band dl > .band-week { display: grid; grid-column: 1 / -1; grid-row: 5; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; margin: 16px -18px 0; padding: 14px 18px 18px; }
   .band-week .band-value { margin: 0; font-size: 20px; }
   .band-week .band-value small { font-size: var(--fs-small); }
   .band-week .band-strip, .band-week .band-note { grid-column: 1 / -1; }

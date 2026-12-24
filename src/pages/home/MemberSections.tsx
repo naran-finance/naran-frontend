@@ -57,7 +57,7 @@ export function TodayHead({ name, today, daily, failed, onRetry, step, todayPoin
             : <p className="mh-lead" role="status" aria-label="오늘의 학습을 불러오는 중입니다"><Skeleton width={220} height={18} /></p>}
         {todayPoints !== null && (
           todayPoints > 0 ? <p className="mh-acorns">오늘 얻은 도토리 <AcornCount value={todayPoints} size={18} /></p>
-            : <p className="mh-acorns">오늘은 아직 도토리가 없어요. 한 문제만 풀어도 쌓여요.</p>
+            : <p className="mh-acorns">오늘은 아직 도토리가 없어요. 문제를 풀 때마다 쌓여요.</p>
         )}
       </div>
       <div className="mh-today-act">

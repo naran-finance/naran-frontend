@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { FreshBadge, MyCourse, MyCourses, ProgressSummary } from "../api/progress.ts";
 import {
-  celebrationsOf, diffProgress, heatLevel, heatWeeks, isSolvingPath, levelProgress, mergeCelebrations, pickContinue, streakMilestone, weekCells,
-  weekDaysLeft, weekOutlook, withThisWeek,
+  celebrationsOf, diffProgress, heatLevel, heatWeeks, isSolvingPath, levelProgress, mergeCelebrations, pickContinue, streakLine, streakMilestone,
+  weekCells, weekDaysLeft, weekOutlook, withThisWeek,
 } from "./progress.ts";
 
 const badge = (code: string): FreshBadge => ({ code, title: code, description: "", earnedAt: "2026-12-24T14:00:00+09:00" });
@@ -125,6 +125,16 @@ test("문제를 푸는 화면에서는 축하 창을 미룬다", () => {
   assert.equal(isSolvingPath("/academy/cert-lab-guide"), false);
   assert.equal(isSolvingPath("/today"), false);
   assert.equal(isSolvingPath("/"), false);
+});
+
+test("연속 학습일 옆의 한마디: 0일, 오늘 하기 전, 첫날, 이어 간 날을 따로 말한다", () => {
+  assert.equal(streakLine({ current: 0, longest: 0, doneToday: false }), "한 문제만 풀어도 연속 학습이 시작돼요.");
+  assert.equal(streakLine({ current: 0, longest: 6, doneToday: false }), "오늘 풀면 다시 1일부터 이어져요.");
+  assert.equal(streakLine({ current: 4, longest: 6, doneToday: false }), "오늘 학습하면 5일째예요.");
+  assert.equal(streakLine({ current: 1, longest: 1, doneToday: true }), "오늘 시작했어요. 내일도 하면 2일째예요.");
+  assert.equal(streakLine({ current: 1, longest: 6, doneToday: true }), "오늘 다시 시작했어요. 가장 길게는 6일이에요.");
+  assert.equal(streakLine({ current: 5, longest: 5, doneToday: true }), "오늘도 이어 갔어요. 지금이 가장 긴 기록이에요.");
+  assert.equal(streakLine({ current: 5, longest: 9, doneToday: true }), "오늘도 이어 갔어요. 가장 길게는 9일이에요.");
 });
 
 test("이번 주 일곱 칸에 요일, 오늘, 아직 오지 않은 날을 붙인다", () => {

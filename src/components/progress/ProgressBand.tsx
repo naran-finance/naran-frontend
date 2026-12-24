@@ -1,17 +1,11 @@
 import type { ProgressSummary } from "../../api/progress";
-import { levelProgress, weekOutlook } from "../../lib/progress";
+import { levelProgress, streakLine, weekOutlook } from "../../lib/progress";
 import Acorn from "./Acorn";
 import LevelRing from "./LevelRing";
 import WeekStrip from "./WeekStrip";
 import "../../styles/progress.css";
 
 const number = (value: number) => value.toLocaleString("ko-KR");
-
-function streakNote({ current, longest, doneToday }: ProgressSummary["streak"]): string {
-  if (current === 0) return longest > 0 ? "오늘 풀면 다시 1일부터 이어져요." : "한 문제만 풀어도 연속 학습이 시작돼요.";
-  if (!doneToday) return `오늘 학습하면 ${current + 1}일째예요.`;
-  return longest > current ? `오늘도 이어 갔어요. 가장 길게는 ${longest}일이에요.` : "오늘도 이어 갔어요. 지금이 가장 긴 기록이에요.";
-}
 
 function weekNote(week: ProgressSummary["week"], today: string): string {
   if (week.met) return "이번 주 목표를 채웠어요.";
@@ -31,10 +25,10 @@ export default function ProgressBand({ summary, today }: { summary: ProgressSumm
           <dd className="band-value"><Acorn size={22} /><span className="sr-only">도토리</span>{number(summary.points)}<small>개</small></dd>
           <dd className="band-note">다음 레벨까지 {number(levelProgress(summary).left)}개 남았어요.</dd>
         </div>
-        <div>
+        <div className="band-streak">
           <dt>연속 학습</dt>
           <dd className="band-value">{number(streak.current)}<small>일</small></dd>
-          <dd className="band-note">{streakNote(streak)}</dd>
+          <dd className="band-note">{streakLine(streak)}</dd>
         </div>
         <div className="band-week">
           <dt>이번 주 목표</dt>
