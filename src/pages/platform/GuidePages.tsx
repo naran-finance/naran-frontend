@@ -67,16 +67,19 @@ export function GuideArticlePage() {
 }
 
 const DOES: { title: string; text: string; pages: string[] }[] = [
-  { title: "배우기", text: "금융 개념과 용어를 읽고, 짧은 문제로 이해했는지 확인해요.", pages: ["/today", "/courses", "/glossary"] },
-  { title: "연습하기", text: "지나간 가격으로 판단해 보고, 내가 세운 규칙과 버릇을 숫자로 돌아봐요.", pages: ["/predict", "/replay", "/studio"] },
-  { title: "견줘 보기", text: "ETF의 보수, 크기, 구조를 같은 기준일 숫자로 나란히 놓고 봐요.", pages: ["/funds", "/compare", "/market"] },
+  { title: "배우기", text: "날마다 다섯 문제를 풀고, 개념과 용어를 읽고 카드로 외워요.", pages: ["/today", "/courses", "/glossary", "/glossary/cards"] },
+  { title: "투운사 시험 준비", text: "세 과목 문제를 해설과 함께 풀고, 외울 것은 가리고 외우고, 모의고사로 확인해요.", pages: ["/academy/cert-lab", "/academy/cert-lab/notes", "/academy/cert-lab/formulas"] },
+  { title: "연습하기", text: "지나간 가격으로 판단해 보고, 내가 세운 규칙과 버릇을 숫자로 돌아봐요.", pages: ["/replay", "/predict", "/studio"] },
+  { title: "계산하고 읽기", text: "이자와 대출을 계산하고, 읽던 기사의 용어를 풀고, 가진 자산의 쏠림을 봐요.", pages: ["/tools", "/reader", "/wealth"] },
+  { title: "시장 보기", text: "환율, 금리, 물가의 흐름과 다음 발표가 언제인지 봐요.", pages: ["/market", "/market/calendar", "/guide"] },
+  { title: "견줘 보기", text: "ETF의 보수, 크기, 구조를 같은 기준일 숫자로 나란히 놓고 봐요.", pages: ["/funds", "/compare"] },
+  { title: "돌아보기", text: "가입하면 틀린 문제와 책갈피, 메모가 한곳에 모이고, 지난 한 주에 한 것을 볼 수 있어요.", pages: ["/me", "/me/weekly"] },
 ];
-/** 실제 상품 자료가 없어 상품 찾기와 비교를 메뉴에서 뺀 동안에는 견줘 보기 대신 이것을 보여 준다. */
-const LOOKS = { title: "살펴보기", text: "금리와 환율 같은 시장 지표를 보고, 가진 자산의 쏠림과 보수를 계산해요.", pages: ["/market", "/wealth", "/guide"] };
 
 export function AboutPage() {
   const { data } = useCapabilities();
-  const does = DOES.map(item => (item.pages.every(to => linkShown(to, data)) ? item : LOOKS));
+  // 실제 상품 자료가 없어 메뉴에서 뺀 화면을 가리키는 줄은 여기서도 뺀다.
+  const does = DOES.filter(item => item.pages.every(to => linkShown(to, data)));
   return (
     <main className="page">
       <PageHead title={pageLabel("/about")} lead="나란은 금융을 배우고, 지나간 가격으로 판단을 연습하고, 내 판단을 돌아보는 교육 서비스예요." />
@@ -103,7 +106,7 @@ export function AboutPage() {
           <dl>
             <div>
               <dt>실제 자료</dt>
-              <dd>{pageLabel("/market")}의 환율, 금리, 물가는 미국 연준, 유럽중앙은행, 미국 노동통계국이 발표한 값이에요. {pageLabel("/predict")}와 {pageLabel("/replay")}의 실제 장면도 이 환율과 금리의 지난 기록을 써요. 미국 주식 차트는 TradingView가 보여 주는 화면이에요.</dd>
+              <dd>{pageLabel("/market")}의 환율, 금리, 물가는 미국 연준, 유럽중앙은행, 미국 노동통계국이 발표한 값이에요. {pageLabel("/predict")}와 {pageLabel("/replay")}의 실제 장면도 이 환율과 금리의 지난 기록을 써요. 미국 주식 차트는 TradingView가 보여 주는 화면이에요. {pageLabel("/market/calendar")}의 날짜는 기관마다 공개한 일정표에서 옮겼어요.</dd>
             </div>
             <div>
               <dt>예시 자료</dt>
@@ -123,9 +126,10 @@ export function AboutPage() {
           </p>
           <p>지금은 광고도 없어요. 나중에 싣게 되면 광고라고 적은 자리에만 넣고, 상품 순서나 계산 결과에는 영향을 주지 않을 거예요.</p>
         </Part>
-        <Part title="내 자산 정보">
+        <Part title="내가 적은 것">
           <p>
-            {pageLabel("/wealth")}에 적은 내용은 이 브라우저에서만 계산하고, 저장을 직접 고른 때에만 계정에 남겨요.
+            {pageLabel("/wealth")}에 적은 내용은 이 브라우저에서만 계산하고, 저장을 직접 고른 때에만 계정에 남겨요.{" "}
+            {pageLabel("/reader")}에 붙여 넣은 글은 서버로 보내지 않고, {pageLabel("/tools")}에 넣은 값도 계정에 남지 않아요.
             그 밖에 받는 정보는 <Link to="/privacy">{pageLabel("/privacy")}</Link>에 적어 두었어요.
           </p>
         </Part>

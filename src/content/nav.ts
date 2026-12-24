@@ -117,8 +117,8 @@ export const ACCOUNT: NavSection = {
   label: "내 정보",
   short: "내 정보",
   pages: [
-    { to: "/me", label: "내 학습", desc: "진도, 오답, 복습 일정" },
-    { to: "/me/weekly", label: "주간 리포트", desc: "지난 한 주에 한 것과 이번 주에 할 것" },
+    { to: "/me", label: "내 학습", desc: "진도, 오답, 복습 일정, 노트", words: ["메모", "책갈피", "배지", "도토리", "틀린 문제"] },
+    { to: "/me/weekly", label: "주간 리포트", desc: "지난 한 주에 한 것과 이번 주에 할 것", words: ["지난주", "돌아보기", "공유"] },
     { to: "/notifications", label: "알림", desc: "댓글, 의견의 답, 운영 안내, 경제 일정" },
     { to: "/start", label: "성향 진단", desc: "한 달에 한 번 투자 성향 확인", also: ["/diagnosis", "/result", "/explore", "/product", "/history"] },
     { to: "/settings", label: "계정 설정", desc: "비밀번호, 간편 로그인, 탈퇴" },

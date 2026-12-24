@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
+import { saveFile } from "../../lib/saveFile";
 import { track } from "../../lib/usage";
 import { defaultShare, shareCard, shareChoices, type ShareItem, type WeeklyReport } from "../../lib/weekly";
 import Modal from "../ui/Modal";
@@ -37,11 +38,7 @@ export default function ShareWeek({ report, onClose }: { report: WeeklyReport; o
         if (reason instanceof DOMException && reason.name === "AbortError") return;
       }
     }
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = file.name;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    saveFile(blob, file.name);
     setNotice("그림을 내려받았어요.");
   };
 
