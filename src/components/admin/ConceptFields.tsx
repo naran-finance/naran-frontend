@@ -1,7 +1,6 @@
 import type { AdminConceptSummary, SimulationScenario } from "../../api/types";
-import { diagramChoices } from "../../content/conceptDiagrams";
-import ConceptDiagram from "../ConceptDiagram";
 import Segmented from "../ui/Segmented";
+import ConceptFigureNote from "./ConceptFigureNote";
 import { LEVELS, type ConceptForm } from "./conceptForm";
 import Field from "./Field";
 import type { Source } from "./Loaded";
@@ -24,8 +23,6 @@ export default function ConceptFields({ form, set, change, choices, slug }: {
   const { concepts, scenarios } = choices;
   const parentsOf = (level: number) => concepts.filter(item => item.level === level - 1 && item.slug !== slug);
   const parents = parentsOf(form.level);
-  // 전에 적어 둔 이름이 그릴 수 있는 그림이 아니어도 고르기 전까지는 그대로 둔다.
-  const unknownDiagram = form.diagramKey !== "" && !diagramChoices.some(item => item.key === form.diagramKey);
 
   return (
     <>
@@ -78,14 +75,7 @@ export default function ConceptFields({ form, set, change, choices, slug }: {
       <Field label="실제 상품에서 확인할 것" help="한 줄에 하나씩, 8줄까지 적을 수 있어요." wide>
         <textarea className="field-input" value={form.checklist} onChange={event => set("checklist", event.target.value)} required />
       </Field>
-      <Field label="구조 그림" help="미리 만들어 둔 그림 가운데 하나를 골라요. 없음으로 두면 그림 자리가 나오지 않아요. 숫자로 보기와 막대, 선, 표 같은 그림은 여기서 고치지 않아요." wide>
-        <select className="field-input" value={form.diagramKey} onChange={event => set("diagramKey", event.target.value)}>
-          <option value="">없음</option>
-          {unknownDiagram && <option value={form.diagramKey}>{form.diagramKey} (만들어 둔 그림이 없어 나오지 않아요)</option>}
-          {diagramChoices.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}
-        </select>
-      </Field>
-      {form.diagramKey && !unknownDiagram && <div className="is-wide ad-diagram"><ConceptDiagram kind={form.diagramKey} /></div>}
+      <ConceptFigureNote slug={slug} />
       <Field label="출처 이름">
         <input className="field-input" value={form.sourceName} maxLength={200} onChange={event => set("sourceName", event.target.value)} required />
       </Field>

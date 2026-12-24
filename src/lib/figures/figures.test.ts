@@ -1,18 +1,23 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CONCEPT_FIGURES } from "../../content/conceptFigures.ts";
-import { bondPrice } from "./bond.ts";
-import { marketBuy, ASKS } from "./book.ts";
-import { dailyPath } from "./daily.ts";
+import { bondPrice, lendingReturn, modifiedDuration, priceChange } from "./bond.ts";
+import { impactCost, marketBuy, ASKS } from "./book.ts";
+import { basisOf, dailyPath, rolled, timeValue } from "./daily.ts";
 import { dayName } from "./days.ts";
 import { buyingPower } from "./economy.ts";
-import { fixed, formatValue, initialVals, man, niceStep, trim } from "./format.ts";
-import { grown } from "./growth.ts";
+import { eok, fixed, formatValue, initialVals, man, niceStep, trim, wonMan } from "./format.ts";
+import { afterFee, grown } from "./growth.ts";
 import { describeFigure, FAMILIES, modelOf } from "./index.ts";
-import { mixedVol } from "./mix.ts";
-import { breakEven, optionProfit } from "./payoff.ts";
+import { creditState, wipeout } from "./margin.ts";
+import { protectedOf, yearly } from "./market.ts";
+import { mixedVol, spreadVol } from "./mix.ts";
+import { dividendYield, gapRate, timesOf } from "./multiple.ts";
+import { breakEven, elsReturn, optionProfit, sameMoney, shortProfit } from "./payoff.ts";
 import { needed } from "./recover.ts";
-import { withheld } from "./tax.ts";
+import { exitCost, outcome } from "./spread.ts";
+import { claimsOf, ownersShare } from "./statement.ts";
+import { afterTaxRate, withheld } from "./tax.ts";
 import type { Scene } from "./types.ts";
 
 const near = (actual: number, expected: number, tolerance = 0.01) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} != ${expected}`);
@@ -28,6 +33,11 @@ test("숫자를 적는 법", () => {
   assert.equal(formatValue("hour", 9 * 60 + 5), "09:05");
   assert.equal(formatValue("pp", 0.25), "+0.25%p");
   assert.equal(niceStep(100, 4), 25);
+  assert.equal(wonMan(2_625_000), "262만 5,000원");
+  assert.equal(wonMan(960_000), "96만 원");
+  assert.equal(wonMan(9_500), "9,500원");
+  assert.equal(eok(7.5), "7.5억 원");
+  assert.equal(formatValue("eok", 150), "150억 원");
 });
 
 test("낙폭과 회복: 본문의 숫자와 같다", () => {
@@ -96,6 +106,99 @@ test("이자와 배당의 세금: 100만 원에서 154,000원을 뗀다", () => 
   const cut = withheld(1_000_000);
   near(cut.income + cut.local, 154000);
   near(cut.net, 846000);
+});
+
+test("결과의 폭: 기간이 길수록 가운데 값도 폭도 커진다", () => {
+  const short = outcome(7, 18, 3);
+  const long = outcome(7, 18, 20);
+  near(short.center, 1.225, 0.001);
+  assert.ok(short.low < 1 && short.high > short.center && short.bad < short.low);
+  assert.ok(long.high - long.low > short.high - short.low);
+  near(outcome(3, 0, 5).low, outcome(3, 0, 5).high, 1e-9);
+});
+
+test("팔 때 드는 비용: 호가 틈의 절반에 주문이 밀어내는 몫을 더한다", () => {
+  near(exitCost(5000, 2_000_000, 0.05), 0.075, 0.0001);
+  near(exitCost(5000, 5000, 0.6), 1.3, 0.0001);
+  near(impactCost(5000, 200_000), 0.158, 0.001);
+  // 나흘에 나누면 하루치가 4분의 1이 되어 비용은 절반
+  near(impactCost(5000 / 4, 200_000), impactCost(5000, 200_000) / 2, 1e-9);
+});
+
+test("보수: 해마다 1%를 떼면 30년 뒤 차이가 크다", () => {
+  near(afterFee(6, 0, 30), grown(6, 30), 1e-9);
+  near(afterFee(6, 1, 30), 4.25);
+  near(afterFee(6, 0.1, 30), 5.57);
+});
+
+test("여러 종목에 나누기: 흔들림은 줄지만 함께 움직이는 몫은 남는다", () => {
+  near(spreadVol(1, 30, 0.3), 30);
+  near(spreadVol(20, 30, 0.3), 17.36);
+  assert.ok(spreadVol(1000, 30, 0.3) > 30 * Math.sqrt(0.3) - 0.01);
+});
+
+test("듀레이션: 만기가 길수록 크고, 금리가 오르면 값이 내린다", () => {
+  near(modifiedDuration(3, 3), 2.83);
+  near(modifiedDuration(3, 10), 8.53);
+  near(modifiedDuration(3, 20), 14.86);
+  near(priceChange(3, 10, 1), -8.11);
+  near(priceChange(3, 10, -1), 8.98);
+  near(priceChange(3, 10, 0), 0, 1e-9);
+});
+
+test("신용위험: 못 갚는 곳이 늘면 높은 금리가 깎여 나간다", () => {
+  near(lendingReturn(7, 0, 40), 7);
+  near(lendingReturn(7, 5, 40), 3.65);
+  near(lendingReturn(7, 10, 40), 0.3);
+});
+
+test("선물과 옵션: 같은 돈으로 잡는 크기, 베이시스, 롤오버, 시간 가치", () => {
+  assert.deepEqual(sameMoney(1000, 5, 10, 2.5), { spot: 50, futures: 500, option: 1000 });
+  near(basisOf(30, 60, 1.8), 0.9);
+  assert.equal(basisOf(0, 60, 1.8), 0);
+  near(rolled(12, 0.5), 94.19);
+  near(timeValue(30, 60, 2500), 1767.77);
+  assert.equal(timeValue(0, 60, 2500), 0);
+});
+
+test("조건이 붙은 상품과 공매도: 본문의 손익과 같다", () => {
+  assert.equal(elsReturn(60, 60, 20), 20);
+  assert.equal(elsReturn(55, 60, 20), -45);
+  assert.equal(shortProfit(10000, 7000, 100), 300_000);
+  assert.equal(shortProfit(10000, 15000, 100), -500_000);
+  assert.equal(shortProfit(10000, 30000, 100), -2_000_000);
+  // 확인 문제: 20,000원에 50주를 공매도하고 26,000원에 갚으면 30만 원 손실
+  assert.equal(shortProfit(20000, 26000, 50), -300_000);
+});
+
+test("신용거래: 500만 원에 500만 원을 빌렸을 때", () => {
+  assert.deepEqual(creditState(500, 500, -20), { worth: 800, left: 300, onMine: -40, ratio: 160 });
+  assert.deepEqual(creditState(500, 500, -30), { worth: 700, left: 200, onMine: -60, ratio: 140 });
+  assert.equal(wipeout(2), 50);
+  assert.equal(wipeout(10), 10);
+});
+
+test("주가를 견주는 배수와 괴리율", () => {
+  assert.equal(timesOf(7200, 600), 12);
+  near(timesOf(7200, 5000), 1.44);
+  near(dividendYield(500, 20000), 2.5);
+  near(gapRate(10100, 10000), 1);
+  near(gapRate(9900, 10000), -1);
+});
+
+test("주주와 채권자: 남는 몫과 받는 차례", () => {
+  assert.deepEqual(ownersShare(100, 20, 25), { tax: 20, left: 60 });
+  assert.deepEqual(ownersShare(30, 20, 25), { tax: 2.5, left: 7.5 });
+  assert.deepEqual(ownersShare(10, 20, 25), { tax: 0, left: -10 });
+  assert.deepEqual(claimsOf(150, 100), { lender: 100, owner: 50 });
+  assert.deepEqual(claimsOf(60, 100), { lender: 60, owner: 0 });
+});
+
+test("보호 한도와 약속의 크기", () => {
+  assert.deepEqual(protectedOf(15000), { safe: 10000, over: 5000 });
+  assert.deepEqual(protectedOf(7500), { safe: 7500, over: 0 });
+  near(yearly(3), 42.58);
+  near(afterTaxRate(3.2), 2.7072, 0.0001);
 });
 
 const kinds: Scene["kind"][] = ["plot", "rows", "book", "days", "flow", "candle", "dots"];

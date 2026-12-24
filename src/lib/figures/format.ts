@@ -25,6 +25,20 @@ export function man(value: number): string {
   return rest === 0 ? `${sign}${fixed(eok)}억 원` : `${sign}${fixed(eok)}억 ${fixed(rest)}만 원`;
 }
 
+/** 원 단위의 돈을 만 원에서 끊어 적는다. wonMan(2625000) -> "262만 5,000원" */
+export function wonMan(value: number): string {
+  const rounded = Math.round(value);
+  const sign = rounded < 0 ? "-" : "";
+  const size = Math.abs(rounded);
+  if (size < 10000) return `${sign}${fixed(size)}원`;
+  const rest = size % 10000;
+  const head = man(Math.floor(size / 10000));
+  return rest === 0 ? `${sign}${head}` : `${sign}${head.replace(/ 원$/, "")} ${fixed(rest)}원`;
+}
+
+/** 억 원 단위의 돈 */
+export const eok = (value: number) => `${trim(value)}억 원`;
+
 export const pct = (value: number, digits = 1) => `${trim(value, digits)}%`;
 /** 부호를 붙인 퍼센트. 오름과 내림을 색만으로 가르지 않으려고 쓴다. */
 export const signedPct = (value: number, digits = 1) => `${value > 0 ? "+" : ""}${trim(value, digits)}%`;
@@ -45,6 +59,7 @@ export function formatValue(fmt: Fmt, value: number): string {
     case "shares": return `${fixed(value)}주`;
     case "hour": return `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(Math.round(value % 60)).padStart(2, "0")}`;
     case "bp": return `${trim(value, 2)}%p`;
+    case "eok": return eok(value);
     default: return trim(value, 2);
   }
 }
