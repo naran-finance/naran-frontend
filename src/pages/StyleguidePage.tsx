@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import { TopicThreadView } from "../components/community/TopicThread";
+import ProgressSamples from "../components/progress/ProgressSamples";
 import { WakeMessage } from "../components/shell/WakeNotice";
 import Accordion from "../components/ui/Accordion";
 import CountUp from "../components/ui/CountUp";
@@ -180,6 +181,10 @@ export default function StyleguidePage() {
           <div><dt>정답률</dt><dd className="is-good">74%</dd><dd>지난달보다 3%p 높아요</dd></div>
           <div><dt>숫자 올라가기</dt><dd><CountUp value={1280} /></dd><dd>CountUp</dd></div>
         </dl>
+      </Block>
+
+      <Block title="진도와 도토리" note="진도 띠, 레벨 고리, 12주 칸 그림, 배지예요. 아래 단추로 도토리를 얻었을 때의 한 줄과 축하 창을 띄워 볼 수 있어요.">
+        <ProgressSamples />
       </Block>
 
       <Block title="빈 화면, 펼치는 목록, 묻는 창">

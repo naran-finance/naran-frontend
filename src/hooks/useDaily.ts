@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ApiError } from "../api/client";
 import { dailyApi, type DailyQuestion, type DailyToday, type DailyTrack } from "../api/daily";
 import { useAuth } from "../context/AuthContext";
+import { notifyActivity } from "../lib/activity";
 import { guestTrack, saveGuestAnswer, withGuestAnswers } from "../lib/guestDaily";
 
 export const messageOf = (error: unknown) =>
@@ -41,6 +42,7 @@ export function useDaily() {
         stats,
         questions: today.questions.map(item => (item.id === question.id ? { ...item, result: response.result } : item)),
       });
+      if (isAuthenticated) notifyActivity("daily");
     },
   };
 }
