@@ -3,6 +3,7 @@ import { api, sessionTurn, setAuthHandlers, setSignedIn, type SignupAgreements }
 import { syncGuestData } from "../api/guestSync";
 import type { LoginResponse, MfaTicket, Permission, UserResponse } from "../api/types";
 import ConfirmIdentity from "../components/auth/ConfirmIdentity";
+import { clearAcademyRecords } from "../lib/academyRecord";
 
 /** 다음에 열 때 이름을 바로 보여 주려고 남기는 값. 이메일은 남기지 않고, 정말 로그인한 상태인지는 서버에 다시 묻는다. */
 const REMEMBERED_KEY = "finmate.user";
@@ -179,6 +180,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await api.logout();
       forgetSession();
+      // 단계별 퀴즈의 기록(naran.academy.*)은 계정이 아니라 이 브라우저에만 남는다. 같은 기기를 쓰는 다음 사람에게 보이지 않게 지운다.
+      clearAcademyRecords();
     } catch {
       setNotice({ tone: "danger", text: "로그아웃하지 못했어요. 인터넷 상태를 확인하고 다시 눌러 주세요." });
     }

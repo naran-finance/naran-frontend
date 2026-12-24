@@ -6,6 +6,7 @@
 .ac-score dl > div { display: flex; align-items: baseline; gap: 8px; }
 .ac-score dt { color: var(--text-muted); font-size: 15px; }
 .ac-score dd { margin: 0; font-size: 18px; font-weight: 700; }
+.ac-score .ac-basis { flex-basis: 100%; margin-top: 2px; }
 .panel.ac-confirm { margin-bottom: 28px; }
 .ac-confirm h2 { margin: 0 0 6px; font-size: 18px; font-weight: 700; }
 .ac-confirm p { margin: 0; line-height: 1.7; }

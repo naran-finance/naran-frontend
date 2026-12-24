@@ -58,7 +58,7 @@ export default function Step({ step, number, next }: { step: AcademyWorld; numbe
             </Question>
           ))}
         </ol>
-        <p className="ac-basis">점수는 처음 맞힐 때 한 번만 받아요. 이어서 맞힐수록 최대 15점을 더 받아요.</p>
+        <p className="ac-basis">점수와 연속 정답은 문제마다 처음 고른 답으로만 계산해요. 이어서 맞힐수록 최대 15점을 더 받아요.</p>
       </section>
 
       {next

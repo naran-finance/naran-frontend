@@ -653,7 +653,8 @@ export interface AdminConceptContent {
   keyPoints: string[];
   checklist: string[];
   misconception: string;
-  diagramKey: string;
+  /** 구조 그림이 없는 개념은 null */
+  diagramKey: string | null;
   sourceName: string;
   sourceUrl: string;
   simulationId: string | null;
