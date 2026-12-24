@@ -1,0 +1,26 @@
+/* 배우는 내용에 묶인 커뮤니티 글: 주제 칩과, 배우는 화면에 끼워 넣는 "이 주제의 질문" 칸 */
+
+/* 주제 칩. 공용 Tag를 감싼다. 이름이 길면 줄이고, 손가락으로도 눌리게 누르는 자리를 위아래로 넓힌다. */
+.cm-topic { position: relative; display: inline-flex; min-width: 0; max-width: 100%; border-radius: var(--r-1); vertical-align: middle; }
+.cm-topic > .tag { min-width: 0; max-width: 100%; color: var(--text); }
+.cm-topic-kind { flex: none; color: var(--text-muted); font-weight: 400; }
+.cm-topic-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+a.cm-topic::before { content: ""; position: absolute; inset: -8px -2px; }
+a.cm-topic:hover .cm-topic-name { text-decoration: underline; text-underline-offset: 3px; }
+
+/* 이 주제의 질문. 앞에 본문이 있을 때만 위를 띄운다. 제목은 어느 단계로 쓰든 같은 크기다. */
+.cm-thread:not(:first-child) { margin-top: var(--sp-6); }
+.cm-thread > .section-head { margin-bottom: var(--sp-3); }
+.cm-thread > .section-head :is(h2, h3, h4) { margin: 0; font-size: var(--fs-lead); font-weight: 700; line-height: 1.4; letter-spacing: var(--ls-title); }
+.cm-thread .rows > li { padding: 0; }
+.cm-thread .rows > li > a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding: 14px 20px; }
+.cm-thread .rows > li > a:focus-visible { outline-offset: -2px; }
+.cm-thread .rows > li > a > strong { flex: 1 1 14em; min-width: 0; overflow-wrap: anywhere; }
+.cm-thread .rows > li > a > span { display: flex; gap: 12px; margin: 0; color: var(--text-faint); font-size: var(--fs-caption); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cm-thread-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.cm-thread .rows + .cm-thread-foot { margin-top: var(--sp-3); }
+.cm-thread-foot > p { margin: 0; color: var(--text-muted); font-size: 15px; line-height: 1.6; }
+
+@media (max-width: 720px) {
+  .cm-thread .rows > li > a { padding: 14px 16px; }
+}

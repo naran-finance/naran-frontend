@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { CertGradedItem, CertQuestionItem, CertQuestionsResponse, CertSubjectCode } from "../../api/types";
 import { scrollBehavior } from "../../lib/motion";
+import TopicThread from "../community/TopicThread";
 import Notice from "../ui/Notice";
 import Segmented from "../ui/Segmented";
 import Tag from "../ui/Tag";
@@ -185,6 +186,7 @@ export default function PracticeSet({ set, query, active, kept, onKeep, jump, ne
               )}
             </div>
           </div>
+          {result && <TopicThread type="CERT_QUESTION" topicKey={result.questionId} label={result.topic} heading="h3" />}
         </article>
 
         <aside className="ct-side" aria-label="문제 번호와 진행">

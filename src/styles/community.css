@@ -17,25 +17,34 @@ a.cm-quiet { display: inline-flex; align-items: center; }
 .cm-more { display: grid; width: 38px; padding: 0; place-items: center; }
 .cm-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 8px; font-size: var(--fs-small); }
 
-/* 글 목록. 줄 전체가 링크다. */
+/* 글 목록. 제목 링크가 줄 전체를 덮어 어디를 눌러도 글이 열린다. 주제 칩은 그 위에 올려 따로 눌리게 한다. */
 .cm-toolbar form { flex: 1 1 220px; }
 .cm-toolbar form .field-input { width: 100%; }
 .cm-board > .cm-count { margin-bottom: 8px; }
-.cm-board > :is(.btn, .notice) { margin-top: 14px; }
-.rows.cm-posts > li { padding: 0; }
-.rows.cm-posts > li > a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; }
-.rows.cm-posts > li > a:focus-visible { outline-offset: -2px; }
-.cm-post { min-width: 0; max-width: 860px; }
+.cm-board > :is(.btn, .notice, .empty-state) { margin-top: 14px; }
+.cm-board > .notice:first-child { margin: 0 0 16px; }
+.rows.cm-posts > li { position: relative; gap: 16px; padding: 16px 20px; }
+/* 맨 위에 고정한 글은 바탕을 한 단계 가라앉혀 아래 글과 구분한다. */
+.rows.cm-posts > li.is-pinned { padding-block: 14px; background: var(--surface-paper); }
+.cm-post { flex: 1; min-width: 0; max-width: 860px; }
+.cm-post-title { display: block; color: var(--text); font-weight: 600; line-height: 1.5; }
+.cm-post-title::after { content: ""; position: absolute; inset: 0; }
+.cm-post-title:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.cm-post-title:focus-visible { outline: none; }
+.cm-post-title:focus-visible::after { outline: 2px solid var(--primary); outline-offset: -2px; }
 .cm-post p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .cm-posts .cm-meta { margin-top: 6px; color: var(--text-faint); font-size: var(--fs-caption); }
-.cm-posts .cm-meta > span { margin: 0; color: inherit; font-size: inherit; }
-.cm-posts .cm-meta > .tag { display: inline-flex; color: var(--text-muted); line-height: 1.4; }
+.cm-posts .cm-topic { z-index: 1; }
 .cm-posts .doran-emo { display: inline-flex; margin: 0; line-height: 0; }
 
 /* 글 하나 */
 .cm-text { margin: 0; font-size: 17px; line-height: 1.85; white-space: pre-line; }
 .cm-read article > .doran-emo { margin-bottom: 14px; }
-.cm-read article > :is(.cm-report, .notice) { margin-bottom: 24px; }
+.cm-read article > :is(.cm-report, .notice, .cm-staff) { margin-bottom: 24px; }
+/* 운영자에게만 보이는 줄. 글의 일부가 아니라는 것을 점선으로 알린다. */
+.cm-staff { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; border: 1px dashed var(--border-strong); border-radius: var(--r-2); color: var(--text-muted); font-size: var(--fs-small); }
+.cm-staff > span { margin-right: auto; font-weight: 600; }
+.cm-staff > .error-text { flex-basis: 100%; margin: 0; }
 .cm-read .section > .cm-meta { margin-bottom: 14px; }
 .cm-read .section > .page-note { margin-top: 16px; }
 .cm-read .section > :is(.btn, .notice, .cm-composer) { margin-top: 16px; }
@@ -68,6 +77,8 @@ button.cm-reaction[aria-pressed="true"] { border-color: var(--text); color: var(
 .cm-form label:not(.check), .cm-form textarea, .cm-composer textarea { display: block; }
 .cm-form select { max-width: 360px; }
 .cm-form > .cm-hint { margin: 0; }
+.cm-topic-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 38px; color: var(--text-muted); font-size: var(--fs-small); }
+.cm-topic-pick + .cm-hint { margin-top: 2px; }
 .cm-report { gap: 16px; }
 .cm-report textarea { min-height: 84px; }
 .cm-under { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
@@ -95,7 +106,7 @@ button.cm-reaction[aria-pressed="true"] { border-color: var(--text); color: var(
   .cm-toolbar form { flex-basis: 100%; }
   .cm-toolbar > select { flex: 1 1 100px; }
   .cm-toolbar > .btn { flex: 1 1 auto; min-height: 42px; }
-  .rows.cm-posts > li > a { padding: 14px 16px; }
+  .rows.cm-posts > li { padding: 14px 16px; }
   .cm-text { font-size: var(--fs-body); }
   .cm-stream { padding: 0 14px; }
 }

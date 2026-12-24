@@ -9,6 +9,7 @@ import LoadError from "../components/LoadError";
 import QuizPanel from "../components/QuizPanel";
 import SimulatorPanel from "../components/SimulatorPanel";
 import { PageSkeleton } from "../components/Skeleton";
+import TopicThread from "../components/community/TopicThread";
 import PageHead from "../components/ui/PageHead";
 import Tabs from "../components/ui/Tabs";
 import { useLoad } from "../hooks/useLoad";
@@ -92,6 +93,7 @@ function Concept({ concept, order }: { concept: LearningConceptDetail; order: Le
         {tab === "quiz" && <QuizPanel slug={concept.slug} />}
         {tab === "try" && <SimulatorPanel slug={concept.slug} />}
       </Tabs>
+      <TopicThread type="CONCEPT" topicKey={concept.slug} label={concept.title} heading="h3" />
       {at >= 0 && (
         <nav className="concept-pager" aria-label="이전, 다음 개념">
           {order[at - 1] ? <Link to={conceptUrl(order[at - 1].slug)}><span>이전</span>{order[at - 1].title}</Link> : <span />}
