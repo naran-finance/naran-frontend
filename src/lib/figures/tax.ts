@@ -135,7 +135,7 @@ export const threshold: Model = vals => {
     }], { ticks: [0, 1000, 2000, 3000, 4000, 5000].map(at => ({ at, label: at === 0 ? "0" : `${at / 1000}천만` })) }),
     sentence: over > 0
       ? `한 해 이자와 배당이 ${man(amount)}이면 ${man(COMBINE_LINE)}까지는 14%로 계산하고, 넘는 ${man(over)}은 근로소득 같은 다른 소득에 더해 그 사람의 세율 구간으로 다시 계산해요. 다음 해 5월에 신고해요.`
-      : `한 해 이자와 배당이 ${man(amount)}이면 기준 ${man(COMBINE_LINE)} 아래라서 받을 때 15.4%를 뗀 것으로 끝나요. 따로 신고하지 않아요.`,
+      : `한 해 이자와 배당이 ${man(amount)}이면 기준 ${man(COMBINE_LINE)}을 넘지 않아서 받을 때 15.4%를 뗀 것으로 끝나요. 따로 신고하지 않아요.`,
     table: { head: ["한 해의 금융소득", "다른 소득과 합치는 금액", "신고"], rows: [1000, 2000, 3000, 5000].map(value => [man(value), combined(value) > 0 ? man(combined(value)) : "없어요", combined(value) > 0 ? "다음 해 5월에 신고" : "따로 신고하지 않음"]) },
   };
 };

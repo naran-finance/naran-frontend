@@ -148,7 +148,7 @@ export const jobs: Model = vals => {
     },
     sentence: quit === 0
       ? `15세 이상 ${fixed(population)}명 가운데 취업자가 ${fixed(employed)}명, 실업자가 ${fixed(seeking)}명이면 실업률은 ${pct(first.unemployment)}, 고용률은 ${pct(first.employment, 0)}예요. 실업률은 일하려는 ${fixed(employed + seeking)}명 가운데 일자리를 얻지 못한 사람의 비율이에요.`
-      : `실업자 ${fixed(seeking)}명 가운데 ${fixed(quit)}명이 일자리 찾기를 그만두면 실업률은 ${pct(first.unemployment)}에서 ${pct(now.unemployment)}로 내려가요. 고용률은 ${pct(now.employment, 0)} 그대로예요. 일자리는 하나도 늘지 않았는데 실업률만 좋아진 것처럼 보여요.`,
+      : `실업자 ${fixed(seeking)}명 ${unemployed === 0 ? "모두가" : `가운데 ${fixed(quit)}명이`} 일자리 찾기를 그만두면 실업률은 ${pct(first.unemployment)}에서 ${pct(now.unemployment)}로 내려가요. 고용률은 ${pct(now.employment, 0)} 그대로예요. 일자리는 하나도 늘지 않았는데 실업률만 좋아진 것처럼 보여요.`,
     table: {
       head: ["구직을 그만둔 사람", "실업자", "비경제활동인구", "실업률", "고용률"],
       rows: [0, 10, 20, 30].map(value => { const one = jobRates(employed, seeking - value, population); return [`${value}명`, `${seeking - value}명`, `${population - employed - seeking + value}명`, pct(one.unemployment), pct(one.employment, 0)]; }),
@@ -250,7 +250,9 @@ export const index: Model = vals => {
       ? `큰 종목 하나가 ${said(big)} 나머지 40종목이 모두 ${pct(-rest)} 내리면 시가총액은 ${fixed(bigCap + restCap)}조 원에서 ${fixed(total)}조 원이 돼요. 지수는 ${pct(move)} 올랐지만 41개 종목 가운데 40개가 내렸어요.`
       : big > 0
         ? `큰 종목 하나가 ${said(big)} 나머지 40종목이 ${pct(-rest)} 내리면 지수는 ${pct(-move)} 내려요. 큰 종목이 조금만 더 오르면 40종목이 내려도 지수는 올라요.`
-        : `큰 종목 하나가 ${said(big)} 나머지 40종목이 ${pct(-rest)} 내리면 지수는 ${pct(-move)} 내려요. 시가총액의 60%인 큰 종목이 지수를 가장 크게 움직여요.`,
+        : big === 0
+          ? `큰 종목 하나가 그대로면 나머지 40종목이 모두 ${pct(-rest)} 내려도 지수는 ${pct(-move)}만 내려요. 40종목을 모두 합쳐도 시가총액의 40%라서 그래요.`
+          : `큰 종목 하나가 ${said(big)} 나머지 40종목이 ${pct(-rest)} 내리면 지수는 ${pct(-move)} 내려요. 시가총액의 60%인 큰 종목이 지수를 가장 크게 움직여요.`,
     table: { head: ["큰 종목 하나", "나머지 40종목", "지수"], rows: [-5, 0, 2, 5, 10].map(value => [signedPct(value, 0), signedPct(rest, 0), signedPct(indexMove(0.6, value, rest))]) },
   };
 };

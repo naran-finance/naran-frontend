@@ -37,7 +37,7 @@ export function fall(steps: FallStep[], text: (value: number) => string, shown =
     running += delta;
     min = Math.min(min, running);
     max = Math.max(max, running);
-    return { label: step.label, value: `${delta > 0 ? "+" : "-"}${text(Math.abs(delta))}`, segs: [seg(before, running, step.tone ?? (delta < 0 ? "down" : "up"))], dim };
+    return { label: step.label, value: `${delta > 0 ? "+" : delta < 0 ? "-" : ""}${text(Math.abs(delta))}`, segs: [seg(before, running, step.tone ?? (delta < 0 ? "down" : "up"))], dim };
   });
   return { rows, end: running, min, max };
 }
