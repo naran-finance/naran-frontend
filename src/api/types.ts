@@ -794,6 +794,8 @@ export interface ReplaySessionSummary {
   id: string;
   scenarioId: string;
   scenarioTitle: string;
+  /** 만들어 낸 시세의 시나리오인지, 실제로 있었던 장면인지 */
+  dataKind: "SYNTHETIC" | "REAL";
   status: "IN_PROGRESS" | "COMPLETED";
   practice: boolean;
   step: number;

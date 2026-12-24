@@ -82,6 +82,7 @@ const ChartLabPage = lazy(() => import("./pages/ChartLabPage"));
 const PredictArenaPage = lazy(() => import("./pages/PredictArenaPage"));
 const FeedbackPage = lazy(() => import("./pages/FeedbackPage"));
 const BookmarksPage = lazy(() => import("./pages/BookmarksPage"));
+const MailSettingsPage = lazy(() => import("./pages/MailSettingsPage"));
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const CommunityPage = lazy(() => import("./pages/CommunityPage"));
 const WealthPage = lazy(() => import("./pages/WealthPage"));
@@ -161,6 +162,7 @@ function Screens() {
                   <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                   <Route path="/reset-password" element={<ResetPasswordPage />} />
                   <Route path="/verify-email" element={<VerifyEmailPage />} />
+                  <Route path="/mail-settings" element={<MailSettingsPage />} />
                   <Route path="/glossary" element={<GlossaryPage />} />
                   <Route path="/glossary/cards" element={<CardsPage />} />
                   <Route path="/glossary/:slug" element={<GlossaryDetailPage />} />

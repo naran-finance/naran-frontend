@@ -20,3 +20,4 @@ Disallow: /history
 Disallow: /oauth/
 Disallow: /reset-password
 Disallow: /verify-email
+Disallow: /mail-settings
