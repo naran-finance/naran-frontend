@@ -38,7 +38,7 @@ export const LEGAL_DRAFT_NOTICE = "아직 시행하지 않은 초안이에요. �
 
 /** 가입 화면 동의 항목과 서버 기록(user_consents, finmate.legal.*)이 함께 참조할 버전. */
 export const TERMS_VERSION = "draft-2026-12-23";
-export const PRIVACY_VERSION = "draft-2026-12-24";
+export const PRIVACY_VERSION = "draft-2026-12-25";
 
 /** 가입 화면에 그대로 보여 주는 수집 및 이용 요약. 처리방침 2~4항과 같은 내용이어야 한다. */
 export const SIGNUP_PRIVACY_SUMMARY = {
@@ -106,7 +106,7 @@ export const PRIVACY_POLICY: LegalDocument = {
             // learning/QuizAttempt*.java, QuizReviewState.java, glossary/GlossaryBookmark.java, V12, V14, V17(cert_plans)
             ["학습 기록", "확인 문제와 투운사 문제 응시 결과(문항별 선택, 정답 여부, 점수, 응시 시각), 오늘의 학습(날짜, 문제, 선택, 정답 여부), 복습 상태, 용어 북마크, 투운사 시험 계획(시험일, 하루 목표 문제 수), 편향 리포트에 저장한 날짜별 점수", "로그인 상태에서 문제를 풀거나 계획, 북마크, 리포트를 저장할 때"],
             // V17__study_plan_and_reminder.sql, reminder/StudyReminder.java
-            ["학습 알림 메일(선택)", "알림을 받을 시각, 마지막으로 처리한 날짜. 확인을 마친 이메일로만 보냅니다", "계정 설정에서 학습 알림을 켤 때"],
+            ["학습 알림 메일(선택)", "알림을 받을 시각과 간격, 마지막으로 처리한 날짜, 메일의 링크로 끈 시각, 메일을 끄는 링크를 확인하는 값. 확인을 마친 이메일로만 보냅니다", "계정 설정에서 학습 알림을 켤 때"],
             // replay/ReplaySession.java, ReplayDecision.java
             ["차트 복기 기록", "시나리오, 판단 내용(보유 비중, 직접 쓴 근거 문장, 태그, 확신도), 회고 선택과 메모, 진행 시각", "로그인 상태에서 차트 복기를 진행할 때"],
             // V7__quant_and_wealth.sql, wealth/UserAssetHolding.java, WealthController.java
@@ -259,7 +259,7 @@ export const PRIVACY_POLICY: LegalDocument = {
           items: [
             "이용자는 언제든지 자신의 개인정보 열람, 정정, 삭제, 처리 정지와 동의 철회를 요구할 수 있습니다.",
             "진단 이력과 학습 기록은 '진단 이력'과 '내 학습' 화면에서 직접 확인할 수 있습니다.",
-            "이름과 비밀번호 변경, 학습 알림 메일 끄기, 탈퇴(전체 삭제)는 '계정 설정' 화면에서 직접 할 수 있습니다. 이메일 정정이나 그 밖의 요청은 12항의 연락처로 보내 주세요.",
+            "이름과 비밀번호 변경, 학습 알림 메일 끄기, 탈퇴(전체 삭제)는 '계정 설정' 화면에서 직접 할 수 있습니다. 학습 알림 메일은 메일에 있는 링크로 로그인하지 않고도 끌 수 있습니다. 이메일 정정이나 그 밖의 요청은 12항의 연락처로 보내 주세요.",
             "법정대리인이나 위임받은 사람을 통해서도 권리를 행사할 수 있으며, 이 경우 위임 사실을 확인할 수 있는 자료가 필요합니다.",
             "요청을 받으면 지체 없이, 늦어도 [처리 기한] 안에 조치 결과를 알립니다 [법정 기한 확인 필요].",
           ],
