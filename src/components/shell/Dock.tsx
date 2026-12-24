@@ -64,7 +64,7 @@ export default function Dock() {
           </div>
           {!user && (
             <div className="sheet-auth">
-              <Link className="btn btn-primary" to="/login" state={{ tab: "signup" }}>회원가입</Link>
+              <Link className="btn btn-primary" to="/login" state={{ tab: "signup" }} data-cta="menu-signup">회원가입</Link>
               <Link className="btn btn-secondary" to="/login">로그인</Link>
             </div>
           )}

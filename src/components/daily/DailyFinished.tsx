@@ -175,7 +175,7 @@ function GuestFinish() {
         <p className="df-step-more">오늘 푼 답을 계정으로 옮기고, 틀린 문제를 날짜에 맞춰 다시 내 드려요.</p>
       </div>
       <div className="df-step-act">
-        <Link className="btn btn-primary btn-large" to="/login" state={{ from: "/today", tab: "signup" }}>가입하고 기록 남기기</Link>
+        <Link className="btn btn-primary btn-large" to="/login" state={{ from: "/today", tab: "signup" }} data-cta="daily-signup">가입하고 기록 남기기</Link>
         <Link to="/login" state={{ from: "/today" }}>이미 계정이 있어요</Link>
       </div>
     </div>

@@ -38,7 +38,7 @@ function Card({ today, onAnswer }: {
         <h2>오늘 학습을 마쳤어요</h2>
         <p>{total}문제 중 {correct}개를 맞혔어요. 가입하면 기록이 남고, 틀린 문제를 잊을 때쯤 다시 내 드려요.</p>
         <div className="lp-actions">
-          <Link className="btn btn-primary" to="/login" state={{ from: "/today", tab: "signup" }}>가입하고 기록 남기기</Link>
+          <Link className="btn btn-primary" to="/login" state={{ from: "/today", tab: "signup" }} data-cta="try-signup">가입하고 기록 남기기</Link>
           <Link className="btn btn-secondary" to="/today">해설 다시 보기</Link>
         </div>
       </div>

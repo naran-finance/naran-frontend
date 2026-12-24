@@ -1,0 +1,466 @@
+import { GUIDES, type Guide } from "../../content/guides.ts";
+import type { LegalDocument } from "../../content/legal.ts";
+import {
+  HOME_TITLE, SITE_DESCRIPTION, SITE_NAME, closed, conceptMeta, courseMeta, guideMeta, slugOk, staticMeta, termMeta,
+  type PageMeta,
+} from "../pageMeta.ts";
+import { EMPTY, html, outerLink, type Markup } from "./html.ts";
+
+/**
+ * 정적 HTML에 넣을 화면 내용을 응답에서 만든다. 화면에 나오는 글은 응답과 src/content의 글뿐이고,
+ * 개수는 모두 받은 목록을 세어서 적는다.
+ */
+
+/** 사이트 주소를 알 때만 절대 주소를 주는 함수. 모르면 undefined를 준다. */
+export type Abs = (path: string) => string | undefined;
+
+export interface Crumb {
+  name: string;
+  path: string;
+}
+
+export interface Page {
+  path: string;
+  meta: PageMeta;
+  kind: "website" | "article";
+  /** 홈 다음부터 이 화면까지 */
+  crumbs: Crumb[];
+  main: Markup;
+  /** 이 화면의 구조화 데이터(JSON-LD). 지나온 길은 따로 붙인다. */
+  data: (abs: Abs) => unknown[];
+  /**
+   * 앱이 뜬 뒤 이 본문을 언제까지 둘지(src/lib/bakedCover.ts). 본문을 만든 응답의 API 경로면 앱이 그 응답을 받을 때까지,
+   * 빈 글자면 앱이 화면 제목을 그릴 때까지 둔다.
+   */
+  wait: string;
+}
+
+type Json = Record<string, unknown>;
+
+const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
+const texts = (value: unknown): string[] => (Array.isArray(value) ? value.map(text).filter(Boolean) : []);
+const record = (value: unknown): Json | null => (typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Json) : null);
+const records = (value: unknown): Json[] => (Array.isArray(value) ? value.map(record).filter(item => item !== null) : []);
+const count = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.round(value) : null);
+const num = (value: number) => value.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+
+/** 줄바꿈으로 나뉜 글을 문단으로 */
+const paragraphs = (value: unknown): Markup[] => text(value).split(/\n+/).map(line => line.trim()).filter(Boolean).map(line => html`<p>${line}</p>`);
+const bullets = (items: string[], ordered = false): Markup =>
+  items.length === 0 ? EMPTY : ordered ? html`<ol>${items.map(item => html`<li>${item}</li>`)}</ol>` : html`<ul>${items.map(item => html`<li>${item}</li>`)}</ul>`;
+const part = (title: string, body: Markup | Markup[]): Markup =>
+  (Array.isArray(body) ? body.length === 0 : body.html === "") ? EMPTY : html`<section><h2>${title}</h2>${body}</section>`;
+
+interface LinkRow {
+  to: string;
+  name: string;
+  note?: string;
+  extra?: string;
+}
+
+/** 이름과 한 줄 설명이 있는 링크 목록 */
+const linkList = (rows: LinkRow[], ordered = false): Markup => {
+  if (rows.length === 0) return EMPTY;
+  const items = rows.map(row => html`<li><a href="${row.to}">${row.name}</a>${row.note ? html` <span>${row.note}</span>` : ""}${row.extra ? html` <small>${row.extra}</small>` : ""}</li>`);
+  return ordered ? html`<ol class="pre-links">${items}</ol>` : html`<ul class="pre-links">${items}</ul>`;
+};
+
+const organization = (abs: Abs) => ({ "@type": "Organization", name: SITE_NAME, url: abs("/") });
+
+/* ---------- 목록 응답에서 뽑아 두는 것 ---------- */
+
+export interface TreeNode {
+  slug: string;
+  title: string;
+  summary: string;
+  children: TreeNode[];
+}
+
+/** GET /learning/tree의 개념 나무. 주소로 쓸 수 없는 이름의 개념은 그 아래와 함께 뺀다. */
+export function conceptTree(response: unknown): TreeNode[] {
+  const walk = (nodes: unknown): TreeNode[] =>
+    records(nodes).flatMap(node => {
+      const title = text(node.title);
+      return slugOk(node.slug) && title ? [{ slug: node.slug, title, summary: text(node.summary), children: walk(node.children) }] : [];
+    });
+  return walk(record(response)?.roots);
+}
+
+/** 나무를 위에서 아래로 한 줄로 편다. 같은 개념은 한 번만 넣는다. */
+export function flatConcepts(tree: TreeNode[]): TreeNode[] {
+  const seen = new Set<string>();
+  const out: TreeNode[] = [];
+  const walk = (nodes: TreeNode[]) => {
+    for (const node of nodes) {
+      if (seen.has(node.slug)) continue;
+      seen.add(node.slug);
+      out.push(node);
+      walk(node.children);
+    }
+  };
+  walk(tree);
+  return out;
+}
+
+export interface CourseRow {
+  id: string;
+  title: string;
+  summary: string;
+  kind: string;
+  level: string;
+  minutes: number | null;
+  conceptCount: number | null;
+  order: number;
+}
+
+/** 과정 목록에 늘어놓는 종류. 성향에 맞춘 순서(ROADMAP)는 진단한 사람에게 자기 것 하나만 보여 주는 화면이라 만들지 않는다. */
+export const LISTED_KINDS: Record<string, string> = { TRACK: "주제별 과정", PATH: "입문 경로" };
+
+/** GET /learning/courses에서 목록에 늘어놓는 과정만. 종류 차례, 그 안에서는 order 차례다. */
+export function listedCourses(response: unknown): CourseRow[] {
+  const kinds = Object.keys(LISTED_KINDS);
+  return records(record(response)?.courses)
+    .flatMap(course => {
+      const title = text(course.title);
+      const kind = text(course.kind);
+      if (!slugOk(course.id) || !title || !kinds.includes(kind)) return [];
+      return [{
+        id: course.id, title, kind, summary: text(course.summary), level: text(course.level),
+        minutes: count(course.minutes), conceptCount: count(course.conceptCount), order: count(course.order) ?? 0,
+      }];
+    })
+    .sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind) || a.order - b.order);
+}
+
+export interface TermRow {
+  slug: string;
+  term: string;
+  definition: string;
+  categoryId: string;
+}
+
+/** GET /glossary/terms의 용어들 */
+export function termRows(response: unknown): TermRow[] {
+  return records(record(response)?.terms).flatMap(term => {
+    const name = text(term.term);
+    return slugOk(term.slug) && name ? [{ slug: term.slug, term: name, definition: text(term.definition), categoryId: text(term.categoryId) }] : [];
+  });
+}
+
+/** 다른 화면으로 링크를 걸 때 이름을 찾는 표 */
+export interface Names {
+  concepts: Map<string, string>;
+  terms: Map<string, string>;
+  /** 정적 HTML을 만드는 과정의 id */
+  courses: Set<string>;
+}
+
+/* ---------- 화면 ---------- */
+
+const HUBS: { path: string; name: string }[] = [
+  { path: "/courses", name: "배우기" },
+  { path: "/glossary", name: "용어 사전" },
+  { path: "/academy/cert-lab", name: "투운사 시험" },
+  { path: "/guide", name: "ETF 가이드" },
+  { path: "/about", name: "서비스 소개" },
+];
+
+const fixed = (path: string): PageMeta => staticMeta(path) ?? { title: HOME_TITLE, description: SITE_DESCRIPTION };
+const heading = (meta: PageMeta) => meta.title.replace(` | ${SITE_NAME}`, "");
+
+/** 바깥 틀: 머리글의 큰 화면 링크와 아래 안내. 정적 HTML이 따로 없는 주소가 받는 틀에는 baked를 주지 않는다. */
+export function frame(main: Markup, crumbs: Crumb[], baked: string | null, wait = ""): Markup {
+  const trail = crumbs.length === 0 ? EMPTY : html`<nav class="pre-crumbs" aria-label="지나온 길"><ol><li><a href="/">홈</a></li>${crumbs.map((crumb, index) =>
+    index === crumbs.length - 1 ? html`<li aria-current="page">${crumb.name}</li>` : html`<li><a href="${crumb.path}">${crumb.name}</a></li>`)}</ol></nav>`;
+  return html`<div class="pre"${baked ? html` data-baked="${baked}" data-wait="${wait}"` : ""}><header class="pre-top"><div><a class="pre-brand" href="/">${SITE_NAME}</a><nav aria-label="주요 화면">${HUBS.map(hub => html`<a href="${hub.path}">${hub.name}</a>`)}</nav></div></header><main class="pre-main">${trail}${main}</main><footer class="pre-foot"><p>나란은 금융을 배우고 상품 정보를 비교하는 교육 서비스입니다. 매매 주문, 종목 추천, 투자 자문을 하지 않습니다. 자료마다 출처와 기준일을 함께 적습니다.</p><noscript><p>문제 풀이와 진도 저장은 자바스크립트를 켜야 쓸 수 있어요. 글은 이대로 읽을 수 있어요.</p></noscript></footer></div>`;
+}
+
+/** 정적 HTML이 없는 주소가 함께 받는 틀의 본문. 홈에서도 이 내용이 먼저 보인다. */
+export function shellMain(): Markup {
+  const rows = HUBS.map(hub => ({ to: hub.path, name: hub.name, note: fixed(hub.path).description }));
+  return html`<h1>${HOME_TITLE}</h1><p class="pre-lead">${SITE_DESCRIPTION}</p>${linkList(rows)}`;
+}
+
+export const siteData = (abs: Abs): unknown[] => [{ "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: abs("/"), inLanguage: "ko", description: SITE_DESCRIPTION }];
+
+/** 제목과 한 줄 소개만 있는 화면. 본문이 화면 코드 안에 있어 옮겨 오지 않는 화면에 쓴다. */
+export function plainPage(path: string, links: LinkRow[] = []): Page {
+  const meta = fixed(path);
+  return {
+    path, meta, kind: "website", crumbs: [{ name: heading(meta), path }],
+    main: html`<h1>${heading(meta)}</h1><p class="pre-lead">${meta.description}</p>${linkList(links)}`,
+    data: () => [], wait: "",
+  };
+}
+
+export function aboutPage(): Page {
+  return plainPage("/about", HUBS.filter(hub => hub.path !== "/about").map(hub => ({ to: hub.path, name: hub.name, note: fixed(hub.path).description })));
+}
+
+const levelLine = (course: { level: string; minutes: number | null }, concepts: number | null) =>
+  [course.level, concepts === null ? "" : `개념 ${num(concepts)}개`, course.minutes === null ? "" : `약 ${num(course.minutes)}분`].filter(Boolean).join(", ");
+
+export function coursesPage(courses: CourseRow[]): Page {
+  const meta = fixed("/courses");
+  const groups = Object.entries(LISTED_KINDS).map(([kind, label]) =>
+    part(label, linkList(courses.filter(course => course.kind === kind).map(course => ({
+      to: `/courses/${course.id}`, name: course.title, note: course.summary, extra: levelLine(course, course.conceptCount),
+    })))));
+  return {
+    path: "/courses", meta, kind: "website", crumbs: [{ name: "배우기", path: "/courses" }],
+    main: html`<h1>${heading(meta)}</h1><p class="pre-lead">${meta.description}</p>${groups}<p><a href="/learn">전체 개념 보기</a></p>`,
+    data: () => [], wait: "",
+  };
+}
+
+/** GET /learning/courses/{id}로 과정 한 화면을 만든다. 모양이 다르면 null이다. */
+export function coursePage(id: string, response: unknown): Page | null {
+  const course = record(response);
+  const meta = courseMeta(course);
+  if (!course || !meta || !slugOk(id)) return null;
+  const stages = records(course.stages).map(stage => ({
+    title: text(stage.title),
+    goal: text(stage.goal),
+    concepts: records(stage.concepts).filter(concept => slugOk(concept.slug) && text(concept.title)),
+  })).filter(stage => stage.concepts.length > 0);
+  const total = stages.reduce((sum, stage) => sum + stage.concepts.length, 0);
+  const title = text(course.title);
+  const summary = text(course.summary);
+  const sub = levelLine({ level: text(course.level), minutes: count(course.minutes) }, total);
+  const path = `/courses/${id}`;
+  return {
+    path, meta, kind: "website",
+    crumbs: [{ name: "배우기", path: "/courses" }, { name: title, path }],
+    main: html`<h1>${title}</h1>${summary ? html`<p class="pre-lead">${summary}</p>` : ""}${sub ? html`<p class="pre-sub">${sub}</p>` : ""}${stages.map(stage =>
+      html`<section><h2>${stage.title || "개념"}</h2>${stage.goal ? html`<p>${stage.goal}</p>` : ""}${linkList(stage.concepts.map(concept => ({
+        to: `/learn/${text(concept.slug)}`, name: text(concept.title), note: text(concept.summary),
+      })), true)}</section>`)}${text(course.notice) ? html`<p class="pre-note">${text(course.notice)}</p>` : ""}`,
+    data: abs => [{
+      "@context": "https://schema.org", "@type": "Course", name: title, description: summary || meta.description, inLanguage: "ko",
+      url: abs(path), provider: organization(abs),
+    }],
+    wait: "",
+  };
+}
+
+export function learnPage(tree: TreeNode[]): Page {
+  const meta = fixed("/learn");
+  const branch = (nodes: TreeNode[]): Markup =>
+    nodes.length === 0 ? EMPTY : html`<ul class="pre-links">${nodes.map(node =>
+      html`<li><a href="/learn/${node.slug}">${node.title}</a>${node.summary ? html` <span>${node.summary}</span>` : ""}${branch(node.children)}</li>`)}</ul>`;
+  return {
+    path: "/learn", meta, kind: "website",
+    crumbs: [{ name: "배우기", path: "/courses" }, { name: heading(meta), path: "/learn" }],
+    main: html`<h1>${heading(meta)}</h1><p class="pre-lead">${meta.description}</p>${tree.map(root =>
+      html`<section><h2><a href="/learn/${root.slug}">${root.title}</a></h2>${root.summary ? html`<p>${root.summary}</p>` : ""}${branch(root.children)}</section>`)}`,
+    data: () => [], wait: "",
+  };
+}
+
+/** 2026-12-24 → 2026년 12월 24일 */
+function dayText(value: unknown): string {
+  const found = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text(value));
+  return found ? `${found[1]}년 ${Number(found[2])}월 ${Number(found[3])}일` : "";
+}
+
+function sourceLine(name: unknown, url: unknown, asOf: unknown = null): Markup {
+  const label = text(name);
+  const link = outerLink(url);
+  if (!label && !link) return EMPTY;
+  const day = dayText(asOf);
+  const source = link ? html`<a href="${link}">${label || link}</a>` : html`${label}`;
+  return html`<p class="pre-sub">출처: ${source}${day ? `, ${day}에 확인했어요` : ""}</p>`;
+}
+
+/** 개념에 딸린 그림을 글로 옮긴다. 종류마다 응답의 칸이 다르다(omf-backend ConceptExtras). */
+function figure(value: unknown): Markup {
+  const item = record(value);
+  const title = text(item?.title);
+  if (!item || !title) return EMPTY;
+  const type = text(item.type);
+  let body: Markup = EMPTY;
+  if (type === "TABLE") {
+    body = table(texts(item.columns), Array.isArray(item.rows) ? item.rows.map(texts) : []);
+  } else if (type === "STEPS") {
+    body = html`<ol>${records(item.items).map(step => html`<li><strong>${text(step.title)}</strong> ${text(step.body)}</li>`)}</ol>`;
+  } else if (type === "COMPARE") {
+    body = html`${records(item.columns).map(column => html`<h3>${text(column.title)}</h3>${bullets(texts(column.points))}`)}`;
+  } else if (type === "BARS" || type === "LINE") {
+    const labels = texts(item.labels);
+    const series = records(item.series).map(one => ({ name: text(one.name), values: Array.isArray(one.values) ? (one.values as unknown[]) : [] }));
+    const unit = text(item.unit);
+    body = table(
+      [unit ? `단위: ${unit}` : "", ...series.map(one => one.name)],
+      labels.map((label, index) => [label, ...series.map(one => { const value = one.values[index]; return typeof value === "number" && Number.isFinite(value) ? num(value) : ""; })]),
+    );
+  }
+  const caption = [text(item.caption), item.synthetic === true ? "예시로 만든 숫자예요." : ""].filter(Boolean).map(closed).join(" ");
+  return html`<section><h2>${title}</h2>${body}${caption ? html`<p class="pre-sub">${caption}</p>` : ""}</section>`;
+}
+
+function table(head: string[], rows: string[][]): Markup {
+  if (head.length === 0 || rows.length === 0) return EMPTY;
+  return html`<div class="table-wrap"><table class="table"><thead><tr>${head.map(cell => html`<th scope="col">${cell}</th>`)}</tr></thead><tbody>${rows.map(row =>
+    html`<tr>${row.map((cell, index) => (index === 0 ? html`<th scope="row">${cell}</th>` : html`<td>${cell}</td>`))}</tr>`)}</tbody></table></div>`;
+}
+
+/** GET /learning/concepts/{slug}로 개념 한 화면을 만든다. */
+export function conceptPage(slug: string, response: unknown, names: Names): Page | null {
+  const concept = record(response);
+  const meta = conceptMeta(concept);
+  if (!concept || !meta || !slugOk(slug)) return null;
+  const title = text(concept.title);
+  const path = `/learn/${slug}`;
+  const lead = text(concept.oneLiner) || text(concept.summary);
+  const example = record(concept.example);
+  const named = (slugs: unknown, from: Map<string, string>, base: string): LinkRow[] =>
+    texts(slugs).filter(one => one !== slug && from.has(one)).map(one => ({ to: `${base}/${one}`, name: from.get(one) ?? one }));
+  // 과정에서의 자리. 정적 HTML을 만드는 과정 가운데 응답에서 가장 앞에 오는 것을 쓴다.
+  const course = records(concept.courses).find(one => slugOk(one.courseId) && names.courses.has(one.courseId));
+  const step = (label: string, value: unknown): Markup => {
+    const link = record(value);
+    return link && slugOk(link.slug) && text(link.title) ? html`<li>${label}: <a href="/learn/${link.slug}">${text(link.title)}</a></li>` : EMPTY;
+  };
+  const upper = records(concept.breadcrumb).filter(one => slugOk(one.slug) && one.slug !== slug && text(one.title));
+  const explanation = Array.isArray(concept.explanation) ? concept.explanation.flatMap(paragraphs) : paragraphs(concept.explanation);
+  return {
+    path, meta, kind: "article",
+    crumbs: [
+      { name: "배우기", path: "/courses" },
+      ...upper.map(one => ({ name: text(one.title), path: `/learn/${text(one.slug)}` })),
+      { name: title, path },
+    ],
+    main: html`<h1>${title}</h1>${lead ? html`<p class="pre-lead">${lead}</p>` : ""}${explanation}${example && text(example.title)
+      ? html`<section><h2>숫자로 보기: ${text(example.title)}</h2>${bullets(texts(example.steps), true)}${text(example.note) ? html`<p class="pre-sub">${text(example.note)}</p>` : ""}</section>` : ""}${
+      figure(concept.figure)}${part("기억할 점", bullets(texts(concept.keyPoints)))}${part("자주 하는 오해", paragraphs(concept.misconception))}${
+      part("실제로 확인할 것", bullets(texts(concept.checklist)))}${part("관련 용어", linkList(named(concept.terms, names.terms, "/glossary")))}${
+      part("이 개념 아래의 개념", linkList(records(concept.children).filter(child => slugOk(child.slug) && text(child.title)).map(child => ({
+        to: `/learn/${text(child.slug)}`, name: text(child.title), note: text(child.summary),
+      }))))}${part("함께 보면 좋은 개념", linkList(named(concept.relatedSlugs, names.concepts, "/learn")))}${course
+      ? html`<section><h2>이 개념이 든 과정</h2><ul class="pre-links"><li><a href="/courses/${text(course.courseId)}">${text(course.courseTitle) || "과정 보기"}</a>${
+        text(course.stageTitle) ? html` <span>${text(course.stageTitle)} 단계</span>` : ""}</li>${step("앞 개념", course.prev)}${step("다음 개념", course.next)}</ul></section>` : ""}${sourceLine(concept.sourceName, concept.sourceUrl, concept.asOf)}${
+      text(concept.notice) ? html`<p class="pre-note">${text(concept.notice)}</p>` : ""}`,
+    data: abs => [{
+      "@context": "https://schema.org", "@type": "LearningResource", name: title, description: meta.description, inLanguage: "ko",
+      learningResourceType: "개념 설명", isAccessibleForFree: true, url: abs(path), provider: organization(abs),
+    }],
+    wait: "",
+  };
+}
+
+/** 용어 목록 화면. 분류는 GET /glossary/categories의 차례를 따르고, 분류를 모르는 용어는 끝에 모은다. */
+export function glossaryPage(terms: TermRow[], categories: unknown): Page {
+  const meta = fixed("/glossary");
+  const rows = (items: TermRow[]) => linkList(items.map(term => ({ to: `/glossary/${term.slug}`, name: term.term, note: term.definition })));
+  const known = records(record(categories)?.categories)
+    .map(category => ({ id: text(category.id), name: text(category.name), description: text(category.description), order: count(category.order) ?? 0 }))
+    .filter(category => category.id && category.name)
+    .sort((a, b) => a.order - b.order);
+  const ids = new Set(known.map(category => category.id));
+  const rest = terms.filter(term => !ids.has(term.categoryId));
+  return {
+    path: "/glossary", meta, kind: "website", crumbs: [{ name: "용어 사전", path: "/glossary" }],
+    main: html`<h1>${heading(meta)}</h1><p class="pre-lead">${meta.description}</p><p class="pre-sub">용어 ${num(terms.length)}개</p>${known.map(category => {
+      const items = terms.filter(term => term.categoryId === category.id);
+      return items.length === 0 ? EMPTY : html`<section><h2>${category.name}</h2>${category.description ? html`<p>${category.description}</p>` : ""}${rows(items)}</section>`;
+    })}${part(known.length > 0 ? "그 밖의 용어" : "용어", rows(rest))}`,
+    data: () => [], wait: "",
+  };
+}
+
+/** GET /glossary/terms/{slug}로 용어 한 화면을 만든다. */
+export function termPage(slug: string, response: unknown, names: Names): Page | null {
+  const term = record(response);
+  const meta = termMeta(term);
+  if (!term || !meta || !slugOk(slug)) return null;
+  const name = text(term.term);
+  const full = text(term.fullName);
+  const path = `/glossary/${slug}`;
+  const also = [text(term.english), ...texts(term.aliases).filter(alias => alias !== full && alias !== name)].filter(Boolean);
+  const related = texts(term.related).filter(one => one !== slug && names.terms.has(one)).map(one => ({ to: `/glossary/${one}`, name: names.terms.get(one) ?? one }));
+  const concept = text(term.conceptSlug);
+  return {
+    path, meta, kind: "article",
+    crumbs: [{ name: "용어 사전", path: "/glossary" }, { name, path }],
+    main: html`<h1>${name}${full && full !== name ? html` <span>${full}</span>` : ""}</h1>${also.length > 0 ? html`<p class="pre-sub">${also.join(", ")}</p>` : ""}<p class="pre-lead">${
+      text(term.definition)}</p>${paragraphs(term.explanation)}${part("계산식", paragraphs(term.formula))}${part("예시", paragraphs(term.example))}${
+      part("헷갈리기 쉬운 점", paragraphs(term.caution))}${part("관련 용어", linkList(related))}${slugOk(concept) && names.concepts.has(concept)
+      ? html`<section><h2>개념으로 더 배우기</h2><p><a href="/learn/${concept}">${names.concepts.get(concept) ?? concept}</a></p></section>` : ""}${
+      sourceLine(term.sourceName, term.sourceUrl)}${text(term.notice) ? html`<p class="pre-note">${text(term.notice)}</p>` : ""}`,
+    data: abs => [{
+      "@context": "https://schema.org", "@type": "DefinedTerm", name, description: text(term.definition), inLanguage: "ko",
+      alternateName: [full, ...also].filter(other => other && other !== name), url: abs(path),
+      inDefinedTermSet: { "@type": "DefinedTermSet", name: `${SITE_NAME} ${heading(fixed("/glossary"))}`, url: abs("/glossary") },
+    }],
+    wait: "",
+  };
+}
+
+export function guidesPage(): Page {
+  const meta = fixed("/guide");
+  return {
+    path: "/guide", meta, kind: "website", crumbs: [{ name: heading(meta), path: "/guide" }],
+    main: html`<h1>${heading(meta)}</h1><p class="pre-lead">${meta.description}</p>${linkList(GUIDES.map(guide => ({
+      to: `/guide/${guide.slug}`, name: guide.title, note: guide.lead, extra: `${guide.tag}, ${guide.minutes}분 읽기`,
+    })))}`,
+    data: () => [], wait: "",
+  };
+}
+
+export function guidePage(guide: Guide): Page {
+  const meta = guideMeta(guide);
+  const path = `/guide/${guide.slug}`;
+  return {
+    path, meta, kind: "article",
+    crumbs: [{ name: heading(fixed("/guide")), path: "/guide" }, { name: guide.title, path }],
+    main: html`<h1>${guide.title}</h1><p class="pre-lead">${guide.lead}</p>${guide.body.map(block =>
+      html`<section>${block.h ? html`<h2>${block.h}</h2>` : ""}<p>${block.p}</p></section>`)}`,
+    data: abs => [{
+      "@context": "https://schema.org", "@type": "Article", headline: guide.title, description: meta.description, inLanguage: "ko",
+      mainEntityOfPage: abs(path), author: organization(abs), publisher: organization(abs),
+    }],
+    wait: "",
+  };
+}
+
+/** 이용약관과 개인정보 처리방침. 화면과 같은 원본(src/content/legal.ts)을 쓴다. */
+export function legalPage(doc: LegalDocument, notice: string): Page {
+  const meta = fixed(doc.path);
+  return {
+    path: doc.path, meta, kind: "website", crumbs: [{ name: doc.title, path: doc.path }],
+    main: html`<h1>${doc.title}</h1><p class="pre-note">${notice}</p><p class="pre-lead">${doc.summary}</p>${doc.sections.map(section =>
+      html`<section><h2>${section.title}</h2>${section.blocks.map(block => {
+        if (block.kind === "list") return bullets(block.items, block.ordered);
+        if (block.kind === "table") return html`<p><strong>${block.caption}</strong></p>${table(block.head, block.rows)}`;
+        return block.kind === "note" ? html`<p class="pre-sub">${block.text}</p>` : html`<p>${block.text}</p>`;
+      })}</section>`)}`,
+    data: () => [], wait: "",
+  };
+}
+
+/** GET /cert/asset-manager/overview로 투운사 시험 화면에 과목과 안내를 더한다. 모양이 다르면 null이다. */
+export function certPage(overview: unknown): Page | null {
+  const body = record(overview);
+  if (!body) return null;
+  const page = plainPage("/academy/cert-lab");
+  const subjects = records(body.subjects).filter(subject => text(subject.name));
+  const total = count(body.totalQuestions);
+  return {
+    ...page,
+    main: html`${page.main}${total === null ? "" : html`<p class="pre-sub">문제 ${num(total)}개${text(body.referenceYear) ? `, ${text(body.referenceYear)}` : ""}</p>`}${
+      part("과목", subjects.length === 0 ? EMPTY : html`<ul class="pre-links">${subjects.map(subject => {
+        const size = count(subject.totalCount);
+        const extra = [text(subject.examWeightInfo), size === null ? "" : `문제 ${num(size)}개`].filter(Boolean).join(", ");
+        return html`<li><strong>${text(subject.name)}</strong>${text(subject.description) ? html` <span>${text(subject.description)}</span>` : ""}${extra ? html` <small>${extra}</small>` : ""}</li>`;
+      })}</ul>`)}${[text(body.lawStandardNotice), text(body.notice)].filter(Boolean).map(line => html`<p class="pre-note">${line}</p>`)}`,
+  };
+}
+
+/** 지나온 길의 구조화 데이터. 절대 주소가 있어야 뜻이 있으므로 사이트 주소를 모르면 만들지 않는다. */
+export function crumbData(page: Page, abs: Abs): unknown[] {
+  if (abs("/") === undefined || page.crumbs.length === 0) return [];
+  return [{
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: [{ name: "홈", path: "/" }, ...page.crumbs].map((crumb, index) => ({ "@type": "ListItem", position: index + 1, name: crumb.name, item: abs(crumb.path) })),
+  }];
+}

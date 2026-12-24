@@ -6,7 +6,7 @@ export type UserRole = "USER" | "REVIEWER" | "EDITOR" | "MODERATOR" | "ADMIN";
 /** 운영 화면에서 할 수 있는 일. 화면을 가리는 데만 쓰고 실제 확인은 서버가 한다. */
 export type Permission =
   | "OVERVIEW_READ" | "MEMBER_READ" | "MEMBER_MANAGE" | "INQUIRY_HANDLE" | "COMMUNITY_MODERATE"
-  | "CONTENT_EDIT" | "CERT_REVIEW" | "DATA_INGEST" | "AUDIT_READ";
+  | "CONTENT_EDIT" | "CERT_REVIEW" | "DATA_INGEST" | "AUDIT_READ" | "ANNOUNCEMENT_MANAGE" | "CLIENT_ERROR_HANDLE";
 
 export interface UserResponse {
   id: string;

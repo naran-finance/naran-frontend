@@ -1,10 +1,17 @@
-# 계정마다 내용이 다른 화면과 관리자 화면은 검색에 올리지 않는다.
+# 계정마다 내용이 다른 화면, 로그인 화면, 관리자 화면은 검색에 올리지 않는다.
+# 빌드할 때 SITE_URL을 주면 맨 아래에 sitemap 주소가 붙는다(scripts/prerender.mjs).
 User-agent: *
 Disallow: /admin
 Disallow: /api/
 Disallow: /me
 Disallow: /notifications
 Disallow: /settings
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /start
+Disallow: /roadmap
+Disallow: /courses/mine
+Disallow: /replay/
 Disallow: /diagnosis
 Disallow: /result/
 Disallow: /explore/
