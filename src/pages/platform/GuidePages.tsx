@@ -4,7 +4,8 @@ import AdSlot from "../../components/platform/AdSlot";
 import ShelfLayout from "../../components/platform/ShelfLayout";
 import PageHead from "../../components/ui/PageHead";
 import { findGuide, GUIDES } from "../../content/guides";
-import { pageLabel } from "../../content/nav";
+import { linkShown, pageLabel } from "../../content/nav";
+import { useCapabilities } from "../../context/CapabilitiesContext";
 import "../../styles/etf.css";
 
 export function GuideListPage() {
@@ -27,6 +28,7 @@ export function GuideListPage() {
 }
 
 export function GuideArticlePage() {
+  const { data } = useCapabilities();
   const { slug } = useParams();
   const guide = findGuide(slug);
   useEffect(() => {
@@ -59,7 +61,7 @@ export function GuideArticlePage() {
         ))}
       </article>
       <nav className="ef-pager" aria-label="이어서 볼 것">
-        {guide.related && <Link to={guide.related.to}><span>직접 찾아보기</span>{guide.related.label}</Link>}
+        {guide.related && linkShown(guide.related.to, data) && <Link to={guide.related.to}><span>직접 찾아보기</span>{guide.related.label}</Link>}
         <Link to={`/guide/${next.slug}`}><span>다음 글</span>{next.title}</Link>
       </nav>
       <AdSlot id="article-bottom" />
@@ -72,15 +74,19 @@ const DOES: { title: string; text: string; pages: string[] }[] = [
   { title: "연습하기", text: "지나간 가격으로 판단해 보고, 내가 세운 규칙과 버릇을 숫자로 돌아봐요.", pages: ["/predict", "/replay", "/studio"] },
   { title: "견줘 보기", text: "ETF의 보수, 크기, 구조를 같은 기준일 숫자로 나란히 놓고 봐요.", pages: ["/funds", "/compare", "/market"] },
 ];
+/** 실제 상품 자료가 없어 상품 찾기와 비교를 메뉴에서 뺀 동안에는 견줘 보기 대신 이것을 보여 준다. */
+const LOOKS = { title: "살펴보기", text: "금리와 환율 같은 시장 지표를 보고, 가진 자산의 쏠림과 보수를 계산해요.", pages: ["/market", "/wealth", "/guide"] };
 
 export function AboutPage() {
+  const { data } = useCapabilities();
+  const does = DOES.map(item => (item.pages.every(to => linkShown(to, data)) ? item : LOOKS));
   return (
     <main className="page">
       <PageHead title={pageLabel("/about")} lead="나란은 금융을 배우고, 상품을 숫자로 견줘 보고, 내 판단을 돌아보는 교육 서비스예요." />
       <div className="ef-about">
         <Part title="할 수 있는 일">
           <dl>
-            {DOES.map(item => (
+            {does.map(item => (
               <div key={item.title}>
                 <dt>{item.title}</dt>
                 <dd>{item.text}</dd>
