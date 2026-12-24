@@ -25,7 +25,7 @@ import type {
   GlossaryTerm,
   GlossaryQuiz,
   GlossaryQuizResult,
-  QuizAttemptSummary,
+  QuizAttemptPage,
   WrongAnswerSummary,
   ReviewScheduleSummary,
   AdminGlossaryTerm,
@@ -379,7 +379,8 @@ export const api = {
   getGlossaryBookmarks: () => request<{ terms: GlossaryTermSummary[] }>("/glossary/bookmarks"),
   addGlossaryBookmark: (slug: string) => request<void>(`/glossary/bookmarks/${encodeURIComponent(slug)}`, { method: "PUT" }),
   removeGlossaryBookmark: (slug: string) => request<void>(`/glossary/bookmarks/${encodeURIComponent(slug)}`, { method: "DELETE" }),
-  getQuizAttempts: () => request<{ items: QuizAttemptSummary[] }>("/me/quiz-attempts"),
+  /** after: 마지막으로 본 기록의 ID. 주면 그보다 앞선 기록을 받는다 */
+  getQuizAttempts: (after?: string) => request<QuizAttemptPage>(`/me/quiz-attempts${after ? `?after=${encodeURIComponent(after)}` : ""}`),
   /** unavailable: 문항이 내려가거나 없어져 목록에 싣지 못한 오답의 수 */
   getWrongAnswers: () => request<{ items: WrongAnswerSummary[]; unavailable?: number }>("/me/wrong-answers"),
   getReviewSchedule: () => request<{ items: ReviewScheduleSummary[] }>("/me/review-schedule"),

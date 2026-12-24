@@ -55,6 +55,11 @@
 .my-wrong dd { margin: 0; }
 .my-wrong p.my-changed { color: var(--text-muted); font-size: var(--fs-small); }
 .rows + .my-gone { margin-top: 14px; }
+/* 기록을 이어 붙이면 새로 나온 첫 줄로 초점이 간다. 목록이 넘치는 것을 잘라 내므로 테두리를 안쪽에 그린다. */
+.my-attempts > li:focus-visible { outline-offset: -2px; }
+.my-more { margin-top: 14px; }
+.my-more:empty { display: none; }
+.my-end { margin: 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; text-align: center; }
 
 @media (max-width: 720px) {
   .my-page [role="tabpanel"] { padding-top: 22px; }

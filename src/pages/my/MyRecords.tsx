@@ -1,36 +1,79 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, type ChartLabSavedDto, type StudioSavedRunDto, type WealthHoldingDto } from "../../api/client";
-import type { ReplaySessionSummary } from "../../api/types";
+import type { QuizAttemptPage, ReplaySessionSummary } from "../../api/types";
 import LoadError from "../../components/LoadError";
 import { PageSkeleton } from "../../components/Skeleton";
 import SectionHead from "../../components/ui/SectionHead";
 import { useLoad } from "../../hooks/useLoad";
 import { dayLabel, dayOf } from "../../lib/day";
+import { appendAttempts, attemptCountLine, nextAttemptCursor } from "../../lib/my";
 
-/** 서버가 한 번에 주는 채점 기록의 수 */
-const ATTEMPT_PAGE = 20;
+const ATTEMPT_LEAD = "확인 문제, 오늘의 학습, 투운사 문제를 채점할 때마다 한 줄씩 남아요.";
 
 /** 기록: 채점한 기록과 실험실에서 남긴 것 */
 export default function MyRecords({ userId }: { userId: string }) {
   const attempts = useLoad(userId, () => api.getQuizAttempts());
   return (
     <>
-      <section aria-labelledby="my-attempts-title">
-        <SectionHead
-          id="my-attempts-title"
-          title="최근 채점 기록"
-          lead={`확인 문제, 오늘의 학습, 투운사 문제를 채점할 때마다 한 줄씩 남아요. 최근 ${ATTEMPT_PAGE}번까지 보여 드려요.`}
-        />
-        {!attempts.data ? (
-          attempts.failed ? <LoadError message="채점 기록을 불러오지 못했어요." onRetry={attempts.reload} />
-            : <PageSkeleton rows={4} label="채점 기록을 불러오는 중이에요" />
-        ) : attempts.data.items.length === 0 ? (
-          <p className="my-empty-line">아직 채점한 기록이 없어요. <Link to="/today">오늘의 학습</Link>을 풀면 여기에 남아요.</p>
-        ) : (
-          <ul className="rows">
-            {attempts.data.items.map(item => (
-              <li key={item.id}>
+      {attempts.data ? <Attempts key={userId} first={attempts.data} /> : (
+        <section aria-labelledby="my-attempts-title">
+          <SectionHead id="my-attempts-title" title="최근 채점 기록" lead={ATTEMPT_LEAD} />
+          {attempts.failed ? <LoadError message="채점 기록을 불러오지 못했어요." onRetry={attempts.reload} />
+            : <PageSkeleton rows={4} label="채점 기록을 불러오는 중이에요" />}
+        </section>
+      )}
+      <LabRecords />
+    </>
+  );
+}
+
+/** 채점 기록. 첫 쪽은 받아 온 것을 쓰고, 이전 기록은 단추를 누를 때마다 마지막으로 본 기록 다음부터 이어 붙인다. */
+function Attempts({ first }: { first: QuizAttemptPage }) {
+  const [items, setItems] = useState(first.items);
+  const [cursor, setCursor] = useState(() => nextAttemptCursor(first));
+  const [total, setTotal] = useState(first.total);
+  const [status, setStatus] = useState<"idle" | "loading" | "failed">("idle");
+  /** 방금 이어 붙인 기록 가운데 첫 줄. 자판으로 보던 사람이 새로 나온 곳에서 이어 읽게 초점을 옮긴다. */
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const focusRow = useRef<HTMLLIElement>(null);
+  const foot = useRef<HTMLDivElement>(null);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  useEffect(() => { if (focusId) focusRow.current?.focus(); }, [focusId]);
+  // 단추가 다시 시도 단추로 바뀌면 초점이 사라진다. 다른 곳을 보고 있지 않을 때만 새 단추로 옮긴다.
+  useEffect(() => {
+    if (status === "failed" && (document.activeElement === null || document.activeElement === document.body)) foot.current?.querySelector("button")?.focus();
+  }, [status]);
+
+  const more = () => {
+    if (!cursor || status === "loading") return;
+    setStatus("loading");
+    api.getQuizAttempts(cursor).then(
+      page => {
+        if (!alive.current) return;
+        const joined = appendAttempts(items, page.items);
+        setItems(joined);
+        setCursor(nextAttemptCursor(page));
+        if (page.total !== undefined) setTotal(page.total);
+        setFocusId(joined[items.length]?.id ?? null);
+        setStatus("idle");
+      },
+      () => { if (alive.current) setStatus("failed"); },
+    );
+  };
+
+  const paged = items.length > first.items.length;
+  return (
+    <section aria-labelledby="my-attempts-title">
+      <SectionHead id="my-attempts-title" title="최근 채점 기록" lead={[ATTEMPT_LEAD, attemptCountLine(total, items.length)].filter(Boolean).join(" ")} />
+      {items.length === 0 ? (
+        <p className="my-empty-line">아직 채점한 기록이 없어요. <Link to="/today">오늘의 학습</Link>을 풀면 여기에 남아요.</p>
+      ) : (
+        <>
+          <ul className="rows my-attempts">
+            {items.map(item => (
+              <li key={item.id} ref={item.id === focusId ? focusRow : undefined} tabIndex={item.id === focusId ? -1 : undefined}>
                 <div>
                   <h3>{item.title ?? (item.slug === "glossary" ? "용어 확인 문제" : item.slug)}</h3>
                   <p>{dayLabel(dayOf(item.attemptedAt))}, {item.total}문제 중 {item.correctCount}개 맞음</p>
@@ -39,10 +82,17 @@ export default function MyRecords({ userId }: { userId: string }) {
               </li>
             ))}
           </ul>
-        )}
-      </section>
-      <LabRecords />
-    </>
+          <div className="my-more" ref={foot}>
+            {status === "failed" ? <LoadError message="이전 기록을 불러오지 못했어요." onRetry={more} />
+              : cursor ? (
+                <button type="button" className="btn btn-secondary btn-block" disabled={status === "loading"} onClick={more}>
+                  {status === "loading" ? "불러오는 중이에요" : "이전 기록 더 보기"}
+                </button>
+              ) : paged && <p className="my-end" role="status">첫 기록까지 모두 보여 드렸어요.</p>}
+          </div>
+        </>
+      )}
+    </section>
   );
 }
 
