@@ -1,7 +1,10 @@
 import { useState, type ReactNode } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { locate } from "../../content/nav";
+import { useCapabilities } from "../../context/CapabilitiesContext";
 import { MAX_COMPARE, useShelf, type ShelfItem } from "../../context/ShelfContext";
 import Icon from "../Icon";
+import Notice from "../ui/Notice";
 import "../../styles/etf.css";
 
 /** 옆 목록에서 처음에 보여 주는 개수 */
@@ -12,12 +15,24 @@ const SHOWN = 6;
  * 옆에는 관심 상품과 최근 본 상품을, 아래에는 비교함을 둔다. 비교 화면처럼 같은 내용이 이미 있으면 끈다.
  */
 export default function ShelfLayout({ children, rail = true, tray = true }: { children: ReactNode; rail?: boolean; tray?: boolean }) {
+  const { known, data } = useCapabilities();
+  const needs = locate(useLocation().pathname)?.page.needs;
+  // 실제 상품 자료가 없어 메뉴에서 뺀 화면에 주소로 들어왔을 때 맨 위에서 알린다.
+  // 자료 상태를 받기 전에는 띄우지 않는다. 실제 자료인데 잠깐 예시라고 보이면 안 된다.
+  const practice = known && needs !== undefined && !data[needs];
+  // 상품 화면이 아닌 곳(가이드)에서는 상품 화면을 메뉴에서 뺀 동안 비교함으로 가는 길도 두지 않는다.
+  const trayShown = tray && (needs !== undefined || data.funds);
   return (
     <>
       <main className="page">
+        {practice && (
+          <div className="ef-practice">
+            <Notice tone="warn"><strong>연습용 예시 상품이에요.</strong> 실제 상품이 아니에요. 이름, 가격, 보수는 기능을 보여 드리려고 지어낸 값이에요.</Notice>
+          </div>
+        )}
         {rail ? <div className="shelf"><div className="shelf-main">{children}</div><Rail /></div> : children}
       </main>
-      {tray && <Tray />}
+      {trayShown && <Tray />}
     </>
   );
 }

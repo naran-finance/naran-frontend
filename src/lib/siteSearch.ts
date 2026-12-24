@@ -1,7 +1,7 @@
 import { api } from "../api/client";
 import { fundsApi } from "../api/funds";
 import type { LearningTreeNode } from "../api/types";
-import { ACCOUNT, SECTIONS, SERVICE } from "../content/nav";
+import { ACCOUNT, SECTIONS, SERVICE, shownPages, type NavData } from "../content/nav";
 
 export interface SearchHit { to: string; title: string; note: string }
 export interface SearchGroup { label: string; hits: SearchHit[]; more?: { to: string; label: string } }
@@ -37,17 +37,20 @@ const best = (hits: SearchHit[], needle: string, keepAll = false) => hits
   .slice(0, LIMIT)
   .map(item => item.hit);
 
-/** 화면, 용어, 개념, 상품, 글을 한 번에 찾는다. 하나가 실패해도 나머지는 보여 준다. */
-export async function searchSite(query: string): Promise<{ groups: SearchGroup[]; partial: boolean }> {
+/**
+ * 화면, 용어, 개념, 상품, 글을 한 번에 찾는다. 하나가 실패해도 나머지는 보여 준다.
+ * 실제 상품 자료가 없으면(data.funds가 거짓) 상품은 찾지 않고, 메뉴에서 뺀 화면도 결과에 넣지 않는다.
+ */
+export async function searchSite(query: string, data: NavData = { funds: false }): Promise<{ groups: SearchGroup[]; partial: boolean }> {
   const q = query.trim();
   const needle = plain(q);
   const [terms, tree, funds, guides] = await Promise.allSettled([
     api.getGlossaryTerms({ q }),
     loadConcepts(),
-    fundsApi.list({ q, size: LIMIT }),
+    data.funds ? fundsApi.list({ q, size: LIMIT }) : null,
     import("../content/guides"),
   ]);
-  const pages = [...SECTIONS, ACCOUNT, SERVICE].flatMap(section => section.pages);
+  const pages = [...SECTIONS, ACCOUNT, SERVICE].flatMap(section => shownPages(section, data));
   const groups: SearchGroup[] = [
     { label: "화면", hits: best(pages.map(page => ({ to: page.to, title: page.label, note: page.desc })), needle) },
     {
@@ -63,7 +66,7 @@ export async function searchSite(query: string): Promise<{ groups: SearchGroup[]
     },
     {
       label: "ETF와 펀드",
-      hits: funds.status === "fulfilled"
+      hits: funds.status === "fulfilled" && funds.value
         ? funds.value.items.map(fund => ({
           to: `/funds/${fund.code}`, title: fund.name,
           note: [fund.sample ? "예시 상품" : null, fund.manager, fund.category.label].filter(Boolean).join(", "),
