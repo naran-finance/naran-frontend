@@ -121,6 +121,7 @@ test("화면에 떠 있는 축하는 합치지 않고 그 뒤에 줄을 세운�
 test("문제를 푸는 화면에서는 축하 창을 미룬다", () => {
   assert.equal(isSolvingPath("/academy/cert-lab"), true);
   assert.equal(isSolvingPath("/academy/cert-lab/"), true);
+  assert.equal(isSolvingPath("/predict"), true);
   assert.equal(isSolvingPath("/academy"), false);
   assert.equal(isSolvingPath("/academy/cert-lab-guide"), false);
   assert.equal(isSolvingPath("/today"), false);
