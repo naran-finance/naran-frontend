@@ -104,6 +104,15 @@ function GoalFlow({ userId, name, start }: { userId: string; name: string; start
             <div><dt>한 주 목표</dt><dd>{weeklyDays}일</dd></div>
             <div><dt>먼저 볼 것</dt><dd>{focusLabel(focus)}</dd></div>
           </dl>
+          {!opened.editing && <p className="welcome-first">{FIRST_STEP[focus].note}</p>}
+          <div className="welcome-move">
+            {opened.editing
+              ? <Link className="btn btn-primary btn-large" to="/me">내 학습으로 돌아가기</Link>
+              : <>
+                <Link className="btn btn-primary btn-large" to={FIRST_STEP[focus].to}>{FIRST_STEP[focus].label}</Link>
+                <Link className="btn btn-secondary btn-large" to="/">홈으로 가기</Link>
+              </>}
+          </div>
           {done.badges.length > 0 && <>
             <p className="welcome-with" id="welcome-with">함께 받은 배지</p>
             <ul className="celebrate-badges" aria-labelledby="welcome-with">
@@ -115,15 +124,6 @@ function GoalFlow({ userId, name, start }: { userId: string; name: string; start
               ))}
             </ul>
           </>}
-          {!opened.editing && <p className="welcome-first">{FIRST_STEP[focus].note}</p>}
-          <div className="welcome-move">
-            {opened.editing
-              ? <Link className="btn btn-primary btn-large" to="/me">내 학습으로 돌아가기</Link>
-              : <>
-                <Link className="btn btn-primary btn-large" to={FIRST_STEP[focus].to}>{FIRST_STEP[focus].label}</Link>
-                <Link className="btn btn-secondary btn-large" to="/">홈으로 가기</Link>
-              </>}
-          </div>
         </div>
       </main>
     );
