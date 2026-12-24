@@ -623,6 +623,9 @@ export const api = {
   // 투자자산운용사 스터디 랩 (wp46)
   getCertOverview: () => request<CertOverviewResponse>("/cert/asset-manager/overview"),
   getCertSources: () => request<CertSourcesResponse>("/cert/asset-manager/sources"),
+  // 고른 문항만 받는다. 많으면 주소가 길어져 본문으로 보낸다(omf-docs/contracts/notebook.md).
+  getPickedCertQuestions: (picked: { questionIds: string[]; limit: number; page: number; seed: number }) =>
+    request<CertQuestionsResponse>("/cert/asset-manager/questions/picked", { method: "POST", body: JSON.stringify(picked) }),
   getCertQuestions: (params: { subject?: string; format?: string; unit?: string; chapter?: string; difficulty?: string; limit?: number; page?: number; seed?: number } = {}) => {
     const query = new URLSearchParams();
     if (params.subject) query.set("subject", params.subject);
