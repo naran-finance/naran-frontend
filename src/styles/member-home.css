@@ -66,6 +66,8 @@
 .home-market dl { display: flex; flex-wrap: wrap; gap: 8px 36px; margin: 0; }
 .home-market dl > div { display: flex; align-items: baseline; gap: 8px; font-size: var(--fs-small); }
 .home-market dt { color: var(--text-muted); }
+.home-market dt a { color: inherit; }
+.home-market dt a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .home-market dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .home-market dd span { margin-left: 6px; font-weight: 600; }
 .home-market .is-up { color: var(--up-text); }
