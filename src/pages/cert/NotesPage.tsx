@@ -54,7 +54,7 @@ export default function NotesPage() {
             <p className="cn-count">단원 {data.chapterCount}개{read.length > 0 && ` 중 ${chapters.filter(chapter => read.includes(chapter.slug)).length}개를 읽었어요`}</p>
             {data.subjects.map(subject => (
               <section key={subject.code} className="cn-subject" aria-labelledby={`cn-${subject.code}`}>
-                <h2 id={`cn-${subject.code}`}>{subjectNumber(subject.code)} {subject.name}</h2>
+                <h2 id={`cn-${subject.code}`}>{subject.name}</h2>
                 <ul className="rows cn-chapters">{subject.chapters.map(chapter => row(chapter))}</ul>
               </section>
             ))}

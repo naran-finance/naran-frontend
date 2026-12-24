@@ -68,6 +68,7 @@
 .cn-formula-links a { padding-block: 4px; font-weight: 600; }
 .cn-list-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .cn-list-head > * { margin: 0; }
+.cn-book :is(.cn-list-head, .cn-subject) { max-width: 840px; }
 
 /* 단원 아래쪽: 문제, 읽음, 앞뒤 단원 */
 .cn-side { position: sticky; top: calc(var(--header-height) + 20px); display: grid; gap: 14px; }
@@ -108,7 +109,7 @@
   .cn-marks:empty { display: none; }
   .cn-tools .seg { width: 100%; }
   .cn-tools .seg button { flex: 1; padding-inline: 6px; }
-  .cn-points > li { padding-left: 28px; }
+  .cn-points > li { padding-left: 32px; }
   .cn-near { grid-template-columns: minmax(0, 1fr); }
   .cn-near .is-next { grid-column: auto; }
 
@@ -139,7 +140,9 @@
   .cn-book .page-head h1 { font-size: 18pt; }
   .cn-split { display: block; }
   .cn-chapter { max-width: none; }
-  .cn-book .cn-subject { margin-top: 5mm; columns: 2; column-gap: 7mm; }
+  .cn-book .ct-source summary::after { display: none; }
+  .cn-book .ct-source summary { min-height: 0; padding: 0; font-size: 8.5pt; }
+  .cn-book .cn-subject { max-width: none; margin-top: 5mm; columns: 2; column-gap: 7mm; }
   .cn-book .cn-subject > h2 { column-span: all; margin-bottom: 3mm; font-size: 13pt; }
   .cn-group + .cn-group { margin-top: 3mm; }
   .cn-group-name { margin-bottom: 1.5mm; font-size: 8.5pt; break-after: avoid; }

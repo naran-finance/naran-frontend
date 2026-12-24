@@ -4,7 +4,6 @@ import { certNotesApi } from "../../api/certNotes";
 import type { CertSubjectCode } from "../../api/types";
 import LoadError from "../../components/LoadError";
 import { PageSkeleton } from "../../components/Skeleton";
-import { subjectNumber } from "../../components/cert/certText";
 import FormulaCard from "../../components/cert/notes/FormulaCard";
 import NoteSource from "../../components/cert/notes/NoteSource";
 import { usePrintOpen } from "../../components/cert/notes/usePrintOpen";
@@ -61,7 +60,7 @@ export default function FormulasPage() {
           </div>
           {chosen.map(item => (
             <section key={item.code} className="cn-subject" aria-labelledby={`cn-${item.code}`}>
-              <h2 id={`cn-${item.code}`}>{subjectNumber(item.code)} {item.name}</h2>
+              <h2 id={`cn-${item.code}`}>{item.name}</h2>
               {item.chapters.map(chapter => (
                 <div key={chapter.slug} className="cn-group">
                   <p className="cn-group-name">{chapter.name}</p>

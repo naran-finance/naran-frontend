@@ -152,5 +152,5 @@ dialog.find::backdrop, dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.45);
 }
 
 @media print {
-  .gnb, .lnb, .dock, .foot { display: none; }
+  .skip-link, .gnb, .lnb, .dock, .foot, .page-notice, .toast { display: none; }
 }
