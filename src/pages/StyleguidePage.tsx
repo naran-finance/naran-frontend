@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
+import { WakeMessage } from "../components/shell/WakeNotice";
 import Accordion from "../components/ui/Accordion";
 import CountUp from "../components/ui/CountUp";
 import EmptyState from "../components/ui/EmptyState";
@@ -162,6 +163,7 @@ export default function StyleguidePage() {
           <Notice tone="good">저장했어요.</Notice>
           <Notice tone="warn" action={<button type="button" className="btn btn-secondary btn-small">다시 시도</button>}>연결이 느려요.</Notice>
           <Notice tone="danger">불러오지 못했어요.</Notice>
+          <WakeMessage />
         </div>
         <div className="table-wrap sg-gap">
           <table className="table">

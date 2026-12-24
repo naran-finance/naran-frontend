@@ -62,6 +62,8 @@ import type {
   CertGradeResponse,
   CertWrongNotesResponse,
 } from "./types";
+import { isRead, withReadRetry } from "../lib/readRetry";
+import { slowReads } from "../lib/slowReads";
 
 export type {
   LabExperimentType,
@@ -139,19 +141,22 @@ export class ApiError extends Error {
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { signedIn, turn } = session;
+  // 쉬던 서버가 깨어나는 동안 조회가 실패하면 한 번 더 보내고, 오래 걸리면 화면에 알린다.
+  const reading = isRead(options.method);
+  const sendRequest = withReadRetry(options, timeoutMs => send<T>(path, { ...options, timeoutMs }));
+  const deliver = () => (reading ? slowReads.watch(sendRequest()) : sendRequest());
   try {
-    return await send<T>(path, options);
+    return await deliver();
   } catch (error) {
     if (options.skipAuthHandler || !handlers || !(error instanceof ApiError)) throw error;
     if (error.status === 401) {
       if (signedIn && session.turn === turn) handlers.onSessionEnded();
       // 끝난 쿠키는 서버가 이 응답으로 지웠다. 조회는 비회원으로 한 번 다시 부른다. 저장하는 요청은 비회원 화면에서
       // 보낸 것만 다시 부른다. 로그인한 줄 알고 저장한 사람에게는 저장되지 않았다고 알려야 한다.
-      const reading = !options.method || options.method === "GET";
-      if (error.code === "SESSION_ENDED" && (reading || !signedIn)) return send<T>(path, options);
+      if (error.code === "SESSION_ENDED" && (reading || !signedIn)) return await deliver();
     }
     if (error.code === "REAUTH_REQUIRED") {
-      if (await handlers.confirmIdentity(options.confirmByPassword)) return send<T>(path, options);
+      if (await handlers.confirmIdentity(options.confirmByPassword)) return await deliver();
       throw new ApiError(error.status, { code: error.code, message: "본인 확인을 마치지 않아 아무것도 바꾸지 않았어요." });
     }
     throw error;
