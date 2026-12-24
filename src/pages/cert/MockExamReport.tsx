@@ -6,6 +6,7 @@ import { subjectNumber } from "../../components/cert/certText";
 import { GUEST_NOTES_MAX } from "../../components/cert/guestWrongNotes";
 import Notice from "../../components/ui/Notice";
 import Tag from "../../components/ui/Tag";
+import { examSavedLine } from "../../lib/examSaved";
 import { scrollBehavior } from "../../lib/motion";
 
 interface Props {
@@ -32,13 +33,6 @@ function reasonText(result: MockExamResult) {
     }
     return `전체 점수가 합격선 ${criteria.averagePassPercent}%보다 낮아요.`;
   }).join(" ");
-}
-
-function savedText(result: MockExamResult, isAuthenticated: boolean) {
-  if (result.alreadySubmitted) return "이미 제출한 시험이라 처음 낸 답안의 결과를 보여 드려요.";
-  if (result.persisted) return "내 학습 기록에 저장했어요.";
-  if (isAuthenticated) return "시간이 지난 뒤 제출해 기록에는 저장하지 않았어요.";
-  return `로그인하지 않아 성적은 저장하지 않았어요. 틀린 문제는 최근 ${GUEST_NOTES_MAX}개까지 이 브라우저의 오답 복습에 남아요.`;
 }
 
 /**
@@ -83,7 +77,7 @@ export default function MockExamReport({ result, isAuthenticated, onClose, onOpe
         </div>
       </dl>
       <Notice action={!isAuthenticated && <Link className="btn btn-secondary btn-small" to="/login" state={{ from: pathname + search }}>로그인</Link>}>
-        {savedText(result, isAuthenticated)}
+        {examSavedLine(result, isAuthenticated, GUEST_NOTES_MAX)}
       </Notice>
       <div className="ct-actions">
         {hasWrongNotes && <button type="button" className="btn btn-primary" onClick={onOpenWrongNotes}>오답 복습</button>}
