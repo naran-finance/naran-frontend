@@ -67,6 +67,7 @@ const FeedbackPage = lazy(() => import("./pages/FeedbackPage"));
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const CommunityPage = lazy(() => import("./pages/CommunityPage"));
 const WealthPage = lazy(() => import("./pages/WealthPage"));
+const WelcomePage = lazy(() => import("./pages/WelcomePage"));
 // 부품 안내 화면은 개발할 때와 캡처용 빌드에서만 연다. 실제 배포 빌드에는 코드도 실리지 않는다.
 const STYLEGUIDE_ENABLED = import.meta.env.DEV || import.meta.env.VITE_STYLEGUIDE === "true";
 const StyleguidePage = STYLEGUIDE_ENABLED ? lazy(() => import("./pages/StyleguidePage")) : null;
@@ -155,6 +156,7 @@ export default function App() {
                   <Route path="/product/:productId" element={<ProtectedRoute><ProductDetailPage /></ProtectedRoute>} />
                   <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
                   <Route path="/me" element={<ProtectedRoute><MyPage /></ProtectedRoute>} />
+                  <Route path="/welcome" element={<ProtectedRoute><WelcomePage /></ProtectedRoute>} />
                   <Route path="/me/bias-report" element={<BiasReportPage />} />
                   <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
                   <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
