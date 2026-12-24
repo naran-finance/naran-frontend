@@ -82,7 +82,7 @@ export const cpi: Model = vals => {
       lines: [{ name: "소비자물가지수", tone: "ink", pts: CPI.map((value, index): Pt => [index, value]) }],
       refs: [{ y: before }],
       dots: [
-        { at: [from, before], tone: "quiet", label: `${yearly ? "작년 3월" : "2월"} ${fixed(before, 1)}`, side: yearly ? "right" : "down" },
+        { at: [from, before], tone: "quiet", label: `${yearly ? "작년 3월" : "2월"} ${fixed(before, 1)}`, side: "down" },
         { at: [CPI.length - 1, now], tone: "c", label: `이번 3월 ${fixed(now, 1)}`, side: "up" },
       ],
     },

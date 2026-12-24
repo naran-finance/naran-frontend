@@ -76,7 +76,7 @@ export const volume: Model = vals => {
       x: axisOf(-0.6, 4.6, [0, 1, 2, 3, 4], value => DAYS[value]),
       y: axisOf(0, 350, [0, 100, 200, 300], value => (value === 0 ? "0" : `${value}만`), "거래량(주)"),
       bars: VOLUMES.map((value, index) => ({ at: index, from: 0, to: value, tone: index === day ? "c" as const : "quiet" as const, width: 0.5 })),
-      refs: [{ y: average, label: `닷새 평균 ${fixed(average)}만 주` }],
+      refs: [{ y: average, label: `닷새 평균 ${fixed(average)}만 주`, start: day > 2 }],
       dots: [{ at: [day, now], tone: "c", label: `${fixed(now)}만 주`, side: "up" }],
     },
     sentence: `${DAYS[day]} 거래량 ${fixed(now)}만 주는 닷새 평균 ${fixed(average)}만 주의 ${times >= 1 ? `${trim(times)}배` : `${trim(times * 100, 0)}%`}예요. 막대는 얼마나 많이 거래됐는지만 알려 줘요. 그날 값이 올랐는지 내렸는지는 막대만으로 알 수 없어요.`,

@@ -58,7 +58,7 @@ export default function PlotFigure({ scene, width }: { scene: Scene; width: numb
         {refs.map((ref, index) => ref.y !== undefined ? (
           <g key={`r${index}`}>
             <line className="fp-ref" x1={left} x2={left + innerW} y1={sy(ref.y)} y2={sy(ref.y)} />
-            {ref.label && <text className="fp-note" x={left + innerW} y={sy(ref.y) - 6} textAnchor="end">{ref.label}</text>}
+            {ref.label && <text className="fp-note" x={ref.start ? left + 4 : left + innerW} y={sy(ref.y) - 6} textAnchor={ref.start ? "start" : "end"}>{ref.label}</text>}
           </g>
         ) : ref.x !== undefined ? (
           <g key={`r${index}`}>
@@ -79,7 +79,8 @@ export default function PlotFigure({ scene, width }: { scene: Scene; width: numb
           let anchor: "start" | "middle" | "end" = side === "left" ? "end" : side === "right" ? "start" : "middle";
           // 이름표가 그림 밖으로 나가면 안쪽으로 붙인다.
           if (anchor === "middle" && tx + w / 2 > width - 2) { anchor = "end"; tx = Math.min(width - 2, cx + 8); }
-          if (anchor === "middle" && tx - w / 2 < 2) { anchor = "start"; tx = Math.max(2, cx - 8); }
+          // 세로축의 숫자도 가리지 않는다.
+          if (anchor === "middle" && tx - w / 2 < left - 6) { anchor = "start"; tx = Math.max(2, cx - 5); }
           if (anchor === "start" && tx + w > width - 2) { anchor = "end"; tx = cx - 10; }
           if (anchor === "end" && tx - w < 2) { anchor = "start"; tx = cx + 10; }
           const ty = side === "up" ? Math.max(12, cy - 11) : side === "down" ? Math.min(height - 4, cy + 22) : cy + 4.5;

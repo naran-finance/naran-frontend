@@ -246,7 +246,7 @@ export const audit: Model = vals => {
 };
 
 const clock = (minutes: number) => formatValue("hour", minutes);
-const DAY_TICKS = [8 * 60, 9 * 60, 12 * 60, 15 * 60 + 30, 20 * 60].map(at => ({ at, label: clock(at) }));
+const DAY_TICKS = [8 * 60, 12 * 60, 15 * 60 + 30, 20 * 60].map(at => ({ at, label: clock(at) }));
 
 // 한국거래소의 하루(2026년 12월 기준). 분으로 적는다.
 const SESSIONS = [
