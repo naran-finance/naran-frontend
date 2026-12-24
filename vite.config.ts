@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { siteOrigin, withShareOrigin } from './src/lib/pageMeta.ts'
 
 // 배포처럼 같은 origin의 /api를 쓰려면 API_PROXY_TARGET(예: http://localhost:8080)을 주고
 // VITE_API_BASE_URL=/api로 띄운다. e2e(omf-e2e)는 이 방식으로 BASE_URL 하나만 받는다.
@@ -19,7 +20,11 @@ if (!process.env.VITE_SITE_URL && process.env.SITE_URL) {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    // SITE_URL이 있으면 index.html의 공유 그림 주소를 절대 주소로 적는다.
+    { name: 'share-image-origin', transformIndexHtml: html => withShareOrigin(html, siteOrigin(process.env.VITE_SITE_URL)) },
+  ],
   server: { proxy: apiProxy },
   preview: { proxy: apiProxy },
 })

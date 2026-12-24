@@ -23,6 +23,8 @@ npm run lint
 npm run build
 ```
 
+메신저 미리 보기에 나오는 공유 그림(`public/images/share.png`)은 `scripts/share-image.html`을 찍은 것입니다. 문구나 색을 바꾸면 `node scripts/share-image.mjs <omf-e2e 폴더>`로 다시 만듭니다.
+
 ## 배포
 
 배포는 사람이 GitHub Actions의 **Deploy frontend**를 `main`에서 실행하고 대상(`gcp`/`aws`)을 고릅니다(장기 키 없이 OIDC). 두 대상 모두 같은 origin의 `/api`를 쓰므로 `VITE_API_BASE_URL=/api`로 빌드합니다.

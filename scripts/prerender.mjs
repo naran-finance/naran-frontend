@@ -17,8 +17,6 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.resolve(root, process.argv[2] || process.env.PRERENDER_DIST || "dist");
-/** 공유 미리 보기에 쓰는 그림. public에 있는 앱 아이콘이다. */
-const SHARE_IMAGE = "/icons/app-512.png";
 const say = message => console.log(`[prerender] ${message}`);
 
 /** 잠든 서버가 깨어나는 데 10~20초가 걸릴 수 있어 넉넉히 기다리고, 연결 실패와 일시적인 오류는 두 번 더 해 본다. */
@@ -39,7 +37,7 @@ async function fetchJson(base, apiPath) {
 /** 다 만들었으면 "done", 일부만 만들었거나 못 만들었으면 "partial", 만들 까닭이 없었으면 "skipped" */
 async function main() {
   // src의 .ts를 바로 읽는다(.nvmrc의 Node가 타입을 떼고 읽는다). 그러지 못하는 Node에서는 아래 catch가 알리고 넘어간다.
-  const { siteOrigin } = await import("../src/lib/pageMeta.ts");
+  const { SHARE_IMAGE, siteOrigin } = await import("../src/lib/pageMeta.ts");
   const { chooseSource, fixtureBody, fixtureFile, prerender } = await import("../src/lib/prerender/run.ts");
 
   const source = chooseSource(process.env);
@@ -65,7 +63,7 @@ async function main() {
     template: fs.readFileSync(templateFile, "utf8"),
     load: source.kind === "fixtures" ? async apiPath => readFixture(apiPath) : apiPath => fetchJson(source.base, apiPath),
     site,
-    image: fs.existsSync(path.join(dist, SHARE_IMAGE)) ? SHARE_IMAGE : null,
+    image: fs.existsSync(path.join(dist, SHARE_IMAGE.path)) ? SHARE_IMAGE.path : null,
     robots: fs.existsSync(robotsFile) ? fs.readFileSync(robotsFile, "utf8") : null,
   });
   if (output.stopped) {

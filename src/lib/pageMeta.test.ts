@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { GUIDES } from "../content/guides.ts";
 import {
-  HOME_TITLE, SITE_DESCRIPTION, brief, cleanPath, closed, conceptMeta, courseMeta, indexedPath, responseMeta, siteOrigin, slugOk, staticMeta, termMeta, pageOfResponse } from "./pageMeta.ts";
+  HOME_TITLE, SHARE_IMAGE, SITE_DESCRIPTION, brief, cleanPath, closed, conceptMeta, courseMeta, indexedPath, responseMeta, siteOrigin, slugOk, staticMeta, termMeta, pageOfResponse, withShareOrigin } from "./pageMeta.ts";
 
 test("주소에 쓰는 이름은 영문 소문자, 숫자, 하이픈만 받는다", () => {
   for (const ok of ["per", "etf-premium-discount", "k200", "track-tax-accounts"]) assert.equal(slugOk(ok), true, ok);
@@ -101,4 +102,29 @@ test("상세 응답의 경로에서 그 내용을 보여 주는 화면을 찾는
   assert.equal(pageOfResponse("/learning/courses/track-basics"), "/courses/track-basics");
   assert.equal(pageOfResponse("/me/courses/track-basics"), "/courses/track-basics");
   for (const other of ["/glossary/terms", "/learning/concepts/etf/quiz", "/me/courses", "/community/posts/1"]) assert.equal(pageOfResponse(other), null);
+});
+
+const INDEX = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+
+test("공유 그림은 1200x630 PNG이고 300KB보다 작다", () => {
+  const file = readFileSync(new URL(`../../public${SHARE_IMAGE.path}`, import.meta.url));
+  assert.equal(file.toString("latin1", 1, 4), "PNG");
+  assert.deepEqual([file.readUInt32BE(16), file.readUInt32BE(20)], [SHARE_IMAGE.width, SHARE_IMAGE.height]);
+  assert.deepEqual([SHARE_IMAGE.width, SHARE_IMAGE.height], [1200, 630]);
+  assert.ok(file.length < 300 * 1024, String(file.length));
+});
+
+test("index.html의 공유 그림 태그는 같은 값이고 사이트 주소가 있으면 절대 주소가 된다", () => {
+  const tags = (origin: string) => [
+    `<meta property="og:image" content="${origin}${SHARE_IMAGE.path}" />`,
+    `<meta property="og:image:width" content="${SHARE_IMAGE.width}" />`,
+    `<meta property="og:image:height" content="${SHARE_IMAGE.height}" />`,
+    `<meta property="og:image:alt" content="${SHARE_IMAGE.alt}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+  ];
+  for (const tag of tags("")) assert.ok(INDEX.includes(tag), tag);
+  const out = withShareOrigin(INDEX, siteOrigin("https://naran.example/"));
+  for (const tag of tags("https://naran.example")) assert.ok(out.includes(tag), tag);
+  assert.equal(withShareOrigin(out, "https://naran.example"), out);
+  assert.equal(withShareOrigin(INDEX, null), INDEX);
 });

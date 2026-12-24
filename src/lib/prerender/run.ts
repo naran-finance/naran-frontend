@@ -170,7 +170,7 @@ export async function prerender(input: PrerenderInput): Promise<PrerenderOutput>
   pages.push(legalPage(TERMS_OF_SERVICE, LEGAL_DRAFT_NOTICE), legalPage(PRIVACY_POLICY, LEGAL_DRAFT_NOTICE));
 
   const abs: Abs = path => (site ? site + path : undefined);
-  const image = site && input.image ? site + input.image : null;
+  const image = input.image ? (site ?? "") + input.image : null;
   const shell = composeShell(template, { image, data: siteData(abs) }, frame(shellMain(), [], null));
   if (shell === null) return stop("index.html에서 본문 자리(<div id=\"root\"></div>)를 찾지 못했어요");
 
