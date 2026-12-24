@@ -7,7 +7,7 @@ function hasControlChar(value: string): boolean {
 }
 
 /** 로그인한 뒤에 돌아가지 않을 화면. 로그인 화면은 되풀이되고, 계정을 되찾는 화면은 이미 끝난 일을 다시 하라고 안내한다. */
-const NOT_A_DESTINATION = ["/login", "/oauth", "/forgot-password", "/reset-password", "/verify-email"];
+const NOT_A_DESTINATION = ["/login", "/oauth", "/forgot-password", "/reset-password", "/verify-email", "/mail-settings"];
 
 /**
  * 로그인 후 복귀할 내부 경로를 검증한다.
