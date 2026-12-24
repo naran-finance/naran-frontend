@@ -118,6 +118,7 @@ export const ACCOUNT: NavSection = {
   short: "내 정보",
   pages: [
     { to: "/me", label: "내 학습", desc: "진도, 오답, 복습 일정" },
+    { to: "/me/weekly", label: "주간 리포트", desc: "지난 한 주에 한 것과 이번 주에 할 것" },
     { to: "/notifications", label: "알림", desc: "댓글, 의견의 답, 운영 안내, 경제 일정" },
     { to: "/start", label: "성향 진단", desc: "한 달에 한 번 투자 성향 확인", also: ["/diagnosis", "/result", "/explore", "/product", "/history"] },
     { to: "/settings", label: "계정 설정", desc: "비밀번호, 간편 로그인, 탈퇴" },

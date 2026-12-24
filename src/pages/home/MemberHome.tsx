@@ -9,6 +9,7 @@ import ThisWeek from "../../components/calendar/ThisWeek";
 import ProgressBand from "../../components/progress/ProgressBand";
 import { PageSkeleton } from "../../components/Skeleton";
 import Notice from "../../components/ui/Notice";
+import LastWeekLine from "../../components/weekly/LastWeekLine";
 import { useAuth } from "../../context/AuthContext";
 import { useFreshProgress } from "../../hooks/useFreshProgress";
 import { useLoad } from "../../hooks/useLoad";
@@ -69,6 +70,7 @@ function Home({ userId, name, summary, progressFailed, onRetryProgress }: {
           </Notice>
         )}
       {summary && !summary.goal.chosen && <GoalLine weeklyDays={summary.goal.weeklyDays} focus={summary.goal.focus} />}
+      <LastWeekLine userId={userId} today={today} />
 
       <div className="mh-grid">
         <div className="mh-main">
