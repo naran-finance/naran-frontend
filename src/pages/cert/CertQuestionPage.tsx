@@ -12,6 +12,8 @@ import { useGuestWrongNotes } from "../../components/cert/guestWrongNotes";
 import { useChapterMap } from "../../components/cert/notes/useNotes";
 import { useAnswerKeys, useGrading } from "../../components/cert/questionHooks";
 import TopicThread from "../../components/community/TopicThread";
+import BookmarkButton from "../../components/notebook/BookmarkButton";
+import NoteBox from "../../components/notebook/NoteBox";
 import EmptyState from "../../components/ui/EmptyState";
 import Notice from "../../components/ui/Notice";
 import Tag from "../../components/ui/Tag";
@@ -97,6 +99,11 @@ function One({ data: { question, chapter, lawStandardNotice } }: { data: CertOne
           <Link className="btn btn-secondary" to={chapterPracticePath(chapter.slug)}>이 단원 문제 모아 풀기</Link>
         </div>
       </div>
+      {result && (
+        <NoteBox type="CERT_QUESTION" itemKey={question.id}>
+          <BookmarkButton type="CERT_QUESTION" itemKey={question.id} label={question.prompt} />
+        </NoteBox>
+      )}
       {result && <TopicThread type="CERT_QUESTION" topicKey={question.id} label={question.topic} heading="h2" />}
       <p className="page-note">직접 만든 문제예요. 기출문제가 아니에요. {!question.reviewed && "전문가 검수는 아직 받지 않았어요. "}{lawStandardNotice}</p>
     </article>

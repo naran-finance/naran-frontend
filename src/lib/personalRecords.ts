@@ -23,6 +23,8 @@ export const PERSONAL_KEYS = [
   "naran.glossary.unsure.v1",
   "naran.guestSync.choice.v1",
   "naran.tools.v1",
+  "naran.bookmarks.v1",
+  "naran.note.drafts.v1",
 ];
 
 /** 남겨 두는 키. 기기 설정, 이미 본 안내의 표시, 탭을 닫으면 사라지는 기술용 임시 값이다. */
@@ -33,6 +35,7 @@ export const DEVICE_KEYS = [
   "naran.oauth.pending.v1",
   "naran.usage.v1",
   "naran.reader.fontSize.v1",
+  "naran.dock.v1",
 ];
 
 export const isPersonal = (key: string) => PERSONAL_KEYS.some(known => (known.endsWith(".") ? key.startsWith(known) : key === known));

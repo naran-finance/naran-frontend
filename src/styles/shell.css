@@ -59,6 +59,10 @@
 .lnb { border-bottom: 1px solid var(--border); background: var(--surface); }
 .lnb-in { position: relative; display: flex; gap: 24px; width: min(100% - 64px, 1200px); margin: 0 auto; overflow-x: auto; scrollbar-width: none; }
 .lnb-in::-webkit-scrollbar { display: none; }
+/* 더 밀 수 있는 쪽 끝을 옅게 해서 가려진 탭이 있다고 알린다. */
+.lnb-in[data-more="end"] { mask-image: linear-gradient(to left, transparent, #000 44px); }
+.lnb-in[data-more="start"] { mask-image: linear-gradient(to right, transparent, #000 44px); }
+.lnb-in[data-more="both"] { mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
 .lnb a { position: relative; flex: none; padding: 11px 0; color: var(--text-muted); font-size: 15px; font-weight: 500; line-height: 22px; white-space: nowrap; }
 .lnb a:hover { color: var(--text); }
 .lnb a[aria-current] { color: var(--text); font-weight: 700; }
@@ -84,24 +88,42 @@ dialog.find::backdrop, dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.45);
 .find-results strong { overflow: hidden; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .find-results span { overflow: hidden; color: var(--text-muted); font-size: var(--fs-small); text-overflow: ellipsis; white-space: nowrap; }
 .find-results .find-more { display: block; color: var(--link); font-size: var(--fs-small); font-weight: 600; }
+.find-none { margin: 0; padding: 14px 8px 6px; font-size: 15px; line-height: 1.6; }
 .find-status { margin: 0; padding: 10px 8px 0; color: var(--text-muted); font-size: var(--fs-small); }
 .find-status:empty { padding: 0; }
 
 /* 좁은 화면 아래 메뉴와 전체 메뉴 */
 .dock { display: none; }
-.sheet { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; }
-.sheet-in { width: 100%; height: 100%; padding: 0 20px calc(28px + env(safe-area-inset-bottom)); background: var(--surface); overflow-y: auto; }
-.sheet-head { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; justify-content: space-between; margin: 0 -8px 0 0; padding: 10px 0; background: var(--surface); }
-.sheet-head strong { font-size: 18px; }
-.sheet-head > div { display: flex; }
-.sheet-auth { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-.sheet-section { padding: 14px 0; border-top: 1px solid var(--border); }
-.sheet-section h2 { margin: 0 0 4px; color: var(--text-faint); font-size: var(--fs-small); font-weight: 600; }
+.dock-note { display: none; }
+.sheet { width: min(100% - 48px, 1080px); max-width: none; height: fit-content; max-height: calc(100dvh - 96px); margin: 72px auto auto; border-radius: 14px; }
+.sheet-in { width: 100%; max-height: calc(100dvh - 96px); padding: 0 28px 28px; background: var(--surface); overflow-y: auto; }
+.sheet-head { position: sticky; z-index: 1; top: 0; padding: 12px 0 14px; background: var(--surface); }
+.sheet-title { display: flex; align-items: center; justify-content: space-between; margin-right: -8px; }
+.sheet-title strong { font-size: 18px; }
+.sheet-title > div { display: flex; }
+.sheet-find { display: flex; align-items: center; gap: 10px; margin-top: 6px; padding: 0 14px; border-radius: var(--r-ctl); background: var(--surface-soft); color: var(--text-muted); }
+.sheet-find:focus-within { outline: 2px solid var(--text); outline-offset: -2px; }
+.sheet-find svg { flex: none; }
+.sheet-find input { flex: 1; min-width: 0; height: 46px; padding: 0; border: 0; background: none; color: var(--text); font-size: var(--fs-body); }
+.sheet-find input:focus { outline: none; }
+.sheet-find input::placeholder { color: var(--text-faint); }
+/* 넓은 화면은 머리글에 가입과 화면 밝기 단추가 있다. */
+.sheet-auth, .sheet .gnb-theme { display: none; }
+.sheet-count { margin: 0; color: var(--text-muted); font-size: var(--fs-small); }
+.sheet-deep { display: flex; align-items: center; gap: 10px; width: 100%; margin: 8px 0 4px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--link); font-size: 15px; font-weight: 600; text-align: left; }
+.sheet-deep span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sheet-sections { columns: 3; column-gap: 40px; }
+.sheet-section { break-inside: avoid; padding: 14px 0 10px; }
+.sheet-section h2 { margin: 0; padding-bottom: 6px; border-bottom: 1px solid var(--border-strong); font-size: 15px; font-weight: 700; }
+.sheet-section ul:first-child { border-top: 1px solid var(--border-strong); }
 .sheet-section ul { margin: 0; padding: 0; list-style: none; }
-.sheet-section a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; padding: 9px 0; color: var(--text); }
-.sheet-section a strong { font-size: var(--fs-body); font-weight: 600; }
+.sheet-section a { display: block; padding: 9px 0; border-bottom: 1px solid var(--border); color: var(--text); line-height: 1.5; }
+.sheet-section li:last-child a { border-bottom: 0; }
+.sheet-section a strong { display: block; font-size: 15px; font-weight: 600; }
+.sheet-section a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 .sheet-section a[aria-current] strong { font-weight: 800; }
-.sheet-section a span { color: var(--text-muted); font-size: var(--fs-small); }
+.sheet-section a span { display: block; color: var(--text-muted); font-size: var(--fs-small); }
+.sheet-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 
 /* 푸터 */
 .foot { border-top: 1px solid var(--border); background: var(--surface); }
@@ -117,11 +139,13 @@ dialog.find::backdrop, dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.45);
 .foot-map a { color: var(--text); font-weight: 600; }
 .foot-copy { grid-column: 2; grid-row: 1; align-self: baseline; margin: 0; color: var(--text-faint); white-space: nowrap; }
 
-@media (max-width: 1180px) {
+/* 구역이 일곱이라 이 폭부터는 검색을 그림 단추로 줄여야 한 줄에 들어간다. */
+@media (max-width: 1279px) {
   .gnb-search span, .gnb-search kbd { display: none; }
   .gnb-search { width: 40px; height: 40px; margin: 0; padding: 0; justify-content: center; background: none; color: var(--text-muted); }
   .gnb-search:hover { background: var(--surface-soft); color: var(--text); }
-  .gnb-in { gap: 20px; }
+  .gnb-in { gap: 16px; }
+  .gnb-side { gap: 0; }
   .gnb-nav a { padding: 0 10px; }
   .gnb-nav a[aria-current]::after { right: 10px; left: 10px; }
 }
@@ -133,13 +157,26 @@ dialog.find::backdrop, dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.45);
   .gnb-nav { display: none; }
   .gnb-auth .btn { display: none; }
   .gnb-side { gap: 0; }
-  .gnb-side .gnb-theme { display: none; }
+  .gnb-side .gnb-theme, .gnb-side .gnb-all { display: none; }
   .lnb-in { gap: 20px; }
 
   .dock { position: fixed; z-index: 45; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: calc(var(--dock-height) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--border); background: var(--surface); }
   .dock a, .dock button { display: grid; place-content: center; justify-items: center; gap: 3px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text-faint); font-size: var(--fs-caption); font-weight: 600; line-height: 1.3; white-space: nowrap; }
   .dock a[aria-current], .dock .is-here { color: var(--text); font-weight: 700; }
   .dock a:focus-visible, .dock button:focus-visible { outline-offset: -4px; }
+
+  .dock-note { position: fixed; z-index: 44; right: 0; bottom: calc(var(--dock-height) + env(safe-area-inset-bottom)); left: 0; display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--ink); color: var(--on-ink); font-size: var(--fs-small); line-height: 1.5; animation: dock-note 240ms var(--ease-out); }
+  .dock-note p { flex: 1; margin: 0; }
+  .dock-note button { flex: none; min-height: 40px; padding: 0 12px; border: 1px solid var(--ink-line-strong); border-radius: var(--r-2); background: none; color: inherit; font-size: var(--fs-small); font-weight: 600; }
+
+  .sheet { width: 100%; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
+  .sheet-in { height: 100%; max-height: none; padding: 0 20px calc(28px + env(safe-area-inset-bottom)); }
+  .sheet-auth { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .sheet .gnb-theme { display: inline-grid; }
+  .sheet-sections { columns: 1; }
+  .sheet-section { padding: 18px 0 2px; }
+  .sheet-section a { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 0 12px; align-items: baseline; min-height: 44px; padding: 11px 0; }
+  .sheet-foot .btn { flex: 1; }
 
   .find { width: 100%; height: 100dvh; margin: 0; }
   .find-in { max-height: none; height: 100%; border-radius: 0; }
@@ -151,6 +188,8 @@ dialog.find::backdrop, dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.45);
   .foot-links a { padding: 5px 0; }
 }
 
+@keyframes dock-note { from { transform: translateY(100%); } }
+
 @media print {
-  .skip-link, .gnb, .lnb, .dock, .foot, .page-notice, .toast { display: none; }
+  .skip-link, .gnb, .lnb, .dock, .dock-note, .foot, .page-notice, .toast { display: none; }
 }

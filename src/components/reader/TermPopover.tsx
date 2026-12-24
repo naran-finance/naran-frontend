@@ -2,9 +2,8 @@ import type { CSSProperties, Ref } from "react";
 import { Link } from "react-router-dom";
 import { useLoad } from "../../hooks/useLoad";
 import Icon from "../Icon";
-import SaveTerm from "../glossary/SaveTerm";
 import { levelName, loadTerm } from "../glossary/terms";
-import type { SavedTerms } from "../glossary/useSavedTerms";
+import BookmarkButton from "../notebook/BookmarkButton";
 import type { FoundTerm } from "./ReaderView";
 
 const squeeze = (text: string) => text.replace(/\s+/g, "").toLowerCase();
@@ -13,10 +12,9 @@ const squeeze = (text: string) => text.replace(/\s+/g, "").toLowerCase();
  * 글 안의 말을 누르면 그 아래에 열리는 뜻. 한 줄 뜻은 받아 둔 목록에서 바로 보여 주고, 쉬운 설명과 예시는 이어서 읽어 온다.
  * 글을 가리는 창이 아니라서 열어 둔 채로 글을 계속 읽을 수 있다. Esc나 바깥을 누르면 닫힌다.
  */
-export default function TermPopover({ ref, found, saved, style, onClose }: {
+export default function TermPopover({ ref, found, style, onClose }: {
   ref: Ref<HTMLDivElement>;
   found: FoundTerm;
-  saved: SavedTerms;
   style: CSSProperties;
   onClose: () => void;
 }) {
@@ -54,7 +52,7 @@ export default function TermPopover({ ref, found, saved, style, onClose }: {
       )}
       <div className="rd-pop-actions">
         <Link className="btn btn-secondary btn-small" to={`/glossary/${encodeURIComponent(slug)}`}>자세히 보기</Link>
-        <SaveTerm term={term} saved={saved} />
+        <BookmarkButton type="TERM" itemKey={slug} label={term.term} />
       </div>
     </div>
   );

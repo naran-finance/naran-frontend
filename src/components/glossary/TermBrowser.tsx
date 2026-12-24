@@ -5,11 +5,11 @@ import { useLoad } from "../../hooks/useLoad";
 import Icon from "../Icon";
 import LoadError from "../LoadError";
 import { PageSkeleton } from "../Skeleton";
-import SaveTerm from "./SaveTerm";
 import TermText from "./TermText";
 import { levelName, loadTerm, type Catalog } from "./terms";
 import { useReadingScroll } from "../../hooks/useReadingScroll";
-import type { SavedTerms } from "./useSavedTerms";
+import BookmarkButton from "../notebook/BookmarkButton";
+import NoteBox from "../notebook/NoteBox";
 
 /** 한 번에 그리는 줄 수. 수백 개를 한꺼번에 그리면 입력할 때마다 목록이 버벅인다. */
 const STEP = 60;
@@ -17,10 +17,10 @@ const STEP = 60;
 type UrlOf = (slug: string | null) => string;
 
 /**
- * 왼쪽에서 용어를 고르고 오른쪽에서 읽는 두 칸. 사전과 저장한 용어가 함께 쓴다.
+ * 왼쪽에서 용어를 고르고 오른쪽에서 읽는 두 칸. 사전과 책갈피한 용어가 함께 쓴다.
  * 고르기 전에는 첫 용어를 보여 주고, 좁은 화면에서는 고른 뒤에만 설명을 연다.
  */
-export default function TermBrowser({ terms, similar = [], grouped, picked, urlOf, catalog, saved, children }: {
+export default function TermBrowser({ terms, similar = [], grouped, picked, urlOf, catalog, children }: {
   terms: GlossaryTermSummary[];
   /** 찾는 말과 뜻이 비슷한 용어. 목록 끝에 따로 붙는다. */
   similar?: GlossaryTermSummary[];
@@ -29,7 +29,6 @@ export default function TermBrowser({ terms, similar = [], grouped, picked, urlO
   picked: string | null;
   urlOf: UrlOf;
   catalog: Catalog;
-  saved: SavedTerms;
   /** 목록 위에 놓을 찾기와 고르기 */
   children?: ReactNode;
 }) {
@@ -62,7 +61,7 @@ export default function TermBrowser({ terms, similar = [], grouped, picked, urlO
       </div>
       <div ref={body} className="gl-body" tabIndex={-1}>
         <Link className="page-back gl-back" to={urlOf(null)}><Icon name="prev" size={18} />용어 목록</Link>
-        {shown && <Reader key={shown} slug={shown} urlOf={urlOf} catalog={catalog} saved={saved} />}
+        {shown && <Reader key={shown} slug={shown} urlOf={urlOf} catalog={catalog} />}
       </div>
     </div>
   );
@@ -114,7 +113,7 @@ function Row({ term, shown, urlOf }: { term: GlossaryTermSummary; shown: string 
   );
 }
 
-function Reader({ slug, urlOf, catalog, saved }: { slug: string; urlOf: UrlOf; catalog: Catalog; saved: SavedTerms }) {
+function Reader({ slug, urlOf, catalog }: { slug: string; urlOf: UrlOf; catalog: Catalog }) {
   const term = useLoad(slug, () => loadTerm(slug));
   if (term.data === "missing") return <div className="empty"><p>사전에 없는 용어예요. 목록에서 다른 용어를 골라 주세요.</p></div>;
   // 이름과 한 줄 뜻은 목록에 이미 있으므로 나머지를 읽는 동안 먼저 보여 준다.
@@ -127,12 +126,13 @@ function Reader({ slug, urlOf, catalog, saved }: { slug: string; urlOf: UrlOf; c
             <h2>{head.term}</h2>
             <p>{head.definition}</p>
           </div>
-          <SaveTerm term={head} saved={saved} />
+          <BookmarkButton type="TERM" itemKey={slug} label={head.term} />
         </header>
       )}
       {term.data ? <TermText term={term.data} catalog={catalog} urlOf={urlOf} heading="h3" />
         : term.failed ? <LoadError message="용어 설명을 불러오지 못했어요." onRetry={term.reload} />
         : <PageSkeleton variant="article" label="용어 설명을 불러오는 중이에요" />}
+      {term.data && <NoteBox type="TERM" itemKey={slug} heading="h3" />}
     </article>
   );
 }

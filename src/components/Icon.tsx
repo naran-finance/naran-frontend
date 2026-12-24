@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { RemixiconComponentType } from "@remixicon/react";
 import {
   RiAddLine,
+  RiApps2Line,
   RiArrowDownSLine,
   RiArrowLeftSLine,
   RiArrowRightLine,
@@ -9,8 +10,11 @@ import {
   RiAwardLine,
   RiBarChartLine,
   RiBook2Line,
+  RiBookmarkFill,
+  RiBookmarkLine,
   RiCalendarCheckLine,
   RiChat3Line,
+  RiCalculatorLine,
   RiCheckLine,
   RiCloseLine,
   RiCompass3Line,
@@ -43,7 +47,7 @@ import {
 
 export type IconName = "arrow" | "book" | "compass" | "chart" | "replay" | "check" | "stock" | "search" | "pause" | "play" | "prev" | "next" | "plus" | "user" | "list" | "time" | "alert" | "inbox"
   | "calendar" | "flask" | "line" | "menu" | "close" | "down" | "sun" | "moon" | "bell" | "more"
-  | "award" | "chat" | "doc" | "fire" | "target" | "forbid" | "gift" | "repeat" | "seed" | "shield";
+  | "award" | "chat" | "doc" | "fire" | "target" | "forbid" | "gift" | "repeat" | "seed" | "shield" | "tools" | "grid" | "bookmark" | "bookmarked";
 
 const icons: Record<IconName, RemixiconComponentType> = {
   arrow: RiArrowRightLine,
@@ -82,8 +86,12 @@ const icons: Record<IconName, RemixiconComponentType> = {
   forbid: RiForbid2Line,
   gift: RiGiftLine,
   repeat: RiRepeat2Line,
+  tools: RiCalculatorLine,
+  grid: RiApps2Line,
   seed: RiSeedlingLine,
   shield: RiShieldCheckLine,
+  bookmark: RiBookmarkLine,
+  bookmarked: RiBookmarkFill,
 };
 
 /** Remix Icon 기반 공통 아이콘. 색은 글자색(currentColor)을 따른다. */

@@ -2,10 +2,10 @@ import { Link, useParams } from "react-router-dom";
 import LoadError from "../components/LoadError";
 import { PageSkeleton } from "../components/Skeleton";
 import TopicThread from "../components/community/TopicThread";
-import SaveTerm from "../components/glossary/SaveTerm";
 import TermText from "../components/glossary/TermText";
 import { loadCatalog, loadTerm } from "../components/glossary/terms";
-import { useSavedTerms } from "../components/glossary/useSavedTerms";
+import BookmarkButton from "../components/notebook/BookmarkButton";
+import NoteBox from "../components/notebook/NoteBox";
 import PageHead from "../components/ui/PageHead";
 import { useLoad } from "../hooks/useLoad";
 import "../styles/glossary.css";
@@ -15,7 +15,6 @@ export default function GlossaryDetailPage() {
   const { slug = "" } = useParams();
   const { data, failed, reload } = useLoad(slug, () => loadTerm(slug));
   const catalog = useLoad("catalog", loadCatalog).data;
-  const saved = useSavedTerms();
   const term = data === "missing" ? null : data;
 
   return (
@@ -24,7 +23,7 @@ export default function GlossaryDetailPage() {
         title={term?.term ?? "용어 풀이"}
         lead={term?.definition}
         back={{ to: "/glossary", label: "용어 사전" }}
-        actions={term && <SaveTerm term={term} saved={saved} />}
+        actions={term && <BookmarkButton type="TERM" itemKey={term.slug} label={term.term} />}
       />
       <div className="gl-page">
         {term ? <TermText term={term} catalog={catalog} urlOf={other => `/glossary/${encodeURIComponent(other)}`} heading="h2" />
@@ -36,6 +35,7 @@ export default function GlossaryDetailPage() {
           )
           : failed ? <LoadError message="용어 설명을 불러오지 못했어요." onRetry={reload} />
           : <PageSkeleton variant="article" label="용어 설명을 불러오는 중이에요" />}
+        {term && <NoteBox type="TERM" itemKey={term.slug} />}
         {term && <TopicThread type="TERM" topicKey={term.slug} label={term.term} />}
       </div>
     </main>
