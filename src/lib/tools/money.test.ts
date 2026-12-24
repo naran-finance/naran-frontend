@@ -69,3 +69,9 @@ test("개월 수 읽기", () => {
   assert.equal(readMonths(30), "2년 6개월");
   assert.equal(readMonths(600), "50년");
 });
+
+test("아주 큰 수도 자릿수를 모두 적는다", () => {
+  assert.equal(comma(1e21), "1,000,000,000,000,000,000,000");
+  assert.equal(won(2 ** 80), "1,208,925,819,614,629,174,706,176원");
+  assert.ok(!readWon(1e27).includes("e"));
+});

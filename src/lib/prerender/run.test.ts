@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { GUIDES } from "../../content/guides.ts";
+import { SERIES_COPY } from "../../content/marketSeries.ts";
 import { LISTS, chooseSource, fixtureBody, fixtureFile, prerender, robotsWithSitemap, sitemapXml } from "./run.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "../../..");
@@ -87,7 +88,7 @@ const EXPECTED = [
   "/learn/basics", "/learn/interest", "/learn/etf",
   "/glossary/per", "/glossary/risky",
   "/guide", ...GUIDES.map(guide => `/guide/${guide.slug}`),
-  "/about", "/academy/cert-lab", "/market", "/terms", "/privacy",
+  "/about", "/academy/cert-lab", "/market", ...SERIES_COPY.map(series => `/market/${series.id}`), "/terms", "/privacy",
 ];
 
 test("응답을 읽을 곳: 폴더가 먼저고, 둘 다 없으면 건너뛴다", () => {
@@ -269,6 +270,15 @@ test("응답에 든 글은 태그가 되지 못한다", async () => {
   // 목록 화면에 실린 이름과 뜻풀이도 같다.
   const list = bodyOf(fileOf(await run(sample()), "glossary/index.html"));
   assert.ok(list.includes(`<a href="/glossary/risky">&lt;b&gt;굵게&lt;/b&gt;</a>`) && list.includes("&lt;i&gt;기울임&lt;/i&gt;"));
+});
+
+test("시장 시리즈 화면은 읽는 법만 담고 값은 담지 않는다", async () => {
+  const output = await run(sample());
+  const page = bodyOf(fileOf(output, "market/USD_KRW/index.html"));
+  assert.ok(page.includes("<h1>원/달러 환율</h1>"));
+  assert.ok(page.includes("읽는 법") && page.includes(`href="/learn/exchange-rates"`));
+  assert.ok(page.includes("지금 값과 지나온 값은 화면이 열리면 불러와요."));
+  assert.ok(bodyOf(fileOf(output, "market/index.html")).includes(`href="/market/US_CPI_YOY"`));
 });
 
 test("사이트 주소를 모르면 대표 주소와 sitemap을 만들지 않고 공유 그림은 경로로 둔다", async () => {

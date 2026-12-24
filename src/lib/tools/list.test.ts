@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GROUPS, TOOL_LIST, TOOLS_PATH, findTools, infoOf, nextTools, toolInfo, toolPath } from "./list.ts";
+import { GROUPS, TOOL_LIST, TOOLS_PATH, findTools, infoOf, nextTools, toolForConcept, toolInfo, toolPath } from "./list.ts";
 
 test("계산기 이름과 주소는 겹치지 않고, 주소는 영문 소문자와 붙임표다", () => {
   assert.equal(new Set(TOOL_LIST.map(tool => tool.id)).size, TOOL_LIST.length);
@@ -26,12 +26,44 @@ test("목록의 글은 비어 있지 않고 가운데 점을 쓰지 않는다", 
   }
 });
 
-test("이어서 쓸 계산기는 자기 자신이 아니고, 있는 것만 돌려준다", () => {
+test("계산기는 열두 개이고 묶음마다 하나 이상 있다", () => {
+  assert.equal(TOOL_LIST.length, 12);
+  for (const group of GROUPS) assert.ok(TOOL_LIST.some(tool => tool.group === group.id), group.name);
+});
+
+test("이어서 쓸 계산기는 자기 자신이 아니고, 모두 목록에 있다", () => {
   for (const tool of TOOL_LIST) {
     assert.ok(!tool.next.includes(tool.id), tool.id);
+    assert.equal(new Set(tool.next).size, tool.next.length, tool.id);
     const next = nextTools(tool);
-    assert.ok(next.length > 0, tool.id);
+    assert.equal(next.length, tool.next.length, `${tool.id}: 없는 계산기를 가리킨다`);
+    assert.ok(next.length >= 2, tool.id);
     assert.ok(next.every(item => toolInfo(item.id) === item));
+  }
+});
+
+test("개념에 맞는 계산기: 그 개념을 앞에 적은 계산기를 고른다", () => {
+  assert.equal(toolForConcept("cash")?.id, "deposit-interest");
+  assert.equal(toolForConcept("goal-based")?.id, "savings-goal");
+  assert.equal(toolForConcept("interest-rates")?.id, "loan-repayment");
+  // 예금, 목표 금액 계산기도 복리를 적어 두었지만 맨 앞에 적은 계산기가 먼저다.
+  assert.equal(toolForConcept("compounding")?.id, "compound-cost");
+  assert.equal(toolForConcept("cost")?.id, "compound-cost");
+  assert.equal(toolForConcept("drawdown")?.id, "loss-recovery");
+  assert.equal(toolForConcept("behavioral-bias")?.id, "average-price");
+  assert.equal(toolForConcept("dividend")?.id, "dividend-after-tax");
+  assert.equal(toolForConcept("bond-price-yield")?.id, "bond-price");
+  assert.equal(toolForConcept("duration")?.id, "bond-price");
+  assert.equal(toolForConcept("exchange-rates")?.id, "exchange-cost");
+  assert.equal(toolForConcept("real-interest-rate")?.id, "real-return");
+  assert.equal(toolForConcept("inflation-prices")?.id, "real-return");
+  assert.equal(toolForConcept("options"), null);
+  assert.equal(toolForConcept(""), null);
+});
+
+test("모든 계산기는 어떤 개념에서든 한 번은 이어진다", () => {
+  for (const tool of TOOL_LIST) {
+    assert.ok(tool.concepts.some(ref => toolForConcept(ref.slug) === tool), `${tool.id}로 오는 개념이 없다`);
   }
 });
 
@@ -45,6 +77,8 @@ test("없는 계산기를 찾으면 null이고, 정의가 찾으면 던진다", 
 test("찾기: 이름이 맞는 것이 먼저 나온다", () => {
   assert.equal(findTools("적금")[0].id, "savings-interest");
   assert.equal(findTools("대출")[0].id, "loan-repayment");
+  assert.equal(findTools("채권")[0].id, "bond-price");
+  assert.equal(findTools("배당")[0].id, "dividend-after-tax");
   assert.equal(findTools(" 예금 이자 ")[0].id, "deposit-interest");
 });
 
@@ -53,6 +87,11 @@ test("찾기: 다른 말로도 찾고, 띄어쓰기를 가리지 않는다", () 
   assert.ok(findTools("원리금 균등").some(tool => tool.id === "loan-repayment"));
   assert.ok(findTools("1억모으기").some(tool => tool.id === "savings-goal"));
   assert.ok(findTools("정기예금 이자 얼마").some(tool => tool.id === "deposit-interest"));
+  assert.equal(findTools("평단")[0].id, "average-price");
+  assert.equal(findTools("대환대출")[0].id, "loan-refinance");
+  assert.equal(findTools("환율 우대")[0].id, "exchange-cost");
+  assert.equal(findTools("물가")[0].id, "real-return");
+  assert.equal(findTools("반토막")[0].id, "loss-recovery");
 });
 
 test("찾기: 빈 말이면 모두, 없는 말이면 아무것도 주지 않는다", () => {

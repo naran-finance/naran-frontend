@@ -224,6 +224,8 @@ export const PRIVACY_POLICY: LegalDocument = {
         { kind: "note", text: "AI 기능은 운영 환경에 API 키가 설정된 경우에만 동작합니다. 설정되지 않았거나 호출에 실패하면 국외 이전 없이 서버에 준비된 기본 설명을 보여 줍니다. 성향 등급과 탐색 카테고리는 서버의 규칙으로 먼저 정해지며 AI가 바꾸지 않습니다." },
         // components/market/ForeignChart.tsx, components/TradingViewChart.tsx
         { kind: "note", text: "시장 지표 화면에서 '외부 차트 열기'를 누른 경우에만 TradingView(미국)의 차트 위젯을 불러옵니다. 이때 이용자의 브라우저가 TradingView 서버에 직접 접속하므로 IP 주소, 브라우저 정보 등이 TradingView에 전달될 수 있으며, TradingView의 정책이 적용됩니다. 서비스는 계정 정보를 TradingView에 보내지 않습니다." },
+        // 백엔드 market/MarketHttpTransport: 서버가 받는다. 화면은 우리 서버의 응답만 읽는다.
+        { kind: "note", text: "시장 지표의 환율, 금리, 물가는 운영자의 서버가 미국 연방준비제도 이사회, 유럽중앙은행, 미국 노동통계국이 공개한 자료를 내려받아 저장해 두고 보여 줍니다. 이용자의 브라우저는 이 기관들에 접속하지 않으며, 이용자의 정보는 이 기관들에 전달되지 않습니다." },
         // index.html (Pretendard CDN), firebase.json (CSP)
         { kind: "note", text: "서비스 화면은 웹 글꼴(Pretendard)을 외부 CDN(cdn.jsdelivr.net)에서 불러옵니다. 이 과정에서 이용자 브라우저가 해당 CDN 서버에 직접 접속하므로 IP 주소, 브라우저 정보 등이 전달될 수 있습니다 [외부 글꼴 자체 호스팅 여부 및 고지 범위 법률 검토]." },
       ],
@@ -493,6 +495,7 @@ export const TERMS_OF_SERVICE: LegalDocument = {
       title: "제10조 (외부 자료)",
       blocks: [
         { kind: "p", text: "시장 지표, 국내 종목 가격 자료, 외부 차트(TradingView)는 제3자가 제공하며 지연되거나 틀릴 수 있습니다. 운영자는 기준 시각과 출처를 표시하지만, 외부 자료의 정확성과 계속 제공을 보장하지 않습니다." },
+        { kind: "p", text: "시장 지표의 환율, 금리, 물가는 미국 연방준비제도 이사회, 유럽중앙은행, 미국 노동통계국이 발표한 값을 옮긴 것이며, 화면마다 출처와 기준일을 적습니다. 일부 값은 운영자가 이 값들로 계산한 것이고 그렇다고 표시합니다. 이 기관들은 서비스를 보증하거나 후원하지 않습니다." },
       ],
     },
     {
