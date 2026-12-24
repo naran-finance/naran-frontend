@@ -5,6 +5,7 @@ import type { MarketIndicator, MarketSeriesList } from "../api/types";
 import KoreanStockChart from "../components/KoreanStockChart";
 import LoadError from "../components/LoadError";
 import { PageSkeleton } from "../components/Skeleton";
+import ThisWeek from "../components/calendar/ThisWeek";
 import ForeignChart from "../components/market/ForeignChart";
 import SeriesRows from "../components/market/SeriesRows";
 import SourceNotes from "../components/market/SourceNotes";
@@ -32,6 +33,7 @@ export default function MarketPage() {
       {failed && <LoadError message={data ? "새 값을 불러오지 못했어요. 아래는 앞서 받은 값이에요." : "시장 지표를 불러오지 못했어요."} onRetry={reload} />}
       {!data && !failed && <PageSkeleton rows={6} label="시장 지표를 불러오는 중이에요" />}
       {data && <Series data={data} bank={bank} />}
+      <ThisWeek />
       <ForeignChart />
       <KoreanStockChart onClosed={setStocksClosed} />
       {data && <SourceNotes sources={data.sources} thinned />}

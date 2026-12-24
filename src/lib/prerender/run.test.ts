@@ -111,7 +111,7 @@ const EXPECTED = [
   "/glossary/per", "/glossary/risky", "/academy/cert-lab/notes/bond",
   ...TOOL_ROUTES,
   "/reader", "/guide", ...GUIDES.map(guide => `/guide/${guide.slug}`),
-  "/about", "/academy/cert-lab", "/market", ...SERIES_COPY.map(series => `/market/${series.id}`), "/terms", "/privacy",
+  "/about", "/academy/cert-lab", "/market", "/market/calendar", ...SERIES_COPY.map(series => `/market/${series.id}`), "/terms", "/privacy",
 ];
 
 test("응답을 읽을 곳: 폴더가 먼저고, 둘 다 없으면 건너뛴다", () => {
@@ -393,6 +393,20 @@ test("시장 시리즈 화면은 읽는 법만 담고 값은 담지 않는다", 
   assert.ok(page.includes("읽는 법") && page.includes(`href="/learn/exchange-rates"`));
   assert.ok(page.includes("지금 값과 지나온 값은 화면이 열리면 불러와요."));
   assert.ok(bodyOf(fileOf(output, "market/index.html")).includes(`href="/market/US_CPI_YOY"`));
+});
+
+test("경제 일정 화면은 무엇을 발표하는지만 담고 날짜는 담지 않는다", async () => {
+  const output = await run(sample());
+  const file = fileOf(output, "market/calendar/index.html");
+  const page = bodyOf(file);
+  assert.ok(file.includes("<title>경제 일정 | 나란</title>"));
+  assert.ok(page.includes("<h1>경제 일정</h1>"));
+  assert.ok(page.includes("<h2>미국 연준 회의(FOMC)</h2>") && page.includes("<h2>한국은행 통화정책방향 결정회의</h2>"));
+  assert.ok(page.includes(`href="/learn/base-rate-policy"`) && page.includes(`href="/glossary/fomc"`));
+  assert.ok(page.includes("날짜와 시각은 화면이 열리면 불러와요."));
+  // 해마다 바뀌는 날짜와 예상치는 정적 HTML에 넣지 않는다.
+  assert.equal(/20\d\d-\d\d-\d\d|20\d\d년 \d+월 \d+일/.test(page), false);
+  assert.ok(output.files.find(item => item.path === "sitemap.xml")?.content.includes("/market/calendar</loc>"));
 });
 
 test("사이트 주소를 모르면 대표 주소와 sitemap을 만들지 않고 공유 그림은 경로로 둔다", async () => {

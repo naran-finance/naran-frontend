@@ -92,6 +92,10 @@ const FIXED: Record<string, PageMeta> = {
     title: pageTitle("시장 지표"),
     description: "환율, 미국 금리, 미국 물가가 지금 얼마이고 한 달 전, 1년 전과 얼마나 다른지 봐요. 지표마다 출처와 기준일을 적어요.",
   },
+  "/market/calendar": {
+    title: pageTitle("경제 일정"),
+    description: "금리 결정과 물가, 성장 발표가 언제인지 한국 시각으로 보여 드려요. 무엇을 발표하고 왜 기다리는지 먼저 읽고, 달력 파일로 받아 둘 수 있어요.",
+  },
   ...Object.fromEntries(SERIES_COPY.map(series => [`/market/${series.id}`, {
     title: pageTitle(`${series.name} 추이`),
     description: `${series.short} 1년부터 수십 년까지의 값을 그림과 표로 보고, 읽는 법을 배워요.`,

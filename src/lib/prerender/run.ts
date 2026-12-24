@@ -3,8 +3,10 @@ import { LEGAL_DRAFT_NOTICE, LEGAL_IS_DRAFT, PRIVACY_POLICY, TERMS_OF_SERVICE } 
 import { SERIES_COPY } from "../../content/marketSeries.ts";
 import { compose, composeShell } from "./html.ts";
 import {
-  aboutPage, certPage, chapterPage, chapterRows, conceptPage, conceptTree, coursePage, coursesPage, crumbData, flatConcepts, formulasPage, frame, glossaryPage, guidePage,
-  guidesPage, learnPage, legalPage, listedCourses, marketPage, marketSeriesPage, notesPage, plainPage, readerPage, shellMain, siteData, termPage, termRows, toolPages,
+  aboutPage, certPage, chapterPage, chapterRows, conceptPage, conceptTree, coursePage, coursesPage, crumbData,
+  econCalendarPage, flatConcepts, formulasPage, frame, glossaryPage, guidePage, guidesPage, learnPage, legalPage,
+  listedCourses, marketPage, marketSeriesPage, notesPage, plainPage, readerPage, shellMain, siteData, termPage, termRows,
+  toolPages,
   type Abs, type Names, type Page,
 } from "./pages.ts";
 
@@ -208,7 +210,7 @@ export async function prerender(input: PrerenderInput): Promise<PrerenderOutput>
   const cert = certPage(certBody);
   // 계산기는 읽어 온 목록에 있는 개념과 용어로만 링크를 건다. 목록 하나를 읽지 못했으면 그쪽은 계산기에 적어 둔 이름으로 건다.
   pages.push(...toolPages({ concepts: concepts.length > 0 ? names.concepts : null, terms: terms.length > 0 ? names.terms : null }));
-  pages.push(readerPage(), guidesPage(), ...GUIDES.map(guidePage), aboutPage(), cert ? from(cert, LISTS.cert) : plainPage("/academy/cert-lab"), marketPage(), ...SERIES_COPY.map(marketSeriesPage));
+  pages.push(readerPage(), guidesPage(), ...GUIDES.map(guidePage), aboutPage(), cert ? from(cert, LISTS.cert) : plainPage("/academy/cert-lab"), marketPage(), econCalendarPage(), ...SERIES_COPY.map(marketSeriesPage));
   const draftNotice = LEGAL_IS_DRAFT ? LEGAL_DRAFT_NOTICE : null;
   pages.push(legalPage(TERMS_OF_SERVICE, draftNotice), legalPage(PRIVACY_POLICY, draftNotice));
   return write(pages, null);
