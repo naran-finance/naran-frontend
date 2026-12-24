@@ -272,6 +272,8 @@
 
 html {
   scroll-padding-top: calc(var(--header-height) + 16px);
+  /* 좁은 화면에서 Tab으로 옮긴 초점이 아래 메뉴에 가리지 않게 한다. */
+  scroll-padding-bottom: calc(var(--dock-height, 0px) + env(safe-area-inset-bottom) + 12px);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -355,7 +357,7 @@ input:is([type="checkbox"], [type="radio"]):disabled { cursor: not-allowed; }
 .error-text { margin: 8px 0 0; color: var(--danger-text); font-size: var(--fs-small); }
 
 /* 이메일이나 주소처럼 띄어쓰기 없는 긴 글자 */
-.break-anywhere { word-break: normal; overflow-wrap: anywhere; }
+.break-anywhere { overflow-wrap: anywhere; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

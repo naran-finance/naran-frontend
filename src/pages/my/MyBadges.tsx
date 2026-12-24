@@ -3,7 +3,7 @@ import { progressApi } from "../../api/progress";
 import LoadError from "../../components/LoadError";
 import BadgeTile from "../../components/progress/BadgeTile";
 import { PageSkeleton } from "../../components/Skeleton";
-import { useProgress } from "../../context/ProgressContext";
+import { useProgress } from "../../context/progressValue";
 import { useLoad } from "../../hooks/useLoad";
 import { groupBadges } from "../../lib/badges";
 

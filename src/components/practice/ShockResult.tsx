@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { PracticeProduct, PracticeScenario } from "../../api/types";
 import { signedWon, tone, won } from "../../lib/format";
+import { conceptPath } from "../../lib/learnLinks";
 import { plain } from "../diagnosis/plain";
 import ImpactList from "./ImpactList";
 import { byAsset, causesOf, cautionsOf, conceptOf, shareNote, shareOf, shockName, sumCauses, type Outcome } from "./model";
@@ -67,7 +68,7 @@ export default function ShockResult({ outcome: { analysis, mix, shocks }, produc
                 ? <ul>{own.map(cause => <li key={cause.label}><strong>{cause.label} {signedWon(cause.amount)}</strong> {cause.how}</li>)}</ul>
                 : <p>이 충격에는 움직이지 않아요.</p>}
               {cautions.map(caution => <p key={caution}>{caution}</p>)}
-              {concept && <p><Link to={`/learn?concept=${concept.slug}`}>{concept.title} 개념 읽기</Link></p>}
+              {concept && <p><Link to={conceptPath(concept.slug)}>{concept.title} 개념 읽기</Link></p>}
             </details>
           );
         })}

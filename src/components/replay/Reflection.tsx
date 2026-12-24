@@ -4,6 +4,7 @@ import { api } from "../../api/client";
 import type { ReplayReview, ReplayReviewDecision } from "../../api/types";
 import { useAction } from "../../hooks/useAction";
 import { won } from "../../lib/format";
+import { conceptPath } from "../../lib/learnLinks";
 import Change from "./Change";
 import { plain, VERDICTS } from "./words";
 
@@ -69,7 +70,7 @@ export default function Reflection({ sessionId, item, options, onChange }: {
         {item.concepts.length > 0 && (
           <p className="rp-concepts">
             <strong>이어서 볼 개념</strong>
-            {item.concepts.map(concept => <Link key={concept.slug} to={`/learn?concept=${encodeURIComponent(concept.slug)}`}>{concept.title}</Link>)}
+            {item.concepts.map(concept => <Link key={concept.slug} to={conceptPath(concept.slug)}>{concept.title}</Link>)}
           </p>
         )}
       </form>

@@ -79,6 +79,7 @@ function DailySet({ today, onAnswer, onReload }: {
             key={current.id}
             question={current}
             last={answered === today.questions.length}
+            arrived={moved}
             onAnswer={choiceId => onAnswer(current, choiceId)}
             onNext={() => {
               go(nextOpen(today.questions, index));

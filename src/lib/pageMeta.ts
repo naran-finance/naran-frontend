@@ -10,7 +10,7 @@ export const SITE_NAME = "나란";
 export const HOME_TITLE = "나란, 하루 5문제로 배우는 금융";
 /** index.html의 설명과 같은 문장이다. */
 export const SITE_DESCRIPTION =
-  "하루 5문제와 해설로 금융 용어와 개념을 익히고, 가려진 차트로 판단을 연습하고, ETF를 한 표에서 비교하는 교육 서비스입니다. 매매를 권유하지 않습니다.";
+  "하루 5문제와 해설로 금융 용어와 개념을 익히고, 가려진 차트로 판단을 연습하는 교육 서비스예요. 매매를 권하지 않아요.";
 /** 공유 미리 보기의 큰 그림. index.html의 태그와 같은 값이다. 그림은 scripts/share-image.mjs로 만든다. */
 export const SHARE_IMAGE = { path: "/images/share.png", width: 1200, height: 630, alt: "나란, 하루 5문제로 배우는 금융. 도토리를 든 다람쥐 도란" };
 /** 틀(index.html)에 적힌 공유 그림의 주소를 절대 주소로 바꾼다. 미리 보기를 만드는 쪽은 상대 주소를 읽지 못하는 곳이 많다. */
@@ -64,7 +64,7 @@ const FIXED: Record<string, PageMeta> = {
   },
   "/about": {
     title: pageTitle("서비스 소개"),
-    description: "나란은 금융을 배우고, 상품을 숫자로 견줘 보고, 내 판단을 돌아보는 교육 서비스예요. 매매 주문을 받지 않고 종목을 권하지 않아요.",
+    description: "나란은 금융을 배우고, 지나간 가격으로 판단을 연습하고, 내 판단을 돌아보는 교육 서비스예요. 매매 주문을 받지 않고 종목을 권하지 않아요.",
   },
   "/academy/cert-lab": {
     title: pageTitle("투자자산운용사 시험 대비 문제"),

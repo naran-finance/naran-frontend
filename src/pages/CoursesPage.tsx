@@ -17,7 +17,8 @@ import { useAuth } from "../context/AuthContext";
 import { useLoad } from "../hooks/useLoad";
 import { whenLabel } from "../lib/day";
 import { josa } from "../lib/josa";
-import { INTRO_COURSE, MINE, conceptPath, courseHome, coursePath, pickResume, pickStart } from "../lib/learnLinks";
+import { INTRO_COURSE, MINE, conceptPath, courseHome, coursePath } from "../lib/learnLinks";
+import { pickContinue } from "../lib/progress";
 import "../styles/courses.css";
 
 const isMine = (list: CourseList | MyCourseList): list is MyCourseList => "passedCount" in list;
@@ -49,7 +50,7 @@ export default function CoursesPage() {
       {!list.data && !list.failed && <PageSkeleton rows={6} variant="cards" label="학습 과정을 불러오는 중입니다" />}
       {list.data && (
         <>
-          <Hero courses={courses} my={my} ownId={own?.course.id ?? null} summary={summary.data} />
+          <Hero courses={courses} my={my} summary={summary.data} />
 
           <section className="section" aria-labelledby="tracks-title">
             <SectionHead id="tracks-title" title="주제별 과정" lead="한 주제를 처음부터 끝까지 따라가요. 번호는 권하는 차례예요." />
@@ -115,14 +116,15 @@ export default function CoursesPage() {
 }
 
 /** 맨 위의 먹색 면. 회원에게는 이어서 배울 곳을, 처음 온 사람에게는 시작할 곳을 하나만 권한다. */
-function Hero({ courses, my, ownId, summary }: {
+function Hero({ courses, my, summary }: {
   courses: (CourseCard | MyCourse)[];
   my: MyCourseList | null;
-  ownId: string | null;
   summary: LearningSummary | null;
 }) {
-  const resume = my ? pickResume(my.courses, ownId) : null;
-  const start = my && !resume ? pickStart(my.courses, ownId) : null;
+  // 홈, 내 학습과 같은 과정을 권한다. 아직 통과한 개념이 없는 과정은 시작하기로 보여 준다.
+  const picked = my ? pickContinue(my)?.course ?? null : null;
+  const resume = picked && picked.passedCount > 0 ? picked : null;
+  const start = picked && !resume ? picked : null;
   const intro = courses.find(course => course.id === INTRO_COURSE) ?? courses.find(course => course.kind === "PATH") ?? courses[0];
   const done = my !== null && !resume && !start;
 

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useProgress } from "../../context/ProgressContext";
+import { useProgress } from "../../context/progressValue";
 import Acorn from "./Acorn";
 import LevelRing from "./LevelRing";
 import "../../styles/progress.css";

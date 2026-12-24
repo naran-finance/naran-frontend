@@ -42,7 +42,7 @@
 .ct-choice.is-muted { border-color: var(--border); color: var(--text-muted); }
 
 .ct-stage article > .notice { margin-top: 20px; }
-.ct-after { scroll-margin: 120px 0 calc(var(--dock-height) + 20px); }
+.ct-after { scroll-margin: 120px 0 8px; }
 .ct-outcome { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
 .ct-outcome :is(h3, h4) { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
 .ct-outcome.is-correct :is(h3, h4) { color: var(--good-text); }
@@ -133,7 +133,7 @@
 .ct-submit { margin-left: auto; }
 .ct-exam-group h3 { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 8px; font-size: var(--fs-small); font-weight: 600; }
 .ct-exam-group h3 span { flex: none; color: var(--text-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
-.ct-confirm { margin-top: 24px; scroll-margin: 60px 0 calc(var(--dock-height) + 20px); }
+.ct-confirm { margin-top: 24px; scroll-margin: 60px 0 8px; }
 .ct-confirm:focus { outline: none; }
 .ct-confirm h3 { margin: 0 0 6px; font-size: 18px; }
 .ct-confirm p { margin: 0; line-height: 1.7; }

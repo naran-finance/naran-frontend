@@ -13,7 +13,7 @@ import { Skeleton } from "../../components/Skeleton";
 import IconTile from "../../components/ui/IconTile";
 import ProgressBar from "../../components/ui/ProgressBar";
 import SectionHead from "../../components/ui/SectionHead";
-import { useProgress } from "../../context/ProgressContext";
+import { useProgress } from "../../context/progressValue";
 import { useInView } from "../../hooks/useInView";
 import { dayLabel, whenLabel } from "../../lib/day";
 import { focusLabel } from "../../lib/goal";

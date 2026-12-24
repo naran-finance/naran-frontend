@@ -35,13 +35,18 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  margin: 0 0 8px -5px;
+  margin: -5px 0 3px -5px;
+  padding-block: 5px;
   color: var(--text-muted);
   font-size: var(--fs-small);
   font-weight: 600;
 }
 
 .page-back:hover { color: var(--text); }
+
+/* 글자 크기만 한 링크도 24px 넘게 눌리게 한다. 자리는 그대로 둔다. */
+.page-trail a, .section-more, .section-head a:not(.btn), .mh-link, .home-market > a, .home-section-head a, .cs-ask-link,
+.my-course-act a:not(.btn), .df-recap-act a, .daily-next a:not(.btn) { padding-block: 5px; margin-block: -5px; }
 
 /* 여러 단계 아래 화면의 지나온 길 */
 .page-trail ol { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 0 0 10px; padding: 0; color: var(--text-faint); font-size: var(--fs-small); list-style: none; }
@@ -314,6 +319,13 @@ a.tile:hover, button.tile:hover { border-color: var(--text-faint); color: var(--
 .notice:has(> .btn) > svg { margin-top: 0; }
 .notice-body { flex: 1; min-width: 0; }
 .notice a:not(.btn) { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 560px) {
+  /* 좁은 화면에서는 단추를 글 아래로 내려 글이 좁게 접히지 않게 한다. */
+  .notice:has(> .btn) { flex-wrap: wrap; align-items: flex-start; }
+  .notice:has(> .btn) > svg { margin-top: 2px; }
+  .notice:has(> .btn) > .notice-body { flex-basis: calc(100% - 40px); }
+  .notice > .btn { margin-left: 28px; }
+}
 .notice.is-good > svg { color: var(--good-text); }
 .notice.is-warn > svg { color: var(--warn-text); }
 .notice.is-danger { background: var(--danger-bg); }

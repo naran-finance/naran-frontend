@@ -10,8 +10,8 @@ export default function Footer() {
         <div className="foot-about">
           <strong>나란</strong>
           <p>
-            나란은 금융을 배우고 상품 정보를 비교하는 교육 서비스입니다. 매매 주문, 종목 추천, 투자 자문을 하지 않습니다.
-            자료마다 출처와 기준일을 함께 적습니다.
+            나란은 금융을 배우고 판단을 연습하는 교육 서비스예요. 매매 주문, 종목 추천, 투자 자문을 하지 않아요.
+            자료마다 출처와 기준일을 함께 적어요.
           </p>
         </div>
         <div className="foot-links">

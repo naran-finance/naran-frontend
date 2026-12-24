@@ -1,4 +1,4 @@
-import { useEffect, useId, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import AdSlot from "../../components/platform/AdSlot";
 import ShelfLayout from "../../components/platform/ShelfLayout";
@@ -31,9 +31,6 @@ export function GuideArticlePage() {
   const { data } = useCapabilities();
   const { slug } = useParams();
   const guide = findGuide(slug);
-  useEffect(() => {
-    if (guide) document.title = `${guide.title} | 나란`;
-  }, [guide]);
   const back = { to: "/guide", label: pageLabel("/guide") };
 
   if (!guide) {
@@ -82,7 +79,7 @@ export function AboutPage() {
   const does = DOES.map(item => (item.pages.every(to => linkShown(to, data)) ? item : LOOKS));
   return (
     <main className="page">
-      <PageHead title={pageLabel("/about")} lead="나란은 금융을 배우고, 상품을 숫자로 견줘 보고, 내 판단을 돌아보는 교육 서비스예요." />
+      <PageHead title={pageLabel("/about")} lead="나란은 금융을 배우고, 지나간 가격으로 판단을 연습하고, 내 판단을 돌아보는 교육 서비스예요." />
       <div className="ef-about">
         <Part title="할 수 있는 일">
           <dl>
@@ -110,11 +107,11 @@ export function AboutPage() {
             </div>
             <div>
               <dt>예시 데이터</dt>
-              <dd>ETF의 이름, 가격, 보수는 모두 만든 숫자예요. {["/predict", "/replay", "/chart-lab", "/studio"].map(pageLabel).join(", ")}도 만든 가격으로 연습해요.</dd>
+              <dd>{["/predict", "/replay", "/chart-lab", "/studio"].map(pageLabel).join(", ")}는 만든 가격으로 연습해요.{!data.funds && " 아직 메뉴에 올리지 않은 ETF 화면의 이름, 가격, 보수도 만든 숫자예요."}</dd>
             </div>
             <div>
               <dt>준비 중</dt>
-              <dd>한국은행 기준금리, 국내 주식 시세, 실제 ETF 시세는 연결을 준비하고 있어요.</dd>
+              <dd>한국은행 기준금리, 국내 주식 시세{!data.funds && ", 실제 ETF 자료"}는 연결을 준비하고 있어요.</dd>
             </div>
           </dl>
           <p>자료마다 출처와 기준일을 적고, 만든 숫자에는 예시 데이터라고 표시해요.</p>

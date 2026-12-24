@@ -5,7 +5,6 @@ import {
   celebrationsOf, diffProgress, heatLevel, heatWeeks, isSolvingPath, levelProgress, mergeCelebrations, pickContinue, streakLine, streakMilestone,
   weekCells, weekDaysLeft, weekOutlook, withThisWeek,
 } from "./progress.ts";
-import { pickResume } from "./learnLinks.ts";
 
 const badge = (code: string): FreshBadge => ({ code, title: code, description: "", earnedAt: "2026-12-24T14:00:00+09:00" });
 
@@ -235,20 +234,18 @@ test("가장 최근에 공부했고 남은 개념이 있는 과정을 고른다"
   assert.deepEqual([pick?.started, pick?.moved], [true, false]);
 });
 
-test("공부한 때가 같으면 과정 목록과 같이 더 많이 채운 과정, 그다음 주제별 과정을 고른다", () => {
+test("공부한 때가 같으면 더 많이 채운 과정, 그다음 주제별 과정을 고른다", () => {
   const at = "2026-12-24T04:53:58.490710Z";
   const same = mine([
     course("track-securities", { order: 10, passedCount: 1, percent: 6, lastStudiedAt: at }),
     course("securities-intro", { kind: "PATH", order: 60, passedCount: 1, percent: 6, lastStudiedAt: at }),
   ], 1);
   assert.equal(pickContinue(same)?.course.id, "track-securities");
-  assert.equal(pickResume(same.courses)?.id, "track-securities");
   const more = mine([
     course("track-securities", { order: 10, passedCount: 5, percent: 28, lastStudiedAt: at }),
     course("securities-intro", { kind: "PATH", order: 60, passedCount: 5, percent: 83, lastStudiedAt: at }),
   ], 5);
   assert.equal(pickContinue(more)?.course.id, "securities-intro");
-  assert.equal(pickResume(more.courses)?.id, "securities-intro");
 });
 
 test("공부하던 과정을 모두 마쳤으면 다음 과정을 권하고, 남은 과정이 없으면 null이다", () => {

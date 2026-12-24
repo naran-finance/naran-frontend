@@ -279,8 +279,6 @@ export const api = {
 
   getQuestions: () => request<QuestionResponse[]>("/questions"),
 
-  getLearningConcepts: () => request<{ slug: string; title: string; summary: string; explanation: string; diagramKey: string; sourceUrl: string }[]>("/learning/concepts"),
-
   // 학습 트리는 한 번 받아 두고 클라이언트에서 펼치고 접는다.
   getLearningTree: () => request<LearningTreeResponse>("/learning/tree"),
 
