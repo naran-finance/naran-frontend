@@ -16,6 +16,7 @@ import { readGuestSummary, saveGuestSyncChoice, type GuestSyncChoice } from "../
 import { oauthApi, type OAuthProviderItem } from "../api/oauth";
 import type { MfaTicket } from "../api/types";
 import { getSafeRedirectPath } from "../lib/safeRedirect";
+import { track } from "../lib/usage";
 import { SIGNUP_PRIVACY_SUMMARY } from "../content/legal";
 import "../styles/auth.css";
 
@@ -44,6 +45,7 @@ export default function LoginPage() {
   const selectTab = (value: "login" | "signup") => {
     setTab(value);
     setError(null);
+    if (value === "signup" && tab !== "signup") track("signup_view", { from: "/login" });
   };
 
   /** 제공자 화면으로 떠나기 전에 옮길 기록을 적어 둔다. 돌아온 화면이 이 선택을 읽는다. */

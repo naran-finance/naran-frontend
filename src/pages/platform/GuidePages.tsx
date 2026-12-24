@@ -1,4 +1,4 @@
-import { useEffect, useId, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import AdSlot from "../../components/platform/AdSlot";
 import ShelfLayout from "../../components/platform/ShelfLayout";
@@ -31,9 +31,6 @@ export function GuideArticlePage() {
   const { data } = useCapabilities();
   const { slug } = useParams();
   const guide = findGuide(slug);
-  useEffect(() => {
-    if (guide) document.title = `${guide.title} | 나란`;
-  }, [guide]);
   const back = { to: "/guide", label: pageLabel("/guide") };
 
   if (!guide) {

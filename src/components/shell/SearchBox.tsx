@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
-import { SECTIONS } from "../../content/nav";
+import { SECTIONS, linkShown } from "../../content/nav";
 import { useCapabilities } from "../../context/CapabilitiesContext";
 import { searchSite, type SearchGroup } from "../../lib/siteSearch";
 import Icon from "../Icon";
@@ -21,8 +21,8 @@ export default function SearchBox() {
   const [found, setFound] = useState<{ query: string; groups: SearchGroup[]; partial: boolean } | null>(null);
   const wanted = query.trim();
   const { data } = useCapabilities();
-  // 실제 상품 자료가 없으면 상품은 찾아 주지 않으므로 ETF를 찾는다고 말하지 않는다.
-  const targets = data.funds ? "용어, 개념, ETF" : "용어, 개념, 과정";
+  // 실제 상품 자료가 없으면 ETF 화면은 검색에 나오지 않으므로 ETF를 찾으라고 하지 않는다.
+  const funds = linkShown("/funds", data);
 
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -62,7 +62,7 @@ export default function SearchBox() {
   return (
     <>
       <button type="button" className="gnb-search" aria-haspopup="dialog" aria-keyshortcuts="/" onClick={() => dialog.current?.showModal()}>
-        <Icon name="search" size={18} /><span>{targets} 찾기</span><kbd aria-hidden="true">/</kbd>
+        <Icon name="search" size={18} /><span>{funds ? "용어, 개념, ETF 찾기" : "용어, 개념 찾기"}</span><kbd aria-hidden="true">/</kbd>
       </button>
 
       <dialog
@@ -88,14 +88,14 @@ export default function SearchBox() {
               type="search"
               value={query}
               onChange={event => setQuery(event.target.value)}
-              placeholder={data.funds ? "PER, 복리, 반도체 ETF" : "PER, 복리, 채권 금리"}
-              aria-label={`${targets}, 화면 이름`}
+              placeholder={funds ? "PER, 복리, 반도체 ETF" : "PER, 복리, 분산투자"}
+              aria-label={funds ? "용어, 개념, ETF, 화면 이름" : "용어, 개념, 화면 이름"}
               autoComplete="off"
               enterKeyHint="search"
             />
             <button type="button" className="gnb-icon" aria-label="검색 닫기" onClick={() => dialog.current?.close()}><Icon name="close" size={20} /></button>
           </div>
-          <div className="find-results" aria-busy={waiting}>
+          <div className="find-results" aria-busy={waiting} data-search-pick={wanted ? "" : undefined}>
             {groups.map(group => (
               <section key={group.label}>
                 <h2>{group.label}</h2>

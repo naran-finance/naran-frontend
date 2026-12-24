@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import ErrorBoundary from "../ErrorBoundary";
 import { PageSkeleton } from "../Skeleton";
+import AnnouncementBar from "./AnnouncementBar";
 import Dock from "./Dock";
 import Footer from "./Footer";
 import Header from "./Header";
@@ -27,6 +28,7 @@ export default function AppLayout() {
   return (
     <div className="shell">
       <a className="skip-link" href="#content">본문으로 건너뛰기</a>
+      <AnnouncementBar />
       <Header />
       <SectionTabs />
       <div id="content" ref={content} className="shell-content" tabIndex={-1}>
