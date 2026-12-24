@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { onRecordsCleared } from "../../lib/personalRecords";
 import ErrorBoundary from "../ErrorBoundary";
 import { PageSkeleton } from "../Skeleton";
+import AllMenu from "./AllMenu";
 import AnnouncementBar from "./AnnouncementBar";
 import Dock from "./Dock";
 import Footer from "./Footer";
@@ -45,6 +46,7 @@ export default function AppLayout() {
       </div>
       <Footer />
       <Dock />
+      <AllMenu />
       <WakeNotice />
     </div>
   );
