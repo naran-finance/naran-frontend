@@ -20,6 +20,7 @@ export const PERSONAL_KEYS = [
   "naran.cert.am.wrongNotes.v1",
   "naran.wealth.localHoldings.v1",
   "naran.diagnosis.draft.v1",
+  "naran.glossary.unsure.v1",
   "naran.guestSync.choice.v1",
   "naran.tools.v1",
 ];

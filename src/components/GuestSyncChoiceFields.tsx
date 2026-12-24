@@ -4,6 +4,7 @@ import "../styles/auth.css";
 const ITEMS: { key: keyof GuestSyncChoice; label: string; unit: string }[] = [
   { key: "daily", label: "오늘의 학습에서 푼 답", unit: "문제" },
   { key: "wrongNotes", label: "투자자산운용사 오답", unit: "문항" },
+  { key: "unsureTerms", label: "단어 카드에서 헷갈린 말", unit: "개" },
   { key: "holdings", label: "보유 자산(서버의 내 계정에 저장)", unit: "건" },
 ];
 

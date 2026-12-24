@@ -60,7 +60,7 @@ export default function GlossaryPage() {
       <PageHead
         title="용어 사전"
         lead="모르는 말을 찾아 뜻과 예시를 읽고, 저장해 두었다가 확인 문제로 다시 볼 수 있어요."
-        actions={<Link className="btn btn-secondary btn-small" to="/reader">기사 읽기</Link>}
+        actions={<><Link className="btn btn-primary btn-small" to="/glossary/cards">단어 카드</Link><Link className="btn btn-secondary btn-small" to="/reader">기사 읽기</Link></>}
       />
       <Tabs label="용어 사전 나눠 보기" tabs={tabs} value={tab} onChange={next => change({ tab: next === "find" ? "" : next }, false)}>
         {!catalog.data ? (
@@ -142,5 +142,11 @@ function Saved({ catalog, saved }: { catalog: Catalog; saved: SavedTerms }) {
       </div>
     );
   }
-  return <TermBrowser terms={saved.terms} picked={params.get("term")} urlOf={urlOf} catalog={catalog} saved={saved} />;
+  return (
+    <TermBrowser terms={saved.terms} picked={params.get("term")} urlOf={urlOf} catalog={catalog} saved={saved}>
+      <div className="gl-filters">
+        <Link className="btn btn-primary btn-small" to="/glossary/cards?deck=saved">저장한 용어를 카드로 외우기</Link>
+      </div>
+    </TermBrowser>
+  );
 }
