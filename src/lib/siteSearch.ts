@@ -8,7 +8,7 @@ import { NOTES_PATH, searchHits } from "./certNotes";
 import { conceptPath, coursePath } from "./learnLinks";
 import { TOOLS_PATH, findTools, toolPath } from "./tools/list";
 
-export interface SearchHit { to: string; title: string; note: string }
+export interface SearchHit { to: string; title: string; note: string; /** 이름과 설명에 없지만 찾을 때 치는 말 */ words?: string[] }
 export interface SearchGroup { label: string; hits: SearchHit[]; more?: { to: string; label: string } }
 
 const LIMIT = 5;
@@ -42,7 +42,7 @@ function score(hit: SearchHit, needle: string): number {
   if (title === needle) return 0;
   if (title.startsWith(needle)) return 1;
   if (title.includes(needle)) return 2;
-  return plain(hit.note).includes(needle) ? 3 : 4;
+  return [hit.note, ...(hit.words ?? [])].some(text => plain(text).includes(needle)) ? 3 : 4;
 }
 const best = (hits: SearchHit[], needle: string, keepAll = false) => hits
   .map(hit => ({ hit, rank: score(hit, needle) }))
@@ -68,7 +68,7 @@ export async function searchSite(query: string, data: NavData = { funds: false }
   ]);
   const pages = [...SECTIONS, ACCOUNT, SERVICE].flatMap(section => shownPages(section, data));
   const groups: SearchGroup[] = [
-    { label: "화면", hits: best(pages.map(page => ({ to: page.to, title: page.label, note: page.desc })), needle) },
+    { label: "화면", hits: best(pages.map(page => ({ to: page.to, title: page.label, note: page.desc, words: page.words })), needle) },
     {
       label: "용어",
       hits: terms.status === "fulfilled"

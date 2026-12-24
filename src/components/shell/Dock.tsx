@@ -1,92 +1,72 @@
-import { useRef } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ACCOUNT, SECTIONS, SERVICE, locate, shownPages, type NavSection } from "../../content/nav";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { SECTIONS, locate, type NavSection } from "../../content/nav";
 import { useAuth } from "../../context/AuthContext";
-import { useCapabilities } from "../../context/CapabilitiesContext";
-import { ADMIN_ENABLED } from "../../lib/adminEnabled";
+import { useProgress } from "../../context/progressValue";
+import { DOCK_KEY, dockChanged, dockFor, dockMark } from "../../lib/dock";
 import Icon, { type IconName } from "../Icon";
-import ThemeButton from "./ThemeButton";
+import { openMenu } from "./openers";
 
-const TABS: { id: NavSection["id"]; icon: IconName }[] = [
-  { id: "today", icon: "calendar" },
-  { id: "learn", icon: "book" },
-  { id: "cert", icon: "award" },
-  { id: "lab", icon: "flask" },
-];
+const ICONS: Partial<Record<NavSection["id"], IconName>> = {
+  today: "calendar", learn: "book", cert: "award", lab: "flask", tools: "tools", market: "stock",
+};
 
-/** 좁은 화면 아래쪽 메뉴. 날마다 쓰는 네 구역과, 나머지를 모두 펼치는 전체 단추. 이름은 머리글과 같은 짧은 이름을 쓴다. */
+function lastSeen(): string | null {
+  try {
+    return localStorage.getItem(DOCK_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** 좁은 화면 아래쪽 메뉴. 학습 목표에 맞는 네 구역과, 모든 기능을 펼치는 전체 단추. 이름은 머리글과 같은 짧은 이름을 쓴다. */
 export default function Dock() {
-  const { user, can, logout } = useAuth();
-  const { data } = useCapabilities();
-  const { pathname } = useLocation();
-  const navigate = useNavigate();
-  const sheet = useRef<HTMLDialogElement>(null);
-  const here = locate(pathname);
-  const close = () => sheet.current?.close();
-  const elsewhere = !!here && !TABS.some(tab => tab.id === here.section.id);
-
-  // 내 정보 화면에서 먼저 로그아웃하면 로그인 화면으로 밀려나므로 홈으로 옮긴 뒤에 끝낸다.
-  const signOut = async () => {
-    close();
-    navigate("/");
-    await logout();
-  };
+  const { user } = useAuth();
+  const { summary } = useProgress();
+  const here = locate(useLocation().pathname);
+  const ids = dockFor(user ? summary?.goal.focus : null);
+  const elsewhere = !!here && !ids.includes(here.section.id);
 
   return (
     <>
+      {user && summary && <Changed key={dockMark(ids)} ids={ids} />}
       <nav className="dock" aria-label="빠른 메뉴">
-        {TABS.map(tab => {
-          const section = SECTIONS.find(item => item.id === tab.id)!;
+        {ids.map(id => {
+          const section = SECTIONS.find(item => item.id === id)!;
           return (
-            <Link key={tab.id} to={section.pages[0].to} aria-current={here?.section === section ? "true" : undefined}>
-              <Icon name={tab.icon} size={22} />{section.short}
+            <Link key={id} to={section.pages[0].to} aria-current={here?.section === section ? "true" : undefined}>
+              <Icon name={ICONS[id] ?? "menu"} size={22} />{section.short}
             </Link>
           );
         })}
-        <button type="button" aria-haspopup="dialog" className={elsewhere ? "is-here" : undefined} onClick={() => sheet.current?.showModal()}>
+        <button type="button" aria-haspopup="dialog" className={elsewhere ? "is-here" : undefined} onClick={openMenu}>
           <Icon name="menu" size={22} />전체
         </button>
       </nav>
-
-      <dialog
-        ref={sheet}
-        className="sheet"
-        aria-label="전체 메뉴"
-        onClick={event => { if (event.target === sheet.current || (event.target as Element).closest("a")) close(); }}
-      >
-        <div className="sheet-in">
-          <div className="sheet-head">
-            <strong>{user ? `${user.name} 님` : "전체 메뉴"}</strong>
-            <div>
-              <ThemeButton />
-              <button type="button" className="gnb-icon" aria-label="메뉴 닫기" onClick={close}><Icon name="close" size={22} /></button>
-            </div>
-          </div>
-          {!user && (
-            <div className="sheet-auth">
-              <Link className="btn btn-primary" to="/login" state={{ tab: "signup" }} data-cta="menu-signup">회원가입</Link>
-              <Link className="btn btn-secondary" to="/login">로그인</Link>
-            </div>
-          )}
-          {[...(user ? [ACCOUNT] : []), ...SECTIONS, SERVICE].map(section => {
-            const pages = shownPages(section, data);
-            return (
-              <section key={section.id} className="sheet-section">
-                {pages.length > 1 && <h2>{section.label}</h2>}
-                <ul>
-                  {pages.map(page => (
-                    <li key={page.to}>
-                      <Link to={page.to} state={{ from: pathname }} aria-current={page === here?.page ? "page" : undefined}><strong>{page.label}</strong><span>{page.desc}</span></Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
-          {ADMIN_ENABLED && can("OVERVIEW_READ") && <Link className="btn btn-secondary btn-block" to="/admin">운영 화면</Link>}
-          {user && <button type="button" className="btn btn-secondary btn-block" onClick={signOut}>로그아웃</button>}
-        </div>
-      </dialog>
     </>
+  );
+}
+
+/** 목표를 바꿔 아래 메뉴의 차례가 달라졌다고 한 번만 알린다. 아래 메뉴가 없는 넓은 화면에서는 알린 것으로 치지 않는다. */
+function Changed({ ids }: { ids: readonly NavSection["id"][] }) {
+  const [open, setOpen] = useState(() => dockChanged(lastSeen(), ids));
+  const box = useRef<HTMLDivElement>(null);
+  const mark = dockMark(ids);
+
+  useEffect(() => {
+    if (open && !box.current?.offsetParent && box.current?.getClientRects().length === 0) return;
+    try {
+      localStorage.setItem(DOCK_KEY, mark);
+    } catch {
+      /* 적지 못하면 다음에 한 번 더 알릴 뿐이다. */
+    }
+  }, [open, mark]);
+
+  if (!open) return null;
+  return (
+    <div ref={box} className="dock-note" role="status">
+      <p>학습 목표에 맞춰 아래 메뉴를 바꿨어요. 여기에 없는 것은 전체에 있어요.</p>
+      <button type="button" onClick={() => setOpen(false)}>알겠어요</button>
+    </div>
   );
 }

@@ -11,6 +11,7 @@ import { useLoad } from "../../hooks/useLoad";
 import { focusLabel } from "../../lib/goal";
 import { groupCourses, myTabPath } from "../../lib/my";
 import { heatWeeks, pickContinue, withThisWeek } from "../../lib/progress";
+import { WEEKLY_PATH } from "../../lib/weekly";
 import CourseRows, { StartNotice } from "./CourseRows";
 
 interface Load<T> {
@@ -76,7 +77,7 @@ export default function MySummary({ userId, summary, failed, onRetry, courses, t
       </StatTiles>
 
       <section className="section" aria-labelledby="my-heat-title">
-        <SectionHead id="my-heat-title" title="최근 12주" lead="도토리를 하나라도 얻은 날이 학습한 날이에요. 많이 얻은 날일수록 칸이 짙어요." />
+        <SectionHead id="my-heat-title" title="최근 12주" lead="도토리를 하나라도 얻은 날이 학습한 날이에요. 많이 얻은 날일수록 칸이 짙어요." to={WEEKLY_PATH} linkLabel="주간 리포트" />
         {days ? <StudyHeatmap days={days} today={today} />
           : history.failed ? <LoadError message="최근 12주 기록을 불러오지 못했어요." onRetry={history.reload} />
             : <div role="status" aria-busy="true" aria-label="최근 12주 기록을 불러오는 중이에요"><Skeleton height={170} /></div>}
