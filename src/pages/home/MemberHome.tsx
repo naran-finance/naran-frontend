@@ -151,7 +151,7 @@ function Terms() {
     <section className="home-terms" aria-labelledby="home-terms-title">
       <div className="home-section-head">
         <h2 id="home-terms-title">오늘의 용어</h2>
-        <Link to="/glossary">용어 사전</Link>
+        <Link to="/glossary/cards" state={{ slugs: terms.map(term => term.slug) }}>카드로 넘겨 보기</Link>
       </div>
       <ul>
         {terms.map(term => (

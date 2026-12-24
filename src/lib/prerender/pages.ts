@@ -210,6 +210,11 @@ export function readerPage(): Page {
   return plainPage("/reader", [{ to: "/glossary", name: heading(fixed("/glossary")), note: fixed("/glossary").description }]);
 }
 
+/** 단어 카드. 카드는 앱이 뜬 뒤에 넘길 수 있으므로 소개와 이어 볼 화면만 적는다. */
+export function cardsPage(): Page {
+  return plainPage("/glossary/cards", ["/glossary", "/reader"].map(path => ({ to: path, name: heading(fixed(path)), note: fixed(path).description })));
+}
+
 /** 시장 지표. 값은 날마다 바뀌므로 정적 HTML에는 넣지 않고, 어떤 시리즈가 있는지만 적는다. */
 export function marketPage(): Page {
   return plainPage("/market", SERIES_COPY.map(series => ({ to: `/market/${series.id}`, name: series.name, note: series.short })));

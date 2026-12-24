@@ -32,6 +32,7 @@ const ProductDetailPage = lazy(() => import("./pages/ProductDetailPage"));
 const ModelLabPage = lazy(() => import("./pages/ModelLabPage"));
 const GlossaryPage = lazy(() => import("./pages/GlossaryPage"));
 const GlossaryDetailPage = lazy(() => import("./pages/GlossaryDetailPage"));
+const CardsPage = lazy(() => import("./pages/CardsPage"));
 const ReaderPage = lazy(() => import("./pages/ReaderPage"));
 const BiasReportPage = lazy(() => import("./pages/BiasReportPage"));
 const MyPage = lazy(() => import("./pages/MyPage"));
@@ -158,6 +159,7 @@ function Screens() {
                   <Route path="/reset-password" element={<ResetPasswordPage />} />
                   <Route path="/verify-email" element={<VerifyEmailPage />} />
                   <Route path="/glossary" element={<GlossaryPage />} />
+                  <Route path="/glossary/cards" element={<CardsPage />} />
                   <Route path="/glossary/:slug" element={<GlossaryDetailPage />} />
                   <Route path="/reader" element={<ReaderPage />} />
                   <Route path="/learn" element={<LearnPage />} />

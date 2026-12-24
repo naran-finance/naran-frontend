@@ -110,7 +110,7 @@ const EXPECTED = [
   "/learn/basics", "/learn/interest", "/learn/etf",
   "/glossary/per", "/glossary/risky", "/academy/cert-lab/notes/bond",
   ...TOOL_ROUTES,
-  "/reader", "/guide", ...GUIDES.map(guide => `/guide/${guide.slug}`),
+  "/glossary/cards", "/reader", "/guide", ...GUIDES.map(guide => `/guide/${guide.slug}`),
   "/about", "/academy/cert-lab", "/market", "/market/calendar", ...SERIES_COPY.map(series => `/market/${series.id}`), "/terms", "/privacy",
 ];
 
@@ -267,7 +267,8 @@ test("목록 하나를 못 읽으면 그 아래만 빼고 만든다", async () =
   responses.delete(LISTS.terms);
   const output = await run(responses);
   assert.equal(output.stopped, null);
-  assert.ok(!output.routes.some(route => route.startsWith("/glossary")));
+  // 단어 카드의 소개는 용어 목록이 없어도 만든다.
+  assert.deepEqual(output.routes.filter(route => route.startsWith("/glossary")), ["/glossary/cards"]);
   assert.ok(output.routes.includes("/learn/etf") && output.routes.includes("/courses/intro"));
   assert.deepEqual(output.skipped, [{ what: "/glossary 아래", why: "용어 목록 응답 없음" }]);
 });
