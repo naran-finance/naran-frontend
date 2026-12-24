@@ -908,8 +908,75 @@ export interface MarketIndicator {
   message: string;
 }
 
-export interface MarketIndicatorsResponse {
-  indicators: MarketIndicator[];
+/** 관측 하나 */
+export interface MarketObs {
+  date: string;
+  value: number;
+}
+
+export type MarketSeriesKind = "FX" | "RATE" | "SPREAD" | "INFLATION";
+export type MarketSourceId = "FRB_H10" | "FRB_H15" | "ECB_FX" | "BLS_CPI";
+
+/** 쌓아 둔 시장 시리즈 하나의 요약(GET /market/series) */
+export interface MarketSeries {
+  id: string;
+  name: string;
+  unit: string;
+  kind: MarketSeriesKind;
+  frequency: "DAILY" | "MONTHLY";
+  /** 다른 값으로 계산한 시리즈 */
+  computed: boolean;
+  sourceId: MarketSourceId;
+  sourceName: string;
+  sourceUrl: string;
+  status: "AVAILABLE" | "STALE" | "UNAVAILABLE";
+  asOf: string | null;
+  fetchedAt: string | null;
+  value: number | null;
+  previous: MarketObs | null;
+  monthAgo: MarketObs | null;
+  yearAgo: MarketObs | null;
+  /** 관측이 평소보다 늦을 때만 오늘까지의 날 수 */
+  quietDays: number | null;
+  firstDate: string | null;
+  yearLow: MarketObs | null;
+  yearHigh: MarketObs | null;
+  trend: MarketObs[];
+}
+
+export interface MarketSourceState {
+  id: MarketSourceId;
+  name: string;
+  url: string;
+  state: "OK" | "FAILED" | "WAITING";
+  succeededAt: string | null;
+  failedAt: string | null;
+}
+
+export interface MarketSeriesList {
+  series: MarketSeries[];
+  /** 쌓지 않고 그때그때 받는 지표(한국은행 기준금리) */
+  extras: MarketIndicator[];
+  sources: MarketSourceState[];
+  notice: string;
+}
+
+export type MarketRange = "1y" | "5y" | "20y" | "max";
+
+/** 한 시리즈의 긴 기록(GET /market/series/{id}) */
+export interface MarketSeriesHistory {
+  series: MarketSeries;
+  range: MarketRange;
+  from: string | null;
+  to: string | null;
+  observed: number;
+  points: MarketObs[];
+  high: MarketObs | null;
+  low: MarketObs | null;
+  table: { period: string; last: MarketObs; high: number; low: number }[];
+  tableUnit: "MONTH" | "YEAR";
+  /** 이 날짜부터는 날마다의 값, 그 앞은 주의 마지막 값. 줄이지 않는 시리즈는 null */
+  dailyFrom: string | null;
   notice: string;
 }
 
