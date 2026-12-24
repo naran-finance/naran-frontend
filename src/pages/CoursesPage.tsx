@@ -22,6 +22,7 @@ import "../styles/courses.css";
 
 const isMine = (list: CourseList | MyCourseList): list is MyCourseList => "passedCount" in list;
 const count = (value: number) => value.toLocaleString("ko-KR");
+const byOrder = (a: CourseCard, b: CourseCard) => a.order - b.order;
 
 /**
  * 배우기의 첫 화면. 무엇을 얼마나 배울 수 있는지, 어디까지 왔는지, 다음에 무엇을 하면 되는지를 한 화면에 보여 준다.
@@ -37,8 +38,8 @@ export default function CoursesPage() {
 
   const my = list.data && isMine(list.data) ? list.data : null;
   const courses: (CourseCard | MyCourse)[] = list.data?.courses ?? [];
-  const tracks = courses.filter(course => course.kind === "TRACK");
-  const paths = courses.filter(course => course.kind === "PATH");
+  const tracks = courses.filter(course => course.kind === "TRACK").sort(byOrder);
+  const paths = courses.filter(course => course.kind === "PATH").sort(byOrder);
   const own = roadmap.data?.basis ? roadmap.data : null;
 
   return (

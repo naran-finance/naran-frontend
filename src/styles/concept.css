@@ -1,0 +1,205 @@
+/* 개념 화면: 머리, 구역 목록, 읽는 구역, 그림(막대, 선, 표, 순서, 견주기), 통과 안내 */
+
+/* 본문 한 칸과 그 옆의 구역 목록. 좁은 화면에서는 목록이 머리글 아래 한 줄로 올라온다. */
+.cp { display: grid; grid-template-columns: minmax(0, 760px) 216px; column-gap: 72px; align-items: start; }
+.cp-head { grid-column: 1; grid-row: 1; margin-bottom: var(--sp-6); }
+.cp-head .page-head { margin-bottom: 0; }
+.cp-body { grid-column: 1; grid-row: 2; min-width: 0; }
+
+.cp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 14px; color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.cp-meta nav, .cp-meta nav span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.cp-meta nav > span:first-child { color: var(--text-faint); }
+.cp-meta nav a { color: var(--text-muted); font-weight: 600; }
+.cp-meta nav a:hover { color: var(--text); }
+.cp-cta { margin-top: 18px; }
+
+/* 구역 목록 */
+.cp-nav { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: calc(var(--header-height) + 28px); max-height: calc(100vh - var(--header-height) - 56px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.cp-nav p { margin: 0 0 8px; padding: 0 12px; color: var(--text-faint); font-size: var(--fs-caption); font-weight: 600; }
+.cp-nav ol { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.cp-nav a { display: block; padding: 7px 12px; border-radius: var(--r-2); color: var(--text-muted); font-size: var(--fs-small); line-height: 1.45; font-variant-numeric: tabular-nums; }
+.cp-nav a:hover { color: var(--text); }
+.cp-nav a[aria-current] { background: var(--surface-soft); color: var(--text); font-weight: 700; }
+.cp-nav a:focus-visible { outline-offset: -2px; }
+
+/* 읽는 구역 */
+.cp-sec { margin-top: var(--sp-7); outline: none; scroll-margin-top: 8px; }
+.cp-sec:first-child { margin-top: 0; }
+.cp-sec > h2 { margin: 0 0 14px; font-size: 20px; font-weight: 700; letter-spacing: var(--ls-title); }
+.cp-sec > p, .cp-text p { margin: 0; font-size: 17px; line-height: 1.85; }
+.cp-text p + p { margin-top: 18px; }
+.cp-sec.is-major { margin-top: var(--sp-7); padding-top: 40px; border-top: 1px solid var(--border); }
+.cp-sec.is-major > h2 { margin-bottom: 6px; font-size: var(--fs-section); }
+.cp-sec > .cp-lead { margin-bottom: 22px; color: var(--text-muted); font-size: var(--fs-body); line-height: 1.6; font-variant-numeric: tabular-nums; }
+
+.cp-list { display: grid; gap: 10px; margin: 0; padding: 0; font-size: 17px; line-height: 1.7; list-style: none; }
+.cp-list li { position: relative; padding-left: 22px; }
+.cp-list li::before { content: ""; position: absolute; top: 0.74em; left: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--text-faint); }
+.cp-list.is-check li::before { top: 0.4em; left: 6px; width: 6px; height: 11px; border: solid var(--text-muted); border-width: 0 2px 2px 0; border-radius: 0; background: none; transform: rotate(45deg); }
+
+/* 숫자로 보기: 계산을 한 줄씩 번호를 붙여 적는다 */
+.cp-example { padding: 20px 24px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); }
+.cp-example h3 { margin: 0 0 8px; font-size: 17px; font-weight: 700; line-height: 1.5; }
+.cp-example ol { margin: 0; padding: 0; list-style: none; counter-reset: line; font-variant-numeric: tabular-nums; }
+.cp-example li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 10px; padding: 12px 0; line-height: 1.7; counter-increment: line; }
+.cp-example li + li { border-top: 1px solid var(--border); }
+.cp-example li::before { content: counter(line); color: var(--text-faint); font-weight: 700; }
+.cp-fine { margin: 0; padding-top: 12px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: var(--fs-small); line-height: 1.65; font-variant-numeric: tabular-nums; }
+
+.rows.cp-terms > li > div { display: grid; gap: 8px; width: 100%; padding: 3px 0; }
+.rows.cp-terms > li > a span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
+
+.cp-source { margin-top: var(--sp-6); }
+.cp-source a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* 궁금한 점 물어보기 */
+.concept-ask form { display: flex; gap: 8px; }
+.concept-ask .field-input { flex: 1; min-width: 0; }
+.concept-answer { margin-top: 12px; padding: 16px 18px; border-radius: var(--r-ctl); background: var(--surface-soft); }
+.concept-answer p { margin: 0 0 8px; line-height: 1.75; white-space: pre-line; }
+.concept-answer small { color: var(--text-muted); font-size: var(--fs-small); }
+
+/* 확인 문제를 통과한 뒤: 과정 진도와 다음에 갈 곳 */
+.cp .quiz { padding-top: 0; outline: none; scroll-margin-top: 12px; }
+.cp-pass { display: grid; gap: 14px; margin-top: 16px; }
+.cp-pass-progress p { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 0 0 8px; color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.cp-pass-progress strong { color: var(--text); font-weight: 700; }
+.cp-pass-progress .bar-track { background: var(--surface); }
+.cp-pass-say, .cp-pass-wait { margin: 0; font-size: 15px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.cp-pass-wait { color: var(--text-muted); }
+
+/* 실험은 화면에 가까워질 때 불러온다. 그동안 아래 구역이 밀리지 않게 자리를 잡아 두고, 불러오지 못했으면 자리를 거둔다. */
+.cp-try { min-height: 200px; }
+.cp-try:has(> .notice) { min-height: 0; }
+.cp-try .sim { padding-top: 0; }
+
+.cp-more + .cp-more { margin-top: 28px; }
+.cp-more h3 { margin: 0 0 10px; font-size: 17px; font-weight: 700; }
+.cp-related { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cp-related a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: var(--r-ctl); background: var(--surface); color: var(--text); font-size: 15px; font-weight: 600; }
+.cp-related a:hover { border-color: var(--text-faint); }
+.cp-related .sk-bar { margin: 12px 14px; }
+
+.concept-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: var(--sp-7); }
+.concept-pager a { display: block; padding: 14px 18px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); color: var(--text); font-weight: 600; line-height: 1.5; }
+.concept-pager a:hover { border-color: var(--border-strong); }
+.concept-pager a span { display: block; margin-bottom: 2px; color: var(--text-faint); font-size: var(--fs-small); font-weight: 400; }
+.concept-pager a:nth-child(2) { text-align: right; }
+
+/* 그림. 제목과 설명은 바깥에, 그림은 흰 상자 하나에 담는다. */
+.cf { margin: 0; }
+.cf-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 12px; }
+.cf-head h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.5; }
+.cf figcaption { margin-top: 10px; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.65; font-variant-numeric: tabular-nums; }
+.cp-sec .concept-diagram { margin: 0; }
+.cf + .concept-diagram { margin-top: 24px; }
+
+/* 막대와 선. 상자의 폭은 그림에 맞추고, 읽어 주는 줄과 범례는 그 폭 안에서 줄을 바꾼다. */
+.cf-chart { min-width: 0; }
+.cf-panel { width: fit-content; max-width: 100%; padding: 14px 18px 16px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); }
+.cf-panel svg { display: block; touch-action: pan-y; user-select: none; }
+.cf-read { width: 0; min-width: 100%; min-height: calc(var(--cf-rows, 1) * 21px); margin: 0 0 6px; line-height: 21px; }
+.cf-at { fill: var(--surface-soft); }
+.cf-at-line { stroke: var(--text-faint); }
+.cf-base { stroke: var(--border-strong); }
+.cf-x { display: grid; margin: 6px 0 0; padding: 0; color: var(--text-muted); font-size: var(--fs-caption); line-height: 1.35; text-align: center; list-style: none; font-variant-numeric: tabular-nums; }
+.cf-x li { justify-self: center; padding: 0 2px; overflow-wrap: anywhere; }
+.cf-x.is-line li { white-space: nowrap; }
+.cf-x li.is-at { color: var(--text); font-weight: 700; }
+.cf-panel .cl-key { width: 0; min-width: 100%; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.cf-toggle { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 8px 2px; border: 0; background: none; color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; }
+.cf-toggle:hover { color: var(--text); }
+.cf-toggle svg { transition: transform var(--dur-fast) var(--ease-out); }
+.cf-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.cf-values { width: fit-content; max-width: 100%; }
+
+/* 표. 글이 든 칸은 줄을 바꾸고 숫자 칸만 오른쪽으로 맞춘다. */
+.cf-table .table th, .cf-table .table td { padding: 12px; line-height: 1.55; text-align: left; white-space: normal; vertical-align: top; }
+.cf-table .table thead th { vertical-align: bottom; }
+.cf-table .table .is-num { text-align: right; white-space: nowrap; }
+.cf-table .table thead .is-num { white-space: normal; }
+.cf-table .table tbody .is-firm { white-space: nowrap; }
+/* 좁은 자리에 그대로 들어가지 않는 표는 칸 사이를 좁혀 글이 잘게 꺾이지 않게 한다. */
+.cf-table.is-tight .table th, .cf-table.is-tight .table td { padding-right: 8px; padding-left: 8px; }
+.cf-table.is-tight .table th:first-child, .cf-table.is-tight .table td:first-child { padding-left: 12px; }
+.cf-table.is-tight .table th:last-child, .cf-table.is-tight .table td:last-child { padding-right: 12px; }
+
+/* 좁은 화면에서 표를 줄마다 쌓은 모양 */
+.cf-stack { margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); list-style: none; overflow: hidden; }
+.cf-stack > li { padding: 14px 16px; }
+.cf-stack > li + li { border-top: 1px solid var(--border); }
+.cf-stack strong { display: block; font-weight: 700; line-height: 1.5; }
+.cf-stack p { margin: 4px 0 0; font-size: 15px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.cf-stack dl { display: grid; grid-template-columns: fit-content(42%) minmax(0, 1fr); gap: 4px 14px; margin: 8px 0 0; font-size: 15px; line-height: 1.55; }
+.cf-stack dl > div { display: contents; }
+.cf-stack dt { color: var(--text-muted); }
+.cf-stack dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+/* 순서. 번호를 선으로 잇는다. 좁으면 세로로, 넓으면 가로로 놓는다. */
+.cf-steps { margin: 0; padding: 20px 22px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); list-style: none; }
+.cf-steps li { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 14px; padding-bottom: 20px; }
+.cf-steps li:last-child { padding-bottom: 0; }
+.cf-steps li:not(:last-child)::before { content: ""; position: absolute; top: 32px; bottom: 4px; left: 13.5px; width: 1px; background: var(--border-strong); }
+.cf-step-no { display: grid; grid-row: 1 / span 2; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--text); color: var(--on-text); font-size: var(--fs-small); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cf-steps strong { display: flex; align-items: center; min-height: 28px; font-weight: 700; line-height: 1.5; }
+.cf-steps p { grid-column: 2; margin: 2px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+
+/* 견주기. 같은 차례의 항목이 같은 높이에 오도록 칸들이 바깥 격자의 줄을 함께 쓴다. */
+.cf-compare { display: grid; grid-template-columns: repeat(var(--cf-count), minmax(0, 1fr)); grid-template-rows: repeat(var(--cf-lines), auto); row-gap: 10px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); overflow: hidden; }
+.cf-compare section { display: grid; grid-template-rows: subgrid; grid-row: span var(--cf-lines); padding: 18px 20px 20px; }
+.cf-compare section + section { border-left: 1px solid var(--border); }
+.cf-compare h4 { margin: 0 0 2px; font-size: var(--fs-body); font-weight: 700; line-height: 1.5; }
+.cf-compare ul { display: contents; }
+.cf-compare li { position: relative; padding-left: 14px; font-size: 15px; line-height: 1.6; list-style: none; font-variant-numeric: tabular-nums; }
+.cf-compare li::before { content: ""; position: absolute; top: 0.72em; left: 1px; width: 5px; height: 5px; border-radius: 50%; background: var(--text-faint); }
+/* 칸마다 항목 수가 다르면 줄을 맞추지 않고 칸마다 따로 적는다. */
+.cf-compare.is-loose { grid-template-rows: none; row-gap: 0; }
+.cf-compare.is-loose section { display: block; grid-row: auto; }
+.cf-compare.is-loose ul { display: grid; gap: 10px; margin: 10px 0 0; padding: 0; }
+
+@media (min-width: 721px) {
+  .cf-steps.is-row { display: grid; grid-template-columns: repeat(var(--cf-count), minmax(0, 1fr)); column-gap: 20px; }
+  .cf-steps.is-row li { display: block; padding-bottom: 0; }
+  .cf-steps.is-row li:not(:last-child)::before { top: 13.5px; right: -12px; bottom: auto; left: 36px; width: auto; height: 1px; }
+  .cf-steps.is-row .cf-step-no { margin-bottom: 12px; }
+  .cf-steps.is-row strong { display: block; min-height: 0; }
+  .cf-steps.is-row p { margin-top: 4px; }
+}
+
+@media (max-width: 1080px) {
+  .cp { display: block; }
+  .cp-head { margin-bottom: var(--sp-5); }
+  /* 머리글 바로 아래에 붙어 따라오는 한 줄. 화면 끝까지 밀 수 있게 여백은 목록 쪽에 둔다. */
+  .cp-nav { z-index: 30; top: var(--header-height); max-height: none; margin: 0 -32px var(--sp-5); border-bottom: 1px solid var(--border); background: var(--bg); overflow: visible; }
+  .cp-nav p { display: none; }
+  .cp-nav ol { display: flex; gap: 20px; padding: 0 32px; overflow-x: auto; scrollbar-width: none; }
+  .cp-nav ol::-webkit-scrollbar { display: none; }
+  .cp-nav li { flex: none; }
+  .cp-nav a { position: relative; padding: 11px 0; border-radius: 0; font-size: 15px; line-height: 22px; white-space: nowrap; }
+  .cp-nav a[aria-current] { background: none; }
+  .cp-nav a[aria-current]::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 2px; background: var(--text); }
+  .cp-sec { scroll-margin-top: 56px; }
+  .cp .quiz { scroll-margin-top: 60px; }
+}
+
+@media (max-width: 720px) {
+  .cp-nav { margin-right: -16px; margin-left: -16px; }
+  .cp-nav ol { padding: 0 16px; }
+  .cp-sec > h2 { font-size: 19px; }
+  .cp-sec.is-major > h2 { font-size: 20px; }
+  .cp-sec > p, .cp-text p, .cp-list { font-size: var(--fs-body); }
+  .cp-example { padding: 16px; }
+  .rows.cp-terms > li > a span { -webkit-line-clamp: 2; }
+  .concept-ask form { flex-direction: column; }
+  .cf-steps { padding: 16px; }
+  .cf-compare section { padding: 14px 14px 16px; }
+  .concept-pager a { padding: 12px 14px; }
+}
+
+@media (max-width: 640px) {
+  /* 셋을 나란히 두면 칸이 너무 좁아 한 칸씩 쌓는다. */
+  .cf-compare.is-many { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 0; }
+  .cf-compare.is-many section { display: block; grid-row: auto; }
+  .cf-compare.is-many section + section { border-top: 1px solid var(--border); border-left: 0; }
+  .cf-compare.is-many ul { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; }
+}
