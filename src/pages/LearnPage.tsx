@@ -40,7 +40,15 @@ function ConceptIndex() {
     (tree.data?.roots ?? []).forEach(root => walk(root, root.title));
     return flat;
   }, [tree.data]);
-  const found = needle ? all.filter(({ node }) => plain(node.title).includes(needle) || plain(node.summary).includes(needle)) : [];
+  // 제목이 딱 맞는 것, 제목 앞이 맞는 것, 제목에 든 것, 설명에 든 것 순서. 같은 순위는 배우는 차례를 지킨다.
+  const rank = ({ node }: Found) => {
+    const title = plain(node.title);
+    return title === needle ? 0 : title.startsWith(needle) ? 1 : title.includes(needle) ? 2 : plain(node.summary).includes(needle) ? 3 : 4;
+  };
+  const found = needle
+    ? all.map((item, index) => ({ item, index, rank: rank(item) })).filter(entry => entry.rank < 4)
+      .sort((a, b) => a.rank - b.rank || a.index - b.index).map(entry => entry.item)
+    : [];
   const trackOf = (root: LearningTreeNode) => courses.data?.courses.find(course => course.kind === "TRACK" && course.id === `track-${root.slug}`);
 
   return (

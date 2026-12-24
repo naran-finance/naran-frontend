@@ -1,13 +1,61 @@
 /* 배우기: 과정 목록, 과정 지도, 전체 개념 */
 
+/* 과정 목록의 맨 위. 먹색 면 하나에 다음 할 일과 전체 숫자를 둔다. */
+.cs-hero { display: grid; grid-template-columns: minmax(0, 1fr) 312px; padding: 32px 36px; border-radius: var(--r-4); }
+.cs-hero-main { min-width: 0; padding-right: 40px; }
+.cs-hero h2 { margin: 0 0 10px; color: var(--primary); font-size: var(--fs-small); font-weight: 700; line-height: 1.4; }
+.cs-hero-title { margin: 0; color: var(--text); font-size: 28px; font-weight: 800; line-height: 1.3; letter-spacing: var(--ls-title); }
+.cs-hero-text { max-width: 36em; margin: 8px 0 0; color: var(--text-muted); line-height: 1.65; }
+.cs-hero-text strong { color: var(--text); font-weight: 700; }
+.cs-hero-bar { display: flex; align-items: center; gap: 14px; max-width: 440px; margin-top: 18px; }
+.cs-hero-bar .bar-track { flex: 1; }
+.cs-hero-bar span { flex: none; color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.cs-hero .cs-meta { margin-top: 16px; }
+.cs-hero .btn-row { margin-top: 22px; }
+.cs-hero-note { margin: 14px 0 0; color: var(--text-muted); font-size: var(--fs-small); }
+.cs-hero-note a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.cs-hero-side { display: grid; align-content: center; gap: 18px; min-width: 0; padding-left: 36px; border-left: 1px solid var(--border); }
+.cs-total { display: flex; align-items: center; gap: 16px; }
+.cs-total p { min-width: 0; margin: 0; }
+.cs-total strong { display: block; font-size: 17px; font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.cs-total p span { display: block; margin-top: 2px; color: var(--text-muted); font-size: var(--fs-caption); line-height: 1.5; }
+
+/* 과정 카드 */
+.cs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.cs-grid.is-one { grid-template-columns: minmax(0, 1fr); }
+.cs-card { position: relative; display: flex; flex-direction: column; height: 100%; padding: 20px 22px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); transition: border-color var(--dur-fast) var(--ease-out); }
+.cs-card:has(h3 a:hover) { border-color: var(--text-faint); }
+.cs-card:has(h3 a:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.cs-card-top { display: flex; align-items: center; gap: 10px; min-height: 36px; margin-bottom: 14px; }
+.cs-card-top .tag { margin-left: auto; }
+.cs-no { width: 36px; height: 36px; border-radius: var(--r-2); font-size: 15px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.cs-eyebrow { color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; }
+.cs-card h3 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+.cs-card h3 a { color: var(--text); outline: none; }
+.cs-card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.cs-card > p { margin: 6px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.6; }
+.cs-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0; padding: 0; color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; list-style: none; }
+.cs-card .cs-meta { margin-top: auto; padding-top: 18px; }
+.cs-progress { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.cs-progress .bar-track { flex: 1; }
+.cs-progress span { flex: none; color: var(--text-muted); font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
+
+/* 입문 경로와 내게 맞춘 순서를 나란히 */
+.cs-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.cs-paths > .section { display: flex; flex-direction: column; min-width: 0; }
+.cs-paths > .section > :last-child { flex: 1; }
+.cs-ask .btn-row { align-items: center; gap: 8px 18px; margin-top: auto; padding-top: 18px; }
+.cs-ask-link { display: inline-flex; align-items: center; gap: 2px; font-size: var(--fs-small); font-weight: 600; }
+
+.cs-find { max-width: 640px; margin-bottom: 0; }
+
 /* 전체 개념: 주제마다 개념을 두 칸으로 늘어놓는다 */
-.cx-topic { color: var(--text); }
-.cx-topic:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+.section-head h2 .cx-topic { color: var(--text); font-size: inherit; font-weight: inherit; }
+.section-head h2 .cx-topic:hover { text-decoration: underline; text-underline-offset: 4px; }
 .cx-count { margin-left: 12px; color: var(--text-faint); font-size: var(--fs-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cx-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); list-style: none; overflow: hidden; }
-.cx-groups > li { min-width: 0; padding: 6px 0; }
-.cx-groups > li:nth-child(even) { border-left: 1px solid var(--border); }
-.cx-groups > li:nth-child(n + 3) { border-top: 1px solid var(--border); }
+/* 칸 사이의 가는 선. 바깥으로 나간 선은 목록의 테두리에 가려진다. */
+.cx-groups > li { min-width: 0; padding: 6px 0; box-shadow: 1px 0 0 var(--border), 0 1px 0 var(--border); }
 .cx-row { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 10px 20px; color: var(--text); }
 .cx-row > span { min-width: 0; }
 .cx-row strong { display: block; font-weight: 600; line-height: 1.5; }
@@ -21,13 +69,37 @@
 .cx-found { margin: 0 0 12px; color: var(--text-muted); font-size: var(--fs-small); }
 .cx-where { flex: none; color: var(--text-faint); font-size: var(--fs-caption); white-space: nowrap; }
 
+@media (max-width: 960px) {
+  .cs-hero { grid-template-columns: minmax(0, 1fr); padding: 28px; }
+  .cs-hero-main { padding-right: 0; }
+  .cs-hero-side { margin-top: 24px; padding: 22px 0 0; border-top: 1px solid var(--border); border-left: 0; }
+  .cs-paths { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (max-width: 860px) {
   .cx-groups { grid-template-columns: minmax(0, 1fr); }
-  .cx-groups > li:nth-child(even) { border-left: 0; }
-  .cx-groups > li:nth-child(n + 2) { border-top: 1px solid var(--border); }
 }
 
 @media (max-width: 720px) {
+  .cs-hero { padding: 24px 20px; }
+  .cs-hero-title { font-size: 24px; }
+  .cs-hero .btn { flex: 1 1 100%; }
+  /* 좁은 화면에서는 숫자 세 개를 한 줄에 나란히 둔다 */
+  .cs-hero-side .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .cs-hero-side .facts > div { flex-direction: column-reverse; justify-content: flex-end; gap: 2px; padding: 0; }
+  .cs-hero-side .facts > div + div { border-top: 0; }
+  .cs-hero-side .facts dt { font-size: var(--fs-caption); }
+  .cs-hero-side .facts dd { font-size: 17px; text-align: left; }
+  .cs-card { padding: 18px; }
+  /* 번호가 있는 카드는 번호를 제목 옆으로 올려 높이를 줄인다 */
+  .cs-card.has-no { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+  .cs-card.has-no .cs-card-top { display: contents; }
+  .cs-card.has-no .cs-no { width: 32px; height: 32px; }
+  .cs-card.has-no h3 { grid-column: 2; }
+  .cs-card.has-no .cs-card-top .tag { grid-row: 1; grid-column: 3; margin-left: 0; }
+  .cs-card.has-no > p, .cs-card.has-no .cs-meta, .cs-card.has-no .cs-progress { grid-column: 1 / -1; }
+  .cs-card.has-no > p { margin-top: 10px; }
+  .cs-card.has-no .cs-meta { padding-top: 12px; }
   .cx-row { padding: 10px 16px; }
   .cx-sub { margin-left: 16px; }
   .cx-where { display: none; }
