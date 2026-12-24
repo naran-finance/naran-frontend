@@ -85,7 +85,7 @@ export default function RoundChart({ question, result, opened, days, average, ev
         ...(tip && opened > 0 ? [{ kind: "main" as const, ...tip }] : []),
         ...(result && opened > judged ? [{ kind: "event" as const, x: judged, y: future[judged] }] : []),
       ]}
-      rest={real && reveal ? `${dayFull(reveal.points[0].date)}부터 ${dayFull(reveal.points[reveal.points.length - 1].date)}까지의 실제 값이에요.` : basis}
+      rest={real && reveal ? `${dayFull(reveal.points[0].date, true)}부터 ${dayFull(reveal.points[reveal.points.length - 1].date, true)}까지의 실제 값` : basis}
       read={x => `${when(x)} ${number(byStep.get(x) ?? base)}${unit}`}
     />
   );
