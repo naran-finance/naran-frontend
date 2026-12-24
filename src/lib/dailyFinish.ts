@@ -35,13 +35,13 @@ export function tomorrowLine(reviews: number | null, total: number): string {
 }
 
 /**
- * 연속 학습 타일 아래에 적는 말. 좁은 칸이라 한 문장만 적는다.
+ * 연속 학습 타일 아래에 적는 말. 오늘 한 것이 연속 학습에 어떻게 들어갔는지 알린다.
  * 오늘 것이 아직 요약에 들어오지 않았으면(doneToday가 false) 아무 말도 하지 않는다.
  */
 export function streakNote({ current, longest, doneToday }: { current: number; longest: number; doneToday: boolean }): string | null {
   if (!doneToday) return null;
   if (current <= 1) return "오늘부터 시작이에요.";
-  return current >= longest ? "지금이 가장 긴 기록이에요." : `가장 길게는 ${longest}일이었어요.`;
+  return current >= longest ? "오늘로 이어졌어요. 가장 긴 기록이에요." : `오늘로 이어졌어요. 가장 길게는 ${longest}일이에요.`;
 }
 
 /** 이번 주 목표 타일 아래에 적는 말 */

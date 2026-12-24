@@ -39,8 +39,8 @@ test("내일의 묶음을 한 줄로 알린다", () => {
 test("연속 학습 타일의 말", () => {
   assert.equal(streakNote({ current: 4, longest: 9, doneToday: false }), null);
   assert.equal(streakNote({ current: 1, longest: 9, doneToday: true }), "오늘부터 시작이에요.");
-  assert.equal(streakNote({ current: 5, longest: 5, doneToday: true }), "지금이 가장 긴 기록이에요.");
-  assert.equal(streakNote({ current: 5, longest: 9, doneToday: true }), "가장 길게는 9일이었어요.");
+  assert.equal(streakNote({ current: 5, longest: 5, doneToday: true }), "오늘로 이어졌어요. 가장 긴 기록이에요.");
+  assert.equal(streakNote({ current: 5, longest: 9, doneToday: true }), "오늘로 이어졌어요. 가장 길게는 9일이에요.");
 });
 
 const week = (points: number[], goalDays = 5): ProgressSummary["week"] => {

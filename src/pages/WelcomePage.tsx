@@ -150,7 +150,7 @@ function GoalFlow({ userId, name, start }: { userId: string; name: string; start
           </div>
         </> : <>
           <h1 id="welcome-title" ref={title} tabIndex={-1} aria-describedby="welcome-step">한 주에 며칠 할까요?</h1>
-          <p className="welcome-lead">도토리를 하나라도 얻은 날을 학습한 날로 세요. 오늘의 5문제만 풀어도 하루가 채워져요.</p>
+          <p className="welcome-lead">도토리를 하나라도 얻은 날이 학습한 날이에요. 오늘의 5문제만 풀어도 하루가 채워져요.</p>
           <div className="welcome-choices is-days" role="radiogroup" aria-labelledby="welcome-title">
             {WEEKLY_OPTIONS.map(option => (
               <label key={option.value} className="welcome-choice">
