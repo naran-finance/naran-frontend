@@ -11,9 +11,9 @@ function Bar({ level, most, side }: { level: Level; most: number; side: "ask" | 
         {level.mine ? <i className="fk-mine" style={{ width: `${(level.mine / most) * 100}%` }} /> : null}
       </span>
       <span className="fk-qty">
-        {fixed(level.qty)}
+        {level.qty > 0 || !level.mine ? fixed(level.qty) : null}
         {taken > 0 && <b>{` 체결 ${fixed(taken)}`}</b>}
-        {level.mine ? <b>{` 내 주문 ${fixed(level.mine)}`}</b> : null}
+        {level.mine ? <b>{`${level.qty > 0 ? " " : ""}내 주문 ${fixed(level.mine)}`}</b> : null}
       </span>
     </span>
   );

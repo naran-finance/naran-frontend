@@ -14,7 +14,8 @@ export interface PlotLine { name: string; tone: Tone; pts: Pt[]; dash?: boolean;
 export interface PlotBand { name: string; tone: Tone; top: Pt[]; bottom: Pt[] }
 export interface PlotBar { at: number; from: number; to: number; tone: Tone; width: number }
 export interface PlotDot { at: Pt; tone: Tone; label?: string; side?: "up" | "down" | "left" | "right" }
-export interface PlotRef { x?: number; y?: number; label?: string }
+/** start면 가로 기준선의 이름표를 왼쪽 끝에 적는다. */
+export interface PlotRef { x?: number; y?: number; label?: string; start?: boolean }
 /** 좌표 위에 그리는 그림: 선, 띠, 막대, 점, 기준선 */
 export interface PlotScene {
   kind: "plot";

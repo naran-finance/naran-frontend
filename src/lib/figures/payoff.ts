@@ -12,7 +12,7 @@ export const breakEven = (kind: string, strike: number, premium: number) => (kin
 const manAxis = (value: number) => (value === 0 ? "0" : `${value > 0 ? "+" : "-"}${fixed(Math.abs(value) / 10000, Math.abs(value) % 10000 === 0 ? 0 : 1)}만`);
 
 /** 손익 선 하나를 이익(0 위)과 손실(0 아래) 띠와 함께 그린다. 손실 쪽도 같은 눈금으로 보인다. */
-function profitScene(points: Pt[], xTicks: number[], yLimit: number, extra: Pick<View["scene"] & { kind: "plot" }, "refs" | "dots">, xTitle: string, yTitle: string): View["scene"] {
+function profitScene(points: Pt[], xTicks: number[], yLimit: number, extra: Pick<View["scene"] & { kind: "plot" }, "refs" | "dots" | "lines">, xTitle: string, yTitle: string): View["scene"] {
   return {
     kind: "plot",
     x: axisOf(points[0][0], points[points.length - 1][0], xTicks, value => fixed(value), xTitle),
@@ -173,7 +173,8 @@ export const short: Model = vals => {
   return {
     scene: profitScene(points, range(0, high, 10000), limit, {
       refs: [{ x: sold, label: `판 값 ${fixed(sold)}` }],
-      dots: [{ at: [price, profit], tone: "ink", label: signed(profit / 10000, man), side: profit < 0 ? "left" : "up" }],
+      dots: [{ at: [price, profit], tone: "ink", label: signed(profit / 10000, man), side: profit >= 0 ? "up" : price > sold * 2.4 ? "left" : "down" }],
+      lines: [{ name: "손익", tone: "ink", pts: points }],
     }, "다시 살 때의 주가(원)", "손익(원)"),
     sentence: profit === 0
       ? `판 값과 같은 ${won(price)}에 다시 사면 남는 것도 잃는 것도 없어요.`

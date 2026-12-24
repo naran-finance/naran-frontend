@@ -68,23 +68,42 @@ export const spread: Model = vals => {
   };
 };
 
-/** 주문의 종류: 시장가는 지금 있는 호가에 바로 체결되고, 지정가는 내가 정한 값에 줄을 선다. */
+/** 지정가로 살 때: 내가 정한 값이나 더 싼 값의 매도 호가만 체결되고, 남은 수량은 그 값에서 기다린다. */
+export function limitBuy(asks: Level[], quantity: number, limit: number): { fills: { price: number; qty: number }[]; filled: number; waiting: number } {
+  const { fills, filled } = marketBuy(asks.filter(level => level.price <= limit), quantity);
+  return { fills, filled, waiting: quantity - filled };
+}
+
+/** 주문의 종류: 시장가는 바로 체결되는 대신 값을 장담하지 못하고, 지정가는 값을 지키는 대신 체결을 장담하지 못한다. */
 export const types: Model = vals => {
   const kind = str(vals, "kind", "market");
-  const quantity = num(vals, "qty", 100);
-  const limit = BIDS[0].price;
+  const quantity = num(vals, "qty", 400);
+  const last = num(vals, "last", 10100);
   const best = ASKS[ASKS.length - 1];
+  const limit = num(vals, "limit", best.price);
+  const market = marketBuy(ASKS, quantity);
+  const waited = limitBuy(ASKS, quantity, limit);
+  const fills = kind === "limit" ? waited.fills : market.fills;
+  const taken = new Map(fills.map(item => [item.price, item.qty]));
+  const told = (list: { price: number; qty: number }[]) => list.map(item => `${won(item.price)}에 ${fixed(item.qty)}주`).join(", ");
   return {
     scene: {
       kind: "book",
-      asks: ASKS.map(level => (kind === "market" && level.price === best.price ? { ...level, take: quantity } : level)),
-      bids: BIDS.map(level => (kind === "limit" && level.price === limit ? { ...level, mine: quantity } : level)),
-      gap: `호가 사이의 틈 ${won(best.price - limit)}`,
+      asks: ASKS.map(level => ({ ...level, take: taken.get(level.price) })),
+      bids: kind === "limit" && waited.waiting > 0 ? [{ price: limit, qty: 0, mine: waited.waiting }, ...BIDS] : BIDS,
+      last,
+      gap: kind === "limit" && waited.waiting > 0 ? `남은 ${fixed(waited.waiting)}주는 ${won(limit)}에서 기다려요` : `호가 사이의 틈 ${won(best.price - BIDS[0].price)}`,
     },
-    sentence: kind === "market"
-      ? `시장가 ${fixed(quantity)}주는 지금 가장 싼 ${won(best.price)}에 바로 체결돼요. 대신 값을 내가 정하지 못해요.`
-      : `${won(limit)} 지정가 ${fixed(quantity)}주는 그 값에 팔겠다는 사람이 나올 때까지 줄을 서요. 먼저 온 ${fixed(BIDS[0].qty)}주 다음 차례이고, 체결되지 않을 수도 있어요.`,
-    table: { head: ["주문", "체결되는 값", "체결되는 때"], rows: [["시장가", `지금 가장 싼 매도 호가(${won(best.price)})`, "바로"], ["지정가", `내가 정한 값(${won(limit)})`, "그 값에 팔 사람이 나올 때"]] },
+    sentence: kind === "limit"
+      ? `${won(limit)} 지정가로 ${fixed(quantity)}주를 내면 그 값에 나와 있던 ${fixed(waited.filled)}주만 체결되고, 남은 ${fixed(waited.waiting)}주는 ${won(limit)}에서 기다려요. 값은 지키지만 체결은 장담하지 못해요.`
+      : `시장가로 ${fixed(quantity)}주를 사면 ${told(market.fills)}가 바로 체결돼요. 평균 ${won(market.average)}으로 직전 값 ${won(last)}보다 ${won(market.average - last)} 비싸요. 바로 체결되지만 값은 장담하지 못해요.`,
+    table: {
+      head: ["주문", "체결된 수량", "체결된 값", "남은 수량"],
+      rows: [
+        ["시장가", `${fixed(market.filled)}주`, `평균 ${won(market.average)}`, "없어요"],
+        ["지정가", `${fixed(waited.filled)}주`, waited.filled > 0 ? told(waited.fills) : "-", waited.waiting > 0 ? `${fixed(waited.waiting)}주가 ${won(limit)}에서 기다려요` : "없어요"],
+      ],
+    },
   };
 };
 

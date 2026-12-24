@@ -166,3 +166,55 @@ export const sources: Model = vals => {
     table: { head: ["자산", "이자나 배당", "값의 변화", "한 해 수익률"], rows: year.assets.map(asset => [asset.name, asset.income > 0 ? `${asset.incomeName} ${signedPct(asset.income, 0)}` : "없어요", signedPct(asset.change, 0), signedPct(asset.income + asset.change, 0)]) },
   };
 };
+
+/** 주당순이익(원): 순이익(억 원)을 주식 수(만 주)로 나눈다. */
+export const epsOf = (profit: number, shares: number) => (profit * 10000) / shares;
+
+/** EPS와 PER: 주가가 그대로여도 순이익이 줄면 주당순이익이 줄고 PER은 높아진다. profit은 억 원, shares는 만 주 */
+export const eps: Model = vals => {
+  const profit = num(vals, "profit", 60);
+  const shares = num(vals, "shares", 1000);
+  const price = num(vals, "price", 7200);
+  const first = epsOf(60, shares);
+  const each = epsOf(profit, shares);
+  const times = timesOf(price, each);
+  return {
+    scene: rowsOf(0, 8000, multiple(each, "한 주가 한 해에 버는 이익(EPS)", price), { big: { label: "주가는 이익의(PER)", value: `${trim(times)}배` }, ticks: [0, 2000, 4000, 6000, 8000].map(at => ({ at, label: fixed(at) })) }),
+    sentence: profit === 60
+      ? `순이익 ${fixed(profit)}억 원을 ${fixed(shares)}만 주로 나누면 한 주에 ${won(each)}이에요. 이것이 주당순이익(EPS)이고, 주가 ${won(price)}은 그 ${trim(times)}배예요. 이 배수가 PER이에요.`
+      : `주가는 ${won(price)} 그대로인데 순이익이 ${fixed(profit)}억 원으로 ${profit < 60 ? "줄면" : "늘면"} 주당순이익은 ${won(first)}에서 ${won(each)}이 되고 PER은 ${trim(times)}배가 돼요. PER이 ${profit < 60 ? "높아진" : "낮아진"} 것은 주가가 아니라 이익이 바뀌어서예요.`,
+    table: { head: ["당기순이익", "주당순이익", "주가", "PER"], rows: [30, 60, 90, 120].map(value => [`${value}억 원`, won(epsOf(value, shares)), won(price), `${trim(timesOf(price, epsOf(value, shares)))}배`]) },
+  };
+};
+
+const CHANGES: Record<string, { name: string; shares: number; price: number; held: number; cashIn: number }> = {
+  none: { name: "그대로", shares: 1000, price: 7200, held: 100, cashIn: 0 },
+  split: { name: "한 주를 두 주로 분할", shares: 2000, price: 3600, held: 200, cashIn: 0 },
+  issue: { name: "250만 주 유상증자", shares: 1250, price: 7200, held: 100, cashIn: 180 },
+};
+
+/** 주식 수가 바뀌면: 분할은 조각만 잘게 나누고, 유상증자는 회사에 돈이 들어오는 대신 한 주의 몫이 준다. 바뀌기 전을 100으로 놓는다. */
+export const split: Model = vals => {
+  const key = str(vals, "change", "split");
+  const now = CHANGES[key] ?? CHANGES.split;
+  const base = CHANGES.none;
+  const profit = 60;
+  const each = epsOf(profit, now.shares);
+  const baseEach = epsOf(profit, base.shares);
+  const worth = now.held * now.price;
+  const line = (label: string, value: number, before: number, text: string): Row => ({ label, value: text, segs: [seg(0, (value / before) * 100, value === before ? "quiet" : "c")], mark: { at: 100, label: "바뀌기 전" } });
+  return {
+    scene: rowsOf(0, 210, [
+      line("주식 수", now.shares, base.shares, `${fixed(now.shares)}만 주`),
+      line("주당순이익", each, baseEach, won(each)),
+      line("주가", now.price, base.price, won(now.price)),
+      { ...line("100주를 가졌던 주주의 평가액", worth, base.held * base.price, `${fixed(now.held)}주, ${man(worth / 10000)}`), strong: true },
+    ]),
+    sentence: key === "issue"
+      ? `${won(now.price)}에 250만 주를 새로 내면 회사에 ${fixed(now.cashIn)}억 원이 들어오고 주식 수는 ${fixed(now.shares)}만 주가 돼요. 순이익이 ${profit}억 원 그대로라면 주당순이익은 ${won(baseEach)}에서 ${won(each)}으로 낮아져요.`
+      : key === "none"
+        ? `지금은 주식 수 ${fixed(base.shares)}만 주, 주당순이익 ${won(baseEach)}, 주가 ${won(base.price)}이에요. 주식 수가 바뀌는 경우를 골라 보세요.`
+        : `한 주를 두 주로 나누면 주식 수는 ${fixed(now.shares)}만 주로 늘고 주당순이익과 주가는 절반이 돼요. 100주가 ${fixed(now.held)}주가 되지만 평가액은 ${man(worth / 10000)} 그대로예요. 회사에 들어오는 돈은 없어요.`,
+    table: { head: ["경우", "주식 수", "주당순이익", "주가", "PER", "회사에 들어오는 돈"], rows: Object.values(CHANGES).map(one => [one.name, `${fixed(one.shares)}만 주`, won(epsOf(profit, one.shares)), won(one.price), `${trim(timesOf(one.price, epsOf(profit, one.shares)))}배`, one.cashIn > 0 ? `${fixed(one.cashIn)}억 원` : "없어요"]) },
+  };
+};
