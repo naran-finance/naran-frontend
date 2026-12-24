@@ -73,6 +73,12 @@
 .mfa-other button, .confirm-switch { min-height: 38px; padding: 0; border: 0; background: none; color: var(--text-muted); font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 4px; }
 .mfa-other button:hover, .confirm-switch:hover { color: var(--text); }
 
+/* 메일의 링크로 들어온 알림 설정 */
+.mail-frequency { display: grid; justify-items: start; gap: 10px; }
+.mail-frequency p { margin: 0; }
+.mail-less { margin-top: 16px; }
+.mail-less h2 { margin: 0; color: var(--text); font-size: var(--fs-body); font-weight: 700; word-break: keep-all; }
+
 /* 본인 확인 창 */
 .confirm-switch { justify-self: start; }
 .confirm-providers { display: grid; gap: 8px; }
