@@ -5,7 +5,7 @@
 .page-head .today-track-note { max-width: 26em; margin: 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.5; text-align: right; }
 
 /* 다 푼 화면 */
-.daily-finished h2:focus { outline: none; }
+.daily-finished h2:focus, .daily-question h2:focus { outline: none; }
 .daily-finished > p { line-height: 1.65; }
 
 .df-stats { margin-top: 24px; padding: 22px 0 24px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
