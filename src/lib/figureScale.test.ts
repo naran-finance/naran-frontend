@@ -28,6 +28,13 @@ test("큰 돈은 억과 만으로 줄여 적는다", () => {
   assert.equal(shortAmount(1_250_000_000), "12.5억");
   assert.equal(shortAmount(30_000), "3만");
   assert.equal(shortAmount(12_345_678), "1,235만");
+  // 100만보다 작으면 만 아래 한 자리까지 적는다.
+  assert.equal(shortAmount(129_057), "12.9만");
+  assert.equal(shortAmount(96_480), "9.6만");
+  assert.equal(shortAmount(300_000), "30만");
+  assert.equal(shortAmount(999_960), "100만");
+  assert.equal(shortAmount(3_884_655), "388만");
+  assert.equal(shortAmount(-25_000), "−2.5만");
   // 만으로 적으면 10,000만이 되는 값은 억으로 올려 적는다.
   assert.equal(shortAmount(99_996_000), "1억");
   assert.equal(shortAmount(9_999), "9,999");
@@ -134,15 +141,40 @@ test("칸이 좁으면 막대를 줄이고 값은 적지 않는다", () => {
   assert.equal(barLayout(30, 1, 40).labeled, false);
 });
 
-test("선 끝의 값은 겹치지 않을 때만 적는다", () => {
-  assert.deepEqual(endLabels([{ y: 40, value: 3.5 }, { y: 86, value: 3.2 }]), [true, true]);
-  // 가까운데 값이 다르면 둘 다 적지 않는다.
-  assert.deepEqual(endLabels([{ y: 40, value: 3.5 }, { y: 50, value: 3.4 }]), [false, false]);
-  // 값이 같아 한 점에서 만나면 앞 계열에만 적는다.
-  assert.deepEqual(endLabels([{ y: 60, value: 10 }, { y: 60, value: 10 }]), [true, false]);
-  assert.deepEqual(endLabels([{ y: 60, value: 10 }, { y: 60, value: 10 }, { y: 66, value: 9.8 }]), [false, false, false]);
-  assert.deepEqual(endLabels([{ y: 20, value: 1 }]), [true]);
+test("선 끝의 값은 떨어져 있으면 제 자리에 적는다", () => {
+  assert.deepEqual(endLabels([{ y: 40, value: 3.5 }, { y: 86, value: 3.2 }]), [40, 86]);
+  assert.deepEqual(endLabels([{ y: 20, value: 1 }]), [20]);
   assert.deepEqual(endLabels([]), []);
+});
+
+test("선 끝이 가까우면 값을 위아래로 벌려 적는다", () => {
+  // 둘의 가운데를 지키며 16px만큼 벌린다.
+  assert.deepEqual(endLabels([{ y: 40, value: 3.5 }, { y: 50, value: 3.4 }]), [37, 53]);
+  // 뒤 계열이 위에 있으면 위쪽 자리를 받는다.
+  assert.deepEqual(endLabels([{ y: 50, value: 3.4 }, { y: 40, value: 3.5 }]), [53, 37]);
+  // 떨어져 있는 계열은 움직이지 않는다.
+  assert.deepEqual(endLabels([{ y: 40, value: 3.5 }, { y: 50, value: 3.4 }, { y: 120, value: 1 }]), [37, 53, 120]);
+});
+
+test("값이 같아 한 점에서 만나면 앞 계열에만 적는다", () => {
+  assert.deepEqual(endLabels([{ y: 60, value: 10 }, { y: 60, value: 10 }]), [60, null]);
+  assert.deepEqual(endLabels([{ y: 60, value: 10 }, { y: 60, value: 10 }, { y: 66, value: 9.8 }]), [55, null, 71]);
+});
+
+test("벌리면 제 선에서 너무 멀어지는 값은 뒤 계열부터 적지 않는다", () => {
+  // 셋이 한데 몰리면 양 끝이 15px씩 밀리므로 셋째를 빼고 둘만 벌린다.
+  assert.deepEqual(endLabels([{ y: 60, value: 10 }, { y: 61, value: 9.9 }, { y: 62, value: 9.8 }]), [52.5, 68.5, null]);
+  // 넷이 몰려도 앞의 둘은 남는다.
+  assert.deepEqual(endLabels([{ y: 60, value: 4 }, { y: 60, value: 3 }, { y: 60, value: 2 }, { y: 60, value: 1 }]), [52, 68, null, null]);
+});
+
+test("선 끝의 값은 그림 밖으로 나가지 않는다", () => {
+  // 아래 끝에 붙은 값은 위로만 벌린다.
+  assert.deepEqual(endLabels([{ y: 96, value: 1 }, { y: 100, value: 0 }], { top: 10, bottom: 104 }), [88, 104]);
+  // 위로 다 밀어야 해서 너무 멀어지면 뒤 계열을 뺀다.
+  assert.deepEqual(endLabels([{ y: 100, value: 0 }, { y: 98, value: 1 }], { top: 10, bottom: 100 }), [100, null]);
+  // 값이 없는 계열에는 적지 않는다.
+  assert.deepEqual(endLabels([{ y: Number.NaN, value: Number.NaN }, { y: 30, value: 2 }]), [null, 30]);
 });
 
 test("가로축 이름표는 칸보다 넓으면 건너뛰며 적는다", () => {

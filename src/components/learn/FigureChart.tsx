@@ -87,7 +87,8 @@ export default function FigureChart({ figure, format }: {
   const layout = barLayout(band, series.length, widest(values.map(brief)));
   const group = series.length * layout.thickness + (series.length - 1) * layout.gap;
   const ends = series.map(item => ({ y: y(item.values[count - 1]), value: item.values[count - 1] }));
-  const ended = endLabels(ends);
+  // 선 끝이 가까우면 값을 위아래로 조금 벌려 적는다. 글자가 그림 밖으로 잘리지 않을 범위만 쓴다.
+  const ended = endLabels(ends, { top: 10, bottom: height - 6 });
   const step = bars ? 1 : labelStep(widest(labels), band);
 
   const read = (index: number) => (series.length === 1
@@ -144,14 +145,16 @@ export default function FigureChart({ figure, format }: {
               </g>
             );
           }))}
-          {bars && <line className="cf-base" x1={left} x2={plot - right} y1={y(0)} y2={y(0)} />}
+          {/* 막대의 바닥, 그리고 이익과 손실처럼 0을 넘나드는 선의 0 자리는 다른 눈금보다 또렷하게 긋는다. */}
+          {(bars || (scale.min < 0 && scale.max > 0)) && <line className="cf-base" x1={left} x2={plot - right} y1={y(0)} y2={y(0)} />}
           {!bars && series.map((item, order) => {
             const spots = labels.flatMap((_, index): Spot[] => (Number.isFinite(item.values[index]) ? [[x(index), y(item.values[index])]] : []));
+            const labelAt = ended[order];
             return (
               <g key={order}>
                 <path d={line(spots)} fill="none" stroke={colorOf(order)} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" strokeDasharray={DASHES[order]} />
                 {band >= DOT_ROOM && spots.map(([cx, cy]) => <circle key={cx} cx={cx} cy={cy} r="4" fill={colorOf(order)} stroke="var(--surface)" strokeWidth="2" />)}
-                {ended[order] && Number.isFinite(ends[order].value) && <text className="cl-label" x={x(count - 1) + 10} y={ends[order].y + 4.5}>{lastTexts[order]}</text>}
+                {labelAt !== null && <text className="cl-label" x={x(count - 1) + 10} y={labelAt + 4.5}>{lastTexts[order]}</text>}
               </g>
             );
           })}

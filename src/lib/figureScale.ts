@@ -26,15 +26,18 @@ export function withUnit(value: number, unit: string | null): string {
 }
 
 /**
- * 큰 돈을 짧게 적는다. 1억 2,500만은 "1.25억", 3,250만은 "3,250만"이고 만보다 작으면 그대로 적는다.
- * 눈금과 막대 위처럼 자리가 좁은 곳에 쓴다. 만 단위 아래는 반올림하므로 정확한 값은 따로 적어 준다.
+ * 큰 돈을 짧게 적는다. 1억 2,500만은 "1.25억", 3,250만은 "3,250만", 12만 9,057은 "12.9만"이고 만보다 작으면 그대로 적는다.
+ * 눈금과 막대 위처럼 자리가 좁은 곳에 쓴다. 아래 자리는 반올림하므로 정확한 값은 따로 적어 준다.
  */
 export function shortAmount(value: number): string {
   if (!Number.isFinite(value)) return "";
+  const size = Math.abs(value);
   const tenThousands = Math.round(value / 10_000);
   if (Math.abs(tenThousands) >= 10_000) return `${formatNumber(Number((value / 100_000_000).toFixed(2)))}억`;
-  if (Math.abs(value) >= 10_000) return `${formatNumber(tenThousands)}만`;
-  return formatNumber(Number(value.toFixed(Math.abs(value) >= 100 ? 0 : 2)));
+  if (size >= 1_000_000) return `${formatNumber(tenThousands)}만`;
+  // 100만보다 작은 돈은 만에서 끊으면 차이가 묻히므로 한 자리를 더 적는다.
+  if (size >= 10_000) return `${formatNumber(Number((value / 10_000).toFixed(1)))}만`;
+  return formatNumber(Number(value.toFixed(size >= 100 ? 0 : 2)));
 }
 
 export interface Axis {
@@ -173,15 +176,68 @@ export function barLayout(band: number, seriesCount: number, labelWidth: number)
   return { thickness, gap: labeled ? gap : BAR_GAP, labeled };
 }
 
+export interface EndLabelRoom {
+  /** 글자끼리 떨어져야 하는 세로 거리 */
+  gap?: number;
+  /** 글자가 제 선 끝에서 이보다 멀어지면 적지 않는다 */
+  reach?: number;
+  /** 글자를 둘 수 있는 세로 범위 */
+  top?: number;
+  bottom?: number;
+}
+
 /**
- * 선 끝에 값을 적을 계열. 끝이 가까워 글자가 겹치는 계열에는 적지 않는다(값은 표와 짚어 읽기에 남는다).
+ * 위에서부터 차례로 놓인 자리를 gap만큼씩 벌린다. 부딪히는 것끼리 한 무리로 묶어
+ * 무리 전체가 제 자리에서 가장 덜 움직이는 곳에 놓고, 주어진 범위를 벗어나지 않게 한다.
+ */
+function spread(places: number[], gap: number, top: number, bottom: number): number[] {
+  const groups: { from: number; count: number; start: number }[] = [];
+  places.forEach((place, index) => {
+    let group = { from: index, count: 1, start: Math.min(Math.max(place, top), bottom) };
+    for (let prev = groups[groups.length - 1]; prev && prev.start + prev.count * gap > group.start; prev = groups[groups.length - 1]) {
+      groups.pop();
+      const count = prev.count + group.count;
+      const ideal = places.slice(prev.from, prev.from + count).reduce((total, value, at) => total + value - at * gap, 0) / count;
+      group = { from: prev.from, count, start: Math.min(Math.max(ideal, top), Math.max(top, bottom - (count - 1) * gap)) };
+    }
+    groups.push(group);
+  });
+  return groups.flatMap(group => Array.from({ length: group.count }, (_, at) => group.start + at * gap));
+}
+
+/**
+ * 선 끝에 값을 적을 세로 자리. 끝이 가까운 값끼리는 위아래로 조금씩 벌려 겹치지 않게 한다.
+ * 벌리면 제 선에서 너무 멀어지는 값은 뒤 계열부터 적지 않는다(null. 값은 표와 짚어 읽기에 남는다).
  * 값이 같아 한 점에서 만나면 앞 계열에만 한 번 적는다.
  *
  * @param ends 계열 순서대로 끝점의 세로 자리(px)와 값
  */
-export function endLabels(ends: { y: number; value: number }[], gap = 16): boolean[] {
-  return ends.map((end, index) => ends.every((other, at) =>
-    at === index || Math.abs(other.y - end.y) >= gap || (other.value === end.value && at > index)));
+export function endLabels(ends: { y: number; value: number }[], { gap = 16, reach = 10, top = -Infinity, bottom = Infinity }: EndLabelRoom = {}): (number | null)[] {
+  let kept = ends.map((_, index) => index).filter(index => Number.isFinite(ends[index].y) && Number.isFinite(ends[index].value)
+    && ends.slice(0, index).every(other => other.value !== ends[index].value));
+  for (;;) {
+    const order = [...kept].sort((a, b) => ends[a].y - ends[b].y || a - b);
+    const places = spread(order.map(index => ends[index].y), gap, top, bottom);
+    let worst = -1;
+    let far = reach;
+    order.forEach((index, at) => {
+      const moved = Math.abs(places[at] - ends[index].y);
+      if (moved > far) { far = moved; worst = at; }
+    });
+    if (worst < 0) {
+      const result: (number | null)[] = ends.map(() => null);
+      order.forEach((index, at) => { result[index] = places[at]; });
+      return result;
+    }
+    // 가장 멀리 밀린 값과 붙어 있는 무리에서 가장 뒤 계열을 뺀다.
+    const touching = (a: number, b: number) => Math.abs(places[b] - places[a] - gap) < 1e-6;
+    let first = worst;
+    let last = worst;
+    while (first > 0 && touching(first - 1, first)) first -= 1;
+    while (last < order.length - 1 && touching(last, last + 1)) last += 1;
+    const dropped = Math.max(...order.slice(first, last + 1));
+    kept = kept.filter(index => index !== dropped);
+  }
 }
 
 /** 가로축 이름표를 몇 칸마다 적을지. 이름표가 한 칸보다 넓으면 건너뛰며 적는다. */
