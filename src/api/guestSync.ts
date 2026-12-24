@@ -1,5 +1,6 @@
 import { guestAnswerCount, moveGuestAnswers } from "../lib/guestDaily";
 import type { AccountNotice } from "../context/AuthContext";
+import { MAX_UNSURE, UNSURE_KEY } from "../lib/cards/unsure";
 import { request, type AssetClass, type WealthHoldingInput } from "./client";
 
 /**
@@ -17,6 +18,7 @@ const TIMEOUT_MS = 5_000;
 export interface GuestSyncChoice {
   daily: boolean;
   wrongNotes: boolean;
+  unsureTerms: boolean;
   holdings: boolean;
 }
 
@@ -24,12 +26,15 @@ export interface GuestDataSummary {
   /** 오늘의 학습에서 오늘 답한 문항 수 */
   daily: number;
   wrongNotes: number;
+  /** 단어 카드에서 헷갈린다고 고른 용어 수 */
+  unsureTerms: number;
   holdings: number;
 }
 
 export interface GuestSyncResponse {
   wrongNotes: { received: number; imported: number; kept: number; ignored: number };
   holdings: { received: number; imported: number; kept: number; notSaved: number[] };
+  unsureTerms: { received: number; imported: number; kept: number; ignored: number };
 }
 
 interface GuestRows<T> {
@@ -81,8 +86,13 @@ const readHoldings = () => readRows<WealthHoldingInput>(HOLDINGS_KEY, MAX_HOLDIN
   };
 });
 
+const readUnsureTerms = () => readRows(UNSURE_KEY, MAX_UNSURE, row => (typeof row.slug === "string" ? row.slug : null));
+
 export function readGuestSummary(): GuestDataSummary {
-  return { daily: guestAnswerCount(), wrongNotes: readWrongNotes().items.length, holdings: readHoldings().items.length };
+  return {
+    daily: guestAnswerCount(), wrongNotes: readWrongNotes().items.length,
+    unsureTerms: readUnsureTerms().items.length, holdings: readHoldings().items.length,
+  };
 }
 
 /** 저장소를 못 쓰는 환경에서도 같은 탭의 이메일 로그인은 동작하도록 메모리에도 둔다. */
@@ -105,7 +115,12 @@ function takeChoice(): GuestSyncChoice | null {
   try {
     const parsed = JSON.parse(sessionStorage.getItem(CHOICE_KEY) ?? "null") as Partial<GuestSyncChoice> | null;
     sessionStorage.removeItem(CHOICE_KEY);
-    if (parsed) choice = { daily: parsed.daily === true, wrongNotes: parsed.wrongNotes === true, holdings: parsed.holdings === true };
+    if (parsed) {
+      choice = {
+        daily: parsed.daily === true, wrongNotes: parsed.wrongNotes === true,
+        unsureTerms: parsed.unsureTerms === true, holdings: parsed.holdings === true,
+      };
+    }
   } catch {
     /* 메모리 값만 쓴다. */
   }
@@ -132,21 +147,24 @@ function withoutSent<T>(source: GuestRows<T>, notSaved: number[] = []): unknown[
 const NOTHING: GuestSyncResponse = {
   wrongNotes: { received: 0, imported: 0, kept: 0, ignored: 0 },
   holdings: { received: 0, imported: 0, kept: 0, notSaved: [] },
+  unsureTerms: { received: 0, imported: 0, kept: 0, ignored: 0 },
 };
 
-function describe({ wrongNotes, holdings }: GuestSyncResponse, daily: { moved: number; skipped: number }): AccountNotice {
+function describe({ wrongNotes, holdings, unsureTerms }: GuestSyncResponse, daily: { moved: number; skipped: number }): AccountNotice {
   const imported = [
     daily.moved > 0 && `오늘의 학습 ${daily.moved}문제`,
     wrongNotes.imported > 0 && `오답 ${wrongNotes.imported}문항`,
+    unsureTerms.imported > 0 && `헷갈린 용어 ${unsureTerms.imported}개`,
     holdings.imported > 0 && `보유 자산 ${holdings.imported}건`,
   ].filter(Boolean).join(", ");
-  const kept = wrongNotes.kept + holdings.kept;
-  const left = daily.skipped + wrongNotes.ignored + holdings.notSaved.length;
+  const kept = wrongNotes.kept + holdings.kept + unsureTerms.kept;
+  const left = daily.skipped + wrongNotes.ignored + unsureTerms.ignored + holdings.notSaved.length;
   const text = [
     imported ? `이 브라우저의 기록을 계정으로 옮겼어요(${imported}).` : "이 브라우저의 기록을 확인했지만 계정에 새로 더한 것은 없어요.",
     daily.skipped > 0 && `오늘의 학습 답 ${daily.skipped}개는 계정의 오늘 문제와 달라 옮기지 않았어요.`,
     kept > 0 && `계정에 이미 있던 ${kept}건은 계정 기록을 그대로 두었어요.`,
     wrongNotes.ignored > 0 && `지금 문항과 맞지 않는 오답 ${wrongNotes.ignored}건은 옮기지 않았어요.`,
+    unsureTerms.ignored > 0 && `지금 사전에 없는 용어 ${unsureTerms.ignored}개는 옮기지 않았어요.`,
     holdings.notSaved.length > 0 && `저장 한도를 넘거나 값이 맞지 않는 자산 ${holdings.notSaved.length}건은 이 브라우저에 남겨 두었어요.`,
   ].filter(Boolean).join(" ");
   return { tone: imported && left === 0 ? "good" : "warn", text };
@@ -157,8 +175,9 @@ export async function syncGuestData(): Promise<AccountNotice | null> {
   const choice = takeChoice();
   if (!choice) return null;
   const wrongNotes = choice.wrongNotes ? readWrongNotes() : null;
+  const unsureTerms = choice.unsureTerms ? readUnsureTerms() : null;
   const holdings = choice.holdings ? readHoldings() : null;
-  const hasRows = !!wrongNotes?.items.length || !!holdings?.items.length;
+  const hasRows = !!wrongNotes?.items.length || !!unsureTerms?.items.length || !!holdings?.items.length;
   const hasDaily = choice.daily && guestAnswerCount() > 0;
   if (!hasRows && !hasDaily) return null;
   try {
@@ -168,6 +187,7 @@ export async function syncGuestData(): Promise<AccountNotice | null> {
         body: JSON.stringify({
           wrongNotes: wrongNotes?.items.map(item => item.value) ?? [],
           holdings: holdings?.items.map(item => item.value) ?? [],
+          unsureTerms: unsureTerms?.items.map(item => item.value) ?? [],
         }),
         skipAuthHandler: true,
         timeoutMs: TIMEOUT_MS,
@@ -176,6 +196,7 @@ export async function syncGuestData(): Promise<AccountNotice | null> {
     ]);
     const notice = describe(result, daily);
     if (wrongNotes) clearSent(WRONG_NOTES_KEY, wrongNotes, withoutSent(wrongNotes));
+    if (unsureTerms) clearSent(UNSURE_KEY, unsureTerms, withoutSent(unsureTerms));
     if (holdings) clearSent(HOLDINGS_KEY, holdings, withoutSent(holdings, result.holdings.notSaved));
     return notice;
   } catch {

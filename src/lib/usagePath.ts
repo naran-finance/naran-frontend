@@ -63,6 +63,7 @@ export function refHost(referrer: string, ownHost: string): string | undefined {
 export function searchKind(href: string | null | undefined): "term" | "concept" | "fund" | "guide" | "more" | "page" {
   const raw = href ?? "";
   const path = raw.split(/[?#]/, 1)[0];
+  if (path === "/glossary/cards") return "page";
   if (/^\/glossary\/[^/]+$/.test(path)) return "term";
   if (/^\/learn\/[^/]+$/.test(path) || /^\/learn\?concept=/.test(raw)) return "concept";
   if (/^\/funds\/[^/]+$/.test(path)) return "fund";

@@ -56,6 +56,7 @@ test("주소만으로 정해지는 화면의 제목과 설명", () => {
   assert.equal(staticMeta("/glossary/")?.title, "금융 용어 사전 | 나란");
   assert.equal(staticMeta("/privacy")?.title, "개인정보 처리방침 | 나란");
   assert.equal(staticMeta("/reader")?.title, "경제 기사 읽기 | 나란");
+  assert.equal(staticMeta("/glossary/cards")?.title, "금융 용어 단어 카드 | 나란");
   const guide = GUIDES[0];
   assert.equal(staticMeta(`/guide/${guide.slug}`)?.title, `${guide.title} | 나란`);
   assert.equal(staticMeta("/guide/no-such-guide"), null);

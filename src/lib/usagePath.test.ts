@@ -83,6 +83,7 @@ test("검색 결과의 종류는 정해 둔 이름만 나오고 검색어를 담
   assert.equal(searchKind("/glossary?q=삼성전자"), "more");
   assert.equal(searchKind("/funds?q=minsu%40example.com"), "more");
   assert.equal(searchKind("/glossary"), "page");
+  assert.equal(searchKind("/glossary/cards"), "page");
   assert.equal(searchKind("/learn"), "page");
   assert.equal(searchKind("/today"), "page");
   assert.equal(searchKind(null), "page");

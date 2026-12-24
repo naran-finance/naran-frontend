@@ -34,7 +34,7 @@ export default function LoginPage() {
   const [consent, setConsent] = useState(NO_CONSENT);
   const allAgreed = isAllAgreed(consent);
   const [guestSummary] = useState(readGuestSummary);
-  const [guestChoice, setGuestChoice] = useState<GuestSyncChoice>({ daily: guestSummary.daily > 0, wrongNotes: guestSummary.wrongNotes > 0, holdings: false });
+  const [guestChoice, setGuestChoice] = useState<GuestSyncChoice>({ daily: guestSummary.daily > 0, wrongNotes: guestSummary.wrongNotes > 0, unsureTerms: guestSummary.unsureTerms > 0, holdings: false });
   /** 비밀번호는 맞았고 인증 앱의 코드를 기다리는 중 */
   const [mfa, setMfa] = useState<MfaTicket | null>(null);
   const { login, signup, notice, isAuthenticated, checkingSession } = useAuth();

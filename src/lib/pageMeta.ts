@@ -60,6 +60,10 @@ const FIXED: Record<string, PageMeta> = {
     title: pageTitle("금융 용어 사전"),
     description: "주식과 금융 용어를 쉬운 말로 풀었어요. 뜻, 계산식, 예시, 헷갈리기 쉬운 점을 함께 볼 수 있어요.",
   },
+  "/glossary/cards": {
+    title: pageTitle("금융 용어 단어 카드"),
+    description: "금융 용어를 카드로 넘기며 외워요. 뜻을 보고 말을 떠올린 다음 뒤집어 확인하고, 헷갈린 말만 다시 볼 수 있어요. 가입하지 않아도 쓸 수 있어요.",
+  },
   "/reader": {
     title: pageTitle("경제 기사 읽기"),
     description: "경제 기사를 붙여 넣으면 금융 용어에 밑줄을 긋고 그 자리에서 뜻과 예시를 풀어 줘요. 붙여 넣은 글은 서버로 보내지 않아요.",
