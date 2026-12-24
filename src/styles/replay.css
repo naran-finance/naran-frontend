@@ -102,6 +102,14 @@
 .rp-concepts strong { font-weight: 600; }
 .rp-concepts a { padding: 8px 0; }
 
+/* 실제로 있었던 장면 */
+.sc-now { margin-top: 24px; }
+.sc-skip { margin-top: 12px; }
+.sc-result { margin-bottom: 40px; }
+.sc-terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px 32px; max-width: 900px; }
+.rp-review h4 { margin: 20px 0 6px; font-size: 15px; font-weight: 700; }
+.sc-points { display: grid; gap: 4px; margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+
 @media (max-width: 960px) {
   .rp-review { grid-template-columns: minmax(0, 1fr); }
 }
