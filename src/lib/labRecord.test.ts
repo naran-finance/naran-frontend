@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dayRange, predictLine, priceKind, quantKind, rateLabel, replayLine, sampleName, startTurn, tallyLabel } from "./labRecord.ts";
+import { dayRange, predictLine, priceKind, quantKind, rateLabel, replayLine, sampleName, startTurn, stockLabel, tallyLabel } from "./labRecord.ts";
 
 test("시세의 출처를 모르면 예시라고도 실제라고도 적지 않는다", () => {
   assert.equal(priceKind("SAMPLE"), "예시 시세");
@@ -60,4 +60,11 @@ test("예시 시세의 기간은 며칠째인지로 적는다", () => {
   assert.equal(dayRange(10), "1일째부터 10일째까지");
   assert.equal(dayRange(5), "1일째부터 5일째까지");
   assert.equal(dayRange(1), "1일째");
+});
+
+test("예시 종목 코드는 예시 종목 몇 번으로 바꾸고 실제 코드는 그대로 둔다", () => {
+  assert.equal(stockLabel("SYN-01"), "예시 종목 1");
+  assert.equal(stockLabel("SYN-12"), "예시 종목 12");
+  assert.equal(stockLabel("005930"), "005930");
+  assert.equal(stockLabel("SYNC"), "SYNC");
 });

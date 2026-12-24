@@ -1,5 +1,5 @@
 /**
- * 실험실 홈과 예측 챌린지가 함께 쓰는 말. 서버가 준 숫자와 출처를 문장과 표시로만 바꾼다. 여기서 점수를 다시 세지 않는다.
+ * 실험실 화면들이 함께 쓰는 말. 서버가 준 숫자, 출처, 코드를 문장과 표시로만 바꾼다. 여기서 점수를 다시 세지 않는다.
  */
 
 /** 맞힌 수를 세는 한 묶음 */
@@ -60,3 +60,9 @@ export const sampleName = (name: string) => name.replace(/^예시\s+/u, "");
 
 /** 예시 시세는 실제 날짜가 없으니 며칠째인지로 적는다. 지금 다음 날이 1일째다. */
 export const dayRange = (days: number) => (days <= 1 ? "1일째" : `1일째부터 ${days}일째까지`);
+
+/** 예시 자료의 종목 코드(SYN-01)를 "예시 종목 1"로 바꾼다. 실제 종목 코드는 그대로 둔다. */
+export function stockLabel(ticker: string): string {
+  const sample = /^SYN-0*(\d+)$/i.exec(ticker);
+  return sample ? `예시 종목 ${sample[1]}` : ticker;
+}
