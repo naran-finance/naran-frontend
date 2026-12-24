@@ -4,13 +4,14 @@ import { unmaskTerm } from "./dailyRecap.ts";
 import { dayLabel, dayOf } from "./day.ts";
 
 /** 내 학습의 탭. 주소의 ?tab= 값과 같다. 요약은 값 없이 연다. */
-export type MyTab = "summary" | "badges" | "courses" | "review" | "records";
+export type MyTab = "summary" | "badges" | "courses" | "review" | "notes" | "records";
 
 export const MY_TABS: { value: MyTab; label: string }[] = [
   { value: "summary", label: "요약" },
   { value: "badges", label: "배지" },
   { value: "courses", label: "과정" },
   { value: "review", label: "다시 볼 것" },
+  { value: "notes", label: "노트" },
   { value: "records", label: "기록" },
 ];
 

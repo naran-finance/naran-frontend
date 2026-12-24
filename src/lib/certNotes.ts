@@ -12,6 +12,9 @@ export const formulaPath = (id: string) => `${FORMULAS_PATH}#${formulaAnchor(id)
 /** 그 단원의 문항만 푸는 화면 */
 export const chapterPracticePath = (slug: string) => `${CERT_PATH}?tab=practice&chapter=${encodeURIComponent(slug)}`;
 
+/** 책갈피한 문제만 모아 푸는 주소 */
+export const savedPracticePath = `${CERT_PATH}?tab=practice&saved=1`;
+
 export interface TextPart {
   text: string;
   /** 가리고 외우는 말인지 */
