@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { announcementsApi } from "../api/announcements";
 import { api } from "../api/client";
+import { econCalendarApi } from "../api/econCalendar";
 import { membersApi } from "../api/members";
 import { moderationApi } from "../api/moderation";
 import type { Permission } from "../api/types";
@@ -8,6 +9,7 @@ import { usageApi } from "../api/usage";
 import AccessLog from "../components/admin/AccessLog";
 import Activity from "../components/admin/Activity";
 import type { Content } from "../components/admin/ContentQueue";
+import { EconWarning } from "../components/admin/EconCoverage";
 import Glance from "../components/admin/Glance";
 import Inquiries, { type ReplyDrafts } from "../components/admin/Inquiries";
 import Loaded from "../components/admin/Loaded";
@@ -70,6 +72,8 @@ function Dashboard() {
   const members = useLoad(can("MEMBER_READ") && (tab === "members" || tab === "log") ? "members" : null, membersApi.list);
   const content = useLoad(can("CONTENT_EDIT") && tab === "upkeep" ? "content" : null, loadContent);
   const health = useLoad(tab === "upkeep" ? "health" : null, api.checkReadiness);
+  // 남은 경제 일정이 얼마 없으면 어느 탭에서나 알려야 해서 화면이 열릴 때 함께 읽는다.
+  const calendar = useLoad("econ-coverage", econCalendarApi.coverage);
   const usageDays = usageSpan(params.get("days"));
   const usage = useLoad(tab === "usage" ? `usage-${usageDays}` : null, () => usageApi.overview(usageDays));
   const errorDays = errorSpan(params.get("recent"));
@@ -83,7 +87,7 @@ function Dashboard() {
 
   const reloadReports = () => [waiting, settled, restrictions].forEach(source => source.reload());
   const refresh = () => {
-    [overview, trend, inquiries, members, content, health, usage, clientErrors, notices].forEach(source => source.reload());
+    [overview, trend, inquiries, members, content, health, calendar, usage, clientErrors, notices].forEach(source => source.reload());
     reloadReports();
   };
 
@@ -94,6 +98,7 @@ function Dashboard() {
         lead="맡은 일과 함께 가입과 학습이 어떤지 볼 수 있어요."
         actions={<RefreshControl at={overview.data?.generatedAt ?? null} onRefresh={refresh} />}
       />
+      <EconWarning source={calendar} />
       <Glance overview={overview} trend={trend} inquiries={can("INQUIRY_HANDLE") ? inquiries : null} reports={can("COMMUNITY_MODERATE") ? waiting : null} />
       <Tabs label="운영 현황 나눠 보기" tabs={tabs} value={tab} onChange={value => change({ tab: value === tabs[0].value ? null : value, actor: null, target: null })}>
         <div className="ad-panel">
@@ -117,7 +122,7 @@ function Dashboard() {
           {tab === "log" && <AccessLog members={members.data} />}
           {tab === "notices" && <Announcements source={notices} drafts={noticeDrafts} onDrafts={setNoticeDrafts} />}
           {tab === "errors" && <ClientErrors source={clientErrors} span={errorDays} />}
-          {tab === "upkeep" && <Upkeep content={can("CONTENT_EDIT") ? content : null} canIngest={can("DATA_INGEST")} health={health.data} overview={overview} mail={mail} />}
+          {tab === "upkeep" && <Upkeep content={can("CONTENT_EDIT") ? content : null} canIngest={can("DATA_INGEST")} calendar={calendar} health={health.data} overview={overview} mail={mail} />}
         </div>
       </Tabs>
     </main>
