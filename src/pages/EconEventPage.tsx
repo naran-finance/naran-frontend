@@ -1,16 +1,21 @@
 import { useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import { econCalendarApi, type EconEvent } from "../api/econCalendar";
 import LoadError from "../components/LoadError";
 import { PageSkeleton } from "../components/Skeleton";
+import RemindButton from "../components/calendar/RemindButton";
 import { saveIcs } from "../components/calendar/saveIcs";
+import Notice from "../components/ui/Notice";
 import PageHead from "../components/ui/PageHead";
 import Tag from "../components/ui/Tag";
 import { categoryLabel, countryLabel, kindCopy, type KindCopy } from "../content/econCalendar";
 import { copyOf } from "../content/marketSeries";
+import { useAuth } from "../context/AuthContext";
+import { useEconReminders } from "../hooks/useEconReminders";
 import { useLoad } from "../hooks/useLoad";
 import { clock, dayDistance, dayText, eventName, fullDay } from "../lib/econCalendar";
+import { addDays } from "../lib/day";
 import { dayFull, formatValue } from "../lib/marketSeries";
 import { pageTitle } from "../lib/pageMeta";
 import NotFoundPage from "./NotFoundPage";
@@ -37,6 +42,9 @@ export default function EconEventPage() {
 
 function EventView({ event, today, stale, onRetry }: { event: EconEvent; today: string; stale: boolean; onRetry: () => void }) {
   const copy = kindCopy(event.kind);
+  const { user, checkingSession } = useAuth();
+  const { pathname } = useLocation();
+  const reminders = useEconReminders();
   const past = event.kstDate < today;
   const name = eventName(event);
   // 일정을 받아야 이름을 알 수 있어 탭 제목을 여기서 바꾼다.
@@ -57,8 +65,14 @@ function EventView({ event, today, stale, onRetry }: { event: EconEvent; today: 
             {event.time === null && <span>시각은 아직 알 수 없어요.</span>}
           </p>
         </div>
-        <button type="button" className="btn btn-secondary" onClick={() => saveIcs([event])}>달력 파일 받기</button>
+        <div className="ec-when-acts">
+          <RemindButton event={event} reminders={reminders} />
+          <button type="button" className="btn btn-secondary" onClick={() => saveIcs([event])}>달력 파일 받기</button>
+        </div>
       </section>
+      {reminders.error && <Notice tone="danger">{reminders.error}</Notice>}
+      {reminders.isOn(event) && <p className="ec-remind-note" role="status">{dayText(addDays(event.kstDate, -1))} 오전 9시에 앱 안 알림으로 알려 드려요. 메일은 보내지 않아요.</p>}
+      {!user && !checkingSession && !past && <p className="ec-remind-note"><Link to="/login" state={{ from: pathname }}>로그인</Link>하면 전날에 앱 안 알림을 받을 수 있어요.</p>}
       <Basis event={event} />
 
       {copy && <>
