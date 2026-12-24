@@ -1,13 +1,4 @@
-/* 배우기: 구조 그림, 확인 문제, 숫자로 실험. 개념 화면의 뼈대는 concept.css에 있다. */
-
-/* 구조 그림 */
-.concept-diagram { margin: 0 0 24px; padding: 28px 20px 22px; border-radius: 12px; background: var(--surface-soft); }
-.diagram-flow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
-.diagram-node { font-size: var(--fs-small); line-height: 1.5; }
-.diagram-node.kind-box { padding: 8px 14px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); font-weight: 700; }
-.diagram-node.kind-arrow { color: var(--text-muted); }
-.diagram-node.kind-risk { flex-basis: 100%; margin-top: 8px; color: var(--danger-text); font-weight: 600; text-align: center; }
-.concept-diagram figcaption { margin-top: 14px; color: var(--text-muted); font-size: 15px; line-height: 1.6; text-align: center; }
+/* 배우기: 확인 문제, 숫자로 실험. 개념 화면의 뼈대는 concept.css에, 개념 그림은 figures.css에 있다. */
 
 /* 확인 문제 */
 .quiz { padding-top: 24px; scroll-margin-top: calc(var(--header-height) + 60px); }
