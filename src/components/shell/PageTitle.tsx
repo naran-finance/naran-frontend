@@ -5,7 +5,7 @@ import { locate } from "../../content/nav";
 /** 메뉴에 없거나 메뉴 이름과 제목이 다른 화면. 나머지는 메뉴 이름을 그대로 쓴다. */
 const TITLES: [string, string][] = [
   ["/lab", "투자 실험실"],
-  ["/roadmap", "성향 맞춤 학습"],
+  ["/courses/mine", "내게 맞춘 순서"],
   ["/funds/:code", "상품 상세"],
   ["/glossary/:slug", "용어 풀이"],
   ["/replay/:sessionId", "차트 복기 진행"],

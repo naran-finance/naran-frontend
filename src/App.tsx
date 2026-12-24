@@ -37,7 +37,9 @@ const AdminGlossaryPage = lazy(() => import("./pages/AdminGlossaryPage"));
 const AdminLearningPage = lazy(() => import("./pages/AdminLearningPage"));
 const AdminCertPage = lazy(() => import("./pages/AdminCertPage"));
 const ReplayListPage = lazy(() => import("./pages/ReplayListPage"));
-const CoursePage = lazy(() => import("./pages/CoursePage"));
+const CoursesPage = lazy(() => import("./pages/CoursesPage"));
+const CourseMapPage = lazy(() => import("./pages/CourseMapPage"));
+const ConceptPage = lazy(() => import("./pages/ConceptPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const ReplaySessionPage = lazy(() => import("./pages/ReplaySessionPage"));
@@ -140,8 +142,11 @@ function Screens() {
                   <Route path="/glossary" element={<GlossaryPage />} />
                   <Route path="/glossary/:slug" element={<GlossaryDetailPage />} />
                   <Route path="/learn" element={<LearnPage />} />
-                  <Route path="/course" element={<CoursePage />} />
-                  <Route path="/roadmap" element={<CoursePage mine />} />
+                  <Route path="/learn/:slug" element={<ConceptPage />} />
+                  <Route path="/courses" element={<CoursesPage />} />
+                  <Route path="/courses/:courseId" element={<CourseMapPage />} />
+                  <Route path="/course" element={<Navigate to="/courses/securities-intro" replace />} />
+                  <Route path="/roadmap" element={<Navigate to="/courses/mine" replace />} />
                   <Route path="/investing-roadmap" element={<InvestingRoadmapPage />} />
                   <Route path="/market" element={<MarketPage />} />
                   <Route path="/privacy" element={<PrivacyLegalPage />} />

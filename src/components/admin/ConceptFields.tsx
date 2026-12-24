@@ -1,4 +1,5 @@
 import type { AdminConceptSummary, SimulationScenario } from "../../api/types";
+import { diagramChoices } from "../../content/conceptDiagrams";
 import ConceptDiagram from "../ConceptDiagram";
 import Segmented from "../ui/Segmented";
 import { LEVELS, type ConceptForm } from "./conceptForm";
@@ -10,8 +11,6 @@ import { isPublic } from "./publish";
 export interface ConceptChoices {
   concepts: AdminConceptSummary[];
   scenarios: Source<SimulationScenario[]>;
-  /** 다른 개념이 쓰고 있는 그림 이름 */
-  diagrams: string[];
 }
 
 /** 개념 본문의 입력칸. 이름은 개념 학습에 나오는 이름과 맞춘다. */
@@ -22,9 +21,11 @@ export default function ConceptFields({ form, set, change, choices, slug }: {
   choices: ConceptChoices;
   slug: string;
 }) {
-  const { concepts, scenarios, diagrams } = choices;
+  const { concepts, scenarios } = choices;
   const parentsOf = (level: number) => concepts.filter(item => item.level === level - 1 && item.slug !== slug);
   const parents = parentsOf(form.level);
+  // 전에 적어 둔 이름이 그릴 수 있는 그림이 아니어도 고르기 전까지는 그대로 둔다.
+  const unknownDiagram = form.diagramKey !== "" && !diagramChoices.some(item => item.key === form.diagramKey);
 
   return (
     <>
@@ -77,20 +78,14 @@ export default function ConceptFields({ form, set, change, choices, slug }: {
       <Field label="실제 상품에서 확인할 것" help="한 줄에 하나씩, 8줄까지 적을 수 있어요." wide>
         <textarea className="field-input" value={form.checklist} onChange={event => set("checklist", event.target.value)} required />
       </Field>
-      <Field label="그림 이름" help="미리 만들어 둔 그림 가운데 하나를 골라요. 없는 이름이면 기본 그림이 나와요." wide>
-        <input
-          className="field-input"
-          list="ad-diagrams"
-          value={form.diagramKey}
-          maxLength={40}
-          pattern="[A-Z][A-Z_]*"
-          title="영어 대문자와 밑줄(_)"
-          onChange={event => set("diagramKey", event.target.value.toUpperCase())}
-          required
-        />
-        <datalist id="ad-diagrams">{diagrams.map(name => <option key={name} value={name} />)}</datalist>
+      <Field label="구조 그림" help="미리 만들어 둔 그림 가운데 하나를 골라요. 없음으로 두면 그림 자리가 나오지 않아요. 숫자로 보기와 막대, 선, 표 같은 그림은 여기서 고치지 않아요." wide>
+        <select className="field-input" value={form.diagramKey} onChange={event => set("diagramKey", event.target.value)}>
+          <option value="">없음</option>
+          {unknownDiagram && <option value={form.diagramKey}>{form.diagramKey} (만들어 둔 그림이 없어 나오지 않아요)</option>}
+          {diagramChoices.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}
+        </select>
       </Field>
-      <div className="is-wide ad-diagram"><ConceptDiagram kind={form.diagramKey} /></div>
+      {form.diagramKey && !unknownDiagram && <div className="is-wide ad-diagram"><ConceptDiagram kind={form.diagramKey} /></div>}
       <Field label="출처 이름">
         <input className="field-input" value={form.sourceName} maxLength={200} onChange={event => set("sourceName", event.target.value)} required />
       </Field>

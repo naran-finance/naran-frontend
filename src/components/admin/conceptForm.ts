@@ -17,12 +17,14 @@ export interface QuizForm extends AdminQuizItem {
 }
 
 /** 입력칸에 적힌 그대로의 개념. 문단과 항목은 줄바꿈까지 적힌 대로 들고 있다가 저장할 때 나눈다. */
-export interface ConceptForm extends Omit<AdminConceptContent, "parent" | "order" | "explanation" | "keyPoints" | "checklist" | "simulationId" | "quiz"> {
+export interface ConceptForm extends Omit<AdminConceptContent, "parent" | "order" | "explanation" | "keyPoints" | "checklist" | "diagramKey" | "simulationId" | "quiz"> {
   parent: string;
   order: string;
   explanation: string;
   keyPoints: string;
   checklist: string;
+  /** 구조 그림이 없으면 빈 글 */
+  diagramKey: string;
   simulationId: string;
   quiz: QuizForm[];
 }
@@ -38,7 +40,7 @@ export const conceptForm = ({ content }: AdminConcept): ConceptForm => ({
   keyPoints: content.keyPoints.join("\n"),
   misconception: content.misconception,
   checklist: content.checklist.join("\n"),
-  diagramKey: content.diagramKey,
+  diagramKey: content.diagramKey ?? "",
   simulationId: content.simulationId ?? "",
   sourceName: content.sourceName,
   sourceUrl: content.sourceUrl,
@@ -56,6 +58,7 @@ export const conceptContent = (form: ConceptForm): AdminConceptContent => ({
   explanation: paragraphs(form.explanation),
   keyPoints: lines(form.keyPoints),
   checklist: lines(form.checklist),
+  diagramKey: form.diagramKey || null,
   simulationId: form.simulationId || null,
   quiz: form.quiz.map(({ id, prompt, difficulty, options, takeaway }) => ({ id, prompt, difficulty, options, takeaway })),
 });

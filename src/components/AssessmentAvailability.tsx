@@ -46,7 +46,7 @@ export default function AssessmentAvailability({ value, latest = null, answered 
       </p>
       <div className="dg-go">
         {currentAssessmentId && <Link className="btn btn-primary" to={resultUrl}>이번 달 결과 보기</Link>}
-        <Link to="/roadmap">내 성향에 맞춘 학습 과정</Link>
+        <Link to="/courses/mine">내 성향에 맞춘 학습 과정</Link>
       </div>
     </Panel>
   );

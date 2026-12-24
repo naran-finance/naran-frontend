@@ -64,7 +64,7 @@ export default function ExplorePage() {
           <section className="section dg-text" aria-labelledby="dg-learn">
             <div className="section-head"><h2 id="dg-learn">이제 배울 차례예요</h2></div>
             <p>상품을 이해하는 데 필요한 개념을 내 성향에 맞춘 순서로 배울 수 있어요.</p>
-            <Link className="btn btn-primary dg-onward" to="/roadmap">내 성향에 맞춘 학습 과정 보기</Link>
+            <Link className="btn btn-primary dg-onward" to="/courses/mine">내 성향에 맞춘 학습 과정 보기</Link>
           </section>
         </>
       )}
@@ -87,7 +87,7 @@ function KindSection({ kind, assessmentId }: { kind: ProductKind; assessmentId: 
           <div><dt>손해가 나는 때</dt><dd>{notes.loss}</dd></div>
           <div>
             <dt>먼저 배울 개념</dt>
-            <dd className="dg-links">{notes.concepts.map(({ slug, title }) => <Link key={slug} to={`/learn?concept=${encodeURIComponent(slug)}`}>{title}</Link>)}</dd>
+            <dd className="dg-links">{notes.concepts.map(({ slug, title }) => <Link key={slug} to={`/learn/${encodeURIComponent(slug)}`}>{title}</Link>)}</dd>
           </div>
         </dl>
       )}
