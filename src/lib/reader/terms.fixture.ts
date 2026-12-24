@@ -1,0 +1,30 @@
+import type { TermNames } from "./lexicon.ts";
+
+/** 테스트에 쓰는 용어. 실제 용어 사전의 이름과 다른 이름을 그대로 옮긴 일부다. */
+export const TERMS: TermNames[] = [
+  { slug: "per", term: "PER", fullName: "주가수익비율", english: "Price-to-Earnings Ratio", aliases: ["주가수익비율", "P/E", "PE", "피이알", "퍼"] },
+  { slug: "base-rate", term: "기준금리", english: "Policy Rate (Base Rate)", aliases: ["정책금리", "금리 인상", "금리 인하", "한국은행 기준금리", "금리"] },
+  { slug: "treasury-yield", term: "국채 금리", fullName: "국고채 금리, 채권 수익률", english: "Treasury Yield", aliases: ["국고채 금리", "국채 수익률", "10년물", "3년물", "채권 금리", "미국채 10년물"] },
+  { slug: "exchange-rate", term: "환율", fullName: "원/달러 환율", english: "Exchange Rate", aliases: ["원달러", "원/달러", "환율 상승", "원화 약세", "원화 강세"] },
+  { slug: "fomc", term: "FOMC", fullName: "미국 연방공개시장위원회", english: "Federal Open Market Committee", aliases: ["연준", "Fed", "연방준비제도", "미국 기준금리", "점도표"] },
+  { slug: "etf", term: "ETF", fullName: "상장지수펀드", english: "Exchange-Traded Fund", aliases: ["상장지수펀드", "이티에프", "인덱스 ETF"] },
+  { slug: "leveraged-etf", term: "레버리지 ETF", english: "Leveraged ETF", aliases: ["레버리지", "2배 ETF", "곱버스", "레버리지 상품"] },
+  { slug: "inverse-etf", term: "인버스 ETF", english: "Inverse ETF", aliases: ["인버스", "인버스 2X", "곱버스", "하락 베팅 ETF"] },
+  { slug: "distribution", term: "분배금", english: "Distribution", aliases: ["ETF 분배금", "분배락", "월분배"] },
+  { slug: "premium-discount", term: "괴리율", english: "Premium / Discount to NAV", aliases: ["괴리", "프리미엄", "디스카운트", "ETF 괴리율"] },
+  { slug: "consensus", term: "컨센서스", fullName: "시장 예상치", english: "Consensus Estimate", aliases: ["시장 컨센서스", "예상치", "추정치", "실적 전망"] },
+  { slug: "operating-income", term: "영업이익", english: "Operating Income", aliases: ["영업익", "영업손실", "본업 이익"] },
+  { slug: "operating-margin", term: "영업이익률", english: "Operating Margin", aliases: ["영업마진", "이익률", "마진"] },
+  { slug: "ev-ebitda", term: "EV/EBITDA", fullName: "기업가치 대비 상각전영업이익", english: "Enterprise Value to EBITDA", aliases: ["EV/EBITDA", "이브이에비타", "EV", "기업가치"] },
+  { slug: "capital-reduction", term: "감자", fullName: "자본감소", english: "Capital Reduction", aliases: ["무상감자", "유상감자", "자본 감소"] },
+  { slug: "futures", term: "선물", english: "Futures", aliases: ["선물거래", "지수선물", "코스피200 선물", "선물계약"] },
+  { slug: "options", term: "옵션", english: "Options", aliases: ["옵션거래", "지수옵션", "코스피200 옵션"] },
+  { slug: "call-option", term: "콜옵션", english: "Call Option", aliases: ["콜", "call", "콜 매수", "콜 매도"] },
+  { slug: "execution", term: "체결", english: "Execution", aliases: ["주문 체결", "미체결", "부분체결", "정정", "취소"] },
+  { slug: "market-order", term: "시장가주문", english: "Market Order", aliases: ["시장가", "마켓 오더"] },
+  { slug: "compound-interest", term: "복리", english: "Compound Interest", aliases: ["복리효과", "복리 수익", "이자에 이자"] },
+  { slug: "short-selling", term: "공매도", english: "Short Selling", aliases: ["숏", "short", "숏 셀링", "차입 공매도", "무차입 공매도"] },
+  { slug: "kospi", term: "코스피", fullName: "유가증권시장 / 코스피지수", english: "KOSPI (Korea Composite Stock Price Index)", aliases: ["KOSPI", "유가증권시장", "코스피지수", "종합주가지수"] },
+  { slug: "kospi200", term: "코스피200", fullName: "코스피200 지수", english: "KOSPI 200", aliases: ["KOSPI200", "코스피 200", "K200"] },
+  { slug: "dividend", term: "배당", fullName: "현금배당, 주식배당", english: "Dividend", aliases: ["배당금", "현금배당", "주식배당", "주당배당금", "DPS"] },
+];

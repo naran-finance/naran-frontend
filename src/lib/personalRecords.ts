@@ -30,6 +30,7 @@ export const DEVICE_KEYS = [
   "naran.welcome.skipped.v1",
   "naran.oauth.pending.v1",
   "naran.usage.v1",
+  "naran.reader.fontSize.v1",
 ];
 
 export const isPersonal = (key: string) => PERSONAL_KEYS.some(known => (known.endsWith(".") ? key.startsWith(known) : key === known));
