@@ -1,12 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dayRange, predictLine, priceKind, quantKind, rateLabel, replayLine, sampleName, startTurn, stockLabel, tallyLabel } from "./labRecord.ts";
+import { dayRange, predictLine, priceKind, quantKind, rateLabel, replayLine, roundKind, sampleName, startTurn, stockLabel, tallyLabel } from "./labRecord.ts";
 
 test("시세의 출처를 모르면 예시라고도 실제라고도 적지 않는다", () => {
-  assert.equal(priceKind("SAMPLE"), "예시 시세");
-  assert.equal(priceKind("PUBLIC_DATA"), "실제 시세");
-  assert.equal(priceKind("NONE"), "시세 준비 중");
+  assert.equal(priceKind("SAMPLE"), "예시 자료");
+  assert.equal(priceKind("PUBLIC_DATA"), "실제 자료");
+  assert.equal(priceKind("NONE"), "자료 준비 중");
   assert.equal(priceKind(null), null);
+});
+
+test("예측 챌린지는 받아 둔 기록이 있을 때만 실제 자료라고 적는다", () => {
+  assert.equal(roundKind(true, "예시 자료"), "실제 자료");
+  assert.equal(roundKind(false, "예시 자료"), "예시 자료");
+  assert.equal(roundKind(null, "예시 자료"), null);
 });
 
 test("시장 국면은 지어낸 자료일 때만 예시 자료라고 적는다", () => {
