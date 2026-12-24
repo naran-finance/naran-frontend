@@ -45,3 +45,15 @@ export function clearSavedExam() {
     /* 저장소를 쓸 수 없으면 지울 것도 없다. */
   }
 }
+
+/**
+ * 다른 창이 보관한 시험을 바꾸거나 지우면 그때 남아 있는 시험을 알려 준다. 듣기를 그만둘 때 부를 함수를 돌려준다.
+ * 이 창이 직접 바꾼 것은 알리지 않는다(브라우저가 storage 이벤트를 다른 창에만 보낸다).
+ */
+export function watchSavedExam(onChange: (saved: SavedExam | null) => void): () => void {
+  const handle = (event: StorageEvent) => {
+    if (event.key === EXAM_KEY) onChange(readSavedExam());
+  };
+  window.addEventListener("storage", handle);
+  return () => window.removeEventListener("storage", handle);
+}
