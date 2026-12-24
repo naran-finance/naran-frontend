@@ -90,6 +90,11 @@ test("투운사 과목으로 오늘의 학습을 풀었으면 시험 준비를 �
   assert.equal(nextStep({ focus: "LAB", cert: null, replay: null, pick: pick(), track: "CERT" }).kind, "replay");
 });
 
+test("뉴스 이해하기를 고른 사람에게는 기사 읽기를 권한다", () => {
+  assert.equal(nextStep({ focus: "NEWS", cert: null, replay: null, pick: pick() }).to, "/reader");
+  assert.equal(nextStep({ focus: "NEWS", cert: null, replay: null, pick: pick(), track: "CERT" }).kind, "cert");
+});
+
 test("다시 볼 것의 수", () => {
   assert.deepEqual(reviewCounts(null, null), { due: 0, wrong: 0 });
   assert.deepEqual(reviewCounts([due({ dueNow: true }), due({ slug: "bond" })], [miss({}), miss({ questionId: "q2" })]), { due: 1, wrong: 2 });

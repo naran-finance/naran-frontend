@@ -1,7 +1,7 @@
 import { request, type RequestOptions } from "./client";
 
 /** 진도와 도토리 계약: omf-docs/contracts/progress.md. 점수는 서버가 정하고 화면은 받은 값을 그대로 보여 준다. */
-export type GoalFocus = "BASICS" | "CERT" | "LAB";
+export type GoalFocus = "BASICS" | "CERT" | "LAB" | "NEWS";
 
 export interface ProgressDay {
   date: string;

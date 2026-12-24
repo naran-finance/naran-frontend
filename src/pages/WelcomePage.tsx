@@ -11,13 +11,14 @@ import Notice from "../components/ui/Notice";
 import type { CatTone } from "../components/ui/tone";
 import { useAuth } from "../context/AuthContext";
 import { useProgress } from "../context/progressValue";
-import { DEFAULT_GOAL, FOCUS_OPTIONS, WEEKLY_OPTIONS, focusLabel, rememberWelcomeSkipped } from "../lib/goal";
+import { DEFAULT_GOAL, FIRST_STEP, FOCUS_OPTIONS, WEEKLY_OPTIONS, focusLabel, rememberWelcomeSkipped } from "../lib/goal";
 import type { ProgressDelta } from "../lib/progress";
 import "../styles/welcome.css";
 
 const FOCUS_LOOK: Record<GoalFocus, { icon: IconName; tone: CatTone }> = {
   BASICS: { icon: "book", tone: "moss" },
   CERT: { icon: "doc", tone: "slate" },
+  NEWS: { icon: "line", tone: "teal" },
   LAB: { icon: "chart", tone: "ochre" },
 };
 
@@ -114,10 +115,14 @@ function GoalFlow({ userId, name, start }: { userId: string; name: string; start
               ))}
             </ul>
           </>}
+          {!opened.editing && <p className="welcome-first">{FIRST_STEP[focus].note}</p>}
           <div className="welcome-move">
             {opened.editing
               ? <Link className="btn btn-primary btn-large" to="/me">내 학습으로 돌아가기</Link>
-              : <Link className="btn btn-primary btn-large" to="/">홈으로 가기</Link>}
+              : <>
+                <Link className="btn btn-primary btn-large" to={FIRST_STEP[focus].to}>{FIRST_STEP[focus].label}</Link>
+                <Link className="btn btn-secondary btn-large" to="/">홈으로 가기</Link>
+              </>}
           </div>
         </div>
       </main>
