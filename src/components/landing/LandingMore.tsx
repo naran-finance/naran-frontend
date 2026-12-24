@@ -11,6 +11,7 @@ import Icon, { type IconName } from "../Icon";
 import Mascot from "../platform/Mascot";
 import Accordion, { type AccordionItem } from "../ui/Accordion";
 import IconTile from "../ui/IconTile";
+import ProgressRing from "../ui/ProgressRing";
 import Reveal from "../ui/Reveal";
 import StatTile, { StatTiles } from "../ui/StatTile";
 import Tag from "../ui/Tag";
@@ -130,7 +131,8 @@ const STEPS: { icon: IconName; tone: CatTone; title: string; body: string }[] = 
   { icon: "fire", tone: "rose", title: "달력에 한 칸씩 채워져요", body: "다섯 문제를 모두 푼 날은 달력에 칸이 채워져요. 며칠째 이어 가는지 한눈에 보여요." },
 ];
 
-const SAMPLE_DAYS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 17, 18, 21, 22, 23, 24, 25, 29, 30, 31, 35, 36, 40, 43, 44, 45, 50, 51, 56, 57, 58, 63, 66, 67, 72, 73];
+// 오늘은 아직 푸는 중이라 비워 두고, 어제까지 아흐레를 이어서 채운다.
+const SAMPLE_DAYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 17, 18, 21, 22, 23, 24, 25, 29, 30, 31, 35, 36, 40, 43, 44, 45, 50, 51, 56, 57, 58, 63, 66, 67, 72, 73];
 
 function sampleStats(today: string): DailyStats {
   return {
@@ -161,6 +163,10 @@ function Flow() {
           </ol>
         </div>
         <Reveal className="lp-sample">
+          <div className="lp-sample-ring">
+            <ProgressRing value={3} max={5} size={60} stroke={6} label="오늘 푼 문제">3/5</ProgressRing>
+            <span>오늘</span>
+          </div>
           <StreakCalendar stats={sampleStats(today)} today={today} />
           <p className="lp-sample-note"><Tag>예시</Tag> 가입하면 내 기록으로 채워져요.</p>
         </Reveal>

@@ -98,7 +98,7 @@ export default function StyleguidePage() {
         actions={<Link className="btn btn-secondary" to="/">홈으로</Link>}
       />
 
-      <Block title="색" note="화면별 CSS는 이 변수만 쓴다. 글자 색은 어느 바탕 위에서도 명암비 4.5를 넘는다.">
+      <Block title="색" note="화면별 CSS는 이 변수만 써요. 글자 색은 짝지어 둔 바탕 위에서 명암비 4.5를 넘어요.">
         <h3 className="sg-sub">바탕과 선</h3>
         <ul className="sg-swatches">{SURFACES.map(name => <Swatch key={name} name={name} />)}</ul>
         <h3 className="sg-sub">글자와 뜻</h3>
@@ -116,7 +116,7 @@ export default function StyleguidePage() {
         </ul>
       </Block>
 
-      <Block title="글자" note="제목은 클수록 자간을 좁힌다. 읽는 글은 한 줄 마흔 자 안쪽(--measure)으로 둔다.">
+      <Block title="글자" note="제목은 클수록 자간을 좁혀요. 읽는 글은 한 줄 마흔 자 안쪽(--measure)으로 둬요.">
         <ul className="sg-type">
           {TYPE.map(item => (
             <li key={item.name}>
@@ -132,7 +132,7 @@ export default function StyleguidePage() {
         <ul className="sg-radii">{RADII.map(name => <li key={name}><i style={{ borderRadius: `var(${name})` }} /><code>{name}</code></li>)}</ul>
       </Block>
 
-      <Block title="공용 부품" note="같은 부품을 흰 면과 먹색 면(.ink)에 넣은 모습이다.">
+      <Block title="공용 부품" note="같은 부품을 흰 면과 먹색 면(.ink)에 넣은 모습이에요.">
         <div className="sg-two">
           <div className="panel"><Parts /></div>
           <div className="panel ink"><Parts /></div>

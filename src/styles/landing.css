@@ -18,11 +18,12 @@
 .lp-points { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 22px 0 0; padding: 0; color: var(--text-muted); font-size: 15px; line-height: 1.55; list-style: none; }
 .lp-points li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .lp-points svg { flex: none; color: var(--text); }
-.lp-hero-extra { grid-area: extra; display: flex; align-items: flex-end; justify-content: flex-end; }
+/* 도란이 서 있는 옅은 면. 오른쪽 무대와 아래 끝을 맞춘다. */
+.lp-hero-extra { grid-area: extra; display: grid; place-items: center; padding: 14px 20px 12px; border-radius: var(--r-4); background: var(--surface-soft); }
 /* 도란 그림이 늦게 와도 자리가 밀리지 않게 높이를 잡아 둔다. */
-.lp-doran { width: min(100%, 316px); min-height: 306px; margin-right: 8px; }
+.lp-doran { width: min(100%, 290px); min-height: 281px; }
 
-.lp-stage { grid-area: stage; position: relative; display: grid; align-content: start; align-self: start; gap: 12px; padding: 18px; }
+.lp-stage { grid-area: stage; position: relative; display: grid; grid-template-rows: auto 1fr; gap: 12px; padding: 18px; }
 .lp-stage-bg { position: absolute; inset: 0; border-radius: var(--r-4); background: var(--ink); }
 .lp-stage-top { position: relative; background: none; }
 .lp-charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -51,8 +52,6 @@
   .lp-hero-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "copy" "stage" "extra"; gap: 28px; }
   .lp-hero-copy { padding-top: 0; }
   .lp-try { min-height: 420px; }
-  .lp-hero-extra { justify-content: center; }
-  .lp-doran { margin-right: 0; }
 }
 
 @media (max-width: 720px) {
@@ -66,5 +65,5 @@
   .lp-charts > span { padding: 8px 8px 2px; }
   .lp-try { padding: 18px 16px 20px; }
   .lp-points { margin-top: 18px; font-size: var(--fs-small); }
-  .lp-doran { width: min(100%, 250px); min-height: 250px; }
+  .lp-doran { width: min(100%, 250px); min-height: 246px; }
 }
