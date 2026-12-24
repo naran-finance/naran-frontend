@@ -15,14 +15,17 @@ interface Props {
   isAuthenticated: boolean;
   onSubmitted: (items: CertGradedItem[]) => void;
   onRunningChange: (running: boolean) => void;
+  /** 성적표를 보여 주기 시작하거나 닫을 때 부른다. */
+  onReportChange: (shown: boolean) => void;
   onOpenWrongNotes: () => void;
 }
 
 /** 실전 모의고사: 안내, 응시, 성적표를 차례로 보여 준다. */
-export default function MockExamPanel({ active, isAuthenticated, onSubmitted, onRunningChange, onOpenWrongNotes }: Props) {
+export default function MockExamPanel({ active, isAuthenticated, onSubmitted, onRunningChange, onReportChange, onOpenWrongNotes }: Props) {
   const exam = useMockExam({ onSubmitted });
   const { loading } = exam;
   const running = exam.paper !== null;
+  const reported = !running && exam.result !== null;
   const jump = useRef(false);
   const toast = useToast();
 
@@ -30,6 +33,8 @@ export default function MockExamPanel({ active, isAuthenticated, onSubmitted, on
   useEffect(() => {
     if (!loading) onRunningChange(running);
   }, [loading, running, onRunningChange]);
+
+  useEffect(() => onReportChange(reported), [reported, onReportChange]);
 
   const problem = exam.error && (
     <Notice

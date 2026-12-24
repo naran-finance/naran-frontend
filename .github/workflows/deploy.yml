@@ -63,7 +63,7 @@ jobs:
       - if: inputs.target == 'aws'
         run: |
           aws cloudfront create-invalidation --distribution-id "${{ vars.AWS_CLOUDFRONT_DISTRIBUTION_ID }}" \
-            --paths "/index.html" "/"
+            --paths "/*"
 
       - name: 기록
         run: echo "배포 대상 ${{ inputs.target }}, 커밋 ${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"

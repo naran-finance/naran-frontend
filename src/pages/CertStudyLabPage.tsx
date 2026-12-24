@@ -12,6 +12,7 @@ import { useGuestWrongNotes } from "../components/cert/guestWrongNotes";
 import PageHead from "../components/ui/PageHead";
 import Tabs from "../components/ui/Tabs";
 import { useAuth } from "../context/AuthContext";
+import { useCelebrationHold } from "../hooks/useCelebrationHold";
 import { useLoad } from "../hooks/useLoad";
 import MockExamPanel from "./cert/MockExamPanel";
 import { readSavedExam } from "./cert/examStorage";
@@ -30,6 +31,7 @@ export default function CertStudyLabPage() {
   // 보던 시험이 남아 있으면 그 시험부터 연다. 다른 탭을 보는 동안에도 시간이 가고 제때 제출되도록 처음부터 띄워 둔다.
   const [resumed] = useState(() => readSavedExam() !== null);
   const [running, setRunning] = useState(resumed);
+  const [reported, setReported] = useState(false);
 
   const wanted = params.get("tab");
   const tab: Tab = isTab(wanted) ? wanted : resumed ? "exam" : "practice";
@@ -47,6 +49,8 @@ export default function CertStudyLabPage() {
   const record = (items: CertGradedItem[]) => (isAuthenticated ? overview.reload() : guest.record(items));
 
   const wrongCount = isAuthenticated ? overview.data?.totalWrongPendingCount ?? 0 : guest.items.length;
+  // 문제를 하나씩 풀거나 시험을 보는 동안에는 축하 창을 미룬다. 모의고사 성적표가 보이면 미뤄 둔 것이 뜬다.
+  useCelebrationHold(!(tab === "exam" && reported));
   const inExam = tab === "exam" && running;
   return (
     <main className="page">
@@ -71,7 +75,7 @@ export default function CertStudyLabPage() {
           <Practice active={tab === "practice"} overview={overview.data} overviewFailed={overview.failed} onGraded={record} onOpenWrongNotes={() => jumpTo("wrong")} />
         )}
         {opened.exam && (
-          <MockExamPanel active={tab === "exam"} isAuthenticated={isAuthenticated} onSubmitted={record} onRunningChange={setRunning} onOpenWrongNotes={() => jumpTo("wrong")} />
+          <MockExamPanel active={tab === "exam"} isAuthenticated={isAuthenticated} onSubmitted={record} onRunningChange={setRunning} onReportChange={setReported} onOpenWrongNotes={() => jumpTo("wrong")} />
         )}
         {tab === "wrong" && <WrongNotes isAuthenticated={isAuthenticated} guestItems={guest.items} onGraded={record} onPractice={() => jumpTo("practice")} />}
         {tab === "status" && <StudyStatus isAuthenticated={isAuthenticated} onOpenExam={() => jumpTo("exam")} />}

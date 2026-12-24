@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import Brand from "../components/Brand";
 import DoranCampusScene from "../components/DoranCampusScene";
@@ -39,6 +39,12 @@ export default function LoginPage() {
   const [mfa, setMfa] = useState<MfaTicket | null>(null);
   const { login, signup, notice, isAuthenticated, checkingSession } = useAuth();
   const navigate = useNavigate();
+  const title = useRef<HTMLHeadingElement>(null);
+  // 다른 화면에서 옮겨 왔으면 제목부터 읽게 한다. 이 화면은 공용 틀 밖이라 틀이 초점을 옮겨 주지 않는다. 주소로 바로 열었으면 그대로 둔다.
+  const [moved] = useState(location.key !== "default");
+  useEffect(() => {
+    if (moved) title.current?.focus({ preventScroll: true });
+  }, [moved]);
   // 보호된 화면이나 401에서 넘어왔다면 로그인 후 그 화면으로 돌려보낸다. 외부 주소나 /login 재귀 이동은 차단한다.
   const next = getSafeRedirectPath(state?.from);
 
@@ -118,7 +124,7 @@ export default function LoginPage() {
           <form className="login-form" onSubmit={submit} aria-busy={loading}>
             <div className="login-form-heading">
               <LiveChart className="login-chart" />
-              <h1>{tab === "login" ? "다시 만나 반가워요" : "첫 공부를 함께해요"}</h1>
+              <h1 ref={title} tabIndex={-1}>{tab === "login" ? "다시 만나 반가워요" : "첫 공부를 함께해요"}</h1>
               <p>{tab === "login" ? "배우던 내용을 이어서 살펴봐요." : "이메일과 별명이면 충분해요. 실명과 계좌번호는 묻지 않아요."}</p>
             </div>
 

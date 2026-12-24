@@ -118,12 +118,11 @@ test("화면에 떠 있는 축하는 합치지 않고 그 뒤에 줄을 세운�
   assert.deepEqual(next[2].badges.map(one => one.code), ["DAILY_1"]);
 });
 
-test("문제를 푸는 화면에서는 축하 창을 미룬다", () => {
-  assert.equal(isSolvingPath("/academy/cert-lab"), true);
-  assert.equal(isSolvingPath("/academy/cert-lab/"), true);
+test("예측 화면에서는 주소로 축하 창을 미루고, 스스로 미루는 화면은 주소로 막지 않는다", () => {
   assert.equal(isSolvingPath("/predict"), true);
-  assert.equal(isSolvingPath("/academy"), false);
-  assert.equal(isSolvingPath("/academy/cert-lab-guide"), false);
+  assert.equal(isSolvingPath("/predict/"), true);
+  assert.equal(isSolvingPath("/predict-guide"), false);
+  assert.equal(isSolvingPath("/academy/cert-lab"), false);
   assert.equal(isSolvingPath("/today"), false);
   assert.equal(isSolvingPath("/"), false);
 });
