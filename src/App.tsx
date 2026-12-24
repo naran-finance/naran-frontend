@@ -5,6 +5,7 @@ import { CapabilitiesProvider } from "./context/CapabilitiesContext";
 import { ShelfProvider } from "./context/ShelfContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { MembershipProvider } from "./context/MembershipContext";
+import { ProgressProvider } from "./context/ProgressContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AccountNotice from "./components/AccountNotice";
 import AppLayout from "./components/shell/AppLayout";
@@ -70,6 +71,7 @@ const FeedbackPage = lazy(() => import("./pages/FeedbackPage"));
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const CommunityPage = lazy(() => import("./pages/CommunityPage"));
 const WealthPage = lazy(() => import("./pages/WealthPage"));
+const WelcomePage = lazy(() => import("./pages/WelcomePage"));
 // 부품 안내 화면은 개발할 때와 캡처용 빌드에서만 연다. 실제 배포 빌드에는 코드도 실리지 않는다.
 const STYLEGUIDE_ENABLED = import.meta.env.DEV || import.meta.env.VITE_STYLEGUIDE === "true";
 const StyleguidePage = STYLEGUIDE_ENABLED ? lazy(() => import("./pages/StyleguidePage")) : null;
@@ -107,7 +109,7 @@ function Screens() {
     <ThemeProvider>
       <ShelfProvider>
         <MembershipProvider>
-          <AuthProvider>
+          <AuthProvider><ProgressProvider>
             <PageTitle />
             <AccountNotice />
             <Suspense fallback={null}>
@@ -162,6 +164,7 @@ function Screens() {
                   <Route path="/product/:productId" element={<ProtectedRoute><ProductDetailPage /></ProtectedRoute>} />
                   <Route path="/history" element={<ProtectedRoute><HistoryPage /></ProtectedRoute>} />
                   <Route path="/me" element={<ProtectedRoute><MyPage /></ProtectedRoute>} />
+                  <Route path="/welcome" element={<ProtectedRoute><WelcomePage /></ProtectedRoute>} />
                   <Route path="/me/bias-report" element={<BiasReportPage />} />
                   <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
                   <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
@@ -178,7 +181,7 @@ function Screens() {
                 </Route>
               </Routes>
             </Suspense>
-          </AuthProvider>
+          </ProgressProvider></AuthProvider>
         </MembershipProvider>
       </ShelfProvider>
     </ThemeProvider>

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ApiError } from "../../api/client";
 import type { DailyQuestion as Question } from "../../api/daily";
 import { messageOf } from "../../hooks/useDaily";
+import { currentPath } from "../../lib/learnLinks";
 import { scrollBehavior } from "../../lib/motion";
 import References from "../cert/References";
 import "../../styles/daily.css";
@@ -53,6 +54,8 @@ export default function DailyQuestion({ question, last, onAnswer, onNext, onRelo
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
       if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable]")) return;
+      // 축하 창 같은 창이 떠 있으면 숫자 키가 뒤에 가린 문제의 답을 고르지 않게 한다.
+      if (document.querySelector("dialog[open]")) return;
       const choice = question.choices[Number(event.key) - 1];
       if (choice) void choose(choice.id);
     };
@@ -114,7 +117,7 @@ export default function DailyQuestion({ question, last, onAnswer, onNext, onRelo
         {result && (
           <div className="daily-next">
             <button ref={nextRef} type="button" className="btn btn-primary" onClick={onNext}>{last ? "결과 보기" : "다음 문제"}</button>
-            <Link to={result.link.to}>{result.link.label}</Link>
+            <Link to={currentPath(result.link.to)}>{result.link.label}</Link>
           </div>
         )}
       </div>

@@ -1,17 +1,41 @@
-/* 내 학습 */
-.my-top { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(220px, 260px); gap: 16px; align-items: stretch; }
-.my-course { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.my-course h2 { margin: 0; font-size: 17px; }
-.my-course p { margin: 0; color: var(--text-muted); font-size: 15px; }
-.my-course .my-course-count strong { color: var(--text); font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.my-course .bar-track { width: 100%; }
-.my-course .btn { margin-top: auto; }
-.my-counts { display: grid; margin: 0; padding-block: 10px; }
-.my-counts > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.my-counts > div + div { border-top: 1px solid var(--border); }
-.my-counts dt { color: var(--text-muted); font-size: 15px; }
-.my-counts dd { margin: 0; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* 내 학습: 요약, 배지, 과정, 다시 볼 것, 기록. 진도 띠와 칸 그림, 배지 칸은 progress.css에 있다. */
+.my-page [role="tabpanel"] { padding-top: 28px; }
+.my-page .section { margin-top: 44px; }
 
+/* 탭마다 맨 위에 두는 한 줄 요약 */
+.my-tab-head { margin-bottom: 24px; }
+.my-tab-head h2 { margin: 0; font-size: var(--fs-section); font-weight: 700; line-height: 1.35; letter-spacing: var(--ls-title); font-variant-numeric: tabular-nums; }
+.my-tab-head p { max-width: var(--measure); margin: 6px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.6; }
+.my-tab-head a { font-weight: 600; }
+.my-empty-line { margin: 0; color: var(--text-muted); font-size: 15px; line-height: 1.65; }
+.my-empty-line a { font-weight: 600; }
+.my-start { margin-bottom: 28px; }
+
+/* 요약 */
+.my-goal { margin: 14px 0 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+.my-goal a { margin-left: 6px; font-weight: 600; }
+.my-stats { margin-top: 32px; padding: 24px 0 26px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.my-stats .stat-value { font-size: 32px; }
+.my-stats .stat-value small { font-size: var(--fs-body); }
+.my-stats .stat-note { margin-top: 6px; }
+.my-stats .stat-note a { font-weight: 600; }
+
+/* 배지와 과정의 묶음 제목 */
+.my-badge-group + .my-badge-group, .my-course-group + .my-course-group { margin-top: 32px; }
+.my-badge-group h3, .my-course-group h3 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; font-size: var(--fs-lead); font-weight: 700; line-height: 1.4; letter-spacing: var(--ls-title); }
+.my-badge-group h3 span, .my-course-group h3 span { color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+
+/* 과정 한 줄 */
+.my-courses > li > div:first-child { flex: 1; }
+.my-courses :is(h3, h4) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; font-size: var(--fs-body); font-weight: 600; line-height: 1.5; }
+.my-courses :is(h3, h4) span { color: var(--text-faint); font-size: var(--fs-small); font-weight: 400; }
+.my-courses p { max-width: var(--measure); font-variant-numeric: tabular-nums; }
+.my-courses p.my-course-facts { color: var(--text-faint); font-size: var(--fs-caption); }
+.my-courses .bar-track { max-width: 420px; margin-top: 10px; }
+.my-course-act { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; }
+.my-course-act a:not(.btn) { font-size: var(--fs-small); font-weight: 600; white-space: nowrap; }
+
+/* 내게 맞춘 순서 */
 .my-next { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 .my-next h3 { margin: 0 0 6px; font-size: 15px; }
 .my-next ul { margin: 0; padding: 0; list-style: none; }
@@ -21,6 +45,8 @@
 .my-next a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .my-next span { color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
 
+/* 다시 볼 것과 기록 */
+.my-page .rows h3 .tag { margin-left: 8px; vertical-align: 2px; }
 .my-score { font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rows.my-wrong > li { align-items: flex-start; }
 .my-wrong dl { display: grid; gap: 4px; margin: 8px 0; }
@@ -28,8 +54,13 @@
 .my-wrong dt { color: var(--text-muted); }
 .my-wrong dd { margin: 0; }
 
-@media (max-width: 960px) {
-  .my-top { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 720px) {
+  .my-page [role="tabpanel"] { padding-top: 22px; }
+  .my-page .section { margin-top: 36px; }
+  .my-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; margin-top: 24px; padding: 20px 0 22px; }
+  .my-stats .stat-value { font-size: 28px; }
+  .my-courses > li { flex-direction: column; align-items: stretch; }
+  .my-course-act { justify-content: flex-start; }
 }
 
 @media (max-width: 560px) {

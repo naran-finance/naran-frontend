@@ -19,6 +19,7 @@ const TITLES: [string, string][] = [
   ["/forgot-password", "비밀번호 찾기"],
   ["/reset-password", "새 비밀번호 정하기"],
   ["/verify-email", "이메일 확인"],
+  ["/welcome", "학습 목표 정하기"],
   ["/admin/glossary", "용어 관리"],
   ["/admin/learning", "학습 개념 관리"],
   ["/admin/cert", "투운사 문항 검수"],

@@ -8,6 +8,9 @@ export const MINE = "mine";
 /** 처음 온 사람에게 권하는 입문 경로 */
 export const INTRO_COURSE = "securities-intro";
 
+/** 과정 목록 */
+export const COURSES_PATH = "/courses";
+
 export function coursePath(courseId: string): string {
   return `/courses/${encodeURIComponent(courseId)}`;
 }
@@ -30,6 +33,20 @@ export function legacyConceptPath(search: string): string | null {
   params.delete("concept");
   const rest = params.toString();
   return `/learn/${encodeURIComponent(slug)}${rest ? `?${rest}` : ""}`;
+}
+
+/** 서버가 채점 응답에 실어 보내는 옛 개념 주소(/learn?concept=x)만 지금 주소로 바꾼다. 다른 주소는 그대로 둔다. */
+export function currentPath(to: string): string {
+  const [path, query = ""] = to.split("?", 2);
+  return (path === "/learn" ? legacyConceptPath(query.split("#", 1)[0]) : null) ?? to;
+}
+
+export type ReviewTarget = "CONCEPT" | "TERM" | "CERT";
+
+/** 다시 볼 것이 개념, 용어, 투운사 과목 가운데 무엇인지에 따라 맞는 화면으로 보낸다. 같은 slug가 둘 다 있을 수 있어 target을 따른다. */
+export function reviewPath(target: ReviewTarget, slug: string): string {
+  if (target === "CERT") return `/academy/cert-lab?subject=${encodeURIComponent(slug.replace(/^cert:am-/, "").toUpperCase())}`;
+  return target === "TERM" ? `/glossary/${encodeURIComponent(slug)}` : conceptPath(slug);
 }
 
 interface CourseSpot {

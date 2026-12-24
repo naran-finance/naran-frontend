@@ -1,28 +1,34 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { DailyQuestion as Question, DailyToday, DailyTrack } from "../api/daily";
+import DailyFinished from "../components/daily/DailyFinished";
 import DailyQuestion from "../components/daily/DailyQuestion";
+import DailyRecord from "../components/daily/DailyRecord";
 import StreakCalendar from "../components/daily/StreakCalendar";
 import LoadError from "../components/LoadError";
 import { Skeleton } from "../components/Skeleton";
 import PageHead from "../components/ui/PageHead";
 import Segmented from "../components/ui/Segmented";
 import { useAuth } from "../context/AuthContext";
+import { useCelebrationHold } from "../hooks/useCelebrationHold";
 import { firstOpen, useDaily } from "../hooks/useDaily";
-import { useToast } from "../hooks/useToast";
+import { useFreshProgress } from "../hooks/useFreshProgress";
+import { TRACK_LABEL, trackLockNote } from "../lib/dailyFinish";
 import { dayLabel } from "../lib/day";
 import { scrollBehavior } from "../lib/motion";
-import { share } from "../lib/share";
 import "../styles/daily.css";
+import "../styles/today.css";
 
 const TRACKS: { value: DailyTrack; label: string }[] = [
-  { value: "BASIC", label: "금융 기초" },
-  { value: "CERT", label: "투운사 시험" },
+  { value: "BASIC", label: TRACK_LABEL.BASIC },
+  { value: "CERT", label: TRACK_LABEL.CERT },
 ];
 
 /** 하루 5문제를 한 문제씩 풀고 바로 해설을 본다. */
 export default function TodayPage() {
   const { today, error, reload, changeTrack, answer } = useDaily();
+  // 다 푼 화면과 학습 기록이 도토리와 연속 학습을 보여 준다. 열 때 한 번 다시 받는다.
+  useFreshProgress();
   const started = today?.questions.some(question => question.result) ?? false;
 
   return (
@@ -31,7 +37,10 @@ export default function TodayPage() {
         title="오늘의 학습"
         lead={today ? `${dayLabel(today.date, true)}. ${today.questions.length}문제를 풀고 바로 해설을 봐요.` : "하루 5문제를 풀고 바로 해설을 봐요."}
         actions={today && (
-          <Segmented label="과목" options={TRACKS} value={today.track} onChange={changeTrack} disabled={started} />
+          <div className="today-track">
+            <Segmented label="과목" options={TRACKS} value={today.track} onChange={changeTrack} disabled={started} />
+            {started && <p className="today-track-note">{trackLockNote(today.track)}</p>}
+          </div>
         )}
       />
       {error && !today && <LoadError message={error} onRetry={reload} />}
@@ -49,13 +58,22 @@ function DailySet({ today, onAnswer, onReload }: {
 }) {
   const { isAuthenticated } = useAuth();
   const [index, setIndex] = useState(() => firstOpen(today.questions));
+  // 이 화면에서 문제를 옮겨 다닌 적이 있는지. 그 뒤에 다 푼 화면이 뜨면 제목으로 초점을 옮긴다.
+  const [moved, setMoved] = useState(false);
   const answered = today.questions.filter(question => question.result).length;
   const current = today.questions[index];
+  // 문제와 해설을 보는 동안에는 축하 창을 미룬다. 다 푼 화면으로 넘어가면 차례로 뜬다.
+  useCelebrationHold(current !== undefined);
+
+  const go = (position: number) => {
+    setIndex(position);
+    setMoved(true);
+  };
 
   return (
     <div className="daily-layout">
       <div className="daily-main">
-        <Progress questions={today.questions} index={index} onSelect={setIndex} />
+        <Progress questions={today.questions} index={index} onSelect={go} />
         {current ? (
           <DailyQuestion
             key={current.id}
@@ -63,25 +81,31 @@ function DailySet({ today, onAnswer, onReload }: {
             last={answered === today.questions.length}
             onAnswer={choiceId => onAnswer(current, choiceId)}
             onNext={() => {
-              setIndex(nextOpen(today.questions, index));
+              go(nextOpen(today.questions, index));
               window.scrollTo({ top: 0, behavior: scrollBehavior() });
             }}
             onReload={onReload}
           />
         ) : (
-          <Finished today={today} member={isAuthenticated} />
+          <DailyFinished
+            today={today}
+            member={isAuthenticated}
+            arrived={moved}
+            onReview={position => {
+              go(position);
+              window.scrollTo({ top: 0, behavior: scrollBehavior() });
+            }}
+          />
         )}
       </div>
       <aside className="daily-aside" aria-label="학습 기록">
-        {today.stats && <StreakCalendar stats={today.stats} today={today.date} />}
+        {isAuthenticated ? <DailyRecord stats={today.stats} today={today.date} />
+          : today.stats && <StreakCalendar stats={today.stats} today={today.date} />}
         {!isAuthenticated && (
           <p className="daily-aside-note">
             지금은 이 브라우저에만 기록돼요. <Link to="/login" state={{ from: "/today" }}>로그인</Link>하면 오늘 푼 답을 계정으로 옮기고,
             틀린 문제를 날짜에 맞춰 다시 내 드려요.
           </p>
-        )}
-        {answered > 0 && answered < today.questions.length && (
-          <p className="daily-aside-note">과목은 첫 문제를 풀기 전에만 바꿀 수 있어요.</p>
         )}
       </aside>
     </div>
@@ -114,60 +138,6 @@ function Progress({ questions, index, onSelect }: { questions: Question[]; index
         );
       })}
     </ol>
-  );
-}
-
-/** 문제와 정답은 넣지 않는다. 받은 사람도 같은 문제를 풀 수 있다. */
-function shareText(today: DailyToday, correct: number): string {
-  const marks = today.questions.map(question => (question.result?.correct ? "🟢" : "⚪")).join("");
-  const streak = today.stats && today.stats.streak > 1 ? `, ${today.stats.streak}일째 이어 가는 중` : "";
-  return `나란 오늘의 학습, ${dayLabel(today.date)}\n${marks} ${today.questions.length}문제 중 ${correct}개${streak}`;
-}
-
-function Finished({ today, member }: { today: DailyToday; member: boolean }) {
-  const toast = useToast();
-  const correct = today.questions.filter(question => question.result?.correct).length;
-  const total = today.questions.length;
-  const missed = total - correct;
-  const shareResult = async () => {
-    const message = await share(shareText(today, correct), "/today");
-    if (message) toast.show(message);
-  };
-  return (
-    <section className="daily-finished" aria-labelledby="daily-finished-title">
-      <h2 id="daily-finished-title">{total}문제 중 {correct}개를 맞혔어요</h2>
-      <p>
-        {missed === 0 ? "모두 맞혔어요. 시간이 지나 잊을 때쯤 같은 문제로 다시 확인해요."
-          : member ? `놓친 ${missed}문제는 내일부터 다시 나와요. 해설을 한 번 더 보고 마무리하세요.`
-          : `놓친 ${missed}문제의 해설을 한 번 더 보고 마무리하세요.`}
-      </p>
-      <ul className="daily-recap">
-        {today.questions.map(question => question.result && (
-          <li key={question.id} className={question.result.correct ? "is-correct" : "is-wrong"}>
-            <span className="daily-recap-mark">{question.result.correct ? "맞음" : question.result.selectedChoiceId === null ? "모름" : "틀림"}</span>
-            <div>
-              <strong>{question.choices.find(choice => choice.id === question.result?.correctChoiceId)?.text}</strong>
-              <p>{question.passage ?? question.prompt}</p>
-            </div>
-            <Link to={question.result.link.to}>더 보기</Link>
-          </li>
-        ))}
-      </ul>
-      {member ? (
-        <div className="daily-next">
-          <Link className="btn btn-primary" to={today.track === "CERT" ? "/academy/cert-lab" : "/learn"}>{today.track === "CERT" ? "투운사 문제 더 풀기" : "개념 하나 더 배우기"}</Link>
-          <button type="button" className="btn btn-secondary" onClick={shareResult}>결과 공유하기</button>
-          <Link to="/me?tab=wrong">틀린 문제 모아 보기</Link>
-        </div>
-      ) : (
-        <div className="daily-next">
-          <Link className="btn btn-primary" to="/login" state={{ from: "/today", tab: "signup" }}>가입하고 기록 남기기</Link>
-          <button type="button" className="btn btn-secondary" onClick={shareResult}>결과 공유하기</button>
-          <Link to="/login" state={{ from: "/today" }}>이미 계정이 있어요</Link>
-        </div>
-      )}
-      {toast.node}
-    </section>
   );
 }
 

@@ -1,0 +1,51 @@
+/* 가입 직후 안내(/welcome): 두 걸음과 마친 화면. 한 가지만 묻는 화면이라 좁은 한 줄로 둔다. */
+.welcome { max-width: 640px; }
+
+.welcome-progress p { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 8px; color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; font-variant-numeric: tabular-nums; }
+.welcome h1 { margin: 32px 0 0; color: var(--text); font-size: var(--fs-title); font-weight: 800; line-height: 1.28; letter-spacing: -0.025em; }
+.welcome h1:focus-visible { outline: 0; }
+.welcome-lead { margin: 10px 0 0; color: var(--text-muted); line-height: 1.65; }
+
+/* 고르는 칸. 고른 칸은 테두리를 글자색으로 바꿔 알린다. */
+.welcome-choices { display: grid; gap: 10px; margin-top: 28px; }
+.welcome-choice { display: grid; grid-template-columns: 18px auto minmax(0, 1fr); gap: 14px; align-items: center; padding: 16px 18px; border: 1px solid var(--border-strong); border-radius: var(--r-3); background: var(--surface); cursor: pointer; }
+.is-days .welcome-choice { grid-template-columns: 18px minmax(0, 1fr); }
+.welcome-choice:hover { border-color: var(--text-faint); }
+.welcome-choice:has(input:checked) { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.welcome-choice:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.welcome-choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+.welcome-choice input:focus-visible { outline: 0; }
+.welcome-choice-text { display: grid; gap: 2px; }
+.welcome-choice-text strong { font-size: 17px; font-weight: 700; line-height: 1.4; }
+.welcome-choice-text span { color: var(--text-muted); font-size: var(--fs-small); line-height: 1.55; }
+.welcome-note { margin: 14px 0 0; color: var(--text-muted); font-size: var(--fs-small); }
+.welcome .notice { margin-top: 16px; }
+
+.welcome-move { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 28px; }
+.welcome-move > .btn-secondary { margin-right: auto; }
+.welcome-move .btn-primary { min-width: 148px; }
+.welcome-skip { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 28px 0 0; padding-top: 8px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+.welcome-skip button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* 마친 화면 */
+.welcome-done { display: grid; justify-items: center; text-align: center; }
+.welcome-art { line-height: 0; }
+.welcome-kicker { margin: 14px 0 0; color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; }
+.welcome-done h1 { margin-top: 6px; }
+.welcome-done .welcome-lead { max-width: 32em; text-wrap: balance; }
+.welcome-recap { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; margin: 28px 0 0; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); }
+.welcome-recap > div { min-width: 0; padding: 16px 10px; }
+.welcome-recap > div + div { border-left: 1px solid var(--border); }
+.welcome-recap dt { color: var(--text-muted); font-size: var(--fs-small); line-height: 1.5; }
+.welcome-recap dd { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 4px 0 0; font-size: 20px; font-weight: 800; line-height: 1.35; letter-spacing: var(--ls-title); font-variant-numeric: tabular-nums; }
+.welcome-with { justify-self: stretch; margin: 24px 0 8px; color: var(--text-muted); font-size: var(--fs-caption); font-weight: 600; text-align: left; }
+.welcome-done .celebrate-badges { margin-top: 0; }
+.welcome-done .welcome-move { justify-content: center; width: 100%; }
+
+@media (max-width: 560px) {
+  .welcome h1 { margin-top: 24px; font-size: 26px; }
+  .welcome-choices { margin-top: 22px; }
+  .welcome-choice { gap: 12px; padding: 14px; }
+  .welcome-move .btn { flex: 1 1 auto; }
+  .welcome-recap dd { font-size: 17px; }
+}
