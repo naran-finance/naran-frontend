@@ -151,7 +151,7 @@ function Board({ userId, symbols, symbol }: { userId: string; symbols: Product[]
     const title = `${symbol.name} ${frameLabel(timeframe)} 차트 작도`;
     const lines = [
       `종목: ${symbol.name} (${symbol.code})`,
-      `봉 간격: ${frameLabel(timeframe)}${chart.data && isExample(chart.data.barSource) ? " (예시 데이터)" : ""}`,
+      `봉 간격: ${frameLabel(timeframe)}${chart.data && isExample(chart.data.barSource) ? " (예시 자료)" : ""}`,
       `그은 선: ${drawings.map(item => nameOf(item, drawings)).join(", ")}`,
       result && !stale
         ? `과거에 같은 신호 ${result.analysis.backtest.tradeCount}번, 비용을 빼고 이익 ${winsOf(result.analysis.backtest)}번, 모두 합쳐 ${signedPct(result.analysis.backtest.totalReturnPct)}`
@@ -217,7 +217,7 @@ function Board({ userId, symbols, symbol }: { userId: string; symbols: Product[]
             {legend.length > 0 && <ChartKey items={legend} />}
             <p>지금 종가: {readNow(bars, bands, levels, timeframe).join(", ")}</p>
             <p>
-              {isExample(chart.data.barSource) && <Tag>예시 데이터</Tag>}{" "}
+              {isExample(chart.data.barSource) && <Tag>예시 자료</Tag>}{" "}
               {timeframe !== "1D" ? "60분, 15분, 5분 봉은 일봉으로 만든 값이에요. 실제 장중 가격이 아니에요."
                 : isExample(chart.data.barSource) ? "연습하려고 만든 시세예요. 실제 상품의 가격이 아니에요."
                 : "종가는 실제 값이고, 시가와 고가, 저가는 종가로 어림한 값이에요."}

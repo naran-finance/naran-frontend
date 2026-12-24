@@ -153,7 +153,7 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
       "손절 기준 없이 다시 오르기를 기다리며 버티는 경우",
     ],
     practice: [
-      { to: "/replay", label: "차트 복기", note: "예시 데이터로 만든 차트에서 판단과 근거를 기록하고 결과와 비교해요." },
+      { to: "/replay", label: "차트 복기", note: "실제로 있었던 환율과 금리, 만들어 낸 주식 차트에서 판단과 근거를 기록하고 결과와 비교해요." },
       { to: "/market", label: "시장 지표", note: "실제 주식 차트에서 추세와 거래량을 관찰해요." },
       { to: "/glossary?q=이동평균", label: "용어 사전, 이동평균", note: "차트 용어의 정의를 확인해요." },
     ],

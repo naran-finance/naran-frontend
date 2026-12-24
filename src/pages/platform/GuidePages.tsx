@@ -99,22 +99,22 @@ export function AboutPage() {
             <li>돈을 받는 회원방이나 종목을 알려 주는 방을 운영하지 않아요.</li>
           </ul>
         </Part>
-        <Part title="실제 데이터와 예시 데이터">
+        <Part title="실제 자료와 예시 자료">
           <dl>
             <div>
-              <dt>실제 데이터</dt>
-              <dd>{pageLabel("/market")}의 환율, 금리, 물가는 미국 연준, 유럽중앙은행, 미국 노동통계국이 발표한 값이고, 미국 주식 차트는 TradingView가 보여 주는 화면이에요.</dd>
+              <dt>실제 자료</dt>
+              <dd>{pageLabel("/market")}의 환율, 금리, 물가는 미국 연준, 유럽중앙은행, 미국 노동통계국이 발표한 값이에요. {pageLabel("/predict")}와 {pageLabel("/replay")}의 실제 장면도 이 환율과 금리의 지난 기록을 써요. 미국 주식 차트는 TradingView가 보여 주는 화면이에요.</dd>
             </div>
             <div>
-              <dt>예시 데이터</dt>
-              <dd>{["/predict", "/replay", "/chart-lab", "/studio"].map(pageLabel).join(", ")}는 만든 가격으로 연습해요.{!data.funds && " 아직 메뉴에 올리지 않은 ETF 화면의 이름, 가격, 보수도 만든 숫자예요."}</dd>
+              <dt>예시 자료</dt>
+              <dd>{pageLabel("/replay")}의 주식 시나리오, {pageLabel("/chart-lab")}, {pageLabel("/studio")}는 만든 가격으로 연습해요. {pageLabel("/predict")}도 실제 기록을 받지 못한 때에는 만든 가격을 써요.{!data.funds && " 아직 메뉴에 올리지 않은 ETF 화면의 이름, 가격, 보수도 만든 숫자예요."}</dd>
             </div>
             <div>
               <dt>준비 중</dt>
               <dd>한국은행 기준금리, 국내 주식 시세{!data.funds && ", 실제 ETF 자료"}는 연결을 준비하고 있어요.</dd>
             </div>
           </dl>
-          <p>자료마다 출처와 기준일을 적고, 만든 숫자에는 예시 데이터라고 표시해요.</p>
+          <p>자료마다 출처와 기준일을 적고, 만든 숫자에는 예시라고 표시해요.</p>
         </Part>
         <Part title="무료 베타">
           <p>

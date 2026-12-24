@@ -18,7 +18,7 @@ export default function Verdict({ result, setup }: { result: StudioSimulationRes
           검증 구간에서 이 규칙은 <span className={`chg ${tone(metrics.oosReturnPct)}`}>{signedPct(metrics.oosReturnPct, 1)}</span>, 그냥 들고 있었다면 <span className={`chg ${tone(held.validation)}`}>{signedPct(held.validation, 1)}</span>로 {verdict}.
         </p>
       </div>
-      {result.dataSource === "SAMPLE" && <p className="bt-text"><Tag>예시 데이터</Tag> 연습하려고 만든 시세예요. 실제 상품의 가격이 아니에요.</p>}
+      {result.dataSource === "SAMPLE" && <p className="bt-text"><Tag>예시 자료</Tag> 연습하려고 만든 시세예요. 실제 상품의 가격이 아니에요.</p>}
       <p className="bt-text">
         검증 구간은 {date(result.splitDate)}부터 {date(series[series.length - 1].date)}까지예요. 앞쪽 {setup.trainRatioPct}%에서 살펴본 규칙이 그 뒤에도 통했는지 따로 확인해요.
       </p>

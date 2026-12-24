@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
+import { scenesApi } from "../api/scenes";
 import { predictRecordsApi } from "../api/predictRecords";
 import Icon, { type IconName } from "../components/Icon";
 import { loadScore } from "../components/predict/round";
@@ -13,7 +14,7 @@ import { pageLabel } from "../content/nav";
 import { useAuth } from "../context/AuthContext";
 import { useCapabilities } from "../context/CapabilitiesContext";
 import { useLoad } from "../hooks/useLoad";
-import { predictLine, priceKind, quantKind, replayLine } from "../lib/labRecord";
+import { predictLine, priceKind, quantKind, replayLine, roundKind } from "../lib/labRecord";
 import "../styles/lab.css";
 
 /** 규칙과 숫자로 확인하는 실험. kind를 적지 않은 것은 상품 시세를 쓰고, 그 출처는 자료 상태 알림에서 온다. */
@@ -38,7 +39,12 @@ export default function LabHubPage() {
   const predicts = useLoad(user ? `lab-predicts:${user.id}` : null, predictRecordsApi.summary);
   const quant = useLoad("lab-quant", api.getQuantOverview);
 
+  const scenes = useLoad("lab-scenes", scenesApi.list);
+  const series = useLoad("lab-series", api.getMarketSeries);
+
   const prices = priceKind(fundsSource);
+  const rounds = roundKind(series.data ? series.data.series.some(item => item.id === "USD_KRW" && item.value !== null) : null, prices);
+  const real = (scenes.data?.scenes.length ?? 0) > 0;
   const quantData = quantKind(quant.data);
   const open = replays.data?.find(session => session.status === "IN_PROGRESS");
   const solved = user ? (predicts.data?.total ?? 0) > 0 : here.played > 0;
@@ -52,8 +58,11 @@ export default function LabHubPage() {
           <div className="lab-card-head">
             <IconTile icon="replay" tone="teal" />
             <div>
-              <h2 className="lab-name">{pageLabel("/replay")} <Tag>예시 시세</Tag></h2>
-              <p>뒤를 가린 차트에서 얼마나 들고 있을지 정하고, 끝나면 내 판단과 근거를 돌아봐요.</p>
+              <h2 className="lab-name">{pageLabel("/replay")} {real && <Tag>실제 자료</Tag>} <Tag>예시 자료</Tag></h2>
+              <p>
+                {real ? "실제로 있었던 환율과 금리로 환전이나 대출 금리 고정을 정하고, 만들어 낸 주식 시세로 보유 비중을 정해요." : "뒤를 가린 차트에서 얼마나 들고 있을지 정해요."}
+                {" "}끝나면 내 판단과 근거를 돌아봐요.
+              </p>
             </div>
           </div>
           <dl className="lab-facts">
@@ -69,8 +78,8 @@ export default function LabHubPage() {
           <div className="lab-card-head">
             <IconTile icon="target" tone="plum" />
             <div>
-              <h2 className="lab-name">{pageLabel("/predict")} {prices && <Tag>{prices}</Tag>}</h2>
-              <p>뒤를 가린 차트를 보고 며칠 뒤에 오를지 내릴지 맞혀요.</p>
+              <h2 className="lab-name">{pageLabel("/predict")} {rounds && <Tag>{rounds}</Tag>}</h2>
+              <p>{rounds === "실제 자료" ? "실제로 있었던 환율과 금리의 차트에서 몇 주 뒤에 오를지 내릴지 맞혀요." : "뒤를 가린 차트를 보고 며칠 뒤에 오를지 내릴지 맞혀요."}</p>
             </div>
           </div>
           <dl className="lab-facts">
@@ -87,7 +96,7 @@ export default function LabHubPage() {
           <Link className="btn btn-primary" to="/predict">{solved ? "이어서 풀기" : "예측 시작하기"}</Link>
         </li>
       </ul>
-      <p className="lab-note">끝까지 마친 복기는 <Link to="/me/bias-report">{pageLabel("/me/bias-report")}</Link>에 모여서, 내 판단이 어느 쪽으로 쏠리는지 볼 수 있어요.</p>
+      <p className="lab-note">끝까지 마친 주식 시나리오는 <Link to="/me/bias-report">{pageLabel("/me/bias-report")}</Link>에 모여서, 내 판단이 어느 쪽으로 쏠리는지 볼 수 있어요.</p>
 
       <section className="section" aria-labelledby="lab-tools-title">
         <SectionHead id="lab-tools-title" title="규칙과 숫자로 확인하기" lead="감으로 정한 것이 과거에도 통했는지, 값을 바꿔 가며 계산해 봐요." />
