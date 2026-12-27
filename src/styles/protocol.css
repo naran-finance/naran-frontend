@@ -73,7 +73,7 @@
 .pt-raw-head h4 { margin: 0; }
 .pt-raw { margin: 10px 0 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface-soft); font-size: var(--fs-caption); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .pt-fields { max-height: 420px; overflow: auto; }
-.pt-fields td, .pt-fields tbody th { vertical-align: top; text-align: left; }
+.pt-fields td, .pt-fields tbody th { vertical-align: top; text-align: left; white-space: normal; }
 .pt-fields thead th { text-align: left; }
 .pt-fields code { overflow-wrap: anywhere; }
 .pt-fields small { display: block; color: var(--text-muted); font-size: var(--fs-caption); font-weight: 400; }
