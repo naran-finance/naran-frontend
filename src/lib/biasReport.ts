@@ -5,10 +5,10 @@ import type { BiasDataKind, BiasIndicator, BiasIndicatorKey, BiasLevel, BiasRepo
 const LEVEL_LABEL: Record<BiasLevel, string> = { LOW: "뚜렷하지 않음", WATCH: "일부 보임", HIGH: "뚜렷한 편" };
 
 const DATA_LABEL: Record<BiasDataKind, string> = {
-  SYNTHETIC: "예시 데이터",
-  SAMPLE: "예시 데이터",
+  SYNTHETIC: "예시 자료",
+  SAMPLE: "예시 자료",
   MARKET: "실제 과거 시세",
-  MIXED: "예시 데이터와 실제 과거 시세",
+  MIXED: "예시 자료와 실제 과거 시세",
   NONE: "기록 없음",
 };
 

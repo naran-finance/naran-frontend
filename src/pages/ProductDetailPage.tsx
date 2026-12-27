@@ -42,7 +42,7 @@ export default function ProductDetailPage() {
                   <section aria-labelledby="dg-concepts">
                     <h2 id="dg-concepts">먼저 배울 개념</h2>
                     <ul className="rows">
-                      {notes.concepts.map(({ slug, title }) => <li key={slug}><Link to={`/learn?concept=${encodeURIComponent(slug)}`}><strong>{title}</strong></Link></li>)}
+                      {notes.concepts.map(({ slug, title }) => <li key={slug}><Link to={`/learn/${encodeURIComponent(slug)}`}><strong>{title}</strong></Link></li>)}
                     </ul>
                   </section>
                 </>
@@ -60,7 +60,7 @@ export default function ProductDetailPage() {
           <p className="page-note">{plain(product.disclaimer)}</p>
         </>
       ) : failed ? <LoadError message="상품 설명을 불러오지 못했어요." onRetry={reload} />
-        : <PageSkeleton variant="article" label="상품 설명을 불러오는 중입니다" />}
+        : <PageSkeleton variant="article" label="상품 설명을 불러오는 중이에요" />}
     </main>
   );
 }

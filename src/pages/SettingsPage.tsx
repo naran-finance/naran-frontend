@@ -8,12 +8,14 @@ import ActivitySetting from "../components/settings/ActivitySetting";
 import BlockedMembers from "../components/settings/BlockedMembers";
 import DevicesSetting from "../components/settings/DevicesSetting";
 import EmailSetting from "../components/settings/EmailSetting";
+import ExportSetting from "../components/settings/ExportSetting";
 import LinkedAccounts from "../components/settings/LinkedAccounts";
 import MfaSetting from "../components/settings/MfaSetting";
 import NameSetting from "../components/settings/NameSetting";
 import PasswordSetting from "../components/settings/PasswordSetting";
 import ReminderSetting from "../components/settings/ReminderSetting";
 import SettingGroup from "../components/settings/SettingGroup";
+import WeeklyMailSetting from "../components/settings/WeeklyMailSetting";
 import WithdrawSetting from "../components/settings/WithdrawSetting";
 import Notice from "../components/ui/Notice";
 import PageHead from "../components/ui/PageHead";
@@ -39,7 +41,7 @@ export default function SettingsPage() {
       <PageHead title="계정 설정" lead="이름과 로그인 방법, 알림을 바꾸고 어디서 로그인했는지 볼 수 있어요." />
       {notice && <div className="set-notice"><Notice tone="good">{notice}</Notice></div>}
       {failed && <div className="set-notice"><LoadError message="계정 정보를 불러오지 못했어요." onRetry={reload} /></div>}
-      {!failed && !data && <PageSkeleton rows={6} label="계정 정보를 불러오는 중입니다" />}
+      {!failed && !data && <PageSkeleton rows={6} label="계정 정보를 불러오는 중이에요" />}
       {data && (
         <>
           <SettingGroup id="profile" title="내 정보">
@@ -55,7 +57,9 @@ export default function SettingsPage() {
           </SettingGroup>
           <SettingGroup id="more" title="알림과 그 밖의 설정">
             <ReminderSetting />
+            <WeeklyMailSetting />
             <BlockedMembers />
+            <ExportSetting hasPassword={data.security.hasPassword} onDone={reload} />
             <WithdrawSetting hasPassword={data.security.hasPassword} />
           </SettingGroup>
         </>

@@ -55,5 +55,7 @@ export const securityApi = {
   enrollMfa: () => post<MfaEnrollment>("/auth/mfa/enroll"),
   confirmMfa: (code: string) => post<{ codes: string[] }>("/auth/mfa/confirm", { code }).then(data => data.codes),
   renewRecoveryCodes: (code: string) => post<{ codes: string[] }>("/auth/mfa/recovery-codes", { code }, withCode).then(data => data.codes),
+  /** 내 자료가 든 압축 파일. 기록이 많으면 만드는 데 시간이 걸린다. */
+  exportData: (password: string) => post<Blob>("/me/export", { password }, { file: true, timeoutMs: 60_000 }),
   disableMfa: (code: string) => post<void>("/auth/mfa/disable", { code }, withCode),
 };

@@ -7,9 +7,11 @@ import {
   type CommunityPostSummary,
   type PostCategory,
 } from "../../api/client";
+import { topicFrom, type TopicKey } from "../../lib/communityTopic";
 import { getDoranEmoticonMeta, type DoranEmoticonCode } from "../DoranEmoticon";
 
 export const CATEGORIES: { value: PostCategory; label: string }[] = [
+  { value: "QUESTION", label: "질문" },
   { value: "STUDY", label: "학습 노트" },
   { value: "MARKET", label: "주식과 ETF" },
   { value: "QUANT", label: "전략 검증" },
@@ -32,7 +34,12 @@ export interface PostFilter {
   q: string;
   /** 내가 쓴 글만 */
   mine: boolean;
+  /** 이 주제에 묶인 글만 */
+  topic: TopicKey | null;
 }
+
+/** 질문하는 법을 적은 운영팀 글. 서버가 처음 뜰 때 넣는다(CommunityOfficialSeeder). 넣지 않은 곳도 있어 링크를 걸기 전에 있는지 본다. */
+export const GUIDE_POST = "post-official-asking";
 
 /** 댓글과 대화 한 줄에 담는 것 */
 export interface Message {
@@ -57,11 +64,15 @@ const COMMENTS = 50;
 const unique = <T extends { id: string }>(items: T[]): T[] => [...new Map(items.map(item => [item.id, item])).values()];
 
 /** 앞에서부터 pages쪽까지. 읽는 사이 새 글이 올라오면 쪽이 밀려 같은 글이 두 번 올 수 있어 한 번만 남긴다. */
-export async function loadPosts({ category, sort, q, mine }: PostFilter, pages: number) {
+export async function loadPosts({ category, sort, q, mine, topic }: PostFilter, pages: number) {
   const query = new URLSearchParams({ sort, size: String(POSTS) });
   if (category) query.set("category", category);
   if (q) query.set("q", q);
   if (mine) query.set("mine", "true");
+  if (topic) {
+    query.set("topicType", topic.type);
+    query.set("topicKey", topic.key);
+  }
   const got = await Promise.all(Array.from({ length: pages }, (_, page) =>
     request<{ items: CommunityPostSummary[]; total: number; hasNext: boolean }>(`/community/posts?${query}&page=${page}`)));
   return { items: unique(got.flatMap(page => page.items)), total: got[0].total, hasNext: got[got.length - 1].hasNext, pages };
@@ -109,11 +120,12 @@ function clean(raw: string | null, max: number, lines: boolean): string {
 /** 전략 백테스트와 차트 작도의 결과를 글로 쓰러 올 때 주소에 붙는 값 */
 export const HANDOVER = ["shareRun", "prefillTitle", "prefillBody"];
 
+/** 주제를 묶어 쓰러 왔으면 분류는 질문에서 시작한다. 묶는 주제는 글감이 아니라 주소에 남는다(topicFrom). */
 export function draftFrom(params: URLSearchParams): Draft {
   const handed = HANDOVER.some(name => params.has(name));
   const category = CATEGORIES.find(item => item.value === params.get("category"))?.value;
   return {
-    category: handed ? "QUANT" : category ?? "FREE",
+    category: handed ? "QUANT" : category ?? (topicFrom(params) ? "QUESTION" : "FREE"),
     title: clean(params.get("prefillTitle"), 160, false),
     body: clean(params.get("prefillBody"), 4000, true),
     sticker: null,

@@ -1,0 +1,27 @@
+/* 화면 맨 위의 공지 띠. 머리글 위에 놓이고 화면을 내리면 함께 올라간다. 급한 공지는 먹색 면(.ink)으로 바뀐다. */
+.ann { border-bottom: 1px solid var(--border); background: var(--surface-paper); color: var(--text); font-size: var(--fs-small); line-height: 1.5; }
+.ann-in { display: flex; align-items: center; gap: 12px; width: min(100% - 64px, 1200px); min-height: 44px; margin: 0 auto; padding: 4px 0; }
+.ann-in > .tag { flex: none; }
+.ann-title { flex: 1; min-width: 0; margin: 0; padding: 6px 0; font-weight: 600; overflow-wrap: anywhere; }
+.ann-actions { display: flex; flex: none; align-items: center; gap: 2px; }
+.ann-go { display: inline-flex; align-items: center; gap: 2px; min-height: 36px; padding: 0 8px; border: 0; border-radius: var(--r-2); background: none; color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; white-space: nowrap; }
+.ann-go:hover { background: var(--surface-soft); color: var(--text); }
+.ann-close { width: 36px; height: 36px; margin-right: -8px; }
+.ann-body { width: min(100% - 64px, 1200px); margin: 0 auto; padding: 0 0 14px; }
+.ann-body p { max-width: var(--measure); margin: 0; color: var(--text-muted); line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+  .ann-in, .ann-body { width: calc(100% - 32px); }
+}
+
+/* 좁은 화면에서는 제목이 한 줄을 다 쓰고 단추는 그 아래로 내려간다. */
+@media (max-width: 640px) {
+  .ann-in { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 0 10px; }
+  .ann-in > .tag { margin-top: 7px; }
+  .ann-actions { grid-column: 2; grid-row: 2; margin: -2px 0 2px -8px; }
+  .ann-close { grid-column: 3; grid-row: 1; }
+}
+
+@media print {
+  .ann { display: none; }
+}

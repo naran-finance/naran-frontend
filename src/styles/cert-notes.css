@@ -1,0 +1,161 @@
+/* 투운사 핵심 정리, 공식집, 문항 하나 */
+.cn-tools { margin-bottom: 12px; }
+.cn-count { margin: 0 0 12px; color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.cn-subject { margin-top: 32px; }
+.cn-count + .cn-subject { margin-top: 8px; }
+.cn-subject > h2 { margin: 0 0 12px; font-size: 18px; font-weight: 700; line-height: 1.4; }
+.cn-marks { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; }
+.cn-score { color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 단원 정리. 휴대폰에서 한 손으로 읽게 덩어리를 짧게 끊는다. */
+.cn-chapter { max-width: 760px; word-break: keep-all; overflow-wrap: break-word; }
+.cn-split { margin-top: 8px; }
+.cn-chapter > section { margin-top: 40px; }
+.cn-bar + section { margin-top: 24px; }
+.cn-chapter h2 { margin: 0 0 12px; font-size: var(--fs-section); font-weight: 700; line-height: 1.35; letter-spacing: var(--ls-title); }
+.cn-bar { position: sticky; z-index: 5; top: var(--header-height); display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 6px 0; border-bottom: 1px solid var(--border); background: var(--bg); }
+
+.cn-points { margin: 0; padding: 0; border-top: 1px solid var(--border-strong); list-style: none; counter-reset: point; }
+.cn-points > li { position: relative; padding: 16px 0 10px 34px; border-bottom: 1px solid var(--border); counter-increment: point; }
+.cn-points > li::before { content: counter(point); position: absolute; top: 18px; left: 0; color: var(--text-faint); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cn-points > li > p { margin: 0; font-size: 17px; line-height: 1.75; }
+.cn-points .refs, .cn-table-box .refs { margin-top: 4px; }
+/* 접힌 근거는 한 줄만 차지해 외울 글을 가리지 않게 한다. */
+.cn-chapter .refs:not([open]) summary, .cn-formula .refs:not([open]) summary { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text-muted); font-size: var(--fs-caption); }
+.cn-points > li > .cn-change { margin-top: 8px; color: var(--text-muted); font-size: 15px; line-height: 1.65; }
+.cn-change .tag { margin-right: 4px; vertical-align: 1px; }
+
+/* 가린 말. 자리와 줄바꿈은 그대로 두고 글자만 숨긴다. */
+.cn-word { display: inline; padding: 1px 6px; border: 0; border-radius: var(--r-1); background: var(--surface-soft); box-shadow: inset 0 0 0 1px var(--text-faint); color: inherit; font: inherit; font-weight: 700; line-height: 1.4; text-align: left; vertical-align: baseline; }
+.cn-word > span { visibility: hidden; }
+.cn-word.is-open { box-shadow: none; }
+.cn-word.is-open > span { visibility: visible; }
+.cn-word:hover:not(.is-open) { background: var(--border-strong); }
+
+.cn-table-box + .cn-table-box { margin-top: 28px; }
+.cn-table-box h3 { margin: 0 0 10px; font-size: 17px; font-weight: 700; }
+.cn-table { width: 100%; border: 1px solid var(--border); border-radius: var(--r-3); border-spacing: 0; background: var(--surface); font-size: 15px; line-height: 1.6; overflow: hidden; }
+.cn-table :is(th, td) { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.cn-table thead th { background: var(--surface-paper); color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; }
+.cn-table tbody th { width: 26%; font-weight: 600; }
+.cn-table tbody tr:last-child > * { border-bottom: 0; }
+
+/* 공식 */
+.cn-group + .cn-group { margin-top: 20px; }
+.cn-group-name { margin: 0 0 8px; color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; }
+.cn-formula { border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); word-break: keep-all; overflow-wrap: break-word; scroll-margin-top: calc(var(--header-height) + 16px); }
+.cn-formula + .cn-formula { margin-top: 8px; }
+.cn-formula > summary { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 18px; cursor: pointer; list-style: none; }
+.cn-formula > summary::-webkit-details-marker { display: none; }
+.cn-formula > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: 0 4px 4px auto; border-right: 1.5px solid var(--text-muted); border-bottom: 1.5px solid var(--text-muted); transform: rotate(45deg); }
+.cn-formula[open] > summary::after { margin-bottom: -5px; transform: rotate(225deg); }
+.cn-formula h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.4; }
+.cn-formula h4 { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
+.cn-formula-body { display: grid; gap: 16px; padding: 0 18px 18px; font-size: 15px; line-height: 1.7; }
+.cn-formula-body > * { min-width: 0; }
+.cn-formula-body p { margin: 0; }
+.cn-formula-body .refs { margin: 0; }
+.cn-formula-body > .cn-expression { padding: 14px 16px; border-radius: var(--r-2); background: var(--surface-soft); font-size: 17px; font-weight: 700; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.cn-symbols { display: grid; gap: 6px; margin: 0; }
+.cn-symbols > div { display: grid; grid-template-columns: minmax(72px, 26%) minmax(0, 1fr); gap: 12px; }
+.cn-symbols dt { font-weight: 600; }
+.cn-symbols dd { margin: 0; color: var(--text-muted); }
+.cn-example .btn { margin-top: 10px; }
+.cn-steps { margin-top: 8px; font-variant-numeric: tabular-nums; }
+.cn-steps ol, .cn-pitfalls ul { display: grid; gap: 4px; margin: 0; padding-left: 20px; }
+.cn-steps p { margin-top: 8px; }
+.cn-formula-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.cn-formula-links a { padding-block: 4px; font-weight: 600; }
+.cn-list-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cn-list-head > * { margin: 0; }
+.cn-book :is(.cn-list-head, .cn-subject) { max-width: 840px; }
+
+/* 단원 아래쪽: 문제, 읽음, 앞뒤 단원 */
+.cn-side { position: sticky; top: calc(var(--header-height) + 20px); display: grid; gap: 14px; }
+.cn-question-list { margin: 0; padding: 0; list-style: none; }
+.fold > .cn-question-list { gap: 0; padding: 0; }
+.cn-question-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--border); }
+.cn-question-list a { color: var(--text); font-weight: 600; }
+.cn-question-list a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cn-question-list span { flex: none; font-size: var(--fs-small); }
+.cn-done { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 32px; }
+.cn-done .btn { flex: none; }
+.cn-done span { color: var(--text-muted); font-size: var(--fs-small); }
+.cn-near { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+.cn-near a { padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); color: var(--text); font-weight: 600; line-height: 1.45; word-break: keep-all; }
+.cn-near a:hover { border-color: var(--text-faint); }
+.cn-near small { display: block; margin-bottom: 2px; color: var(--text-muted); font-size: var(--fs-caption); font-weight: 400; }
+.cn-near .is-next { grid-column: 2; text-align: right; }
+
+/* 문항 하나 */
+.cn-one { max-width: 760px; }
+.cn-one h1 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.5; letter-spacing: -0.01em; text-wrap: pretty; }
+.cn-one .ct-outcome h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+.cn-one .ct-outcome.is-correct h2 { color: var(--good-text); }
+.cn-one .ct-outcome.is-wrong h2 { color: var(--danger-text); }
+.cn-one > .notice { margin-top: 20px; }
+
+@media (max-width: 960px) {
+  .cn-split { gap: 0; }
+  .cn-side { position: static; margin-top: 32px; }
+  .cn-side .btn { justify-self: start; }
+}
+
+@media (max-width: 720px) {
+  .cn-one h1 { font-size: 19px; }
+  .cn-chapters > li { flex-wrap: wrap; gap: 8px; }
+  .cn-chapters > li > a { flex-basis: 100%; }
+  .cn-marks { justify-content: flex-start; }
+  .cn-marks:empty { display: none; }
+  .cn-tools .seg { width: 100%; }
+  .cn-tools .seg button { flex: 1; padding-inline: 6px; }
+  .cn-points > li { padding-left: 32px; }
+  .cn-near { grid-template-columns: minmax(0, 1fr); }
+  .cn-near .is-next { grid-column: auto; }
+
+  /* 표의 줄 하나를 카드 하나로 바꾼다. 칸 이름은 값 위에 적는다. */
+  .cn-table, .cn-table tbody { display: block; border: 0; background: none; border-radius: 0; }
+  .cn-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cn-table tbody tr { display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); }
+  .cn-table tbody tr + tr { margin-top: 8px; }
+  .cn-table tbody :is(th, td) { display: block; width: auto; padding: 0; border: 0; }
+  .cn-table tbody th { font-size: var(--fs-body); font-weight: 700; }
+  .cn-table tbody td { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; margin-top: 8px; }
+  .cn-table tbody td::before { content: attr(data-label); color: var(--text-muted); font-size: var(--fs-small); line-height: 1.7; }
+}
+
+/* 인쇄: 화면 도구를 빼고 공식을 모두 펼쳐 A4 두 단으로 흘린다. 어두운 화면에서 인쇄해도 흰 바탕에 검은 글자로 나온다. */
+@media print {
+  @page { size: A4; margin: 14mm 12mm; }
+  :root, :root[data-theme="dark"] {
+    --bg: #ffffff; --surface: #ffffff; --surface-paper: #ffffff; --surface-soft: #f2f2f2;
+    --border: #cccccc; --border-strong: #999999; --text: #000000; --text-muted: #333333; --text-faint: #555555;
+  }
+  .page:has(.cn-formula, .cn-chapter) { width: 100%; padding: 0; }
+  .cn-tools, .cn-bar, .cn-side, .cn-questions, .cn-done, .cn-near, .cn-list-head, .cn-formula-links, .cn-example .btn, .cn-book .page-head-actions, .cn-book .page-head p,
+  .page-trail, .cn-formula .refs, .cn-chapter .refs, .cn-formula > summary::after { display: none; }
+  .cn-word { box-shadow: none; background: none; padding: 0; }
+  .cn-word > span { visibility: visible; }
+  .cn-book .page-head { margin-bottom: 4mm; }
+  .cn-book .page-head h1 { font-size: 18pt; }
+  .cn-split { display: block; }
+  .cn-chapter { max-width: none; }
+  .cn-book .ct-source summary::after { display: none; }
+  .cn-book .ct-source summary { min-height: 0; padding: 0; font-size: 8.5pt; }
+  .cn-book .cn-subject { max-width: none; margin-top: 5mm; columns: 2; column-gap: 7mm; }
+  .cn-book .cn-subject > h2 { column-span: all; margin-bottom: 3mm; font-size: 13pt; }
+  .cn-group + .cn-group { margin-top: 3mm; }
+  .cn-group-name { margin-bottom: 1.5mm; font-size: 8.5pt; break-after: avoid; }
+  .cn-formula { border-radius: 0; border-width: 1px 0 0; break-inside: avoid; }
+  .cn-formula + .cn-formula { margin-top: 2mm; }
+  .cn-formula > summary { min-height: 0; padding: 1.5mm 0 1mm; }
+  .cn-formula h3 { font-size: 10.5pt; }
+  .cn-formula h4 { margin-bottom: 0.5mm; font-size: 8.5pt; }
+  .cn-formula-body { gap: 1.5mm; padding: 0 0 2mm; font-size: 8.5pt; line-height: 1.45; }
+  .cn-formula-body > .cn-expression { padding: 1.5mm 2mm; font-size: 9.5pt; line-height: 1.45; print-color-adjust: exact; }
+  .cn-symbols { gap: 0.5mm; }
+  .cn-steps, .cn-steps[hidden] { display: block; margin-top: 1mm; }
+  .cn-steps ol, .cn-pitfalls ul { gap: 0; padding-left: 4mm; }
+  .cn-steps p { margin-top: 0.5mm; }
+  .cn-points > li, .cn-table tr { break-inside: avoid; }
+}

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import type { StyleCheckResponse } from "../../api/types";
+import { conceptPath } from "../../lib/learnLinks";
 import { gapMessage } from "../diagnosis/gap";
 import { plain } from "../diagnosis/plain";
 import { PROFILES } from "../diagnosis/profiles";
@@ -48,7 +49,7 @@ export default function StyleResult({ result }: { result: StyleCheckResponse }) 
               <li key={link.code}>
                 {plain(link.message)}
                 <span>
-                  {link.concepts.slice(0, 2).map(item => <Link key={item.slug} to={`/learn?concept=${encodeURIComponent(item.slug)}`}>{item.title}</Link>)}
+                  {link.concepts.slice(0, 2).map(item => <Link key={item.slug} to={conceptPath(item.slug)}>{item.title}</Link>)}
                   {link.terms.slice(0, 2).map(item => <Link key={item.slug} to={`/glossary/${encodeURIComponent(item.slug)}`}>{item.title}(용어)</Link>)}
                 </span>
               </li>

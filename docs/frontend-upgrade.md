@@ -235,7 +235,7 @@ Google Fonts의 외부 CSS·폰트 요청은 제거했다. `font-display: swap`�
 백엔드 터미널에서:
 
 ```sh
-cd /Users/minkyu/MK/domain-study/oh-my-finance/omf-backend
+cd <작업 폴더>/naran-backend
 FINMATE_CORS_ALLOWED_ORIGINS=http://127.0.0.1:5180,http://localhost:5180 \
   mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=8081
 ```
@@ -243,7 +243,7 @@ FINMATE_CORS_ALLOWED_ORIGINS=http://127.0.0.1:5180,http://localhost:5180 \
 프런트 터미널에서:
 
 ```sh
-cd /Users/minkyu/MK/domain-study/oh-my-finance/omf-frontend
+cd <작업 폴더>/naran-frontend
 API_PROXY_TARGET=http://127.0.0.1:8081 VITE_API_BASE_URL=/api \
   npm run dev -- --host 127.0.0.1 --port 5180 --strictPort
 ```
@@ -271,7 +271,7 @@ Vite는 브라우저의 `/api` 요청을 8081로 전달한다. API 주소와 COR
 재실행:
 
 ```sh
-cd /Users/minkyu/MK/domain-study/oh-my-finance/omf-e2e
+cd <작업 폴더>/naran-e2e
 BASE_URL=http://127.0.0.1:5180 npx playwright test --project=desktop --project=mobile
 ```
 

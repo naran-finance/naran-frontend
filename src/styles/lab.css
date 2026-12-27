@@ -1,0 +1,42 @@
+/* 실험실 홈: 실험을 한 화면에서 고른다. 자료 종류는 이름 옆의 공용 태그로 밝힌다. */
+.lab-name .tag { margin-left: 6px; letter-spacing: 0; vertical-align: 2px; }
+
+/* 먼저 해 볼 두 가지. 두 카드의 설명, 기록, 단추가 같은 높이에 오도록 줄을 함께 쓴다. */
+.lab-main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.lab-card { display: grid; grid-row: span 3; grid-template-rows: auto 1fr auto; grid-template-rows: subgrid; row-gap: 20px; }
+.lab-card-head { display: flex; align-items: flex-start; gap: 16px; }
+.lab-card-head > div { min-width: 0; }
+.lab-card h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.4; letter-spacing: var(--ls-title); }
+.lab-card p { margin: 6px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.6; }
+.lab-card .btn { justify-self: start; }
+
+.lab-facts { display: grid; align-content: start; margin: 0; border-top: 1px solid var(--border); }
+.lab-facts > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 15px; line-height: 1.55; }
+.lab-facts dt { color: var(--text-muted); }
+.lab-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+.lab-note { margin: 14px 0 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+.lab-note a { font-weight: 600; }
+
+/* 규칙과 숫자로 확인하기. 목록의 설명 글 모양이 이름 옆 태그에는 닿지 않게 한다. */
+.rows.lab-tools > li > a .tag,
+.lab-more > li > a .tag { display: inline-flex; margin-top: 0; font-size: var(--fs-caption); line-height: 1.4; }
+.lab-tools > li > svg,
+.lab-more > li > svg { flex: none; color: var(--text-faint); }
+
+/* 더 해 보기: 위의 실험보다 작게, 상자 없이 줄로만 */
+.lab-extra .section-head h2 { font-size: var(--fs-lead); line-height: 1.4; }
+.lab-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; margin: 0; padding: 0; border-bottom: 1px solid var(--border); list-style: none; }
+.lab-more > li { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--border); }
+.lab-more > li > a { flex: 1; min-width: 0; color: var(--text); }
+.lab-more > li > a strong { display: block; font-size: var(--fs-body); font-weight: 600; line-height: 1.5; }
+.lab-more > li > a > span { display: block; margin-top: 2px; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+.lab-more > li > a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 720px) {
+  .lab-main, .lab-more { grid-template-columns: minmax(0, 1fr); }
+  .lab-card { row-gap: 16px; }
+  .lab-card h2 { font-size: 18px; }
+  .lab-card .btn { justify-self: stretch; }
+  .lab-tools > li > svg { display: none; }
+}

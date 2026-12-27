@@ -6,9 +6,11 @@ import { useLoad } from "../../hooks/useLoad";
 import LoadError from "../LoadError";
 import { PageSkeleton } from "../Skeleton";
 import Notice from "../ui/Notice";
+import Tag from "../ui/Tag";
 import Choices from "./Choices";
 import Explanation from "./Explanation";
 import { GUEST_NOTES_MAX } from "./guestWrongNotes";
+import ReviewChapters from "./notes/ReviewChapters";
 import { useGrading } from "./questionHooks";
 
 const PAGE = 20;
@@ -33,7 +35,7 @@ function MemberNotes({ onGraded, onPractice }: { onGraded: (items: CertGradedIte
   const notes = useLoad("wrong-notes", api.getCertWrongNotes);
   const [shown, setShown] = useState(PAGE);
   if (notes.failed) return <LoadError message="틀린 문제를 불러오지 못했어요." onRetry={notes.reload} />;
-  if (!notes.data) return <PageSkeleton variant="article" label="틀린 문제를 불러오는 중입니다" />;
+  if (!notes.data) return <PageSkeleton variant="article" label="틀린 문제를 불러오는 중이에요" />;
   const { items } = notes.data;
   if (items.length === 0) return <Empty text="다시 풀 문제가 없어요. 문제를 풀다 틀리면 여기에 모여요." onPractice={onPractice} />;
   return (
@@ -45,6 +47,7 @@ function MemberNotes({ onGraded, onPractice }: { onGraded: (items: CertGradedIte
       {items.length > shown && (
         <button type="button" className="btn btn-secondary ct-more" onClick={() => setShown(count => count + PAGE)}>더 보기 ({items.length - shown}문제 남음)</button>
       )}
+      <ReviewChapters wrongIds={items.map(item => item.questionId)} />
     </>
   );
 }
@@ -67,6 +70,7 @@ function WrongQuestion({ item, onGraded }: { item: CertWrongNoteItem; onGraded: 
         <strong>{item.subjectName}</strong>
         <span>{item.topic}</span>
         <span>{date(item.lastAttemptedAt)}에 틀림</span>
+        {item.reviewed && <Tag tone="good">검수 완료</Tag>}
       </p>
       <h3>{item.prompt}</h3>
       <Choices
@@ -119,6 +123,7 @@ function GuestNotes({ items, onPractice }: { items: CertGradedItem[]; onPractice
           </li>
         ))}
       </ul>
+      <ReviewChapters wrongIds={items.map(item => item.questionId)} />
     </>
   );
 }

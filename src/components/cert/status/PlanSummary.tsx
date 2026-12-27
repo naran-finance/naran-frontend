@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { certPlanApi, type CertPlanStatus } from "../../../api/certPlan";
 import { useAction } from "../../../hooks/useAction";
-import { addDays, dayLabel, todayKst } from "../../../lib/day";
+import { useToast } from "../../../hooks/useToast";
+import { addDays, todayKst } from "../../../lib/day";
 import Notice from "../../ui/Notice";
+import { dayOf } from "../certText";
 
 const GOALS = [5, 10, 20, 30, 40, 50, 70, 100];
 const SCHEDULE = "https://license.kofia.or.kr/";
@@ -11,6 +13,7 @@ const SCHEDULE = "https://license.kofia.or.kr/";
 export default function PlanSummary({ status, onSaved }: { status: CertPlanStatus; onSaved: () => void }) {
   const { today, totalQuestions, solvedQuestions, wrongQuestions, perDay } = status;
   const [editing, setEditing] = useState(!today.saved);
+  const toast = useToast();
   const left = totalQuestions - solvedQuestions;
 
   return (
@@ -19,7 +22,17 @@ export default function PlanSummary({ status, onSaved }: { status: CertPlanStatu
         <h2 id="ct-plan-title">{today.daysLeft === null ? "시험 계획" : today.daysLeft === 0 ? "오늘이 시험일이에요" : `시험까지 ${today.daysLeft}일 남았어요`}</h2>
         {!editing && <button type="button" className="btn btn-secondary btn-small" onClick={() => setEditing(true)}>계획 바꾸기</button>}
       </div>
-      {editing && <PlanForm status={status} onDone={saved => { setEditing(false); if (saved) onSaved(); }} />}
+      {editing && (
+        <PlanForm
+          status={status}
+          onDone={saved => {
+            setEditing(false);
+            if (!saved) return;
+            toast.show("시험 계획을 저장했어요");
+            onSaved();
+          }}
+        />
+      )}
       <dl className="stats">
         <div>
           <dt>오늘 푼 문제</dt>
@@ -32,17 +45,19 @@ export default function PlanSummary({ status, onSaved }: { status: CertPlanStatu
           <dd>{left === 0 ? "모든 문제를 풀어 봤어요." : perDay === null ? `${left}문제가 남았어요.` : `하루 ${perDay}문제씩 풀면 시험 전에 한 번씩 다 볼 수 있어요.`}</dd>
         </div>
         <div>
-          <dt>다시 볼 문제</dt>
+          <dt>오답 복습에 남은 문제</dt>
           <dd>{wrongQuestions}</dd>
-          <dd>마지막에 틀린 문제예요.</dd>
+          <dd>마지막으로 풀었을 때 틀린 문제예요.</dd>
         </div>
         <div>
           <dt>시험일</dt>
-          <dd>{today.examDate ? dayLabel(today.examDate) : "아직 없음"}</dd>
+          <dd className="ct-plan-date">{today.examDate ? dayOf(today.examDate) : "아직 없음"}</dd>
           <dd>{today.examDate && today.daysLeft === null ? "지난 날짜예요. 다음 시험일로 바꿔 주세요."
             : <a href={SCHEDULE} target="_blank" rel="noreferrer">금융투자협회에서 일정 보기</a>}</dd>
         </div>
       </dl>
+      <p className="ct-plan-note">푼 문제와 오답 복습에 남은 문제는 답을 고른 문제만 세요. 모의고사에서 답하지 않고 낸 문제는 들어가지 않아요.</p>
+      {toast.node}
     </section>
   );
 }

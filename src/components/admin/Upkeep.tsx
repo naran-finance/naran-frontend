@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiError, api } from "../../api/client";
+import type { EconCoverage } from "../../api/econCalendar";
 import type { AdminOverview, AdminQuantIngest } from "../../api/types";
 import { pageLabel } from "../../content/nav";
 import { useAction } from "../../hooks/useAction";
@@ -8,17 +9,19 @@ import { Skeleton } from "../Skeleton";
 import Notice from "../ui/Notice";
 import Tag from "../ui/Tag";
 import ContentQueue, { type Content } from "./ContentQueue";
+import EconCoverageSection from "./EconCoverage";
 import type { MailState } from "./inquiry";
 import Loaded, { type Source } from "./Loaded";
 import { count } from "./text";
 
 export type Health = Awaited<ReturnType<typeof api.checkReadiness>>;
 
-/** 날마다 보지는 않지만 가끔 필요한 일: 초안 게시, 시장 국면 자료, 서버 상태 */
-export default function Upkeep({ content, canIngest, health, overview, mail }: {
+/** 날마다 보지는 않지만 가끔 필요한 일: 초안 게시, 시장 국면 자료, 경제 일정, 서버 상태 */
+export default function Upkeep({ content, canIngest, calendar, health, overview, mail }: {
   /** 콘텐츠를 고치는 사람에게만 있다. */
   content: Source<Content> | null;
   canIngest: boolean;
+  calendar: Source<EconCoverage>;
   health: Health | null;
   overview: Source<AdminOverview>;
   mail: MailState;
@@ -32,6 +35,7 @@ export default function Upkeep({ content, canIngest, health, overview, mail }: {
         </section>
       )}
       {canIngest && <MarketData />}
+      <EconCoverageSection source={calendar} />
       <section className="section">
         <div className="section-head"><h2>서버와 메일</h2></div>
         <ServerState health={health} mail={mail} />

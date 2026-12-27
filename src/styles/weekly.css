@@ -1,0 +1,38 @@
+/* 주간 리포트: 주 옮기기, 한 문장, 요일, 숫자, 할 것 셋. 요일 칸은 progress.css의 week-strip을 넓혀 쓴다. */
+.wk-page .section { margin-top: 40px; }
+.wk-weeks { display: flex; align-items: center; gap: 8px; }
+.wk-weeks strong { font-size: var(--fs-body); font-variant-numeric: tabular-nums; }
+.wk-week, .wk-week-off { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: var(--r-2); color: var(--text); }
+.wk-week { border: 1px solid var(--border-strong); background: var(--surface); }
+.wk-week:hover { border-color: var(--text-faint); }
+.wk-week-off { color: var(--text-faint); opacity: 0.4; }
+
+.wk-top { display: grid; justify-items: start; gap: 24px; margin-top: 24px; }
+.wk-top h2 { max-width: 24em; margin: 0; font-size: 26px; font-weight: 800; line-height: 1.4; letter-spacing: var(--ls-title); word-break: keep-all; }
+.week-strip.wk-days { gap: 10px; width: 100%; max-width: 480px; }
+.wk-days li { font-variant-numeric: tabular-nums; }
+.wk-days li > span:nth-of-type(2) { min-height: 13px; white-space: nowrap; }
+.week-strip.wk-days i { max-width: 48px; }
+
+.wk-stats { margin-top: 32px; padding: 24px 0 26px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.wk-stats .stat-value { font-size: 32px; }
+.wk-stats .stat-value small { font-size: var(--fs-body); }
+.wk-stats .stat-note { margin-top: 6px; }
+.wk-more { margin: 14px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.6; }
+.wk-concepts { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; list-style: none; }
+.wk-concepts a { font-weight: 600; }
+.wk-foot { margin: 32px 0 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+.wk-foot a { margin-left: 4px; font-weight: 600; }
+
+/* 자랑하기 */
+.wk-share canvas { display: block; width: min(100%, 320px); height: auto; margin: 0 auto; border: 1px solid var(--border); border-radius: var(--r-2); }
+.wk-share fieldset { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0; padding: 0; border: 0; }
+.wk-share legend { padding: 0; }
+
+@media (max-width: 720px) {
+  .wk-page .section { margin-top: 36px; }
+  .wk-top h2 { font-size: 22px; }
+  .week-strip.wk-days { gap: 6px; }
+  .wk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; margin-top: 24px; padding: 20px 0 22px; }
+  .wk-stats .stat-value { font-size: 28px; }
+}

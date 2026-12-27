@@ -12,6 +12,8 @@ export const isLaw = ({ kind }: Pick<CertReference, "kind">) => kind === "LAW" |
 export const dayOf = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("ko-KR", { timeZone: "UTC", dateStyle: "long" });
 
 export const subjectNumber = (code: CertSubjectCode) => `${code.slice(1)}과목`;
+/** 과목 제목(1과목 금융상품과 세제). 정식 이름에는 이미 "제1과목"이 들어 있어 번호는 짧은 이름에만 붙인다. */
+export const subjectTitle = (subject: { code: CertSubjectCode; shortName: string }) => `${subjectNumber(subject.code)} ${subject.shortName}`;
 
 /** 단계별 퀴즈 안의 게임. 서버가 함께 주는 이름에 이 낱말이 있으면 그 게임을 바로 연다. */
 const GAMES = [

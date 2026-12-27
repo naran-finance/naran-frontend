@@ -8,8 +8,9 @@ import PageHead from "../components/ui/PageHead";
 import Segmented from "../components/ui/Segmented";
 import Tag from "../components/ui/Tag";
 import { feedbackApi, type FeedbackKind, type MyFeedback } from "../api/feedback";
-import { ACCOUNT, SECTIONS, SERVICE, locate, pageLabel } from "../content/nav";
+import { ACCOUNT, SECTIONS, SERVICE, isShown, locate, pageLabel } from "../content/nav";
 import { useAuth } from "../context/AuthContext";
+import { useCapabilities } from "../context/CapabilitiesContext";
 import { useAction } from "../hooks/useAction";
 import { useLoad } from "../hooks/useLoad";
 import { withTarget, type FeedbackTarget } from "../lib/feedbackTarget";
@@ -35,6 +36,7 @@ const targetHint = ({ kind, id }: FeedbackTarget) => (kind === "question"
 
 export default function FeedbackPage() {
   const { isAuthenticated } = useAuth();
+  const { data } = useCapabilities();
   const { from, target } = (useLocation().state ?? {}) as { from?: string; target?: FeedbackTarget };
   const [kind, setKind] = useState<FeedbackKind>("BUG");
   const [page, setPage] = useState(() => (from && locate(from)?.page.to) || "");
@@ -71,7 +73,8 @@ export default function FeedbackPage() {
             <option value="">정하지 않음</option>
             {[...SECTIONS, ACCOUNT, SERVICE].map(section => (
               <optgroup key={section.id} label={section.label}>
-                {section.pages.map(item => <option key={item.to} value={item.to}>{item.label}</option>)}
+                {/* 메뉴에서 뺀 화면은 고르는 목록에서도 뺀다. 그 화면에서 넘어온 때만 남긴다. */}
+                {section.pages.filter(item => item.to === page || isShown(item, data)).map(item => <option key={item.to} value={item.to}>{item.label}</option>)}
               </optgroup>
             ))}
           </select>
@@ -96,7 +99,7 @@ export default function FeedbackPage() {
         <section className="section" aria-labelledby="fb-mine">
           <div className="section-head"><h2 id="fb-mine">내가 보낸 의견</h2></div>
           {mine.failed && <LoadError message="보낸 의견을 불러오지 못했어요." onRetry={mine.reload} />}
-          {!mine.failed && !mine.data && <PageSkeleton rows={2} label="보낸 의견을 불러오는 중입니다" />}
+          {!mine.failed && !mine.data && <PageSkeleton rows={2} label="보낸 의견을 불러오는 중이에요" />}
           {mine.data?.items.length === 0 && <div className="empty"><p>아직 보낸 의견이 없어요.</p></div>}
           {mine.data && mine.data.items.length > 0 && <ul className="fb-list">{mine.data.items.map(item => <SentItem key={item.id} item={item} />)}</ul>}
         </section>

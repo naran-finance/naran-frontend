@@ -25,7 +25,7 @@ import type {
   GlossaryTerm,
   GlossaryQuiz,
   GlossaryQuizResult,
-  QuizAttemptSummary,
+  QuizAttemptPage,
   WrongAnswerSummary,
   ReviewScheduleSummary,
   AdminGlossaryTerm,
@@ -48,7 +48,9 @@ import type {
   CourseSummary,
   CourseView,
   RoadmapResponse,
-  MarketIndicatorsResponse,
+  MarketRange,
+  MarketSeriesHistory,
+  MarketSeriesList,
   KoreanStockCatalog,
   KoreanStockHistory,
   LabExperimentType,
@@ -62,6 +64,10 @@ import type {
   CertGradeResponse,
   CertWrongNotesResponse,
 } from "./types";
+import { apiActivity } from "../lib/apiActivity";
+import { createDelivery } from "../lib/delivery";
+import { isRead } from "../lib/readRetry";
+import { slowReads } from "../lib/slowReads";
 
 export type {
   LabExperimentType,
@@ -70,7 +76,7 @@ export type {
   LabInsightSummaryResponse,
 };
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080/api";
+export const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080/api";
 export const DEFAULT_TIMEOUT_MS = 15_000;
 const READINESS_TIMEOUT_MS = 5_000;
 /** 답장은 메일 서버가 받아 줄 때까지 기다린 뒤 응답이 온다. */
@@ -86,6 +92,8 @@ export interface RequestOptions extends RequestInit {
    * 하던 요청을 다시 보낼 때 틀린 코드가 된다.
    */
   confirmByPassword?: boolean;
+  /** JSON이 아니라 파일을 받는 요청. Blob을 돌려준다. */
+  file?: boolean;
 }
 
 /**
@@ -114,6 +122,28 @@ export function setAuthHandlers(next: AuthHandlers | null) {
   handlers = next;
 }
 
+type ResponseListener = (method: string, path: string, body: unknown) => void;
+const listeners = new Set<ResponseListener>();
+
+/**
+ * 성공한 응답을 듣는다(사용 통계, 화면 제목). 경로는 물음표 앞까지만 주고 요청 본문은 주지 않는다.
+ * 듣는 쪽에서 난 오류는 요청에 영향을 주지 않는다.
+ */
+export function onResponse(listener: ResponseListener): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+function tell(method: string | undefined, path: string, body: unknown) {
+  for (const listener of listeners) {
+    try {
+      listener((method ?? "GET").toUpperCase(), path.split("?", 1)[0], body);
+    } catch {
+      /* 듣는 쪽의 일이다. */
+    }
+  }
+}
+
 function timeoutError(): ApiError {
   return new ApiError(0, {
     code: "TIMEOUT",
@@ -139,19 +169,23 @@ export class ApiError extends Error {
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { signedIn, turn } = session;
+  // 쉬던 서버가 깨어나는 동안 조회가 실패하면 한 번 더 보내고, 오래 걸리면 화면에 알린다. 성공한 응답은 한 번만 들려준다.
+  const reading = isRead(options.method);
+  const deliver = createDelivery<T>(options, timeoutMs => send<T>(path, { ...options, timeoutMs }), {
+    activity: apiActivity, slow: slowReads, heard: data => tell(options.method, path, data),
+  });
   try {
-    return await send<T>(path, options);
+    return await deliver();
   } catch (error) {
     if (options.skipAuthHandler || !handlers || !(error instanceof ApiError)) throw error;
     if (error.status === 401) {
       if (signedIn && session.turn === turn) handlers.onSessionEnded();
       // 끝난 쿠키는 서버가 이 응답으로 지웠다. 조회는 비회원으로 한 번 다시 부른다. 저장하는 요청은 비회원 화면에서
       // 보낸 것만 다시 부른다. 로그인한 줄 알고 저장한 사람에게는 저장되지 않았다고 알려야 한다.
-      const reading = !options.method || options.method === "GET";
-      if (error.code === "SESSION_ENDED" && (reading || !signedIn)) return send<T>(path, options);
+      if (error.code === "SESSION_ENDED" && (reading || !signedIn)) return await deliver();
     }
     if (error.code === "REAUTH_REQUIRED") {
-      if (await handlers.confirmIdentity(options.confirmByPassword)) return send<T>(path, options);
+      if (await handlers.confirmIdentity(options.confirmByPassword)) return await deliver();
       throw new ApiError(error.status, { code: error.code, message: "본인 확인을 마치지 않아 아무것도 바꾸지 않았어요." });
     }
     throw error;
@@ -159,7 +193,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 }
 
 async function send<T>(path: string, options: RequestOptions): Promise<T> {
-  const { timeoutMs = DEFAULT_TIMEOUT_MS, skipAuthHandler: _, confirmByPassword: __, signal: externalSignal, headers: rawHeaders, ...fetchOptions } = options;
+  const { timeoutMs = DEFAULT_TIMEOUT_MS, skipAuthHandler: _, confirmByPassword: __, file = false, signal: externalSignal, headers: rawHeaders, ...fetchOptions } = options;
   const headers = new Headers(rawHeaders);
   if (!headers.has("Content-Type") && !(fetchOptions.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
@@ -201,7 +235,7 @@ async function send<T>(path: string, options: RequestOptions): Promise<T> {
       throw new ApiError(res.status, body);
     }
     if (res.status === 204) return undefined as T;
-    return (await res.json()) as T;
+    return (await (file ? res.blob() : res.json())) as T;
   } catch (err) {
     if (timedOut) throw timeoutError();
     if (err instanceof TypeError) throw networkError();
@@ -248,8 +282,6 @@ export const api = {
   withdraw: (password: string) => request<void>("/auth/withdraw", { method: "POST", body: JSON.stringify({ password }) }),
 
   getQuestions: () => request<QuestionResponse[]>("/questions"),
-
-  getLearningConcepts: () => request<{ slug: string; title: string; summary: string; explanation: string; diagramKey: string; sourceUrl: string }[]>("/learning/concepts"),
 
   // 학습 트리는 한 번 받아 두고 클라이언트에서 펼치고 접는다.
   getLearningTree: () => request<LearningTreeResponse>("/learning/tree"),
@@ -341,16 +373,21 @@ export const api = {
     if (category) params.set("category", category);
     return request<GlossaryQuiz>(`/glossary/quiz?${params}`);
   },
+  // 고른 용어의 문제만 받는다. 어떤 용어를 골랐는지가 주소에 남지 않게 본문으로 보낸다.
+  getGlossaryQuizForTerms: (slugs: string[]) =>
+    request<GlossaryQuiz>("/glossary/quiz/terms", { method: "POST", body: JSON.stringify({ slugs }) }),
   gradeGlossaryQuiz: (quiz: GlossaryQuiz, answers: { questionId: string; choiceId: string }[]) =>
     request<GlossaryQuizResult>("/glossary/quiz/grade", {
       method: "POST",
       body: JSON.stringify({ contentVersion: quiz.contentVersion, answers }),
     }),
-  getGlossaryBookmarks: () => request<{ terms: GlossaryTermSummary[] }>("/glossary/bookmarks"),
-  addGlossaryBookmark: (slug: string) => request<void>(`/glossary/bookmarks/${encodeURIComponent(slug)}`, { method: "PUT" }),
-  removeGlossaryBookmark: (slug: string) => request<void>(`/glossary/bookmarks/${encodeURIComponent(slug)}`, { method: "DELETE" }),
-  getQuizAttempts: () => request<{ items: QuizAttemptSummary[] }>("/me/quiz-attempts"),
-  getWrongAnswers: () => request<{ items: WrongAnswerSummary[] }>("/me/wrong-answers"),
+  /** 단어 카드에서 헷갈린다고 고른 용어를 복습 일정에 넣는다. leaving이면 화면을 떠나는 중이라 끝까지 보내 달라고 한다. */
+  addUnsureTerms: (slugs: string[], leaving = false) =>
+    request<void>("/glossary/review", { method: "POST", body: JSON.stringify({ slugs }), keepalive: leaving }),
+  /** after: 마지막으로 본 기록의 ID. 주면 그보다 앞선 기록을 받는다 */
+  getQuizAttempts: (after?: string) => request<QuizAttemptPage>(`/me/quiz-attempts${after ? `?after=${encodeURIComponent(after)}` : ""}`),
+  /** unavailable: 문항이 내려가거나 없어져 목록에 싣지 못한 오답의 수 */
+  getWrongAnswers: () => request<{ items: WrongAnswerSummary[]; unavailable?: number }>("/me/wrong-answers"),
   getReviewSchedule: () => request<{ items: ReviewScheduleSummary[] }>("/me/review-schedule"),
   getAdminGlossaryTerms: () => request<{ items: AdminGlossaryTerm[] }>("/admin/glossary/terms"),
   getAdminGlossaryTerm: (slug: string) => request<AdminGlossaryTerm>(`/admin/glossary/terms/${encodeURIComponent(slug)}`),
@@ -447,7 +484,8 @@ export const api = {
   getCourseProgress: (courseId: string) => request<CourseView>(`/me/courses/${encodeURIComponent(courseId)}`),
   getRoadmap: () => request<RoadmapResponse>("/learning/roadmap"),
   getMyRoadmap: () => request<RoadmapResponse>("/me/roadmap"),
-  getMarketIndicators: () => request<MarketIndicatorsResponse>("/market/indicators"),
+  getMarketSeries: () => request<MarketSeriesList>("/market/series"),
+  getMarketSeriesHistory: (id: string, range: MarketRange) => request<MarketSeriesHistory>(`/market/series/${encodeURIComponent(id)}?range=${range}`),
   getKoreanStocks: () => request<KoreanStockCatalog>("/market/stocks"),
   getKoreanStockHistory: (symbol: string) => request<KoreanStockHistory>(`/market/stocks/${encodeURIComponent(symbol)}/history`),
 
@@ -482,7 +520,8 @@ export const api = {
     request<WealthDiagnosisResponse>("/wealth/portfolio/diagnose", { method: "POST" }),
 
   // 커뮤니티 글, 댓글, 대화, 반응. 목록 읽기는 components/community, 신고와 차단은 api/communitySafety에 있다.
-  createCommunityPost: (payload: CommunityPostInput & { strategyRunId?: string | null }) =>
+  /** 주제(topicType, topicKey)는 쓸 때만 묶는다. 주제 이름은 서버가 채운다. */
+  createCommunityPost: (payload: CommunityPostInput & { strategyRunId?: string | null; topicType?: CommunityTopic["type"] | null; topicKey?: string | null }) =>
     request<CommunityPostDetail>("/community/posts", {
       method: "POST",
       body: JSON.stringify(payload),
@@ -586,11 +625,15 @@ export const api = {
   // 투자자산운용사 스터디 랩 (wp46)
   getCertOverview: () => request<CertOverviewResponse>("/cert/asset-manager/overview"),
   getCertSources: () => request<CertSourcesResponse>("/cert/asset-manager/sources"),
-  getCertQuestions: (params: { subject?: string; format?: string; unit?: string; difficulty?: string; limit?: number; page?: number; seed?: number } = {}) => {
+  // 고른 문항만 받는다. 많으면 주소가 길어져 본문으로 보낸다(omf-docs/contracts/notebook.md).
+  getPickedCertQuestions: (picked: { questionIds: string[]; limit: number; page: number; seed: number }) =>
+    request<CertQuestionsResponse>("/cert/asset-manager/questions/picked", { method: "POST", body: JSON.stringify(picked) }),
+  getCertQuestions: (params: { subject?: string; format?: string; unit?: string; chapter?: string; difficulty?: string; limit?: number; page?: number; seed?: number } = {}) => {
     const query = new URLSearchParams();
     if (params.subject) query.set("subject", params.subject);
     if (params.format) query.set("format", params.format);
     if (params.unit) query.set("unit", params.unit);
+    if (params.chapter && params.chapter !== "ALL") query.set("chapter", params.chapter);
     if (params.difficulty) query.set("difficulty", params.difficulty);
     if (params.limit !== undefined) query.set("limit", String(params.limit));
     if (params.page !== undefined) query.set("page", String(params.page));
@@ -721,7 +764,7 @@ export interface WealthDiagnosisResponse {
   }[];
 }
 
-export type PostCategory = "FREE" | "MARKET" | "QUANT" | "STUDY";
+export type PostCategory = "FREE" | "MARKET" | "QUANT" | "STUDY" | "QUESTION";
 export type ChatChannel = "LOUNGE" | "MARKET" | "QUANT";
 
 export interface CommunityReactionItem {
@@ -748,6 +791,23 @@ export interface CommunityPostInput {
   stickerCode?: string | null;
 }
 
+/** 글을 묶은 배우는 내용. key는 개념 slug, 용어 slug, 투운사 문항 ID, 과정 id이고 label은 글을 쓸 때의 주제 이름이다. */
+export interface CommunityTopic {
+  type: "CONCEPT" | "TERM" | "CERT_QUESTION" | "COURSE";
+  key: string;
+  label: string;
+}
+
+/** 글의 목록과 상세에 함께 오는 것 */
+interface CommunityPostMarks {
+  /** 묶은 주제. 없으면 null */
+  topic: CommunityTopic | null;
+  /** 운영팀이 쓴 글 */
+  isOfficial: boolean;
+  /** 목록 맨 위에 고정한 글 */
+  pinned: boolean;
+}
+
 /** 글, 댓글, 대화가 함께 갖는 것. 쓴 사람의 회원 번호는 서버가 보내지 않는다. */
 interface CommunityContent {
   id: string;
@@ -760,7 +820,7 @@ interface CommunityContent {
   hidden: boolean;
 }
 
-export interface CommunityPostSummary extends CommunityContent {
+export interface CommunityPostSummary extends CommunityContent, CommunityPostMarks {
   category: PostCategory;
   title: string;
   excerpt: string;
@@ -777,7 +837,7 @@ export interface CommunityCommentDto extends CommunityContent {
   editedAt: string | null;
 }
 
-export interface CommunityPostDetail extends CommunityContent {
+export interface CommunityPostDetail extends CommunityContent, CommunityPostMarks {
   category: PostCategory;
   title: string;
   body: string;

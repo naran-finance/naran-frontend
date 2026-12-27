@@ -2,10 +2,13 @@ import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import type { MockExamResult } from "../../api/certExam";
 import ReviewList from "../../components/cert/ReviewList";
+import { outcomeOf } from "../../components/cert/gradedItems";
+import ReviewChapters from "../../components/cert/notes/ReviewChapters";
 import { subjectNumber } from "../../components/cert/certText";
 import { GUEST_NOTES_MAX } from "../../components/cert/guestWrongNotes";
 import Notice from "../../components/ui/Notice";
 import Tag from "../../components/ui/Tag";
+import { examSavedLine } from "../../lib/examSaved";
 import { scrollBehavior } from "../../lib/motion";
 
 interface Props {
@@ -34,18 +37,15 @@ function reasonText(result: MockExamResult) {
   }).join(" ");
 }
 
-function savedText(result: MockExamResult, isAuthenticated: boolean) {
-  if (result.alreadySubmitted) return "이미 제출한 시험이라 처음 낸 답안의 결과를 보여 드려요.";
-  if (result.persisted) return "내 학습 기록에 저장했어요.";
-  if (isAuthenticated) return "시간이 지난 뒤 제출해 기록에는 저장하지 않았어요.";
-  return `로그인하지 않아 성적은 저장하지 않았어요. 틀린 문제는 최근 ${GUEST_NOTES_MAX}개까지 이 브라우저의 오답 복습에 남아요.`;
-}
-
-/** 모의고사 성적표. 합격 여부, 과목과 단원별 점수, 문제별 해설 순서로 보여 준다. */
+/**
+ * 모의고사 성적표. 합격 여부, 과목과 단원별 점수, 문제별 해설 순서로 보여 준다.
+ * 답하지 않은 문제는 틀린 문제와 따로 세어 보여 주고, 해설은 과목마다 접어 둔다.
+ */
 export default function MockExamReport({ result, isAuthenticated, onClose, onOpenWrongNotes }: Props) {
   const { pathname, search } = useLocation();
-  const { criteria } = result;
-  const perfect = result.correctCount === result.total;
+  const { criteria, wrongCount, unansweredCount } = result;
+  // 오답 복습에는 답을 골라 틀린 문제만 모인다. 회원은 기록에 저장됐을 때만, 비회원은 이 브라우저에 남는다.
+  const hasWrongNotes = wrongCount > 0 && (result.persisted || !isAuthenticated);
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
@@ -68,17 +68,22 @@ export default function MockExamReport({ result, isAuthenticated, onClose, onOpe
           <dd>{result.minimumCorrect}문제부터 합격선</dd>
         </div>
         <div>
+          <dt>틀린 문제</dt>
+          <dd>{wrongCount}</dd>
+          <dd>답을 골랐지만 틀린 문제예요</dd>
+        </div>
+        <div>
           <dt>답하지 않은 문제</dt>
-          <dd>{result.total - result.answered}</dd>
-          <dd>{result.answered < result.total ? "틀린 것으로 채점했어요" : "모두 답했어요"}</dd>
+          <dd>{unansweredCount}</dd>
+          <dd>{unansweredCount > 0 ? "틀린 것으로 채점했지만 오답 복습에는 넣지 않았어요" : "모두 답했어요"}</dd>
         </div>
       </dl>
       <Notice action={!isAuthenticated && <Link className="btn btn-secondary btn-small" to="/login" state={{ from: pathname + search }}>로그인</Link>}>
-        {savedText(result, isAuthenticated)}
+        {examSavedLine(result, isAuthenticated, GUEST_NOTES_MAX)}
       </Notice>
       <div className="ct-actions">
-        {!perfect && <button type="button" className="btn btn-primary" onClick={onOpenWrongNotes}>오답 복습</button>}
-        <button type="button" className={perfect ? "btn btn-primary" : "btn btn-secondary"} onClick={onClose}>새 모의고사 준비하기</button>
+        {hasWrongNotes && <button type="button" className="btn btn-primary" onClick={onOpenWrongNotes}>오답 복습</button>}
+        <button type="button" className={hasWrongNotes ? "btn btn-secondary" : "btn btn-primary"} onClick={onClose}>새 모의고사 준비하기</button>
       </div>
 
       <section className="section" aria-labelledby="ct-score-title">
@@ -95,6 +100,7 @@ export default function MockExamReport({ result, isAuthenticated, onClose, onOpe
                 {subject.total}문제 중 {subject.correctCount}문제
                 <Tag tone={subject.failed ? "danger" : "good"}>{subject.failed ? "과락" : "통과"}</Tag>
               </p>
+              <p className="ct-subject-count">틀린 문제 {subject.wrongCount}개, 답하지 않은 문제 {subject.unansweredCount}개</p>
               <div
                 className={subject.failed ? "ct-score is-failed" : "ct-score"}
                 role="img"
@@ -112,7 +118,8 @@ export default function MockExamReport({ result, isAuthenticated, onClose, onOpe
         <p className="page-note">{result.notice}</p>
       </section>
 
-      <ReviewList items={result.items.map((item, index) => ({ number: index + 1, item }))} />
+      <ReviewChapters wrongIds={result.items.filter(item => outcomeOf(item) === "WRONG").map(item => item.questionId)} />
+      <ReviewList items={result.items.map((item, index) => ({ number: index + 1, item }))} bySubject />
     </div>
   );
 }

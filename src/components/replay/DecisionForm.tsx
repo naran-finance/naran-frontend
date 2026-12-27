@@ -1,16 +1,26 @@
 import { useState, type FormEvent } from "react";
-import { ApiError, api } from "../../api/client";
-import type { ReplaySessionView } from "../../api/types";
+import { ApiError } from "../../api/client";
+import type { ReplayDecisionRequest, ReplayOption } from "../../api/types";
 import Segmented from "../ui/Segmented";
 import { plain } from "./words";
 
 const MIN_REASON = 10;
 const LEVELS = ["1", "2", "3", "4", "5"].map(value => ({ value, label: value }));
 
-/** 지금 보이는 자료만으로 비중과 근거를 정하는 칸. 확정하면 서버가 다음 구간을 연다. */
-export default function DecisionForm({ view, onDecided, onStale }: {
-  view: ReplaySessionView;
-  onDecided: (next: ReplaySessionView) => void;
+/** 지금 보이는 자료만으로 비중과 근거를 정하는 칸. 확정하면 서버가 다음 구간을 연다. 예시 시나리오와 실제 장면이 함께 쓴다. */
+export default function DecisionForm({ title, question, choice, hint, step, last, positions, tags: choices, onSend, onStale }: {
+  title: string;
+  question: string;
+  /** 고르지 않았을 때 알려 줄 이름 */
+  choice: string;
+  /** 이유 칸에 옅게 적는 말 */
+  hint: string;
+  step: number;
+  /** 이번이 마지막 판단인지 */
+  last: boolean;
+  positions: ReplayOption[];
+  tags: ReplayOption[];
+  onSend: (payload: ReplayDecisionRequest) => Promise<void>;
   /** 다른 창에서 먼저 확정했을 때 지금 상태를 다시 읽는다. */
   onStale: () => Promise<void>;
 }) {
@@ -25,7 +35,7 @@ export default function DecisionForm({ view, onDecided, onStale }: {
   async function submit(event: FormEvent) {
     event.preventDefault();
     const missing = [
-      position === "" && "보유 비중",
+      position === "" && choice,
       tags.length === 0 && "보고 정한 것",
       written < MIN_REASON && `이유 ${MIN_REASON}자 이상`,
     ].filter(Boolean);
@@ -36,12 +46,11 @@ export default function DecisionForm({ view, onDecided, onStale }: {
     setSaving(true);
     setError("");
     try {
-      const next = await api.decideReplay(view.id, { step: view.step, position, rationale: rationale.trim(), tags, confidence: Number(confidence) });
+      await onSend({ step, position, rationale: rationale.trim(), tags, confidence: Number(confidence) });
       setPosition("");
       setTags([]);
       setRationale("");
       setConfidence("3");
-      onDecided(next);
     } catch (reason) {
       if (reason instanceof ApiError && reason.status === 409) {
         setError(await onStale().then(
@@ -58,11 +67,11 @@ export default function DecisionForm({ view, onDecided, onStale }: {
 
   return (
     <form className="panel rp-form" onSubmit={submit} noValidate aria-labelledby="rp-form-title">
-      <h2 id="rp-form-title">{view.visibleUntilDay}일째 종가로 판단하기</h2>
+      <h2 id="rp-form-title">{title}</h2>
       <fieldset>
-        <legend>얼마나 보유할까요?</legend>
+        <legend>{question}</legend>
         <div className="rp-choices">
-          {view.positions.map(option => (
+          {positions.map(option => (
             <label key={option.value} className="rp-choice">
               <input type="radio" name="position" value={option.value} checked={position === option.value} onChange={() => setPosition(option.value)} />
               {plain(option.label)}
@@ -73,7 +82,7 @@ export default function DecisionForm({ view, onDecided, onStale }: {
       <fieldset>
         <legend>무엇을 보고 정했나요? <span>여러 개를 골라도 돼요.</span></legend>
         <div className="rp-choices is-wrap">
-          {view.tags.map(option => (
+          {choices.map(option => (
             <label key={option.value} className="rp-choice">
               <input
                 type="checkbox"
@@ -95,7 +104,7 @@ export default function DecisionForm({ view, onDecided, onStale }: {
           maxLength={1000}
           value={rationale}
           onChange={event => setRationale(event.target.value)}
-          placeholder="지금 보이는 가격과 공시 가운데 무엇을 믿고, 어떤 위험을 받아들이는지 적어 보세요."
+          placeholder={hint}
           aria-describedby="rp-reason-hint"
         />
         <p className="rp-hint" id="rp-reason-hint">{written < MIN_REASON ? `${MIN_REASON}자 이상 적어 주세요. 지금 ${written}자예요.` : `${written}자 적었어요.`}</p>
@@ -107,7 +116,7 @@ export default function DecisionForm({ view, onDecided, onStale }: {
       <div className="rp-submit">
         {error && <p className="error-text" role="alert">{error}</p>}
         <button className="btn btn-primary" type="submit" disabled={saving}>
-          {saving ? "확정하는 중" : view.step + 1 === view.totalSteps ? "확정하고 끝까지 보기" : "확정하고 이어서 보기"}
+          {saving ? "확정하는 중" : last ? "확정하고 끝까지 보기" : "확정하고 이어서 보기"}
         </button>
         <p className="rp-hint">확정하면 고칠 수 없어요.</p>
       </div>

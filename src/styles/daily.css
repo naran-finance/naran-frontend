@@ -129,7 +129,7 @@
 }
 
 /* 위에 붙는 머리글과 화면 아래 끝에 바짝 붙지 않게 한다 */
-.daily-feedback { scroll-margin: 120px 0 28px; }
+.daily-feedback { scroll-margin: 120px 0 16px; }
 .daily-result { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
 .daily-result h3 { margin: 0 0 8px; font-size: 18px; }
 .daily-result.is-correct h3 { color: var(--good-text); }

@@ -9,7 +9,7 @@ export type Posts = ReturnType<typeof usePosts>;
 export function usePosts(filter: PostFilter, enabled: boolean) {
   const { user } = useAuth();
   // 로그인하거나 나가면 내 글 표시와 볼 수 있는 글이 달라져 처음부터 다시 읽는다.
-  const key = `${user?.id ?? ""}/${filter.mine}/${filter.category}/${filter.sort}/${filter.q}`;
+  const key = `${user?.id ?? ""}/${filter.mine}/${filter.category}/${filter.sort}/${filter.topic?.type ?? ""}/${filter.topic?.key ?? ""}/${filter.q}`;
   const [asked, setAsked] = useState({ key, pages: 1 });
   const [gone, setGone] = useState<string[]>([]);
   const pages = asked.key === key ? asked.pages : 1;

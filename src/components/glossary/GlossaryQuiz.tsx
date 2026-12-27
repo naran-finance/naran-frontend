@@ -8,8 +8,15 @@ import { useLoad } from "../../hooks/useLoad";
 import { scrollBehavior } from "../../lib/motion";
 import LoadError from "../LoadError";
 import { PageSkeleton } from "../Skeleton";
+import { shuffled } from "../../lib/cards/deck";
 import type { Catalog } from "./terms";
+import { useSavedTerms } from "./useSavedTerms";
 import "../../styles/learn.css";
+
+/** 분야 대신 책갈피한 용어만 고르는 값 */
+const SAVED = "saved";
+const QUIZ_SIZE = 5;
+const NO_QUIZ: Quiz = { contentVersion: "", questions: [], notice: "" };
 
 /** 뜻을 읽고 용어를 고르는 확인 문제 다섯 개. 정답은 채점한 뒤에만 서버가 내려준다. */
 export default function GlossaryQuiz({ category, onCategory, catalog }: {
@@ -18,7 +25,13 @@ export default function GlossaryQuiz({ category, onCategory, catalog }: {
   catalog: Catalog;
 }) {
   const [round, setRound] = useState(0);
-  const quiz = useLoad(`${category}/${round}`, () => api.getGlossaryQuiz(category || undefined));
+  const saved = useSavedTerms(catalog);
+  const onlySaved = category === SAVED;
+  const quiz = useLoad(onlySaved && !saved.terms ? null : `${category}/${round}`, () => {
+    if (!onlySaved) return api.getGlossaryQuiz(category || undefined);
+    const slugs = shuffled((saved.terms ?? []).map(term => term.slug)).slice(0, QUIZ_SIZE);
+    return slugs.length > 0 ? api.getGlossaryQuizForTerms(slugs) : Promise.resolve(NO_QUIZ);
+  });
   const renew = () => setRound(value => value + 1);
 
   return (
@@ -28,24 +41,27 @@ export default function GlossaryQuiz({ category, onCategory, catalog }: {
           문제 분야
           <select className="field-input" value={category} onChange={event => onCategory(event.target.value)}>
             <option value="">전체</option>
+            <option value={SAVED}>책갈피한 용어</option>
             {catalog.categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </label>
       </div>
-      {quiz.failed ? <LoadError message="확인 문제를 불러오지 못했어요." onRetry={quiz.reload} />
-        : !quiz.data ? <PageSkeleton rows={3} variant="article" label="확인 문제를 불러오는 중입니다" />
+      {onlySaved && !saved.terms && saved.failed ? <LoadError message="책갈피한 용어를 불러오지 못했어요." onRetry={saved.reload} />
+        : quiz.failed ? <LoadError message="확인 문제를 불러오지 못했어요." onRetry={quiz.reload} />
+        : !quiz.data ? <PageSkeleton rows={3} variant="article" label="확인 문제를 불러오는 중이에요" />
         : quiz.data.questions.length === 0 ? (
           <div className="empty">
-            <p>이 분야에는 아직 문제가 없어요.</p>
+            <p>{onlySaved ? "아직 책갈피한 용어가 없어요. 용어 설명에서 책갈피에 담으면 그 용어만 확인할 수 있어요." : "이 분야에는 아직 문제가 없어요."}</p>
             <button type="button" className="btn btn-secondary" onClick={() => onCategory("")}>전체 분야에서 풀기</button>
           </div>
         )
-        : <Sheet key={`${category}/${round}`} quiz={quiz.data} catalog={catalog} onRenew={renew} />}
+        : <QuizSheet key={`${category}/${round}`} quiz={quiz.data} catalog={catalog} onRenew={renew} />}
     </div>
   );
 }
 
-function Sheet({ quiz, catalog, onRenew }: { quiz: Quiz; catalog: Catalog; onRenew: () => void }) {
+/** 문제지 한 장. 기사 읽기와 단어 카드도 고른 용어의 문제를 이 문제지로 푼다. onRenew가 없으면 새 문제를 받는 단추를 그리지 않는다. */
+export function QuizSheet({ quiz, catalog, onRenew }: { quiz: Quiz; catalog: Catalog; onRenew?: () => void }) {
   const { user } = useAuth();
   const { pathname, search } = useLocation();
   const { busy, error, run } = useAction();
@@ -110,10 +126,10 @@ function Sheet({ quiz, catalog, onRenew }: { quiz: Quiz; catalog: Catalog; onRen
       </ol>
       {error && <p className="error-text gl-quiz-error" role="alert">{error}</p>}
       <div className="gl-quiz-actions">
-        {graded ? <button type="button" className="btn btn-primary" onClick={onRenew}>새 문제 풀기</button> : (
+        {graded ? onRenew && <button type="button" className="btn btn-primary" onClick={onRenew}>새 문제 풀기</button> : (
           <>
             <button type="button" className="btn btn-primary" disabled={left > 0 || busy} onClick={() => void run(grade)}>{busy ? "채점하는 중" : left > 0 ? `${left}문제 남았어요` : "채점하기"}</button>
-            <button type="button" className="btn btn-secondary" disabled={busy} onClick={onRenew}>다른 문제 받기</button>
+            {onRenew && <button type="button" className="btn btn-secondary" disabled={busy} onClick={onRenew}>다른 문제 받기</button>}
           </>
         )}
       </div>

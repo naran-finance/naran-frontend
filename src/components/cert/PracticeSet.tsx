@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { CertGradedItem, CertQuestionItem, CertQuestionsResponse, CertSubjectCode } from "../../api/types";
 import { scrollBehavior } from "../../lib/motion";
+import { BLANK, fitToSet, withGraded, type SetProgress } from "../../lib/practiceDraft";
+import TopicThread from "../community/TopicThread";
+import BookmarkButton from "../notebook/BookmarkButton";
+import NoteBox from "../notebook/NoteBox";
 import Notice from "../ui/Notice";
 import Segmented from "../ui/Segmented";
+import Tag from "../ui/Tag";
 import Choices from "./Choices";
 import Explanation from "./Explanation";
 import NumberBoard from "./NumberBoard";
@@ -10,16 +15,6 @@ import SetResult, { type SetLink } from "./SetResult";
 import { DIFFICULTY_LABEL } from "./certText";
 import type { Grading, PracticeQuery } from "./practiceQuery";
 import { useAnswerKeys, useGrading, useQuestionFocus } from "./questionHooks";
-
-export interface SetProgress {
-  index: number;
-  answers: Record<string, string>;
-  graded: Record<string, CertGradedItem>;
-  /** 결과를 보고 있는지 */
-  finished: boolean;
-  /** 서버가 계정에 기록했다고 답했는지 */
-  saved: boolean;
-}
 
 const GRADING: { value: Grading; label: string }[] = [
   { value: "each", label: "바로 채점" },
@@ -32,7 +27,8 @@ interface Props {
   active: boolean;
   /** 이 묶음을 풀다가 나갔다 왔으면 그때까지의 답 */
   kept: SetProgress | undefined;
-  onKeep: (progress: SetProgress) => void;
+  /** 바뀔 때마다 부른다. 채점한 답이 화면을 떠난 뒤에 도착했을 때도 부른다. */
+  onKeep: (progress: SetProgress, graded: boolean) => void;
   /** 단추를 눌러 연 묶음이면 문제 자리로 화면을 옮긴다 */
   jump: RefObject<boolean>;
   nextSet: SetLink | null;
@@ -46,7 +42,9 @@ interface Props {
 /** 문제 한 묶음. 한 문제씩 풀고 끝나면 같은 자리에서 결과를 본다. */
 export default function PracticeSet({ set, query, active, kept, onKeep, jump, nextSet, linkToUnit, onGradingChange, onGraded, onShuffle, onOpenWrongNotes }: Props) {
   const { questions } = set;
-  const [progress, setProgress] = useState<SetProgress>(() => kept ?? { index: 0, answers: {}, graded: {}, finished: false, saved: false });
+  const [progress, setProgress] = useState<SetProgress>(() => (kept ? fitToSet(kept, questions) : BLANK));
+  /** 가장 최근의 풀이. 채점을 기다리는 사이에 바뀐 것까지 담는다. */
+  const latest = useRef(progress);
   const { index, answers, graded, finished } = progress;
   const { busy, error, grade } = useGrading(onGraded);
   const head = useQuestionFocus<HTMLDivElement>(index, jump);
@@ -54,8 +52,12 @@ export default function PracticeSet({ set, query, active, kept, onKeep, jump, ne
   const forward = useRef<HTMLButtonElement>(null);
   const justAnswered = useRef(false);
 
-  const update = (changes: Partial<SetProgress>) => setProgress(before => ({ ...before, ...changes }));
-  useEffect(() => { onKeep(progress); });
+  function apply(next: SetProgress, byGrading = false) {
+    latest.current = next;
+    setProgress(next);
+    onKeep(next, byGrading);
+  }
+  const update = (changes: Partial<SetProgress>) => apply({ ...latest.current, ...changes });
 
   const question = questions[index];
   const result = graded[question.id];
@@ -68,8 +70,7 @@ export default function PracticeSet({ set, query, active, kept, onKeep, jump, ne
   async function send(targets: CertQuestionItem[], chosen: Record<string, string>) {
     const response = await grade(query.subject, targets.map(item => ({ questionId: item.id, choiceId: chosen[item.id] ?? null })));
     if (!response) return false;
-    const fresh = Object.fromEntries(response.items.map(item => [item.questionId, item]));
-    setProgress(before => ({ ...before, graded: { ...before.graded, ...fresh }, saved: response.persisted }));
+    apply(withGraded(latest.current, response.items, response.persisted), true);
     return true;
   }
 
@@ -152,6 +153,7 @@ export default function PracticeSet({ set, query, active, kept, onKeep, jump, ne
               <strong>{question.unitName}</strong>
               <span>{question.topic}</span>
               <span>{DIFFICULTY_LABEL[question.difficulty]}</span>
+              {question.reviewed && <Tag tone="good">검수 완료</Tag>}
             </p>
             <h2>{question.prompt}</h2>
           </div>
@@ -183,6 +185,12 @@ export default function PracticeSet({ set, query, active, kept, onKeep, jump, ne
               )}
             </div>
           </div>
+          {result && (
+            <NoteBox type="CERT_QUESTION" itemKey={question.id} heading="h3">
+              <BookmarkButton type="CERT_QUESTION" itemKey={question.id} label={question.prompt} />
+            </NoteBox>
+          )}
+          {result && <TopicThread type="CERT_QUESTION" topicKey={result.questionId} label={result.topic} heading="h3" />}
         </article>
 
         <aside className="ct-side" aria-label="문제 번호와 진행">
@@ -195,7 +203,7 @@ export default function PracticeSet({ set, query, active, kept, onKeep, jump, ne
           <p>
             {doneCount}문제를 풀었어요.
             {each && doneCount > 0 && ` 그중 ${questions.filter(item => graded[item.id]?.correct).length}문제를 맞혔어요.`}
-            {!each && doneCount > 0 && firstOpen !== -1 && ` 지금 채점하면 안 푼 ${questions.length - doneCount}문제는 틀린 것으로 세요.`}
+            {!each && doneCount > 0 && firstOpen !== -1 && ` 지금 채점하면 안 푼 ${questions.length - doneCount}문제는 점수에서 틀린 것으로 세고, 오답 복습에는 넣지 않아요.`}
           </p>
           {doneCount > 0 && firstOpen !== -1 && (
             <button type="button" className="btn btn-secondary btn-small" disabled={busy} onClick={() => void finish()}>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { PracticeProduct } from "../../api/types";
 import { won } from "../../lib/format";
+import { conceptPath } from "../../lib/learnLinks";
 import { plain } from "../diagnosis/plain";
 import { MAX_ITEMS, conceptOf, conditionText, conditionsOf, newHolding, sumOf, type Holding, type Mix } from "./model";
 import { MoneyInput, NumberField, NumberInput } from "./NumberInput";
@@ -107,7 +108,7 @@ function Item({ holding, product, budget, onEdit, onRemove }: {
       {product && (
         <details>
           <summary>{conditions.length > 0 ? `설명과 조건: ${conditions.map(condition => conditionText(condition, holding)).join(", ")}` : "설명"}</summary>
-          <p>{plain(product.explanation)}{concept && <> <Link to={`/learn?concept=${concept.slug}`}>{concept.title} 개념 읽기</Link></>}</p>
+          <p>{plain(product.explanation)}{concept && <> <Link to={conceptPath(concept.slug)}>{concept.title} 개념 읽기</Link></>}</p>
           {conditions.length > 0 && (
             <div className="px-fields">
               {conditions.map(({ key, label, unit, min, max, help }) => (

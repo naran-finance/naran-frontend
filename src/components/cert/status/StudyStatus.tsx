@@ -22,7 +22,7 @@ export default function StudyStatus({ isAuthenticated, onOpenExam }: { isAuthent
     </div>
   );
   if (failed && !data) return <div className="ct-tab"><LoadError message="공부한 기록을 불러오지 못했어요." onRetry={reload} /></div>;
-  if (!data) return <div className="ct-tab"><PageSkeleton variant="article" label="공부한 기록을 불러오는 중입니다" /></div>;
+  if (!data) return <div className="ct-tab"><PageSkeleton variant="article" label="공부한 기록을 불러오는 중이에요" /></div>;
   return (
     <div className="ct-tab">
       <PlanSummary status={data} onSaved={reload} />

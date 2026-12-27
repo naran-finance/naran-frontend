@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { WealthHoldingInput } from "../../api/client";
-import { pageLabel } from "../../content/nav";
+import { linkShown, pageLabel } from "../../content/nav";
+import { useCapabilities } from "../../context/CapabilitiesContext";
 import { pct, won } from "../../lib/format";
 import Bars from "./Bars";
 import type { Diagnosis } from "./diagnosis";
@@ -13,6 +14,7 @@ const SHOWN = 4;
 
 /** 해마다 보수로 얼마가 나가는지, 10년이면 얼마가 되는지 */
 export default function FeeResult({ diagnosis, rows }: { diagnosis: Diagnosis; rows: WealthHoldingInput[] }) {
+  const { data } = useCapabilities();
   if (diagnosis.totalAmountKrw <= 0) return null;
   const annual = diagnosis.estimatedAnnualFeeKrw;
   if (annual <= 0) {
@@ -66,7 +68,7 @@ export default function FeeResult({ diagnosis, rows }: { diagnosis: Diagnosis; r
       </>}
       <p className="we-note">
         {YEARS}년 금액은 지금 평가금액이 그대로라고 보고 해마다의 보수를 더한 값이에요. 수익률, 매매 수수료, 세금은 넣지 않았어요.
-        보수가 다른 상품은 <Link to="/compare">{pageLabel("/compare")}</Link>에서 한 표로 볼 수 있어요.
+        {linkShown("/compare", data) && <> 보수가 다른 상품은 <Link to="/compare">{pageLabel("/compare")}</Link>에서 한 표로 볼 수 있어요.</>}
       </p>
     </section>
   );

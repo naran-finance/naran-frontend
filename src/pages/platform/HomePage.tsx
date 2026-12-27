@@ -48,7 +48,7 @@ export default function HomePage() {
       <section className="section" aria-labelledby="etf-category">
         <div className="section-head"><h2 id="etf-category">분류로 찾기</h2></div>
         {meta.failed && <LoadError message="분류를 불러오지 못했어요." onRetry={() => { meta.reload(); top.reload(); }} />}
-        {!meta.data && !meta.failed && <PageSkeleton rows={4} label="분류를 불러오는 중입니다" />}
+        {!meta.data && !meta.failed && <PageSkeleton rows={4} label="분류를 불러오는 중이에요" />}
         {meta.data && (
           <>
             <ul className="ef-cats">
@@ -87,7 +87,7 @@ export default function HomePage() {
           <p>{meta.data && `${date(meta.data.asOf)} 종가 기준이에요. `}앞에서부터 {SHOWN}개까지이고 추천 순서가 아니에요.</p>
         </div>
         {top.failed && !top.data && <LoadError message="상품을 불러오지 못했어요." onRetry={top.reload} />}
-        {!top.data && !top.failed && <PageSkeleton rows={SHOWN} label="상품을 불러오는 중입니다" />}
+        {!top.data && !top.failed && <PageSkeleton rows={SHOWN} label="상품을 불러오는 중이에요" />}
         {top.data && (top.data.items.length > 0 ? (
           <>
             <FundTable rows={top.data.items} label={order.label} sort={order} />

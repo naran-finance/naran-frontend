@@ -16,7 +16,6 @@ import "../styles/admin.css";
 
 const loadConcepts = () => api.getAdminConcepts().then(data => data.items);
 const loadScenarios = () => api.getSimulations().then(data => data.scenarios);
-const loadDiagrams = () => api.getLearningConcepts().then(items => [...new Set(items.map(item => item.diagramKey))].sort());
 
 export default function AdminLearningPage() {
   return <StaffOnly need="CONTENT_EDIT"><Concepts /></StaffOnly>;
@@ -27,7 +26,6 @@ function Concepts() {
   const { params, urlWith } = useAddress();
   const concepts = useLoad("concepts", loadConcepts);
   const scenarios = useLoad("scenarios", loadScenarios);
-  const diagrams = useLoad("diagrams", loadDiagrams);
   const body = useRef<HTMLDivElement>(null);
   const slug = params.get("concept");
   useReadingScroll(slug !== null, slug, body);
@@ -47,7 +45,7 @@ function Concepts() {
             <div ref={body} className="ad-work" tabIndex={-1}>
               <Link className="page-back ad-back" to={urlWith({ concept: null })}><Icon name="prev" size={18} />개념 목록</Link>
               {slug && items.some(item => item.slug === slug)
-                ? <Concept slug={slug} choices={{ concepts: items, scenarios, diagrams: diagrams.data ?? [] }} onChanged={concepts.reload} />
+                ? <Concept slug={slug} choices={{ concepts: items, scenarios }} onChanged={concepts.reload} />
                 : <div className="empty"><p>{slug ? "이 주소 이름의 개념이 없어요. 목록에서 골라 주세요." : "목록에서 고칠 개념을 골라 주세요."}</p></div>}
             </div>
           </div>

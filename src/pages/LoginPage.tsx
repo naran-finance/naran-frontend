@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import Brand from "../components/Brand";
 import DoranCampusScene from "../components/DoranCampusScene";
@@ -8,6 +8,7 @@ import LiveChart from "../components/LiveChart";
 import SignupConsentFields, { NO_CONSENT, isAllAgreed } from "../components/SignupConsentFields";
 import MfaStep from "../components/auth/MfaStep";
 import SocialLogin from "../components/auth/SocialLogin";
+import WakeNotice from "../components/shell/WakeNotice";
 import Notice from "../components/ui/Notice";
 import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../api/client";
@@ -15,6 +16,7 @@ import { readGuestSummary, saveGuestSyncChoice, type GuestSyncChoice } from "../
 import { oauthApi, type OAuthProviderItem } from "../api/oauth";
 import type { MfaTicket } from "../api/types";
 import { getSafeRedirectPath } from "../lib/safeRedirect";
+import { track } from "../lib/usage";
 import { SIGNUP_PRIVACY_SUMMARY } from "../content/legal";
 import "../styles/auth.css";
 
@@ -32,17 +34,24 @@ export default function LoginPage() {
   const [consent, setConsent] = useState(NO_CONSENT);
   const allAgreed = isAllAgreed(consent);
   const [guestSummary] = useState(readGuestSummary);
-  const [guestChoice, setGuestChoice] = useState<GuestSyncChoice>({ daily: guestSummary.daily > 0, wrongNotes: guestSummary.wrongNotes > 0, holdings: false });
+  const [guestChoice, setGuestChoice] = useState<GuestSyncChoice>({ daily: guestSummary.daily > 0, wrongNotes: guestSummary.wrongNotes > 0, unsureTerms: guestSummary.unsureTerms > 0, bookmarks: guestSummary.bookmarks > 0, holdings: false });
   /** 비밀번호는 맞았고 인증 앱의 코드를 기다리는 중 */
   const [mfa, setMfa] = useState<MfaTicket | null>(null);
   const { login, signup, notice, isAuthenticated, checkingSession } = useAuth();
   const navigate = useNavigate();
+  const title = useRef<HTMLHeadingElement>(null);
+  // 다른 화면에서 옮겨 왔으면 제목부터 읽게 한다. 이 화면은 공용 틀 밖이라 틀이 초점을 옮겨 주지 않는다. 주소로 바로 열었으면 그대로 둔다.
+  const [moved] = useState(location.key !== "default");
+  useEffect(() => {
+    if (moved) title.current?.focus({ preventScroll: true });
+  }, [moved]);
   // 보호된 화면이나 401에서 넘어왔다면 로그인 후 그 화면으로 돌려보낸다. 외부 주소나 /login 재귀 이동은 차단한다.
   const next = getSafeRedirectPath(state?.from);
 
   const selectTab = (value: "login" | "signup") => {
     setTab(value);
     setError(null);
+    if (value === "signup" && tab !== "signup") track("signup_view", { from: "/login" });
   };
 
   /** 제공자 화면으로 떠나기 전에 옮길 기록을 적어 둔다. 돌아온 화면이 이 선택을 읽는다. */
@@ -92,7 +101,7 @@ export default function LoginPage() {
     <div className="login-shell">
       <aside className="login-aside" aria-label="나란 금융 학습">
         <Brand />
-        <h2>함께 읽고,<br />하나씩 알아가요.</h2>
+        <p className="login-aside-title">함께 읽고,<br />하나씩 알아가요.</p>
         <p>주식과 채권의 기초부터 낯선 금융 용어까지, 하루 5문제로 시작해요.</p>
         <div className="login-scene">
           <DoranCampusScene mood={error ? "error" : focusField} />
@@ -115,7 +124,7 @@ export default function LoginPage() {
           <form className="login-form" onSubmit={submit} aria-busy={loading}>
             <div className="login-form-heading">
               <LiveChart className="login-chart" />
-              <h1>{tab === "login" ? "다시 만나 반가워요" : "첫 공부를 함께해요"}</h1>
+              <h1 ref={title} tabIndex={-1}>{tab === "login" ? "다시 만나 반가워요" : "첫 공부를 함께해요"}</h1>
               <p>{tab === "login" ? "배우던 내용을 이어서 살펴봐요." : "이메일과 별명이면 충분해요. 실명과 계좌번호는 묻지 않아요."}</p>
             </div>
 
@@ -191,6 +200,7 @@ export default function LoginPage() {
           </form>
         )}
       </main>
+      <WakeNotice />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import type { AdminConceptSummary, SimulationScenario } from "../../api/types";
-import ConceptDiagram from "../ConceptDiagram";
 import Segmented from "../ui/Segmented";
+import ConceptFigureNote from "./ConceptFigureNote";
 import { LEVELS, type ConceptForm } from "./conceptForm";
 import Field from "./Field";
 import type { Source } from "./Loaded";
@@ -10,8 +10,6 @@ import { isPublic } from "./publish";
 export interface ConceptChoices {
   concepts: AdminConceptSummary[];
   scenarios: Source<SimulationScenario[]>;
-  /** 다른 개념이 쓰고 있는 그림 이름 */
-  diagrams: string[];
 }
 
 /** 개념 본문의 입력칸. 이름은 개념 학습에 나오는 이름과 맞춘다. */
@@ -22,7 +20,7 @@ export default function ConceptFields({ form, set, change, choices, slug }: {
   choices: ConceptChoices;
   slug: string;
 }) {
-  const { concepts, scenarios, diagrams } = choices;
+  const { concepts, scenarios } = choices;
   const parentsOf = (level: number) => concepts.filter(item => item.level === level - 1 && item.slug !== slug);
   const parents = parentsOf(form.level);
 
@@ -77,20 +75,7 @@ export default function ConceptFields({ form, set, change, choices, slug }: {
       <Field label="실제 상품에서 확인할 것" help="한 줄에 하나씩, 8줄까지 적을 수 있어요." wide>
         <textarea className="field-input" value={form.checklist} onChange={event => set("checklist", event.target.value)} required />
       </Field>
-      <Field label="그림 이름" help="미리 만들어 둔 그림 가운데 하나를 골라요. 없는 이름이면 기본 그림이 나와요." wide>
-        <input
-          className="field-input"
-          list="ad-diagrams"
-          value={form.diagramKey}
-          maxLength={40}
-          pattern="[A-Z][A-Z_]*"
-          title="영어 대문자와 밑줄(_)"
-          onChange={event => set("diagramKey", event.target.value.toUpperCase())}
-          required
-        />
-        <datalist id="ad-diagrams">{diagrams.map(name => <option key={name} value={name} />)}</datalist>
-      </Field>
-      <div className="is-wide ad-diagram"><ConceptDiagram kind={form.diagramKey} /></div>
+      <ConceptFigureNote slug={slug} />
       <Field label="출처 이름">
         <input className="field-input" value={form.sourceName} maxLength={200} onChange={event => set("sourceName", event.target.value)} required />
       </Field>

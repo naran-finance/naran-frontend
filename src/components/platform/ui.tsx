@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useCapabilities } from "../../context/CapabilitiesContext";
 import { useShelf, type ShelfItem } from "../../context/ShelfContext";
 import { signedPct, tone } from "../../lib/format";
 import Notice from "../ui/Notice";
@@ -44,8 +45,10 @@ export function WatchButton({ item }: { item: ShelfItem }) {
   );
 }
 
-/** 상품과 숫자가 실제가 아닐 때 화면 위에서 한 번 알린다. */
+/** 상품과 숫자가 실제가 아닐 때 화면 위에서 한 번 알린다. 메뉴에서 뺀 화면은 맨 위에서 이미 알리므로(ShelfLayout) 겹쳐 띄우지 않는다. */
 export function SampleNotice() {
+  const { known, data } = useCapabilities();
+  if (known && !data.funds) return null;
   return (
     <Notice>
       <strong>예시 데이터</strong>예요. 상품 이름, 가격, 보수는 기능을 보여 드리려고 지어낸 것이라 실제로 거래되는 상품이 아니에요.

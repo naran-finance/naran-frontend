@@ -19,9 +19,16 @@ import "../styles/quant.css";
 /** 모델이 지금 시장을 평소와 다르다고 보는지, 무엇을 보고 그렇게 판단했는지 알려 주는 화면 */
 export default function QuantLabPage() {
   const { data, failed, reload } = useLoad("quant-overview", api.getQuantOverview);
+  // 예시 자료로 계산한 결과를 지금 시장의 이야기처럼 읽지 않도록 제목에서 먼저 밝힌다.
+  const sample = !!data?.hasData && data.dataSource === "SYNTHETIC_FIXTURE";
   return (
     <main className="page">
-      <PageHead title={pageLabel("/quant")} lead="모델이 지금 시장을 평소와 얼마나 다르게 보는지, 무엇을 보고 그렇게 판단했는지 보여 드려요." />
+      <PageHead
+        title={sample ? "예시 자료로 본 시장 국면" : pageLabel("/quant")}
+        lead={sample
+          ? "모델이 시장을 평소와 얼마나 다르게 보는지, 무엇을 보고 그렇게 판단하는지 예시 자료로 보여 드려요."
+          : "모델이 지금 시장을 평소와 얼마나 다르게 보는지, 무엇을 보고 그렇게 판단했는지 보여 드려요."}
+      />
       {data ? (data.hasData ? <Overview data={data} /> : <Nothing />)
         : failed ? <LoadError message="시장 국면 자료를 불러오지 못했어요." onRetry={reload} />
         : <PageSkeleton rows={6} variant="article" label="시장 국면 자료를 불러오는 중이에요" />}
@@ -44,12 +51,13 @@ function Overview({ data }: { data: QuantOverviewResponse }) {
   const latest = days.at(-1);
   const picked = days.find(day => day.tradeDate === wanted) ?? latest;
   const check = latestCheck(data.driftReports);
+  const sample = data.dataSource === "SYNTHETIC_FIXTURE";
   return (
     <>
-      {data.dataSource === "SYNTHETIC_FIXTURE" && <Notice tone="warn">예시 데이터로 계산한 결과예요. 실제 시장이나 실제 종목의 값이 아니에요.</Notice>}
+      {sample && <Notice tone="warn">예시 자료로 계산한 결과예요. 실제 시장이나 실제 종목의 값이 아니고, 날짜도 예시예요.</Notice>}
       {latest && picked ? (
         <>
-          <Now days={days} latest={latest} check={check} />
+          <Now days={days} latest={latest} check={check} sample={sample} />
           {days.length > 1 && (
             <section className="section" aria-labelledby="qt-flow-title">
               <div className="section-head">
@@ -79,15 +87,16 @@ function Overview({ data }: { data: QuantOverviewResponse }) {
   );
 }
 
-function Now({ days, latest, check }: { days: QuantRegimeDto[]; latest: QuantRegimeDto; check: QuantDriftDto[] }) {
+function Now({ days, latest, check, sample }: { days: QuantRegimeDto[]; latest: QuantRegimeDto; check: QuantDriftDto[]; sample: boolean }) {
   const { now, share } = LEVELS[levelOf(latest)];
   const outside = days.filter(day => levelOf(day) !== "NORMAL").length;
   // 견준 기간은 따로 오지 않는다. 같은 날까지 계산한 점검이 있을 때만 그 시작일을 쓴다.
   const start = check.find(report => report.curEndDate === latest.tradeDate)?.refStartDate;
-  const old = addDays(latest.tradeDate, 10) < todayKst();
+  // 예시 자료의 날짜는 지어낸 것이라 오래됐는지를 따지지 않는다.
+  const old = !sample && addDays(latest.tradeDate, 10) < todayKst();
   return (
     <section className="qt-now" aria-labelledby="qt-now-title">
-      <h2 id="qt-now-title">{dayLabel(latest.tradeDate)} 시장은 {now}</h2>
+      <h2 id="qt-now-title">{sample && "예시 자료에서 "}{dayLabel(latest.tradeDate)} 시장은 {now}</h2>
       <p>
         {start ? `${date(start)}부터 본` : "계산한"} 거래일 가운데 {share}
         {days.length > 1 && (outside > 0 ? ` 최근 ${days.length}거래일 가운데 ${outside}일이 평소 범위를 벗어났어요.` : ` 최근 ${days.length}거래일은 모두 평소 범위였어요.`)}
@@ -106,7 +115,7 @@ function Limits() {
         <li>계산한 기간에서 평소와 가장 달랐던 15%를 벗어난 날로 정해요. 그래서 조용한 시기에도 벗어난 날이 나와요.</li>
         <li>계산한 기간 안의 모습만 평소로 알아요. 그 전에 있었던 큰 위기와는 견주지 못해요.</li>
         <li>지난 날의 표시는 그 뒤의 자료까지 넣어 다시 계산한 결과예요. 그날 바로 알 수 있었던 판단은 아니에요.</li>
-        <li>벗어났다고 표시한 날 뒤에 시장이 실제로 나빠졌는지는 아직 확인하지 않았어요.</li>
+        <li>벗어났다는 표시는 평소와 다른 날을 찾은 것일 뿐이에요. 그 뒤에 시장이 나빠진다는 뜻이 아니에요.</li>
         <li>하루 단위 자료로 계산해서 장중에 벌어진 일은 들어 있지 않아요.</li>
       </ul>
       <p className="qt-text">이어서 해 보기: <Link to="/practice">{pageLabel("/practice")}</Link>, <Link to="/studio">{pageLabel("/studio")}</Link></p>

@@ -29,7 +29,7 @@ export default function AttachedStrategy({ strategy }: { strategy: AttachedStrat
         <p>{strategy.name}: {strategy.symbolName}, {strategy.strategyLabel}</p>
       </div>
       <p className="cm-meta">
-        {strategy.dataSource === "SAMPLE" ? <Tag>예시 데이터</Tag> : <span>실제 과거 시세</span>}
+        {strategy.dataSource === "SAMPLE" ? <Tag>예시 자료</Tag> : <span>실제 과거 시세</span>}
         {metrics.overfitWarning === true && <Tag tone="warn">우연일 수 있는 결과</Tag>}
       </p>
       <dl className="stats">

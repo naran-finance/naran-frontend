@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import { useMembership } from "../../context/MembershipContext";
 import { useToast } from "../../hooks/useToast";
 import { scrollBehavior } from "../../lib/motion";
 
-/** 점수, 연속 정답, 맞힌 문제 수. 기록을 지울 때는 한 번 더 묻는다. */
+/** 점수, 연속 정답, 맞힌 문제 수와 기록이 남는 곳. 기록을 지울 때는 한 번 더 묻는다. */
 export default function Score({ correct, total, onReset }: {
   /** 지금 보는 탭에서 맞힌 문제 수 */
   correct: number;
@@ -11,6 +12,7 @@ export default function Score({ correct, total, onReset }: {
   onReset: () => void;
 }) {
   const { score, streak, quizzes, offers, resetProgress } = useMembership();
+  const { user } = useAuth();
   const [asking, setAsking] = useState(false);
   const row = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -44,6 +46,9 @@ export default function Score({ correct, total, onReset }: {
           <div><dt>맞힌 문제</dt><dd>{correct} / {total}</dd></div>
         </dl>
         {started && !asking && <button type="button" className="ac-link" onClick={() => setAsking(true)}>기록 지우기</button>}
+        <p className="ac-basis">
+          {user ? "점수와 푼 기록은 계정에 저장되지 않고 이 브라우저에만 남아요. 로그아웃하면 지워져요." : "점수와 푼 기록은 이 브라우저에만 남아요."}
+        </p>
       </div>
       {asking && (
         <div ref={box} className="panel ac-confirm" role="group" aria-labelledby="ac-confirm-title" tabIndex={-1}>

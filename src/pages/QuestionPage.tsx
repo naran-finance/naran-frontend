@@ -26,7 +26,7 @@ export default function QuestionPage() {
       {!data ? (
         failed
           ? <LoadError message="진단 질문을 불러오지 못했어요. 고른 답은 그대로 있어요." onRetry={reload} />
-          : <PageSkeleton rows={5} label="진단 질문을 불러오는 중입니다" />
+          : <PageSkeleton rows={5} label="진단 질문을 불러오는 중이에요" />
       ) : !data.availability.canSubmit ? (
         <AssessmentAvailability value={data.availability} />
       ) : data.questions.length === 0 ? (

@@ -1,0 +1,110 @@
+/* 회원 홈. 처음 온 사람의 홈은 landing.css에 있다. 진도 띠와 칸 그림은 progress.css에 있다. */
+.member-home .section { margin-top: 40px; }
+
+/* 인사 */
+.mh-today { margin-bottom: 8px; }
+.mh-date { margin: 0 0 6px; color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; }
+.mh-today h1 { margin: 0; color: var(--text); font-size: var(--fs-title); font-weight: 800; line-height: 1.28; letter-spacing: -0.025em; }
+.mh-acorns { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; color: var(--text-muted); font-size: var(--fs-small); }
+.mh-acorns .acorn-count { color: var(--text); font-size: var(--fs-body); font-weight: 700; }
+.mh-link { font-size: var(--fs-small); font-weight: 600; }
+
+.mh-goal-line { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
+.mh-goal-line svg { flex: none; margin-top: 2px; }
+.mh-goal-line a { margin-left: 4px; font-weight: 600; white-space: nowrap; }
+.member-home > .notice { margin-top: 4px; }
+
+/* 본문과 곁 */
+.mh-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 0 48px; align-items: start; }
+.mh-side .section-head h2 { font-size: var(--fs-lead); }
+
+/* 오늘 할 것: 왼쪽에 무슨 일인지, 가운데에 내용, 오른쪽에 단추 하나 */
+.mh-steps { margin: 0; padding: 0; border-top: 1px solid var(--text); list-style: none; }
+.mh-step { display: grid; grid-template-columns: 128px minmax(0, 1fr) auto; gap: 6px 20px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--border); }
+.mh-step-kind { align-self: start; margin: 0; padding-top: 4px; color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; line-height: 1.5; }
+.mh-step-text { min-width: 0; }
+.mh-step h3 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.45; letter-spacing: var(--ls-title); font-variant-numeric: tabular-nums; }
+.mh-step-text > p { margin: 2px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.mh-step-text > p a { margin-left: 6px; font-size: var(--fs-small); font-weight: 600; white-space: nowrap; }
+.mh-step-meter { display: grid; grid-template-columns: minmax(0, 260px) auto; gap: 12px; align-items: center; justify-content: start; margin-top: 10px; color: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.mh-step > .btn { min-width: 124px; }
+.mh-step.is-wait { min-height: 98px; }
+.mh-finished summary { display: flex; align-items: center; gap: 4px; min-height: 48px; color: var(--text-muted); font-size: var(--fs-small); font-weight: 600; cursor: pointer; }
+.mh-finished summary::-webkit-details-marker { display: none; }
+.mh-finished[open] summary svg { transform: rotate(180deg); }
+.mh-finished ul { margin: 0; padding: 0; list-style: none; }
+.mh-finished li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 44px; color: var(--text-muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.mh-finished li svg { color: var(--good-text); }
+.mh-finished li a { font-size: var(--fs-small); font-weight: 600; }
+
+/* 그 밖의 학습 */
+.mh-others > li { padding: 14px 20px; }
+.mh-others svg { flex: none; color: var(--text-faint); }
+
+/* 새 소식 */
+.mh-news-badges { margin-bottom: 20px; }
+.mh-news-badges h3 { margin: 0 0 8px; font-size: var(--fs-small); font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.mh-badge-list { display: grid; gap: 12px; margin: 0 0 12px; padding: 0; list-style: none; }
+.mh-badge-list li { display: flex; align-items: center; gap: 12px; }
+.mh-badge-list strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.45; }
+.mh-badge-list span:not(.icon-tile) { display: block; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.5; }
+.mh-recent { margin: 0; padding: 0; border-top: 1px solid var(--border); list-style: none; }
+.mh-recent li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 15px; line-height: 1.5; }
+.mh-recent-points { font-weight: 700; font-variant-numeric: tabular-nums; }
+.mh-recent-when { grid-column: 1 / -1; color: var(--text-faint); font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
+.mh-news-empty { margin: 0; color: var(--text-muted); font-size: 15px; line-height: 1.65; }
+
+.mh-days-links { display: flex; gap: 20px; margin: 14px 0 0; font-size: var(--fs-small); font-weight: 600; }
+
+/* 곁에 놓인 진도 띠는 세로로 쌓는다. 좁은 화면에서는 본문 아래로 내려가 원래 모양을 쓴다. */
+@media (min-width: 961px) {
+  .mh-side { margin-top: 40px; }
+  .mh-side .progress-band dl { grid-template-columns: minmax(0, 1fr); }
+  .mh-side .progress-band dl > div { padding: 20px 22px; }
+  .mh-side .progress-band dl > div + div { border-top: 1px solid var(--border); border-left: 0; }
+}
+
+/* 시장 지표 한 줄 */
+.home-market { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px 32px; align-items: baseline; margin-top: 56px; padding: 18px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.home-market h2 { margin: 0; font-size: 15px; }
+.home-market dl { display: flex; flex-wrap: wrap; gap: 8px 36px; margin: 0; }
+.home-market dl > div { display: flex; align-items: baseline; gap: 8px; font-size: var(--fs-small); }
+.home-market dt { color: var(--text-muted); }
+.home-market dt a { color: inherit; }
+.home-market dt a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.home-market dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.home-market dd span { margin-left: 6px; font-weight: 600; }
+.home-market .is-up { color: var(--up-text); }
+.home-market .is-down { color: var(--down-text); }
+.home-market .home-market-date { color: var(--text-faint); font-weight: 400; }
+.home-market > a { font-size: var(--fs-small); font-weight: 600; }
+
+/* 오늘의 용어 */
+.home-terms { margin-top: 56px; }
+.home-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.home-section-head h2 { margin: 0; font-size: var(--fs-section); font-weight: 700; letter-spacing: var(--ls-title); }
+.home-section-head a { font-size: var(--fs-small); font-weight: 600; }
+.home-terms ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 16px 0 0; padding: 0; list-style: none; }
+.home-terms li a { display: block; height: 100%; padding: 18px 20px 20px; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface); color: var(--text); }
+.home-terms li a:hover { border-color: var(--text-faint); }
+.home-terms strong { font-size: 17px; }
+.home-terms span { margin-left: 8px; color: var(--text-faint); font-size: var(--fs-small); }
+.home-terms p { display: -webkit-box; margin: 6px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.65; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+
+@media (max-width: 960px) {
+  .mh-grid { grid-template-columns: minmax(0, 1fr); }
+  .mh-side { margin-top: 36px; }
+  .home-market { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+
+@media (max-width: 720px) {
+  .member-home .section { margin-top: 36px; }
+  .mh-today h1 { font-size: 26px; }
+  .mh-step { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; padding: 16px 0; }
+  .mh-step-kind { grid-column: 1 / -1; padding: 0; }
+  .mh-step h3 { font-size: 17px; }
+  .mh-step > .btn { min-width: 96px; padding-inline: 14px; }
+  .mh-step-text > p a { margin-left: 0; }
+  .home-market, .home-terms { margin-top: 44px; }
+  .home-terms ul { grid-template-columns: minmax(0, 1fr); }
+}

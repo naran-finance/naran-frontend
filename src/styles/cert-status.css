@@ -3,6 +3,7 @@
 .ct-plan-form label { flex: 0 1 200px; min-width: 0; }
 .ct-plan-actions { display: flex; gap: 8px; }
 .ct-plan-form .notice { flex-basis: 100%; }
+.ct-plan-note { max-width: 760px; margin: 14px 0 0; color: var(--text-muted); font-size: var(--fs-small); line-height: 1.6; }
 
 /* 날마다 푼 문제. 지난날은 흐리게, 오늘만 진하게 칠한다. */
 .ct-days { position: relative; max-width: 840px; margin-top: 34px; }
@@ -41,6 +42,11 @@
 .ct-mocks .ct-score { max-width: 520px; margin: 10px 0; }
 .ct-mock-subjects { display: flex; flex-wrap: wrap; gap: 2px 16px; font-variant-numeric: tabular-nums; }
 .ct-mock-subjects .is-below { color: var(--danger-text); font-weight: 600; }
+
+/* 연도까지 적은 날짜는 칸이 좁아지면 두 줄이 된다. 한 단계 작게 쓰고 줄 높이는 옆 칸과 같게 맞춘다. */
+@media (max-width: 960px) {
+  .stats dd.ct-plan-date { font-size: 20px; line-height: 1.62; }
+}
 
 @media (max-width: 720px) {
   .ct-plan-form { align-items: stretch; flex-direction: column; }

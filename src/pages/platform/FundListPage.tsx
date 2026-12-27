@@ -156,7 +156,7 @@ export default function FundListPage() {
         {meta.data && <span>{date(meta.data.asOf)} 종가 기준</span>}
       </div>
 
-      {!list.data && !list.failed && <PageSkeleton rows={8} label="상품을 찾는 중입니다" />}
+      {!list.data && !list.failed && <PageSkeleton rows={8} label="상품을 찾는 중이에요" />}
       {none && (
         <div className="empty">
           <p>

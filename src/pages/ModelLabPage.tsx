@@ -30,7 +30,7 @@ export default function ModelLabPage() {
       <div className="section">
         {models.data || models.failed
           ? <LoadError message="모델 설명을 불러오지 못했어요." onRetry={models.reload} />
-          : <PageSkeleton rows={3} variant="article" label="모델 설명을 불러오는 중입니다" />}
+          : <PageSkeleton rows={3} variant="article" label="모델 설명을 불러오는 중이에요" />}
       </div>
     );
   }

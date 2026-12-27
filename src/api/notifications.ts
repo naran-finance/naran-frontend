@@ -2,7 +2,7 @@ import { request } from "./client";
 
 export interface NotificationItem {
   id: string;
-  kind: "COMMENT" | "FEEDBACK_REPLY" | "MODERATION";
+  kind: "COMMENT" | "FEEDBACK_REPLY" | "MODERATION" | "ECON_EVENT";
   title: string;
   body: string | null;
   linkPath: string | null;

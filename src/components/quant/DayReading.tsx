@@ -29,11 +29,11 @@ export default function DayReading({ day }: { day: QuantRegimeDto }) {
           </li>
         ))}
       </ul>
-      <p className="qt-text">거래대금이 갑자기 늘었는지도 함께 보지만, 그 값은 아직 화면에 보여 드리지 못해요.</p>
       <details className="fold qt-fold">
         <summary>원래 이름과 숫자 보기</summary>
         <div>
           {method && <p>판단 방법은 {method}</p>}
+          <p>위의 세 가지와 함께 거래대금이 갑자기 늘었는지도 판단에 써요.</p>
           <dl className="facts">
             <div><dt>이상치 점수, 높을수록 평소와 다름</dt><dd>{number(day.anomalyScore, 4)}</dd></div>
             <div><dt>시장 변동성의 백분위</dt><dd>{day.marketVolPct === null ? "-" : pct(day.marketVolPct * 100, 1)}</dd></div>

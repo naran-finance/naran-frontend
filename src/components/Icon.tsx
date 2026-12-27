@@ -2,18 +2,29 @@ import type { CSSProperties } from "react";
 import type { RemixiconComponentType } from "@remixicon/react";
 import {
   RiAddLine,
+  RiApps2Line,
   RiArrowDownSLine,
   RiArrowLeftSLine,
   RiArrowRightLine,
   RiArrowRightSLine,
+  RiAwardLine,
   RiBarChartLine,
   RiBook2Line,
+  RiBookmarkFill,
+  RiBookmarkLine,
   RiCalendarCheckLine,
+  RiChat3Line,
+  RiCalculatorLine,
   RiCheckLine,
   RiCloseLine,
   RiCompass3Line,
   RiErrorWarningLine,
+  RiFileList3Line,
+  RiFireLine,
   RiFlaskLine,
+  RiFocus3Line,
+  RiForbid2Line,
+  RiGiftLine,
   RiHistoryLine,
   RiInboxLine,
   RiLineChartLine,
@@ -24,7 +35,10 @@ import {
   RiNotification3Line,
   RiPauseLine,
   RiPlayFill,
+  RiRepeat2Line,
   RiSearchLine,
+  RiSeedlingLine,
+  RiShieldCheckLine,
   RiStockLine,
   RiSunLine,
   RiTimeLine,
@@ -32,7 +46,8 @@ import {
 } from "@remixicon/react";
 
 export type IconName = "arrow" | "book" | "compass" | "chart" | "replay" | "check" | "stock" | "search" | "pause" | "play" | "prev" | "next" | "plus" | "user" | "list" | "time" | "alert" | "inbox"
-  | "calendar" | "flask" | "line" | "menu" | "close" | "down" | "sun" | "moon" | "bell" | "more";
+  | "calendar" | "flask" | "line" | "menu" | "close" | "down" | "sun" | "moon" | "bell" | "more"
+  | "award" | "chat" | "doc" | "fire" | "target" | "forbid" | "gift" | "repeat" | "seed" | "shield" | "tools" | "grid" | "bookmark" | "bookmarked";
 
 const icons: Record<IconName, RemixiconComponentType> = {
   arrow: RiArrowRightLine,
@@ -63,6 +78,20 @@ const icons: Record<IconName, RemixiconComponentType> = {
   moon: RiMoonLine,
   bell: RiNotification3Line,
   more: RiMoreFill,
+  award: RiAwardLine,
+  chat: RiChat3Line,
+  doc: RiFileList3Line,
+  fire: RiFireLine,
+  target: RiFocus3Line,
+  forbid: RiForbid2Line,
+  gift: RiGiftLine,
+  repeat: RiRepeat2Line,
+  tools: RiCalculatorLine,
+  grid: RiApps2Line,
+  seed: RiSeedlingLine,
+  shield: RiShieldCheckLine,
+  bookmark: RiBookmarkLine,
+  bookmarked: RiBookmarkFill,
 };
 
 /** Remix Icon 기반 공통 아이콘. 색은 글자색(currentColor)을 따른다. */

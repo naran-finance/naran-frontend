@@ -20,15 +20,15 @@ export default function NextSteps({ assessmentId }: { assessmentId: string }) {
         {!data ? (
           failed
             ? <LoadError message="먼저 배울 개념을 불러오지 못했어요." onRetry={reload} />
-            : <PageSkeleton rows={3} label="먼저 배울 개념을 고르는 중입니다" />
+            : <PageSkeleton rows={3} label="먼저 배울 개념을 고르는 중이에요" />
         ) : concepts.length > 0 ? (
           <ol className="rows">
             {concepts.map(step => (
-              <li key={step.slug}><Link to={`/learn?concept=${encodeURIComponent(step.slug)}`}><strong>{step.title}</strong><span>{plain(step.reason)}</span></Link></li>
+              <li key={step.slug}><Link to={`/learn/${encodeURIComponent(step.slug)}`}><strong>{step.title}</strong><span>{plain(step.reason)}</span></Link></li>
             ))}
           </ol>
         ) : <p className="dg-text">먼저 볼 개념은 확인 문제를 모두 맞혔어요. 학습 과정에서 다음 단계로 이어 가세요.</p>}
-        <Link className="btn btn-primary btn-block dg-onward" to="/roadmap">내 성향에 맞춘 학습 과정 보기</Link>
+        <Link className="btn btn-primary btn-block dg-onward" to="/courses/mine">내 성향에 맞춘 학습 과정 보기</Link>
       </section>
 
       <section className="section" aria-labelledby="dg-more">

@@ -28,7 +28,7 @@ export default function ConceptEditor({ given, choices, onChanged }: { given: Ad
 
   return (
     <article>
-      <EditorHead title={item.content.title} item={item} place="개념 학습" to={`/learn?concept=${encodeURIComponent(slug)}`} />
+      <EditorHead title={item.content.title} item={item} place="개념 학습" to={`/learn/${encodeURIComponent(slug)}`} />
       <form onSubmit={save} aria-busy={busy}>
         <fieldset className="ad-form" disabled={busy}>
           <ConceptFields form={form} set={set} change={change} choices={choices} slug={slug} />

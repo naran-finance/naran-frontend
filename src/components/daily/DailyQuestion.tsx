@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ApiError } from "../../api/client";
 import type { DailyQuestion as Question } from "../../api/daily";
 import { messageOf } from "../../hooks/useDaily";
+import { currentPath } from "../../lib/learnLinks";
 import { scrollBehavior } from "../../lib/motion";
 import References from "../cert/References";
 import "../../styles/daily.css";
@@ -10,16 +11,19 @@ import "../../styles/daily.css";
 const KIND_LABEL: Record<Question["kind"], string> = { TERM: "용어", CONCEPT: "개념", CERT: "투운사" };
 
 /** 문제 하나를 풀고 그 자리에서 해설을 본다. 오늘의 학습과 홈이 함께 쓴다. */
-export default function DailyQuestion({ question, last, onAnswer, onNext, onReload }: {
+export default function DailyQuestion({ question, last, arrived = false, onAnswer, onNext, onReload }: {
   question: Question;
   /** 이 문제까지 모두 풀었는지 */
   last: boolean;
+  /** 다른 문제에서 넘어왔는지 */
+  arrived?: boolean;
   onAnswer: (choiceId: string | null) => Promise<void>;
   onNext: () => void;
   onReload: () => void;
 }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<{ message: string; stale: boolean } | null>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
   const justAnswered = useRef(false);
@@ -40,6 +44,11 @@ export default function DailyQuestion({ question, last, onAnswer, onNext, onRelo
     }
   };
 
+  // 다음 문제로 넘어오면 누른 단추가 사라져 초점을 잃으므로 새 문제로 옮긴다. 번호 단추로 옮겨 왔으면 초점이 남아 있어 그대로 둔다.
+  useEffect(() => {
+    if (arrived && document.activeElement === document.body) titleRef.current?.focus({ preventScroll: true });
+  }, [arrived]);
+
   // 답을 고르면 Enter로 바로 넘어갈 수 있게 다음 단추에 초점을 두고, 해설이 화면 안에 들어오는 만큼만 내린다.
   useEffect(() => {
     if (!result || !justAnswered.current) return;
@@ -53,6 +62,8 @@ export default function DailyQuestion({ question, last, onAnswer, onNext, onRelo
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
       if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable]")) return;
+      // 축하 창 같은 창이 떠 있으면 숫자 키가 뒤에 가린 문제의 답을 고르지 않게 한다.
+      if (document.querySelector("dialog[open]")) return;
       const choice = question.choices[Number(event.key) - 1];
       if (choice) void choose(choice.id);
     };
@@ -67,7 +78,7 @@ export default function DailyQuestion({ question, last, onAnswer, onNext, onRelo
         {question.topic !== KIND_LABEL[question.kind] && <span>{question.topic}</span>}
         {question.review && <span>다시 보는 문제</span>}
       </p>
-      <h2>{question.prompt}</h2>
+      <h2 ref={titleRef} tabIndex={-1}>{question.prompt}</h2>
       {question.passage && <p className="daily-passage">{question.passage}</p>}
       <ul className="daily-choices">
         {question.choices.map((choice, position) => {
@@ -114,7 +125,7 @@ export default function DailyQuestion({ question, last, onAnswer, onNext, onRelo
         {result && (
           <div className="daily-next">
             <button ref={nextRef} type="button" className="btn btn-primary" onClick={onNext}>{last ? "결과 보기" : "다음 문제"}</button>
-            <Link to={result.link.to}>{result.link.label}</Link>
+            <Link to={currentPath(result.link.to)}>{result.link.label}</Link>
           </div>
         )}
       </div>

@@ -6,7 +6,7 @@ export type UserRole = "USER" | "REVIEWER" | "EDITOR" | "MODERATOR" | "ADMIN";
 /** 운영 화면에서 할 수 있는 일. 화면을 가리는 데만 쓰고 실제 확인은 서버가 한다. */
 export type Permission =
   | "OVERVIEW_READ" | "MEMBER_READ" | "MEMBER_MANAGE" | "INQUIRY_HANDLE" | "COMMUNITY_MODERATE"
-  | "CONTENT_EDIT" | "CERT_REVIEW" | "DATA_INGEST" | "AUDIT_READ";
+  | "CONTENT_EDIT" | "CERT_REVIEW" | "DATA_INGEST" | "AUDIT_READ" | "ANNOUNCEMENT_MANAGE" | "CLIENT_ERROR_HANDLE";
 
 export interface UserResponse {
   id: string;
@@ -524,6 +524,9 @@ export interface GlossaryTermSummary {
   categoryId: string;
   level: "BASIC" | "INTERMEDIATE" | "ADVANCED";
   definition: string;
+  /** 풀어 쓴 이름과 다른 이름. 용어 목록(GET /glossary/terms)에 실려 오고, 기사 읽기가 글에서 용어를 찾는 데 쓴다. */
+  fullName?: string | null;
+  aliases?: string[];
 }
 
 export interface GlossaryTerm extends GlossaryTermSummary {
@@ -576,6 +579,16 @@ export interface QuizAttemptSummary {
   scorePercent: number;
 }
 
+/** 채점 기록 한 쪽. 이전 백엔드는 total, hasNext, nextCursor를 보내지 않는다. */
+export interface QuizAttemptPage {
+  items: QuizAttemptSummary[];
+  /** 회원의 채점 기록 전체 수 */
+  total?: number;
+  hasNext?: boolean;
+  /** 다음 쪽을 부를 때 after에 넣는 값. 더 없으면 null */
+  nextCursor?: string | null;
+}
+
 export interface WrongAnswerSummary {
   slug: string;
   target: "CONCEPT" | "TERM" | "CERT";
@@ -590,6 +603,8 @@ export interface WrongAnswerSummary {
   lastAttemptedAt: string;
   dueAt: string;
   streak: number;
+  /** 푼 뒤에 문항이 바뀌었으면 CHANGED. 글은 언제나 지금 것이다. 이전 백엔드는 보내지 않는다. */
+  contentState?: "CURRENT" | "CHANGED";
 }
 
 export interface ReviewScheduleSummary {
@@ -653,7 +668,8 @@ export interface AdminConceptContent {
   keyPoints: string[];
   checklist: string[];
   misconception: string;
-  diagramKey: string;
+  /** 구조 그림이 없는 개념은 null */
+  diagramKey: string | null;
   sourceName: string;
   sourceUrl: string;
   simulationId: string | null;
@@ -778,6 +794,8 @@ export interface ReplaySessionSummary {
   id: string;
   scenarioId: string;
   scenarioTitle: string;
+  /** 만들어 낸 시세의 시나리오인지, 실제로 있었던 장면인지 */
+  dataKind: "SYNTHETIC" | "REAL";
   status: "IN_PROGRESS" | "COMPLETED";
   practice: boolean;
   step: number;
@@ -905,8 +923,75 @@ export interface MarketIndicator {
   message: string;
 }
 
-export interface MarketIndicatorsResponse {
-  indicators: MarketIndicator[];
+/** 관측 하나 */
+export interface MarketObs {
+  date: string;
+  value: number;
+}
+
+export type MarketSeriesKind = "FX" | "RATE" | "SPREAD" | "INFLATION";
+export type MarketSourceId = "FRB_H10" | "FRB_H15" | "ECB_FX" | "BLS_CPI";
+
+/** 쌓아 둔 시장 시리즈 하나의 요약(GET /market/series) */
+export interface MarketSeries {
+  id: string;
+  name: string;
+  unit: string;
+  kind: MarketSeriesKind;
+  frequency: "DAILY" | "MONTHLY";
+  /** 다른 값으로 계산한 시리즈 */
+  computed: boolean;
+  sourceId: MarketSourceId;
+  sourceName: string;
+  sourceUrl: string;
+  status: "AVAILABLE" | "STALE" | "UNAVAILABLE";
+  asOf: string | null;
+  fetchedAt: string | null;
+  value: number | null;
+  previous: MarketObs | null;
+  monthAgo: MarketObs | null;
+  yearAgo: MarketObs | null;
+  /** 관측이 평소보다 늦을 때만 오늘까지의 날 수 */
+  quietDays: number | null;
+  firstDate: string | null;
+  yearLow: MarketObs | null;
+  yearHigh: MarketObs | null;
+  trend: MarketObs[];
+}
+
+export interface MarketSourceState {
+  id: MarketSourceId;
+  name: string;
+  url: string;
+  state: "OK" | "FAILED" | "WAITING";
+  succeededAt: string | null;
+  failedAt: string | null;
+}
+
+export interface MarketSeriesList {
+  series: MarketSeries[];
+  /** 쌓지 않고 그때그때 받는 지표(한국은행 기준금리) */
+  extras: MarketIndicator[];
+  sources: MarketSourceState[];
+  notice: string;
+}
+
+export type MarketRange = "1y" | "5y" | "20y" | "max";
+
+/** 한 시리즈의 긴 기록(GET /market/series/{id}) */
+export interface MarketSeriesHistory {
+  series: MarketSeries;
+  range: MarketRange;
+  from: string | null;
+  to: string | null;
+  observed: number;
+  points: MarketObs[];
+  high: MarketObs | null;
+  low: MarketObs | null;
+  table: { period: string; last: MarketObs; high: number; low: number }[];
+  tableUnit: "MONTH" | "YEAR";
+  /** 이 날짜부터는 날마다의 값, 그 앞은 주의 마지막 값. 줄이지 않는 시리즈는 null */
+  dailyFrom: string | null;
   notice: string;
 }
 
@@ -1000,6 +1085,8 @@ export interface CertQuestionItem {
   simulatorLabel: string | null;
   unit: string;
   unitName: string;
+  /** 전문가가 지금 내용을 확인했는지. 문제나 해설을 고치면 다시 false가 된다. */
+  reviewed: boolean;
 }
 
 export interface CertQuestionsResponse {
@@ -1057,6 +1144,8 @@ export interface CertOverviewResponse {
   copyrightNotice: string;
   notice: string;
   totalQuestions: number;
+  /** 전체 문제 가운데 전문가 검수를 마친 문제 수 */
+  reviewedQuestionCount: number;
   totalOxCount: number;
   totalChoiceCount: number;
   authenticated: boolean;
@@ -1118,6 +1207,9 @@ export interface CertGradeRequest {
   answers: CertGradeAnswer[];
 }
 
+/** 채점한 문제 하나의 결과. 답을 고르지 않았으면 UNANSWERED다. */
+export type CertOutcome = "CORRECT" | "WRONG" | "UNANSWERED";
+
 export interface CertGradedItem {
   questionId: string;
   subject: CertSubjectCode;
@@ -1131,11 +1223,15 @@ export interface CertGradedItem {
   selectedChoiceText: string | null;
   correctChoiceId: string;
   correctChoiceText: string;
+  /** 점수에 쓰는 값. 답하지 않은 문제도 false다. */
   correct: boolean;
+  /** 틀린 문제와 답하지 않은 문제를 가른다. 오답 복습에는 WRONG만 들어간다. */
+  outcome: CertOutcome;
   explanation: string;
   keyTakeaway: string;
   simulatorLink: string | null;
   simulatorLabel: string | null;
+  reviewed: boolean;
 }
 
 export interface CertGradeResponse {
@@ -1174,6 +1270,7 @@ export interface CertWrongNoteItem {
   lastAttemptedAt: string;
   dueAt: string;
   streak: number;
+  reviewed: boolean;
 }
 
 export interface CertWrongNotesResponse {

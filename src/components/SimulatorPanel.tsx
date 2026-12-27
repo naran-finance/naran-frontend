@@ -15,7 +15,7 @@ export default function SimulatorPanel({ slug }: { slug: string }) {
   const scenarios = useLoad(slug, () => api.getConceptSimulations(slug));
   const [picked, setPicked] = useState("");
   if (scenarios.failed) return <LoadError message="실험을 불러오지 못했어요." onRetry={scenarios.reload} />;
-  if (!scenarios.data) return <PageSkeleton rows={3} variant="article" label="실험을 불러오는 중입니다" />;
+  if (!scenarios.data) return <PageSkeleton rows={3} variant="article" label="실험을 불러오는 중이에요" />;
   const active = scenarios.data.find(scenario => scenario.id === picked) ?? scenarios.data[0];
   if (!active) return <p className="empty">이 개념에는 아직 실험이 없어요.</p>;
   return (

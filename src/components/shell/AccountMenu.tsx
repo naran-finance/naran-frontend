@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { ADMIN_ENABLED } from "../../lib/adminEnabled";
 import { formatReturnPath } from "../../lib/safeRedirect";
 import Icon from "../Icon";
+import { ProgressMenuLine } from "../progress/ProgressChip";
 
 /** 로그인 전에는 로그인과 가입, 로그인 뒤에는 내 화면들을 펼쳐 보여 준다. */
 export default function AccountMenu() {
@@ -40,7 +41,7 @@ export default function AccountMenu() {
     return (
       <div className="gnb-auth">
         <Link to="/login" state={{ from }}>로그인</Link>
-        <Link className="btn btn-primary btn-small" to="/login" state={{ from, tab: "signup" }}>회원가입</Link>
+        <Link className="btn btn-primary btn-small" to="/login" state={{ from, tab: "signup" }} data-cta="header-signup">회원가입</Link>
       </div>
     );
   }
@@ -69,6 +70,7 @@ export default function AccountMenu() {
       {open && (
         <div id="account-menu" className="gnb-menu">
           <p>{user.name} 님</p>
+          <ProgressMenuLine onNavigate={() => setOpenAt(null)} />
           <ul>
             {ACCOUNT.pages.map(page => <li key={page.to}><Link to={page.to} onClick={() => setOpenAt(null)}>{page.label}</Link></li>)}
             <li><Link to="/feedback" state={{ from: location.pathname }} onClick={() => setOpenAt(null)}>{pageLabel("/feedback")}</Link></li>

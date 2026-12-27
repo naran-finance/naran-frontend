@@ -8,7 +8,7 @@ export default function Question({ number, prompt, options, answer, points, befo
   options: string[];
   /** 몇 번째 보기가 정답인지 */
   answer: number;
-  /** 처음 맞혔을 때 받는 점수 */
+  /** 처음 고른 답이 맞았을 때 받는 점수 */
   points: number;
   /** 전에 풀었으면 맞혔는지. 처음 보는 문제면 undefined */
   before: boolean | undefined;
@@ -60,7 +60,7 @@ export default function Question({ number, prompt, options, answer, points, befo
       <div aria-live="polite">
         {picked !== null && (
           <div className={correct ? "ac-outcome is-correct" : "ac-outcome is-wrong"}>
-            <p><strong>{!correct ? "다른 답이에요" : gained > 0 ? `맞았어요. ${gained}점을 얻었어요` : "맞았어요"}</strong></p>
+            <p><strong>{!correct ? "다른 답이에요" : gained > 0 ? `맞았어요. ${gained}점을 얻었어요` : "맞았어요. 점수는 처음 고른 답으로만 받아요"}</strong></p>
             {children}
             <p className="ac-basis">{basis}</p>
           </div>

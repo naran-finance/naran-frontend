@@ -11,4 +11,6 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   CERT_REVIEW: "투운사 문항 검수",
   DATA_INGEST: "시장 자료 올리기",
   AUDIT_READ: "접속 기록 보기",
+  ANNOUNCEMENT_MANAGE: "공지 올리고 내리기",
+  CLIENT_ERROR_HANDLE: "화면 오류 보고 지우기",
 };

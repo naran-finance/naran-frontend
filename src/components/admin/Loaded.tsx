@@ -21,7 +21,7 @@ export default function Loaded<T>({ from, what, rows, variant, children }: {
   if (from.data === null) {
     return from.failed
       ? <LoadError message={`${what} 불러오지 못했어요.`} onRetry={from.reload} />
-      : <PageSkeleton rows={rows} variant={variant} label={`${what} 불러오는 중입니다`} />;
+      : <PageSkeleton rows={rows} variant={variant} label={`${what} 불러오는 중이에요`} />;
   }
   return (
     <>
