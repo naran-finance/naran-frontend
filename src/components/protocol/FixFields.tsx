@@ -4,7 +4,7 @@ import type { FixField } from "../../api/protocol";
 export default function FixFields({ fields, caption }: { fields: FixField[]; caption: string }) {
   return (
     <div className="table-wrap pt-fields" tabIndex={0} role="region" aria-label={caption}>
-      <table>
+      <table className="table">
         <caption className="sr-only">{caption}</caption>
         <thead><tr><th scope="col">태그</th><th scope="col">이름</th><th scope="col">값</th></tr></thead>
         <tbody>
