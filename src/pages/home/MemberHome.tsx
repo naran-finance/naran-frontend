@@ -29,9 +29,10 @@ import "../../styles/member-home.css";
  * 목표를 아직 정하지 않은 회원은 가입 직후 안내로 먼저 보낸다. 건너뛴 회원은 그대로 홈을 본다.
  */
 export default function MemberHome() {
-  const { user } = useAuth();
+  const { user, loggingOut } = useAuth();
   const { summary, loading, failed, refresh } = useFreshProgress();
-  if (!user || loading) return <main className="page member-home"><PageSkeleton rows={4} label="홈을 불러오는 중이에요" /></main>;
+  // 로그아웃하는 중에 안내 화면으로 보내면, 로그인이 필요한 그 화면에서 다시 로그인 화면으로 밀려난다.
+  if (!user || loading || loggingOut) return <main className="page member-home"><PageSkeleton rows={4} label="홈을 불러오는 중이에요" /></main>;
   if (summary && !summary.goal.chosen && !hasSkippedWelcome(user.id)) return <Navigate to="/welcome" replace />;
   return <Home key={user.id} userId={user.id} name={user.name} summary={summary} progressFailed={failed} onRetryProgress={() => void refresh()} />;
 }
