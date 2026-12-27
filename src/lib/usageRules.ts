@@ -40,6 +40,7 @@ const LAB_RUNS: Record<string, string> = {
   "/studio/simulate": "backtest",
   "/chart-lab/analyze": "chart",
   "/practice/analyze": "practice",
+  "/protocol/fix/run": "protocol",
 };
 
 type Json = Record<string, unknown>;

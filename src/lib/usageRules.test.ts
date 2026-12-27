@@ -167,6 +167,7 @@ test("예측, 백테스트, 차트 작도, 시장 충격 실험은 결과를 받
     [{ name: "lab_done", props: { kind: "predict" } }]);
   assert.deepEqual(rules("POST", "/studio/simulate", { symbol: "SMP001", metrics: {} }, "/studio"), [{ name: "lab_done", props: { kind: "backtest" } }]);
   assert.deepEqual(rules("POST", "/chart-lab/analyze", { quota: {}, analysis: {} }, "/chart-lab"), [{ name: "lab_done", props: { kind: "chart" } }]);
+  assert.deepEqual(rules("POST", "/protocol/fix/run", { steps: [] }, "/protocol"), [{ name: "lab_done", props: { kind: "protocol" } }]);
   assert.deepEqual(rules("POST", "/practice/analyze", { rows: [] }, "/practice"), [{ name: "lab_done", props: { kind: "practice" } }]);
 });
 

@@ -22,6 +22,7 @@ const TOOLS: { to: string; icon: IconName; tone: CatTone; desc: string; kind?: s
   { to: "/studio", icon: "chart", tone: "slate", desc: "정한 규칙대로 사고팔았다면 어땠을지, 비용까지 빼고 지난 시세로 계산해요." },
   { to: "/chart-lab", icon: "line", tone: "moss", desc: "차트에 추세선과 목표가를 긋고, 그런 선이 과거에 맞았는지 확인해요. 로그인이 필요해요." },
   { to: "/practice", icon: "flask", tone: "ochre", desc: "금리나 주가가 크게 변하면 내 배분의 손익이 얼마나 달라지는지 계산해요.", kind: "예시 상품" },
+  { to: "/protocol", icon: "repeat", tone: "teal", desc: "가상 주문이 증권사와 거래소를 오가는 전문을 보고, 중간에 사라지면 어떻게 되찾는지 확인해요.", kind: "가상 주문" },
 ];
 
 /** 읽는 중이거나 읽지 못한 기록도 한 줄로 알린다. */
