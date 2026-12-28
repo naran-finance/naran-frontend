@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { accountApi } from "../../api/account";
+import { FEATURES } from "../../content/features";
 import { useAuth } from "../../context/AuthContext";
 import { useAction } from "../../hooks/useAction";
 import Notice from "../ui/Notice";
@@ -15,6 +16,7 @@ export default function EmailSetting() {
   useEffect(() => { void refreshUser(); }, [refreshUser]);
 
   if (!user) return null;
+  if (!user.email && !FEATURES.emailSignup) return null;
   if (!user.email) return <SettingRow title="이메일" value="등록한 이메일 없음" note="간편 로그인으로 가입할 때 이메일을 받지 않았어요." />;
 
   return (

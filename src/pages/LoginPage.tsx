@@ -17,14 +17,26 @@ import { oauthApi, type OAuthProviderItem } from "../api/oauth";
 import type { MfaTicket } from "../api/types";
 import { getSafeRedirectPath } from "../lib/safeRedirect";
 import { track } from "../lib/usage";
+import { FEATURES } from "../content/features";
 import { SIGNUP_PRIVACY_SUMMARY } from "../content/legal";
 import "../styles/auth.css";
+
+/** 이메일 가입을 받지 않는 배포에서는 처음 온 사람과 다시 온 사람이 같은 단추를 누른다. */
+const HEADINGS = {
+  login: { title: "다시 만나 반가워요", lead: "배우던 내용을 이어서 살펴봐요." },
+  signup: { title: "첫 공부를 함께해요", lead: "이메일과 별명이면 충분해요. 실명과 계좌번호는 묻지 않아요." },
+  social: { title: "간편하게 시작해요", lead: "처음이면 별명만 정하면 돼요. 이메일, 전화번호, 실명은 받지 않아요." },
+  email: { title: "이메일로 로그인", lead: "이메일로 만든 운영자 계정만 쓸 수 있어요." },
+};
 
 export default function LoginPage() {
   const location = useLocation();
   const state = location.state as { from?: string; tab?: string } | null;
   // 상단의 회원가입 버튼으로 들어오면 가입 탭부터 연다.
-  const [tab, setTab] = useState<"login" | "signup">(state?.tab === "signup" ? "signup" : "login");
+  const [tab, setTab] = useState<"login" | "signup">(state?.tab === "signup" && FEATURES.emailSignup ? "signup" : "login");
+  /** 이메일 칸을 보여 줄지. 간편 로그인만 받는 배포에서는 운영자가 아래 단추로 연다. */
+  const [byEmail, setByEmail] = useState(FEATURES.emailSignup);
+  const heading = HEADINGS[FEATURES.emailSignup ? tab : byEmail ? "email" : "social"];
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -124,20 +136,22 @@ export default function LoginPage() {
           <form className="login-form" onSubmit={submit} aria-busy={loading}>
             <div className="login-form-heading">
               <LiveChart className="login-chart" />
-              <h1 ref={title} tabIndex={-1}>{tab === "login" ? "다시 만나 반가워요" : "첫 공부를 함께해요"}</h1>
-              <p>{tab === "login" ? "배우던 내용을 이어서 살펴봐요." : "이메일과 별명이면 충분해요. 실명과 계좌번호는 묻지 않아요."}</p>
+              <h1 ref={title} tabIndex={-1}>{heading.title}</h1>
+              <p>{heading.lead}</p>
             </div>
 
-            <div className="login-tabs" aria-label="계정 접속 방법">
-              <button type="button" aria-pressed={tab === "login"} onClick={() => selectTab("login")}>로그인</button>
-              <button type="button" aria-pressed={tab === "signup"} onClick={() => selectTab("signup")}>회원가입</button>
-            </div>
+            {FEATURES.emailSignup && (
+              <div className="login-tabs" aria-label="계정 접속 방법">
+                <button type="button" aria-pressed={tab === "login"} onClick={() => selectTab("login")}>로그인</button>
+                <button type="button" aria-pressed={tab === "signup"} onClick={() => selectTab("signup")}>회원가입</button>
+              </div>
+            )}
 
             {notice?.signIn && !error && tab === "login" && <Notice tone="warn">{notice.text}</Notice>}
 
-            <SocialLogin disabled={loading} onStart={startSocial} />
+            {(FEATURES.emailSignup || !byEmail) && <SocialLogin disabled={loading} onStart={startSocial} only={!FEATURES.emailSignup} />}
 
-            <div className="login-fields">
+            {byEmail && <div className="login-fields">
               {tab === "signup" && (
                 <label>
                   <span className="field-label">이름</span>
@@ -182,7 +196,7 @@ export default function LoginPage() {
                   required
                 />
               </label>
-            </div>
+            </div>}
 
             {tab === "signup" && (
               <SignupConsentFields value={consent} onChange={setConsent} privacySummary={SIGNUP_PRIVACY_SUMMARY} />
@@ -192,11 +206,18 @@ export default function LoginPage() {
 
             {error && <Notice tone="danger">{error}</Notice>}
 
-            <button className="btn btn-primary btn-block" type="submit" disabled={loading || (tab === "signup" && !allAgreed)}>
-              {loading ? "처리하는 중…" : tab === "login" ? "로그인" : "가입하기"}
-            </button>
+            {byEmail && (
+              <button className="btn btn-primary btn-block" type="submit" disabled={loading || (tab === "signup" && !allAgreed)}>
+                {loading ? "처리하는 중…" : tab === "login" ? "로그인" : "가입하기"}
+              </button>
+            )}
 
-            {tab === "login" && <Link className="login-forgot" to="/forgot-password" state={{ email }}>비밀번호를 잊으셨나요?</Link>}
+            {!FEATURES.emailSignup && (
+              <button type="button" className="login-other" onClick={() => { setError(null); setByEmail(!byEmail); }}>
+                {byEmail ? "간편 로그인으로 돌아가기" : "운영자 로그인"}
+              </button>
+            )}
+            {FEATURES.emailSignup && tab === "login" && <Link className="login-forgot" to="/forgot-password" state={{ email }}>비밀번호를 잊으셨나요?</Link>}
           </form>
         )}
       </main>

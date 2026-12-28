@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { ApiError, api } from "../../api/client";
+import { FEATURES } from "../../content/features";
 import { useAuth } from "../../context/AuthContext";
 import { useAction } from "../../hooks/useAction";
 import Notice from "../ui/Notice";
@@ -17,6 +18,7 @@ export default function PasswordSetting({ hasPassword, onChanged }: { hasPasswor
   const { busy, error, setError, run } = useAction();
 
   if (!hasPassword && !user?.email) {
+    if (!FEATURES.emailSignup) return null;
     return <SettingRow title="비밀번호" value="사용하지 않음" note="이메일이 없는 계정은 비밀번호로 로그인할 수 없어요. 연결한 간편 로그인으로 들어와 주세요." />;
   }
 

@@ -8,6 +8,7 @@ import PageHead from "../components/ui/PageHead";
 import Segmented from "../components/ui/Segmented";
 import Tag from "../components/ui/Tag";
 import { feedbackApi, type FeedbackKind, type MyFeedback } from "../api/feedback";
+import { FEATURES } from "../content/features";
 import { ACCOUNT, SECTIONS, SERVICE, isShown, locate, pageLabel } from "../content/nav";
 import { useAuth } from "../context/AuthContext";
 import { useCapabilities } from "../context/CapabilitiesContext";
@@ -84,7 +85,7 @@ export default function FeedbackPage() {
           <textarea className="field-input" value={message} onChange={e => setMessage(e.target.value)} rows={6} maxLength={3900} aria-describedby="fb-hint" required />
         </label>
         <p id="fb-hint">{target ? targetHint(target) : HINTS[kind]}</p>
-        {!isAuthenticated && (
+        {!isAuthenticated && FEATURES.emailSignup && (
           <label>
             <span className="field-label">답장 받을 이메일(선택)</span>
             <input className="field-input" type="email" value={email} onChange={e => setEmail(e.target.value)} maxLength={200} autoComplete="email" placeholder="you@example.com" />

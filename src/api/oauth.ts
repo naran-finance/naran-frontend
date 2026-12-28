@@ -1,4 +1,5 @@
 import { request, type SignupAgreements } from "./client";
+import { FEATURES } from "../content/features";
 import type { LoginResponse } from "./types";
 
 /** 간편 로그인 계약(omf-docs/contracts/oauth-and-guest-sync.md). */
@@ -45,10 +46,12 @@ interface PendingFlow {
 }
 
 const PENDING_KEY = "naran.oauth.pending.v1";
+/** 다른 길을 알려 주는 말. 이메일로 가입할 수 없는 배포에서는 이메일을 권하지 않는다. */
+const OR_EMAIL = FEATURES.emailSignup ? " 이메일로 이용해 주세요." : "";
 const CALLBACK_ERRORS: Record<string, string> = {
   OAUTH_STATE_INVALID: "로그인 요청이 만료되었거나 이미 사용되었어요. 처음부터 다시 시도해 주세요.",
-  OAUTH_PROVIDER_UNAVAILABLE: "이 간편 로그인은 아직 준비 중이에요. 이메일로 이용해 주세요.",
-  OAUTH_PROVIDER_ERROR: "간편 로그인 제공자에게서 정보를 받지 못했어요. 잠시 후 다시 시도하거나 이메일로 이용해 주세요.",
+  OAUTH_PROVIDER_UNAVAILABLE: `이 간편 로그인은 아직 준비 중이에요.${OR_EMAIL || " 다른 간편 로그인을 이용해 주세요."}`,
+  OAUTH_PROVIDER_ERROR: `간편 로그인 제공자에게서 정보를 받지 못했어요. 잠시 후 다시 시도${FEATURES.emailSignup ? "하거나 이메일로 이용" : ""}해 주세요.`,
 };
 
 function base64Url(bytes: Uint8Array): string {
@@ -57,13 +60,13 @@ function base64Url(bytes: Uint8Array): string {
 
 /** 이 탭만 아는 난수를 저장하고 서버에는 S256 값만 보낸다. 콜백 주소가 새어 나가도 다른 브라우저에서는 쓸 수 없다. */
 async function createPendingFlow(mode: FlowMode): Promise<string> {
-  if (!window.crypto?.subtle) throw new Error("이 브라우저 환경에서는 간편 로그인을 쓸 수 없어요. 이메일로 이용해 주세요.");
+  if (!window.crypto?.subtle) throw new Error(`이 브라우저 환경에서는 간편 로그인을 쓸 수 없어요.${OR_EMAIL || " 다른 브라우저로 열어 주세요."}`);
   const verifier = base64Url(crypto.getRandomValues(new Uint8Array(32)));
   const challenge = base64Url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
   try {
     sessionStorage.setItem(PENDING_KEY, JSON.stringify({ verifier, mode } satisfies PendingFlow));
   } catch {
-    throw new Error("브라우저 저장소를 쓸 수 없어 간편 로그인을 시작하지 못했어요. 이메일로 이용해 주세요.");
+    throw new Error(`브라우저 저장소를 쓸 수 없어 간편 로그인을 시작하지 못했어요.${OR_EMAIL || " 사생활 보호 모드를 끄고 다시 시도해 주세요."}`);
   }
   return challenge;
 }
