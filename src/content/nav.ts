@@ -76,6 +76,7 @@ export const SECTIONS: NavSection[] = [
       { to: "/studio", label: "전략 백테스트", desc: "내 규칙을 비용까지 빼고 과거로 검증", words: ["매매 규칙", "이동평균"] },
       { to: "/chart-lab", label: "차트 작도", desc: "그은 추세선이 실제로 맞았는지 확인", words: ["추세선", "지지선", "저항선"] },
       { to: "/practice", label: "시장 충격 실험", desc: "금리나 주가가 변할 때 내 배분의 손익", words: ["폭락", "시뮬레이션", "자산 배분"] },
+      { to: "/protocol", label: "주문 통신 실험", desc: "주문이 거래소까지 오가는 전문을 보고 고장 내 보기", within: "/lab", words: ["FIX", "전문", "프로토콜", "체결", "재전송", "증권사"] },
       { to: "/quant", label: "시장 국면", desc: "모델이 본 지금 시장의 상태", within: "/lab", words: ["퀀트", "레짐"] },
       { to: "/models", label: "모델 실험실", desc: "공부용으로 만든 작은 모델 써 보기", within: "/lab", words: ["인공지능", "AI", "머신러닝"] },
       { to: "/me/bias-report", label: "편향 리포트", desc: "내 판단이 어느 쪽으로 쏠리는지", within: "/lab", words: ["버릇", "심리"] },

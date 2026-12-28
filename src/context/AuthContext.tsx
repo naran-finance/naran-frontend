@@ -30,6 +30,8 @@ interface AuthContextValue {
   /** 간편 로그인 교환이나 가입이 끝난 뒤 받은 로그인 응답으로 세션을 시작한다. */
   completeOAuthLogin: (login: LoginResponse) => Promise<MfaTicket | null>;
   logout: () => Promise<void>;
+  /** 로그아웃 답을 기다리는 중. 홈이 회원을 다른 화면으로 보내지 않게 한다. */
+  loggingOut: boolean;
   /** 탈퇴처럼 서버에서 이미 끝난 로그인을 화면에서도 지운다. 알릴 말이 있으면 함께 준다. */
   forgetSession: (text?: string) => void;
   /** 이메일 확인처럼 서버에서 바뀐 내 정보를 다시 받는다. 실패하면 지금 정보를 그대로 둔다. */
@@ -83,6 +85,7 @@ setSignedIn(remembered !== null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserResponse | null>(remembered);
+  const [loggingOut, setLoggingOut] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const [notice, setNotice] = useState<AccountNotice | null>(null);
   const [answer, setAnswer] = useState<{ give: (confirmed: boolean) => void; passwordOnly: boolean } | null>(null);
@@ -177,6 +180,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   /** 쿠키는 서버만 지울 수 있다. 서버에 닿지 못하면 아직 로그인한 상태이므로 그렇게 알린다. */
   const logout = useCallback(async () => {
+    setLoggingOut(true);
     try {
       await api.logout();
       forgetSession();
@@ -184,6 +188,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearPersonalRecords();
     } catch {
       setNotice({ tone: "danger", text: "로그아웃하지 못했어요. 인터넷 상태를 확인하고 다시 눌러 주세요." });
+    } finally {
+      setLoggingOut(false);
     }
   }, [forgetSession]);
 
@@ -207,11 +213,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signup,
     completeOAuthLogin: enter,
     logout,
+    loggingOut,
     forgetSession,
     refreshUser,
     notice,
     dismissNotice,
-  }), [user, checkingSession, login, completeMfa, signup, enter, logout, forgetSession, refreshUser, notice, dismissNotice]);
+  }), [user, checkingSession, login, completeMfa, signup, enter, logout, loggingOut, forgetSession, refreshUser, notice, dismissNotice]);
 
   return (
     <AuthContext.Provider value={value}>

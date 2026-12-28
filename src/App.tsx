@@ -20,6 +20,7 @@ const HistoryPage = lazy(() => import("./pages/HistoryPage"));
 const LearnPage = lazy(() => import("./pages/LearnPage"));
 const TodayPage = lazy(() => import("./pages/TodayPage"));
 const PracticePage = lazy(() => import("./pages/PracticePage"));
+const ProtocolLabPage = lazy(() => import("./pages/ProtocolLabPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const OAuthCallbackPage = lazy(() => import("./pages/OAuthCallbackPage"));
 const ForgotPasswordPage = lazy(() => import("./pages/AccountRecoveryPages").then(m => ({ default: m.ForgotPasswordPage })));
@@ -184,6 +185,7 @@ function Screens() {
                   <Route path="/market/:id" element={<MarketSeriesPage />} />
                   <Route path="/privacy" element={<PrivacyLegalPage />} />
                   <Route path="/terms" element={<TermsLegalPage />} />
+                  <Route path="/protocol" element={<ProtocolLabPage />} />
                   <Route path="/practice" element={<PracticePage />} />
                   <Route path="/models" element={<ModelLabPage />} />
                   <Route path="/replay" element={<ReplayListPage />} />

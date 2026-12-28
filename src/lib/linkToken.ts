@@ -14,7 +14,8 @@ export function useLinkToken() {
 
   /** 값이 주소와 방문 기록에 남지 않게 지운다. 라우터가 기억하는 주소에서도 지워야 값이 다른 화면으로 넘어가지 않는다. */
   const clear = useCallback(() => {
-    if (inUrl) navigate(pathname, { replace: true });
+    // 화면이 뜨기 전에 다른 링크를 눌렀으면 주소는 이미 옮겨 갔다. 그때 바꿔 쓰면 눌러서 간 화면에서 도로 끌려온다.
+    if (inUrl && window.location.pathname === pathname) navigate(pathname, { replace: true });
   }, [inUrl, navigate, pathname]);
 
   return { token, clear };
