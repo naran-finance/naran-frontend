@@ -38,7 +38,7 @@ export const LEGAL_DRAFT_NOTICE = "아직 시행하지 않은 초안이에요. �
 
 /** 가입 화면 동의 항목과 서버 기록(user_consents, finmate.legal.*)이 함께 참조할 버전. */
 export const TERMS_VERSION = "draft-2026-12-23";
-export const PRIVACY_VERSION = "draft-2026-12-25";
+export const PRIVACY_VERSION = "draft-2026-12-28";
 
 /** 가입 화면에 그대로 보여 주는 수집 및 이용 요약. 처리방침 2~4항과 같은 내용이어야 한다. */
 export const SIGNUP_PRIVACY_SUMMARY = {
@@ -128,8 +128,8 @@ export const PRIVACY_POLICY: LegalDocument = {
             ["사용 통계", "한 일의 종류(화면 열기, 가입, 로그인, 학습 목표 정하기, 오늘의 학습과 개념, 시험 문제, 실험실 활동, 검색 결과 고르기, 공유, 주요 단추 누르기)와 시각, 화면 주소(물음표 뒤는 제외), 일마다 정해 둔 짧은 값(예: 개념 이름, 시험 과목, 맞힌 문제 수, 정답 여부), 처음 들어올 때 거쳐 온 사이트의 호스트 이름, 기기 종류(휴대전화, 태블릿, 데스크톱), 방문자 구분 값(탭마다 임의로 만든 값에 날짜와 서버의 비밀값을 섞어 해시한 것), 로그인했으면 회원 번호. 접속 주소(IP), 브라우저 정보 원문, 광고 식별자, 검색어와 입력한 글은 사용 통계에 저장하지 않습니다", "화면을 열거나 위의 일을 할 때(브라우저가 추적 거부를 알리면 모으지 않음)"],
             // usage/ClientErrorService.java, ClientError.java, lib/clientErrors.ts
             ["화면 오류", "오류의 종류, 메시지, 난 자리(스택), 화면 주소(물음표 뒤는 제외), 배포 버전, 기기 종류, 횟수와 처음/마지막으로 난 시각. 누가 겪었는지는 저장하지 않으며, 메시지와 난 자리에 이메일 주소처럼 보이는 글자가 있으면 지우고 저장합니다", "화면에서 오류가 났을 때"],
-            // common/RequestLoggingFilter.java, auth/AuthController.withdraw, Cloud Logging 기본 보관 기간(30일), admin/access/StaffAccessJournal.java
-            ["자동 생성 정보", "서버 요청 기록(요청 방식, 경로, 응답 상태, 처리 시간, 요청 ID)과 탈퇴 기록(무작위로 만든 회원 번호와 시각). 요청 본문과 쿼리 문자열은 기록하지 않습니다. 운영자가 회원의 정보를 보거나 바꾸면 운영자 계정, 접속 주소, 시각, 한 일, 대상 회원 번호를 남깁니다. 6항의 Google 기반 시설에서 IP 주소, 브라우저 정보 등 접속 기록이 만들어질 수 있습니다", "서비스에 접속하거나 탈퇴할 때"],
+            // common/RequestLoggingFilter.java, auth/AuthController.withdraw, omf-infra aws-standard의 log_retention_days(30일), admin/access/StaffAccessJournal.java
+            ["자동 생성 정보", "서버 요청 기록(요청 방식, 경로, 응답 상태, 처리 시간, 요청 ID)과 탈퇴 기록(무작위로 만든 회원 번호와 시각). 요청 본문과 쿼리 문자열은 기록하지 않습니다. 운영자가 회원의 정보를 보거나 바꾸면 운영자 계정, 접속 주소, 시각, 한 일, 대상 회원 번호를 남깁니다. 6항의 Amazon Web Services 기반 시설에서 IP 주소, 브라우저 정보 등 접속 기록이 만들어질 수 있습니다", "서비스에 접속하거나 탈퇴할 때"],
           ],
         },
       ],
@@ -172,10 +172,10 @@ export const PRIVACY_POLICY: LegalDocument = {
             "AI 학습 질문과 진단 자유 서술의 원문은 서비스 서버에 보관하지 않습니다.",
             // usage/UsageCleanupJob.java, auth/AccountService.java(purge)
             "사용 통계는 90일이 지나면 주기적으로 삭제합니다. 그 전에 탈퇴하면 회원 번호를 바로 지워 누구의 기록인지 알 수 없게 합니다. 화면 오류는 같은 오류가 마지막으로 난 뒤 30일이 지나면 주기적으로 삭제합니다.",
-            // omf-infra/terraform/gcp-cloudrun/backup.tf, omf-docs operations/backup-restore.md
+            // omf-infra/terraform/aws-standard의 log_retention_days와 db_backup_retention_period, omf-docs operations/backup-restore.md
             "서버 요청 기록과 탈퇴 기록은 30일이 지나면 삭제합니다.",
             "운영자가 회원의 정보를 보거나 바꾼 기록은 「개인정보의 안전성 확보조치 기준」 제5조와 제8조에 따라 3년 동안 보관합니다. 회원이 탈퇴해도 이 기록에는 무작위로 만든 회원 번호가 남습니다.",
-            "장애에 대비해 데이터베이스를 하루 한 번 백업하고, 백업은 14일이 지나면 자동으로 삭제합니다. 탈퇴한 회원의 정보도 그동안 백업에 남아 있을 수 있으나 장애를 복구할 때만 쓰며, 복구한 뒤에는 탈퇴한 회원의 정보를 다시 삭제합니다.",
+            "장애에 대비해 데이터베이스를 날마다 백업하고, 백업은 14일이 지나면 자동으로 삭제합니다. 탈퇴한 회원의 정보도 그동안 백업에 남아 있을 수 있으나 장애를 복구할 때만 쓰며, 복구한 뒤에는 탈퇴한 회원의 정보를 다시 삭제합니다.",
             "관계 법령에 따라 보존해야 하는 정보가 생기면 해당 법령이 정한 기간 동안만 분리해 보관합니다. 현재 유료 결제 기능은 없습니다.",
           ],
         },
@@ -198,11 +198,10 @@ export const PRIVACY_POLICY: LegalDocument = {
           caption: "처리위탁",
           head: ["수탁 업체", "맡기는 업무", "처리 위치"],
           rows: [
-            // omf-infra/terraform/gcp-cloudrun. 업체와 보관 기간의 근거: firebase.google.com/support/privacy, cloud.google.com/terms/google-entity, supabase.com/terms
-            ["Google (Firebase Hosting) [계약 상대 법인 확인 후 기입]", "웹 화면 저장과 배포, 이용자의 요청을 API 서버로 전달. 접속 IP 주소를 부정 이용 탐지와 사용량 분석에 쓰고 수개월 동안 보관", "Google의 전 세계 시설 [국외 처리위탁 고지 범위 법률 검토]"],
-            ["Google Cloud Korea LLC (Cloud Run, Cloud Logging, Secret Manager)", "API 서버 실행, 서버 기록 보관(30일), 접속 정보 같은 비밀값 보관", "대한민국 서울 리전(asia-northeast3) [서버 기록의 저장 위치는 배포 후 확인]"],
-            ["Google Cloud Korea LLC (Cloud Storage)", "데이터베이스 백업 보관(14일)", "대한민국 서울 리전(asia-northeast3)"],
-            ["Supabase Pte. Ltd. (싱가포르 법인)", "데이터베이스 보관(2항 표에서 서버에 저장한다고 적은 정보)", "대한민국 서울 리전(ap-northeast-2) [배포할 때 고른 리전 확인]"],
+            // omf-infra/terraform/aws-standard. 한국 고객의 계약 상대 법인: aws.amazon.com/agreement 12항(2026-12-28 확인)
+            ["Amazon Web Services Korea LLC (CloudFront)", "이용자의 요청을 받아 웹 화면과 API 서버로 전달. 이 과정에서 접속 IP 주소와 주고받는 내용을 처리", "이용자와 가까운 AWS의 전 세계 시설 [국외 처리위탁 고지 범위 법률 검토]"],
+            ["Amazon Web Services Korea LLC (S3, ECS, CloudWatch, Systems Manager)", "웹 화면 파일 저장, API 서버 실행, 서버 기록 보관(30일), 접속 정보 같은 비밀값 보관", "대한민국 서울 리전(ap-northeast-2)"],
+            ["Amazon Web Services Korea LLC (RDS)", "데이터베이스 보관(2항 표에서 서버에 저장한다고 적은 정보)과 백업 보관(14일)", "대한민국 서울 리전(ap-northeast-2)"],
             // mail/SmtpMailer.java: SMTP 업체는 환경 변수(FINMATE_MAIL_*)로 정한다.
             [INFO.mailVendor, "비밀번호 재설정, 이메일 확인, 학습 알림, 주간 리포트, 의견 답장 메일 발송(받는 이메일과 메일 내용)", INFO.mailVendorLocation],
           ],
@@ -212,13 +211,15 @@ export const PRIVACY_POLICY: LegalDocument = {
           caption: "국외 이전",
           head: ["항목", "내용"],
           rows: [
-            ["이전받는 자", "Anthropic, PBC (생성형 AI 제공자), 연락처 [Anthropic 개인정보 문의처 확인 후 기입]"],
+            // 문의처: anthropic.com/legal/privacy(2026-12-28 확인)
+            ["이전받는 자", "Anthropic, PBC (생성형 AI 제공자), 연락처 privacy@anthropic.com"],
             ["이전 국가", "미국"],
             // analysis/ClaudeReasoningGenerator.java:82-110, learning/LearningAiService.java:63-76
             ["이전 항목", "① 진단 결과 설명: 진단 문항 내용과 이용자가 선택한 답변, 성향 점수 및 등급, 안내된 상품 카테고리 이름 ② AI 학습 질문: 이용자가 입력한 질문 문장과 해당 학습 개념의 내용. 이름, 이메일, 계정 ID와 진단 자유 서술은 보내지 않습니다"],
             ["이전 목적", "진단 결과를 설명하는 문장 생성, 학습 질문에 대한 답변 생성"],
             ["이전 시기와 방법", "진단을 제출할 때, AI 학습 질문을 보낼 때마다 암호화된 통신(HTTPS)으로 API를 호출해 전송"],
-            ["보유 및 이용 기간", "Anthropic의 API 데이터 보관 정책에 따름 [시행 전 계약 조건 확인 후 기입]"],
+            // privacy.claude.com/en/articles/7996866 (2026-07-01 판, 2026-12-28 확인)
+            ["보유 및 이용 기간", "Anthropic이 받거나 만든 날부터 30일 안에 자동으로 삭제합니다. 다만 Anthropic의 이용 정책을 어긴 것으로 분류된 내용은 최대 2년, 그 분류 점수는 최대 7년 동안 보관하며, 법령에 따라 필요하면 더 보관할 수 있습니다"],
             ["거부 방법과 효과", "국외 이전을 거부할 수 있습니다. 현재는 회원가입 시 동의를 받고 있어, 거부하면 가입할 수 없습니다 [선택 동의 전환 여부 법률 검토]. AI 학습 질문은 보내지 않으면 이전되지 않습니다"],
           ],
         },
@@ -262,7 +263,8 @@ export const PRIVACY_POLICY: LegalDocument = {
             "진단 이력과 학습 기록은 '진단 이력'과 '내 학습' 화면에서 직접 확인할 수 있습니다. 계정에 남아 있는 개인정보 전체는 '계정 설정'의 '내 자료 내려받기'에서 본인 확인을 거쳐 파일(JSON, HTML)로 받아 열람할 수 있으며, 하루 세 번까지 받을 수 있습니다. 비밀번호 해시와 인증에 쓰는 비밀값, 다른 회원의 정보는 넣지 않고 그 목록과 까닭을 파일에 적습니다.",
             "이름과 비밀번호 변경, 학습 알림과 주간 리포트 메일 끄기, 탈퇴(전체 삭제)는 '계정 설정' 화면에서 직접 할 수 있습니다. 두 메일은 메일에 있는 링크로 로그인하지 않고도 끌 수 있습니다. 이메일 정정이나 그 밖의 요청은 12항의 연락처로 보내 주세요.",
             "법정대리인이나 위임받은 사람을 통해서도 권리를 행사할 수 있으며, 이 경우 위임 사실을 확인할 수 있는 자료가 필요합니다.",
-            "요청을 받으면 지체 없이, 늦어도 [처리 기한] 안에 조치 결과를 알립니다 [법정 기한 확인 필요].",
+            // 개인정보 보호법 시행령 제41조 4항과 5항(열람), 제43조 3항(정정, 삭제), 제44조 2항(처리정지). 2026-11-10 시행본을 2026-12-28 확인
+            "열람, 정정, 삭제, 처리 정지 요구를 받으면 지체 없이, 늦어도 받은 날부터 10일 안에 조치 결과를 알립니다. 요구를 따를 수 없거나 늦출 때는 그 이유와 이의를 제기하는 방법을 함께 알립니다.",
           ],
         },
       ],
@@ -286,7 +288,7 @@ export const PRIVACY_POLICY: LegalDocument = {
             "잇따라 로그인에 실패하면 잠시 로그인을 막고, 흔하거나 추측하기 쉬운 비밀번호는 받지 않습니다. 회원은 2단계 인증을 켤 수 있습니다.",
             "이용자 브라우저와 서비스 사이의 통신은 HTTPS로 암호화하고(HSTS), 콘텐츠 보안 정책 등 보안 헤더를 적용합니다. 서버와 데이터베이스 사이도 암호화한 연결만 씁니다(sslmode=require).",
             "서버 요청 기록에는 요청 본문과 쿼리 문자열을 남기지 않습니다.",
-            "관리 기능은 맡은 일에 필요한 권한만 나눠 받은 운영자가 2단계 인증을 거쳐 쓸 수 있고, 공개 운영 환경에서는 꺼 둡니다. 운영자가 회원의 정보를 보거나 바꾸면 기록을 남깁니다. API 키 같은 비밀값은 코드와 분리해 Secret Manager에 보관합니다.",
+            "관리 기능은 맡은 일에 필요한 권한만 나눠 받은 운영자가 2단계 인증을 거쳐 쓸 수 있고, 공개 운영 환경에서는 꺼 둡니다. 운영자가 회원의 정보를 보거나 바꾸면 기록을 남깁니다. API 키 같은 비밀값은 코드와 분리해 암호화한 비밀 저장소(AWS Systems Manager)에 보관합니다.",
             "공용 기기에서는 이용 후 반드시 로그아웃해 주세요. 계정 설정에서 로그인한 기기를 확인하고 다른 기기를 로그아웃할 수 있습니다.",
           ],
         },

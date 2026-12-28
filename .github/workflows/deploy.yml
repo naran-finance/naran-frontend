@@ -2,7 +2,7 @@ name: Deploy frontend
 # 사람이 고른 대상에 main의 커밋을 배포한다. 브라우저는 같은 origin의 /api를 부르므로 VITE_API_BASE_URL=/api로 빌드한다.
 # 장기 키 없이 OIDC만 쓴다. 대상 값은 저장소 변수로 받는다:
 #   A(gcp): GCP_WIF_PROVIDER, GCP_DEPLOY_FRONTEND_SA, GCP_PROJECT_ID   (Hosting 설정은 firebase.json)
-#   C(aws): AWS_DEPLOY_FRONTEND_ROLE_ARN, AWS_FRONTEND_BUCKET, AWS_CLOUDFRONT_DISTRIBUTION_ID, AWS_REGION
+#   C(aws): AWS_DEPLOY_FRONTEND_ROLE_ARN, AWS_FRONTEND_BUCKET, AWS_CLOUDFRONT_DISTRIBUTION_ID, AWS_PAGES_KVS_ARN, AWS_REGION
 #   공통: SITE_URL, PRERENDER_API, 법률 문서의 운영자 정보(VITE_OPERATOR_NAME 등 7개, 아래 build 단계)
 on:
   workflow_dispatch:
@@ -64,12 +64,25 @@ jobs:
           role-to-assume: ${{ vars.AWS_DEPLOY_FRONTEND_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION || 'ap-northeast-2' }}
       - if: inputs.target == 'aws'
-        name: S3 업로드(해시 붙은 자산은 1년 캐시, index.html은 매번 확인)
+        name: S3 업로드(해시 붙은 자산은 1년 캐시, HTML은 매번 확인)
         run: |
-          aws s3 sync dist/assets "s3://${{ vars.AWS_FRONTEND_BUCKET }}/assets" --delete \
+          aws s3 sync dist/assets "s3://${{ vars.AWS_FRONTEND_BUCKET }}/assets" \
             --cache-control "public, max-age=31536000, immutable"
+          aws s3 sync dist "s3://${{ vars.AWS_FRONTEND_BUCKET }}" --exclude "assets/*" \
+            --cache-control "no-cache"
+      # 용어, 개념처럼 미리 만든 HTML이 있는 주소를 CloudFront 함수에 알린다. 파일을 올린 뒤, 옛 파일을 지우기 전에 한다.
+      - if: inputs.target == 'aws'
+        name: 정적 HTML 주소 적기
+        env:
+          PAGES_KVS_ARN: ${{ vars.AWS_PAGES_KVS_ARN }}
+        run: node scripts/cloudfront-pages.mjs dist
+      - if: inputs.target == 'aws'
+        name: 이번 빌드에 없는 옛 파일 지우기
+        run: |
           aws s3 sync dist "s3://${{ vars.AWS_FRONTEND_BUCKET }}" --delete --exclude "assets/*" \
             --cache-control "no-cache"
+          aws s3 sync dist/assets "s3://${{ vars.AWS_FRONTEND_BUCKET }}/assets" --delete \
+            --cache-control "public, max-age=31536000, immutable"
       - if: inputs.target == 'aws'
         run: |
           aws cloudfront create-invalidation --distribution-id "${{ vars.AWS_CLOUDFRONT_DISTRIBUTION_ID }}" \
