@@ -1,4 +1,6 @@
 import type { AssessmentResultResponse, ProfileResponse } from "../../api/types";
+import { profilePrompt } from "../../lib/aiPrompt";
+import AskAi from "../ui/AskAi";
 import Notice from "../ui/Notice";
 import { plain } from "./plain";
 
@@ -12,7 +14,7 @@ export default function Reasons({ profile, evidence }: { profile: ProfileRespons
       <p>{plain(profile.reasoning)}</p>
       <p className="dg-aside">
         {profile.reasoningSource === "TEMPLATE"
-          ? "지금은 AI 설명을 쓸 수 없어서 기본 설명을 보여 드려요. 등급과 상품 종류는 정상으로 계산했어요."
+          ? "미리 준비해 둔 설명이에요. 등급은 답마다 정해 둔 점수로 계산해요."
           : "이 설명은 AI가 썼어요. 등급은 AI가 아니라 답마다 정해 둔 점수로 계산해요."}
       </p>
       {evidence ? (
@@ -30,6 +32,7 @@ export default function Reasons({ profile, evidence }: { profile: ProfileRespons
           )}
         </>
       ) : <p className="dg-aside">예전 방식으로 한 진단이라 답변 기록이 없어요.</p>}
+      {profile.reasoningSource === "TEMPLATE" && <AskAi text={profilePrompt(profile.profileLabel)} />}
     </section>
   );
 }

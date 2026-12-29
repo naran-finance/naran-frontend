@@ -42,6 +42,7 @@ jobs:
           # 이 배포에서 켜고 끄는 것(src/content/features.ts). 서버의 설정과 같아야 한다.
           VITE_EMAIL_SIGNUP: ${{ vars.VITE_EMAIL_SIGNUP }}
           VITE_AI_TRANSFER: ${{ vars.VITE_AI_TRANSFER }}
+          VITE_USAGE_STATS: ${{ vars.VITE_USAGE_STATS }}
           # 약관과 처리방침의 운영자 정보(src/content/operator.ts). 저장소 변수에 같은 이름으로 넣는다.
           # 비어 있으면 문서에 [대괄호] 자리표시와 초안 안내가 보인다. 화면에 공개되는 값이다.
           VITE_OPERATOR_NAME: ${{ vars.VITE_OPERATOR_NAME }}

@@ -14,11 +14,13 @@ import { useAnswerKeys, useGrading } from "../../components/cert/questionHooks";
 import TopicThread from "../../components/community/TopicThread";
 import BookmarkButton from "../../components/notebook/BookmarkButton";
 import NoteBox from "../../components/notebook/NoteBox";
+import AskAi from "../../components/ui/AskAi";
 import EmptyState from "../../components/ui/EmptyState";
 import Notice from "../../components/ui/Notice";
 import Tag from "../../components/ui/Tag";
 import { useAuth } from "../../context/AuthContext";
 import { useLoad } from "../../hooks/useLoad";
+import { questionPrompt } from "../../lib/aiPrompt";
 import { CERT_PATH, chapterPracticePath, notePath, questionPath } from "../../lib/certNotes";
 import { scrollBehavior } from "../../lib/motion";
 import Icon from "../../components/Icon";
@@ -99,6 +101,7 @@ function One({ data: { question, chapter, lawStandardNotice } }: { data: CertOne
           <Link className="btn btn-secondary" to={chapterPracticePath(chapter.slug)}>이 단원 문제 모아 풀기</Link>
         </div>
       </div>
+      {result && <AskAi key={question.id} text={questionPrompt(question, result)} />}
       {result && (
         <NoteBox type="CERT_QUESTION" itemKey={question.id}>
           <BookmarkButton type="CERT_QUESTION" itemKey={question.id} label={question.prompt} />
