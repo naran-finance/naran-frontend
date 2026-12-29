@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { CertGradedItem, CertQuestionItem, CertQuestionsResponse, CertSubjectCode } from "../../api/types";
+import { questionPrompt } from "../../lib/aiPrompt";
 import { scrollBehavior } from "../../lib/motion";
 import { BLANK, fitToSet, withGraded, type SetProgress } from "../../lib/practiceDraft";
 import TopicThread from "../community/TopicThread";
 import BookmarkButton from "../notebook/BookmarkButton";
 import NoteBox from "../notebook/NoteBox";
+import AskAi from "../ui/AskAi";
 import Notice from "../ui/Notice";
 import Segmented from "../ui/Segmented";
 import Tag from "../ui/Tag";
@@ -185,6 +187,8 @@ export default function PracticeSet({ set, query, active, kept, onKeep, jump, ne
               )}
             </div>
           </div>
+          {/* 문제마다 새로 만들어 앞 문제의 "복사했어요"가 남지 않게 한다. */}
+          {result && <AskAi key={question.id} text={questionPrompt(question, result)} />}
           {result && (
             <NoteBox type="CERT_QUESTION" itemKey={question.id} heading="h3">
               <BookmarkButton type="CERT_QUESTION" itemKey={question.id} label={question.prompt} />

@@ -27,12 +27,13 @@ npm run build
 
 ## 배포
 
-배포는 사람이 GitHub Actions의 **Deploy frontend**를 `main`에서 실행하고 대상(`gcp`/`aws`)을 고릅니다(장기 키 없이 OIDC). 두 대상 모두 같은 origin의 `/api`를 쓰므로 `VITE_API_BASE_URL=/api`로 빌드합니다.
+배포는 사람이 GitHub Actions의 **Deploy frontend**를 `main`에서 실행하고 대상(`ec2`/`aws`/`gcp`)을 고릅니다(장기 키 없이 OIDC). 지금 쓰는 대상은 `ec2`입니다. 모든 대상이 같은 origin의 `/api`를 쓰므로 `VITE_API_BASE_URL=/api`로 빌드합니다.
 
 | 대상 | 호스팅 | `/api` | 저장소 변수 |
 |---|---|---|---|
+| E (AWS 서버 한 대) | 서버의 Caddy(설정은 naran-infra `terraform/aws-single/server/Caddyfile`) | Caddy → 같은 서버의 앱 | `AWS_DEPLOY_FRONTEND_ROLE_ARN`, `AWS_BUCKET`, `AWS_INSTANCE_ID` |
 | A (GCP) | Firebase Hosting, 설정은 `firebase.json`(rewrite·SPA 폴백·보안 헤더·캐시) | rewrite → Cloud Run `naran-backend` | `GCP_WIF_PROVIDER`, `GCP_DEPLOY_FRONTEND_SA`, `GCP_PROJECT_ID` |
-| C (AWS) | S3 + CloudFront(보안 헤더는 CloudFront 정책) | CloudFront behavior → ALB | `AWS_DEPLOY_FRONTEND_ROLE_ARN`, `AWS_FRONTEND_BUCKET`, `AWS_CLOUDFRONT_DISTRIBUTION_ID` |
+| C (AWS) | S3 + CloudFront(보안 헤더는 CloudFront 정책) | CloudFront behavior → ALB | `AWS_DEPLOY_FRONTEND_ROLE_ARN`, `AWS_FRONTEND_BUCKET`, `AWS_CLOUDFRONT_DISTRIBUTION_ID`, `AWS_PAGES_KVS_ARN` |
 
 변수 값은 omf-infra Terraform 출력입니다. `VITE_` 변수는 브라우저 번들에 들어가므로 비밀값을 넣지 않습니다. `netlify.toml`은 채택하지 않은 대안 D의 기록입니다(ADR-020).
 

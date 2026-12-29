@@ -1,0 +1,10 @@
+/* 쓰시는 AI에 붙여 넣을 질문을 복사하는 칸. 개념, 용어, 투운사 해설, 진단 결과 화면이 함께 쓴다. */
+.ask-ai { margin-top: var(--sp-5); padding: 16px 18px 4px; border-radius: var(--r-ctl); background: var(--surface-soft); }
+.ask-ai-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
+.ask-ai-head > p { flex: 1 1 15em; min-width: 0; margin: 0; font-size: 15px; line-height: 1.6; }
+.ask-ai-head > p > span { display: block; color: var(--text-muted); font-size: var(--fs-small); }
+.ask-ai-state { margin: 0; color: var(--text); font-size: var(--fs-small); line-height: 1.6; }
+.ask-ai-state:not(:empty) { margin-top: 10px; }
+.ask-ai .fold { border: 0; }
+.ask-ai .fold summary { min-height: 44px; padding: 8px 0; color: var(--text-muted); font-size: var(--fs-small); font-weight: 500; }
+.ask-ai pre { max-height: 280px; margin: 0 0 14px; padding: 14px 16px; border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: var(--fs-small); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; }

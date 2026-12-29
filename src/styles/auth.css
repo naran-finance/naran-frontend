@@ -21,8 +21,9 @@
 .login-form-heading h1 { margin: 0 0 8px; padding-right: 132px; color: var(--text); font-size: 28px; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; word-break: keep-all; }
 .login-form-heading p { margin: 0; color: var(--text-muted); font-size: var(--fs-body); line-height: 1.6; word-break: keep-all; }
 .login-form .btn-block { min-height: 52px; font-size: var(--fs-body); }
-.login-forgot { align-self: center; padding: 4px; color: var(--text-muted); font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 4px; }
-.login-forgot:hover { color: var(--text); }
+.login-forgot, .login-other { align-self: center; padding: 4px; color: var(--text-muted); font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 4px; }
+.login-other { min-height: 44px; border: 0; background: none; }
+.login-forgot:hover, .login-other:hover { color: var(--text); }
 
 .login-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); }
 .login-tabs button { position: relative; min-height: 46px; border: 0; background: none; color: var(--text-muted); font-size: 15px; font-weight: 600; }

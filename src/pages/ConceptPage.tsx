@@ -15,6 +15,7 @@ import BookmarkButton from "../components/notebook/BookmarkButton";
 import NoteBox from "../components/notebook/NoteBox";
 import SimulatorPanel from "../components/SimulatorPanel";
 import { PageSkeleton, Skeleton } from "../components/Skeleton";
+import AskAi from "../components/ui/AskAi";
 import EmptyState from "../components/ui/EmptyState";
 import PageHead from "../components/ui/PageHead";
 import ProgressBar from "../components/ui/ProgressBar";
@@ -25,6 +26,7 @@ import { useConceptFigure } from "../components/figures/useConceptFigure";
 import { useAuth } from "../context/AuthContext";
 import { useInView } from "../hooks/useInView";
 import { useLoad } from "../hooks/useLoad";
+import { conceptPrompt } from "../lib/aiPrompt";
 import { afterPass, dayText, drawableType, figureLabel, sectionOfTab, sectionsOf, type SectionId } from "../lib/conceptView";
 import { conceptPath, courseHome, pickCourse } from "../lib/learnLinks";
 import { scrollBehavior } from "../lib/motion";
@@ -284,7 +286,7 @@ function Concept({ concept, course, detail, passScore, progress, waiting, onGrad
           </Section>
         )}
 
-        {concept.aiAvailable && <Ask slug={concept.slug} />}
+        {concept.aiAvailable ? <Ask slug={concept.slug} /> : <AskAi key={concept.slug} text={conceptPrompt(concept)} />}
 
         {seriesOfConcept(concept.slug) && <p className="page-note">실제 값으로 보기: <Link to={`/market/${seriesOfConcept(concept.slug)!.id}`}>{seriesOfConcept(concept.slug)!.name}의 지금 값과 지나온 값</Link></p>}
         <p className="page-note cp-source">

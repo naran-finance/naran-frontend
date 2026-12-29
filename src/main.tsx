@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
+import "./assets/fonts/pretendard/pretendard.css";
 import "./styles/base.css";
 import "./styles/ui.css";
 import "./styles/prerender.css";

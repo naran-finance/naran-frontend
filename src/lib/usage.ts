@@ -1,6 +1,7 @@
 /**
  * 사용 통계 보내기. 바깥 서비스 없이 우리 서버(`POST /events`)로만 보낸다.
  * - 보내는 것은 계약 표의 사건 이름, 화면 경로, 정해 둔 짧은 값뿐이다. 주소의 물음표 뒤, 검색어, 입력한 글, 이메일은 싣지 않는다.
+ * - 배포에서 켰을 때만(VITE_USAGE_STATS=true) 모은다. 끄면 방문자 구분 값도 만들지 않는다.
  * - 브라우저가 추적 거부를 알리면 아무것도 쌓지 않고 보내지 않는다.
  * - 방문자 구분 값은 탭이 닫히면 사라진다(sessionStorage).
  * - 사건은 두 곳에서 잡는다: 화면 전환(UsageTracker)과 성공한 API 응답(usageRules).
@@ -8,6 +9,7 @@
  * 계약: omf-docs/contracts/usage-analytics.md
  */
 import { BASE_URL, onResponse } from "../api/client";
+import { FEATURES } from "../content/features";
 import { guestSummary } from "./guestDaily";
 import { refHost, searchKind, usagePath } from "./usagePath";
 import { createUsageQueue, sendWith, trackingRefused, type UsageName, type UsageProps } from "./usageQueue";
@@ -45,9 +47,9 @@ function write(changes: TabState) {
 
 let refused: boolean | null = null;
 
-/** 방문자 구분 값. 추적 거부면 만들지도 않는다. */
+/** 방문자 구분 값. 통계를 끈 배포이거나 추적 거부면 만들지도 않는다. */
 function sid(): string | null {
-  refused ??= trackingRefused(navigator, window);
+  refused ??= !FEATURES.usageStats || trackingRefused(navigator, window);
   if (refused) return null;
   const saved = read().sid;
   if (typeof saved === "string" && saved) return saved;
@@ -107,7 +109,7 @@ let started = false;
 
 /** 응답 관찰, 눌림 듣기, 떠날 때 보내기를 한 번만 건다. */
 export function startUsage() {
-  if (started) return;
+  if (started || !FEATURES.usageStats) return;
   started = true;
 
   onResponse((method, path, body) => {

@@ -28,6 +28,7 @@ import { useAuth } from "../context/AuthContext";
 import { useLoad } from "../hooks/useLoad";
 import { useUnsaved } from "../hooks/useUnsaved";
 import { errorSpan, usageSpan } from "../lib/usageStats";
+import { FEATURES } from "../content/features";
 import "../styles/admin.css";
 
 type Tab = "inquiries" | "reports" | "activity" | "usage" | "members" | "log" | "notices" | "errors" | "upkeep";
@@ -60,7 +61,7 @@ export default function AdminDashboardPage() {
 function Dashboard() {
   const { can } = useAuth();
   const { params, change } = useAddress();
-  const tabs = TABS.filter(item => can(item.need));
+  const tabs = TABS.filter(item => can(item.need) && (item.value !== "usage" || FEATURES.usageStats));
   const tab = tabs.find(item => item.value === params.get("tab"))?.value ?? tabs[0].value;
   const overview = useLoad("overview", api.getAdminOverview);
   const trend = useLoad("trend", () => api.getAdminAnalytics(DAYS));
