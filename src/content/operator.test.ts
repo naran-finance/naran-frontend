@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 import { legalPage } from "../lib/prerender/pages.ts";
-import { OPERATOR_FIELDS, blanksIn, isDraft, readOperator } from "./operator.ts";
+import { OPERATOR_FIELDS, blanksIn, effectiveDate, isDraft, readOperator } from "./operator.ts";
 
 const NAMES = OPERATOR_FIELDS.map(field => field.env);
-const FILLED = Object.fromEntries(OPERATOR_FIELDS.map(field => [field.env, `값-${field.key}`]));
+const FILLED = { ...Object.fromEntries(OPERATOR_FIELDS.map(field => [field.env, `값-${field.key}`])), VITE_LEGAL_EFFECTIVE_DATE: "2027-01-05" };
 const BLANKS = OPERATOR_FIELDS.map(field => field.blank);
 
 /** 운영자 변수를 정한 대로 두고 법률 문서를 새로 읽는다. 주소 뒤의 꼬리표가 다르면 문서를 다시 만든다. */
@@ -30,7 +30,18 @@ test("값을 주면 앞뒤 공백을 떼고 그 값을 쓴다", () => {
   const info = readOperator({ ...FILLED, VITE_OPERATOR_NAME: "  홍길동  " });
   assert.equal(info.name, "홍길동");
   assert.equal(info.mailVendorLocation, "값-mailVendorLocation");
+  assert.equal(info.effectiveDate, "2027년 1월 5일");
   assert.deepEqual(blanksIn(info), []);
+});
+
+test("시행일은 YYYY-MM-DD로 적은 있는 날짜만 받는다", () => {
+  const read = (value: string) => effectiveDate({ VITE_LEGAL_EFFECTIVE_DATE: value });
+  assert.equal(read(" 2027-01-05 "), "2027-01-05");
+  assert.equal(read("2028-02-29"), "2028-02-29");
+  for (const wrong of ["", "2027년 1월 5일", "2027-1-5", "27-01-05", "2027/01/05", "2027-02-30", "2027-13-01", "2027-01-05T00:00", "draft-2027-01-05"]) {
+    assert.equal(read(wrong), "", wrong);
+    assert.equal(readOperator({ VITE_LEGAL_EFFECTIVE_DATE: wrong }).effectiveDate, "[시행일]", wrong);
+  }
 });
 
 test("변수 이름과 자리표시는 겹치지 않는다", () => {
@@ -54,13 +65,17 @@ test("값을 모두 비우면 두 문서에 운영자 자리표시가 보이고 
   assert.equal(legal.PRIVACY_POLICY.effectiveDate, "[시행일]");
   assert.equal(legal.TERMS_OF_SERVICE.effectiveDate, "[시행일]");
   assert.equal(legal.LEGAL_IS_DRAFT, true);
+  assert.equal(legal.TERMS_VERSION, legal.DRAFT_VERSION);
+  assert.equal(legal.PRIVACY_POLICY.version, legal.DRAFT_VERSION);
 });
 
 test("값을 모두 채우면 운영자 자리표시가 문서에서 사라진다", async () => {
   const legal = await legalWith(FILLED, "filled");
   const left = blanksIn([legal.PRIVACY_POLICY, legal.TERMS_OF_SERVICE]);
   for (const blank of BLANKS) assert.ok(!left.includes(blank), `${blank}이 문서에 남았다`);
-  assert.equal(legal.TERMS_OF_SERVICE.effectiveDate, "값-effectiveDate");
+  assert.equal(legal.TERMS_OF_SERVICE.effectiveDate, "2027년 1월 5일");
+  assert.equal(legal.TERMS_OF_SERVICE.version, "2027-01-05", "시행일이 곧 문서 버전이다");
+  assert.equal(legal.PRIVACY_POLICY.version, "2027-01-05");
   assert.deepEqual(blanksIn(legal.TERMS_OF_SERVICE), [], "약관에는 운영자 값 말고 다른 자리가 없다");
   // 처리방침 본문의 확인, 검토 표시는 글을 고쳐야 없어진다. 남아 있는 동안에는 초안이다.
   assert.equal(legal.LEGAL_IS_DRAFT, left.length > 0);
@@ -73,6 +88,12 @@ test("시행일 하나만 비어도 초안이다", async () => {
   assert.equal(legal.TERMS_OF_SERVICE.effectiveDate, "[시행일]");
   assert.equal(isDraft(legal.TERMS_OF_SERVICE), true);
   assert.equal(legal.LEGAL_IS_DRAFT, true);
+  assert.equal(legal.TERMS_OF_SERVICE.version, legal.DRAFT_VERSION);
+});
+
+test("초안 버전은 draft-날짜 꼴이라 시행일로 만든 버전과 겹치지 않는다", async () => {
+  const legal = await legalWith({}, "draft-version");
+  assert.match(legal.DRAFT_VERSION, /^draft-\d{4}-\d{2}-\d{2}$/);
 });
 
 test("정적 HTML은 초안 안내를 받았을 때만 넣는다", async () => {

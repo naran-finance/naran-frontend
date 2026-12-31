@@ -9,7 +9,7 @@
  */
 
 import { readFeatures } from "./features.ts";
-import { buildEnv, isDraft, readOperator } from "./operator.ts";
+import { buildEnv, effectiveDate, isDraft, readOperator } from "./operator.ts";
 
 /** 이메일로 가입할 수 있는 배포인지(EMAIL), AI 설명을 위해 국외로 보내는 배포인지(AI). 받지 않는 정보는 문서에서도 뺀다. */
 const { emailSignup: EMAIL, aiTransfer: AI, usageStats: STATS } = readFeatures(buildEnv());
@@ -33,7 +33,7 @@ export type LegalDocument = {
   path: "/privacy" | "/terms";
   title: string;
   summary: string;
-  /** 가입 동의 기록과 맞출 문서 버전. 내용을 바꾸면 백엔드 설정(finmate.legal.*)과 함께 올린다. */
+  /** 가입 동의 기록과 맞출 문서 버전. 시행일을 바꾸면 함께 바뀐다(아래 TERMS_VERSION). */
   version: string;
   effectiveDate: string;
   sections: LegalSection[];
@@ -42,9 +42,14 @@ export type LegalDocument = {
 /** 문서 맨 위에 보여 주는 안내. 초안일 때(LEGAL_IS_DRAFT)만 보인다. */
 export const LEGAL_DRAFT_NOTICE = "아직 시행하지 않은 초안이에요. 법률 검토를 거치며 내용이 바뀔 수 있고, 표시한 [대괄호] 항목은 시행 전에 정해요.";
 
-/** 가입 화면 동의 항목과 서버 기록(user_consents, finmate.legal.*)이 함께 참조할 버전. */
-export const TERMS_VERSION = "draft-2026-12-28";
-export const PRIVACY_VERSION = "draft-2026-12-28";
+/**
+ * 가입 화면 동의 항목과 서버 기록(user_consents, finmate.legal.*)이 함께 참조할 버전. 시행일(VITE_LEGAL_EFFECTIVE_DATE)이 곧 버전이다.
+ * 시행일을 넣기 전에는 초안 버전이고, 서버의 기본값(application.yml)과 같아야 한다.
+ * 빌드가 이 값을 site-info.txt에 적어 두면(release.ts), 서버가 화면을 바꿀 때 앱에 같은 값을 넘긴다.
+ */
+export const DRAFT_VERSION = "draft-2026-12-28";
+export const TERMS_VERSION = effectiveDate(buildEnv()) || DRAFT_VERSION;
+export const PRIVACY_VERSION = TERMS_VERSION;
 
 /** 가입 화면에 그대로 보여 주는 수집 및 이용 요약. 처리방침 2~4항과 같은 내용이어야 한다. */
 export const SIGNUP_PRIVACY_SUMMARY = {
