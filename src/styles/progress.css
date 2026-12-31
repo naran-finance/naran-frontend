@@ -9,8 +9,9 @@
 .level-ring.is-small .ring-label { font-size: var(--fs-caption); letter-spacing: 0; }
 
 /* 머리글의 레벨과 도토리. 좁은 화면에서는 계정 메뉴 안의 한 줄로 바뀐다. */
-.gnb-progress { display: inline-flex; align-items: center; gap: 8px; height: 40px; margin-left: 4px; padding: 0 10px 0 6px; border-radius: 8px; color: var(--text); font-size: var(--fs-small); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gnb-progress { display: inline-flex; align-items: center; height: 40px; margin-left: 4px; padding: 0 10px 0 6px; border-radius: 8px; color: var(--text); font-size: var(--fs-small); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gnb-progress:hover { background: var(--surface-soft); color: var(--text); }
+.gnb-progress-look { display: inline-flex; align-items: center; gap: 8px; }
 .gnb-progress-points { display: inline-flex; align-items: center; gap: 4px; }
 .gnb-menu .gnb-menu-progress { display: none; }
 

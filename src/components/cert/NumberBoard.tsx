@@ -19,7 +19,7 @@ export default function NumberBoard({ label, cells, current, first = 0, onPick }
             <button
               type="button"
               className={`ct-cell is-${state}`}
-              aria-label={`${index + 1}번, ${SPOKEN[state]}`}
+              aria-label={`문제 ${index + 1}, ${SPOKEN[state]}`}
               aria-current={index === current ? "step" : undefined}
               onClick={() => onPick(index)}
             >

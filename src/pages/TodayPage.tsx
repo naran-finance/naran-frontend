@@ -129,7 +129,7 @@ function Progress({ questions, index, onSelect }: { questions: Question[]; index
             <button
               type="button"
               className={`daily-step${state}`}
-              aria-label={`${position + 1}번 문제, ${spoken}`}
+              aria-label={`문제 ${position + 1}, ${spoken}`}
               aria-current={position === index ? "step" : undefined}
               onClick={() => onSelect(position)}
             >

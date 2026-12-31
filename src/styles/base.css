@@ -299,6 +299,8 @@ img, svg { max-width: 100%; }
 
 a { color: var(--link); text-decoration: none; }
 a:hover { color: var(--primary-dark); }
+/* 글 안에 섞인 링크는 색만으로는 둘레 글과 구분하기 어려워 굵게 쓴다. 모양을 따로 정한 링크(class가 있는 것)는 그대로 둔다. */
+:where(p) > a:where(:not([class])) { font-weight: 600; }
 
 button, input, select, textarea { color: inherit; font: inherit; letter-spacing: inherit; }
 button { cursor: pointer; }

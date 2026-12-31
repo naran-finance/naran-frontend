@@ -195,6 +195,7 @@ export function DoranEmoticon({
       className={`doran-emo${sticker ? " is-sticker" : ""} de-${safeCode}`}
       style={{ width: size, height: size }}
       title={`${meta.label} (${meta.hint})`}
+      role="img"
       aria-label={`도란 ${meta.label}`}
     >
       <svg viewBox="0 0 64 60" width={size} height={size} fill="none" aria-hidden="true">

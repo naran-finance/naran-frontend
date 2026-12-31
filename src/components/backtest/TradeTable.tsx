@@ -12,7 +12,7 @@ export default function TradeTable({ trades }: { trades: StudioTradeMarker[] }) 
   const rows = [...trades].reverse().slice(0, all ? undefined : FIRST);
   return (
     <>
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="사고판 내역 표">
         <table className="table">
           <thead><tr><th scope="col">날짜</th><th scope="col">한 일</th><th scope="col">가격</th><th scope="col">까닭</th><th scope="col">산 값에 견준 수익</th></tr></thead>
           <tbody>

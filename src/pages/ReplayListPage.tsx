@@ -50,7 +50,7 @@ export default function ReplayListPage() {
 
   function action(scenario: { id: string; title: string }) {
     const look = `btn btn-small ${scenario.id === suggested ? "btn-primary" : "btn-secondary"}`;
-    if (!user) return <Link className={look} to="/login" state={{ from: "/replay" }} aria-label={`로그인하고 ${scenario.title} 시작`}>로그인하고 시작</Link>;
+    if (!user) return <Link className={look} to="/login" state={{ from: "/replay" }} aria-label={`로그인하고 시작: ${scenario.title}`}>로그인하고 시작</Link>;
     const open = openIn(scenario.id);
     if (open) return <Link className={look} to={`/replay/${open.id}`} aria-label={`${scenario.title} 이어서 하기`}>이어서 하기</Link>;
     const label = seen(scenario.id) ? "다시 연습" : "시작";

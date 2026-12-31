@@ -70,7 +70,8 @@ export default function DoranCampusScene({ mood = "idle" }: Props) {
         viewBox="0 0 560 490"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        role="img"
+        // 안에 누르는 것이 있어 그림(img)이 아니라 묶음(group)으로 알린다. 그림으로 알리면 안의 단추가 가려진다.
+        role="group"
         aria-label="나란 마스코트 도란이 도토리를 안고 차트와 책 옆에 서 있는 반응형 일러스트"
       >
         {/* 은은한 원형 배경 헤일로 */}
