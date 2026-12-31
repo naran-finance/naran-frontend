@@ -363,6 +363,15 @@ test("함께 쓰는 틀(index.html)에는 대표 주소와 화면 표시가 없�
   assert.equal(/<title>[^<]*<\/title>/.exec(shell)?.[0], /<title>[^<]*<\/title>/.exec(TEMPLATE)?.[0]);
 });
 
+test("홈과 정적 HTML에는 스크립트 없이도 약관과 처리방침으로 가는 링크가 있다", async () => {
+  const output = await run(sample());
+  for (const file of ["index.html", "glossary/per/index.html", "tools/index.html", "privacy/index.html"]) {
+    const page = fileOf(output, file);
+    assert.ok(page.includes(`<a href="/terms">이용약관</a>`), file);
+    assert.ok(page.includes(`<a href="/privacy">개인정보 처리방침</a>`), file);
+  }
+});
+
 test("응답에 든 글은 태그가 되지 못한다", async () => {
   const page = fileOf(await run(sample()), "glossary/risky/index.html");
   const body = bodyOf(page);

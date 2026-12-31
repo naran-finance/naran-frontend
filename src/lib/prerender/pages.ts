@@ -180,11 +180,14 @@ const HUBS: { path: string; name: string }[] = [
 const fixed = (path: string): PageMeta => staticMeta(path) ?? { title: HOME_TITLE, description: SITE_DESCRIPTION };
 const heading = (meta: PageMeta) => meta.title.replace(` | ${SITE_NAME}`, "");
 
-/** 바깥 틀: 머리글의 큰 화면 링크와 아래 안내. 정적 HTML이 따로 없는 주소가 받는 틀에는 baked를 주지 않는다. */
+/**
+ * 바깥 틀: 머리글의 큰 화면 링크와 아래 안내. 정적 HTML이 따로 없는 주소가 받는 틀에는 baked를 주지 않는다.
+ * 약관과 처리방침으로 가는 링크는 스크립트 없이 읽는 쪽(검색 엔진, 간편 로그인 제공자의 홈페이지 확인)도 찾을 수 있게 여기에 둔다.
+ */
 export function frame(main: Markup, crumbs: Crumb[], baked: string | null, wait = ""): Markup {
   const trail = crumbs.length === 0 ? EMPTY : html`<nav class="pre-crumbs" aria-label="지나온 길"><ol><li><a href="/">홈</a></li>${crumbs.map((crumb, index) =>
     index === crumbs.length - 1 ? html`<li aria-current="page">${crumb.name}</li>` : html`<li><a href="${crumb.path}">${crumb.name}</a></li>`)}</ol></nav>`;
-  return html`<div class="pre"${baked ? html` data-baked="${baked}" data-wait="${wait}"` : ""}><header class="pre-top"><div><a class="pre-brand" href="/">${SITE_NAME}</a><nav aria-label="주요 화면">${HUBS.map(hub => html`<a href="${hub.path}">${hub.name}</a>`)}</nav></div></header><main class="pre-main">${trail}${main}</main><footer class="pre-foot"><p>나란은 금융을 배우고 판단을 연습하는 교육 서비스예요. 매매 주문, 종목 추천, 투자 자문을 하지 않아요. 자료마다 출처와 기준일을 함께 적어요.</p><noscript><p>문제 풀이와 진도 저장은 자바스크립트를 켜야 쓸 수 있어요. 글은 이대로 읽을 수 있어요.</p></noscript></footer></div>`;
+  return html`<div class="pre"${baked ? html` data-baked="${baked}" data-wait="${wait}"` : ""}><header class="pre-top"><div><a class="pre-brand" href="/">${SITE_NAME}</a><nav aria-label="주요 화면">${HUBS.map(hub => html`<a href="${hub.path}">${hub.name}</a>`)}</nav></div></header><main class="pre-main">${trail}${main}</main><footer class="pre-foot"><p>나란은 금융을 배우고 판단을 연습하는 교육 서비스예요. 매매 주문, 종목 추천, 투자 자문을 하지 않아요. 자료마다 출처와 기준일을 함께 적어요. <a href="/terms">이용약관</a> · <a href="/privacy">개인정보 처리방침</a></p><noscript><p>문제 풀이와 진도 저장은 자바스크립트를 켜야 쓸 수 있어요. 글은 이대로 읽을 수 있어요.</p></noscript></footer></div>`;
 }
 
 /** 정적 HTML이 없는 주소가 함께 받는 틀의 본문. 홈에서도 이 내용이 먼저 보인다. */
