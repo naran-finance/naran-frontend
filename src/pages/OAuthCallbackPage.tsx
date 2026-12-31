@@ -18,6 +18,7 @@ import type { MfaTicket } from "../api/types";
 import { useAuth } from "../context/AuthContext";
 import { OAUTH_SIGNUP_PRIVACY_SUMMARY } from "../content/legal";
 import { getSafeRedirectPath } from "../lib/safeRedirect";
+import { toSignupError, type SignupErrorNotice } from "../lib/signup";
 
 /** 티켓은 한 번만 쓸 수 있으므로 같은 티켓의 교환 요청은 하나로 합친다(개발 모드의 이중 실행 포함). */
 let inflight: { ticket: string; result: Promise<OAuthExchangeResponse> } | null = null;
@@ -140,7 +141,7 @@ function OAuthSignupForm({ signup, verifier, returnTo }: { signup: OAuthPendingS
   const [name, setName] = useState((signup.nickname ?? "").slice(0, 50));
   const [agreements, setAgreements] = useState(NO_CONSENT);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<SignupErrorNotice | null>(null);
   const allAgreed = isAllAgreed(agreements);
 
   const submit = async (event: FormEvent) => {
@@ -155,9 +156,15 @@ function OAuthSignupForm({ signup, verifier, returnTo }: { signup: OAuthPendingS
       await completeOAuthLogin(result.login);
       navigate(getSafeRedirectPath(result.returnTo, returnTo), { replace: true });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "가입하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+      setError(toSignupError(e, "가입하지 못했어요. 잠시 뒤 다시 시도해 주세요.", true));
       setSaving(false);
     }
+  };
+
+  /** 이 주소(/oauth/callback)는 이미 티켓을 지워 새로고침하면 오류 화면이 뜬다. 로그인 화면을 새로 열어 바뀐 약관을 다시 받는다. */
+  const reloadForUpdatedLegal = () => {
+    clearPendingFlow();
+    window.location.assign("/login");
   };
 
   return (
@@ -177,7 +184,18 @@ function OAuthSignupForm({ signup, verifier, returnTo }: { signup: OAuthPendingS
           <p className="narrow-fact"><span>이메일</span><span className="break-anywhere">{signup.email}</span></p>
         )}
         <SignupConsentFields value={agreements} onChange={setAgreements} privacySummary={OAUTH_SIGNUP_PRIVACY_SUMMARY} />
-        {error && <Notice tone="danger">{error}</Notice>}
+        {error && (
+          <Notice
+            tone="danger"
+            action={error.needsReload && (
+              <button type="button" className="btn btn-secondary btn-small" onClick={reloadForUpdatedLegal}>
+                새로고침
+              </button>
+            )}
+          >
+            {error.message}
+          </Notice>
+        )}
         <div className="narrow-actions">
           <button className="btn btn-primary" type="submit" disabled={saving || !allAgreed || !name.trim()}>
             {saving ? "가입하는 중…" : "가입하기"}

@@ -246,12 +246,14 @@ async function send<T>(path: string, options: RequestOptions): Promise<T> {
   }
 }
 
-/** 가입 필수 동의. 서버가 약관, 처리방침 버전과 동의 시각을 함께 기록한다. */
+/** 가입 필수 동의. 화면이 보여 준 약관, 처리방침 버전을 함께 보내고 서버가 확인해 기록한다. */
 export interface SignupAgreements {
   terms: boolean;
   privacy: boolean;
   overseasTransfer: boolean;
   ageOver14: boolean;
+  termsVersion?: string;
+  privacyVersion?: string;
 }
 
 export const api = {
