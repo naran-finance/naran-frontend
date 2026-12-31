@@ -1,4 +1,4 @@
-/** 이만큼 답이 없으면 서버가 쉬다가 깨어나는 중이라고 본다. */
+/** 이만큼 답이 없으면 늦어지고 있다고 화면에 알린다. */
 export const SLOW_AFTER_MS = 4_000;
 
 interface Clock {
