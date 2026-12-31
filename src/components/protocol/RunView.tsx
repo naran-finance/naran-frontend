@@ -45,7 +45,7 @@ export default function RunView({ run, onDecode }: { run: ProtocolRun; onDecode:
             <button type="button" className="btn btn-secondary btn-small" disabled={at === run.steps.length - 1} onClick={event => move(at + 1, event.currentTarget)}>다음 단계</button>
           </div>
           <h3>{step.title}</h3>
-          <p className="pt-where">{route(step)} · {clock(step.atMillis)}{step.seq !== null && ` · 순번 ${step.seq}`}</p>
+          <p className="pt-where">{route(step)}, {clock(step.atMillis)}{step.seq !== null && `, 순번 ${step.seq}`}</p>
           <p>{step.summary}</p>
           {step.notes.length > 0 && (
             <div className="pt-notes">
