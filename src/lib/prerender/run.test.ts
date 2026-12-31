@@ -2,8 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { ABOUT_TRY, ENGINEERING, ENGINEERING_ID, SOURCE_REPO } from "../../content/about.ts";
 import { GUIDES } from "../../content/guides.ts";
 import { SERIES_COPY } from "../../content/marketSeries.ts";
+import { pageLabel } from "../../content/nav.ts";
 import { TOOL_LIST, toolPath } from "../tools/list.ts";
 import { LISTS, chooseSource, fixtureBody, fixtureFile, prerender, robotsWithSitemap, sitemapXml } from "./run.ts";
 
@@ -102,16 +104,20 @@ const fileOf = (output: Awaited<ReturnType<typeof run>>, file: string) => output
 /** 화면에 보이는 본문(#root 안) */
 const bodyOf = (page: string) => page.slice(page.indexOf("<!--baked-->"), page.indexOf("<!--/baked-->"));
 
-/** 응답 없이 만드는 화면: 계산기 모음과 계산기 하나하나 */
+/** 계산기 모음과 계산기 하나하나 */
 const TOOL_ROUTES = ["/tools", ...TOOL_LIST.map(tool => toolPath(tool.id))];
+/** 응답 없이 만드는 화면. 서버에 닿지 못한 빌드에서도 나온다. */
+const FIXED_ROUTES = [
+  ...TOOL_ROUTES,
+  "/glossary/cards", "/reader", "/guide", ...GUIDES.map(guide => `/guide/${guide.slug}`),
+  "/about", "/protocol", "/academy/cert-lab", "/market", "/market/calendar", ...SERIES_COPY.map(series => `/market/${series.id}`), "/terms", "/privacy",
+];
 const EXPECTED = [
   "/", "/courses", "/learn", "/glossary", "/academy/cert-lab/notes", "/academy/cert-lab/formulas",
   "/courses/track-basics", "/courses/intro",
   "/learn/basics", "/learn/interest", "/learn/etf",
   "/glossary/per", "/glossary/risky", "/academy/cert-lab/notes/bond",
-  ...TOOL_ROUTES,
-  "/glossary/cards", "/reader", "/guide", ...GUIDES.map(guide => `/guide/${guide.slug}`),
-  "/about", "/academy/cert-lab", "/market", "/market/calendar", ...SERIES_COPY.map(series => `/market/${series.id}`), "/terms", "/privacy",
+  ...FIXED_ROUTES,
 ];
 
 test("응답을 읽을 곳: 폴더가 먼저고, 둘 다 없으면 건너뛴다", () => {
@@ -131,15 +137,22 @@ test("fixture 파일 이름과 내용 읽기", () => {
   assert.equal(fixtureBody("JSON이 아닌 글"), null);
 });
 
-test("서버에 닿지 못하면 응답 없이 만드는 계산기 화면만 만든다", async () => {
+test("서버에 닿지 못하면 응답 없이 만드는 화면만 만든다", async () => {
   const output = await prerender({ template: TEMPLATE, load: async () => null, site: SITE, image: null, robots: ROBOTS });
-  assert.deepEqual(output.routes, ["/", ...TOOL_ROUTES]);
+  assert.deepEqual(output.routes, ["/", ...FIXED_ROUTES]);
   assert.deepEqual(output.files.map(file => file.path), [
-    "index.html", ...TOOL_ROUTES.map(route => `${route.slice(1)}/index.html`), "sitemap.xml", "robots.txt",
+    "index.html", ...FIXED_ROUTES.map(route => `${route.slice(1)}/index.html`), "sitemap.xml", "robots.txt",
   ]);
   assert.deepEqual(output.skipped, []);
   assert.ok(output.stopped);
-  assert.equal(count(fileOf(output, "sitemap.xml"), "<loc>"), TOOL_ROUTES.length + 1);
+  assert.equal(count(fileOf(output, "sitemap.xml"), "<loc>"), FIXED_ROUTES.length + 1);
+  // 소개, 가이드, 약관, 처리방침은 글이 프런트 코드에 있어 본문까지 들어간다.
+  assert.ok(bodyOf(fileOf(output, "about/index.html")).includes("<h1>서비스 소개</h1>"));
+  assert.ok(bodyOf(fileOf(output, `guide/${GUIDES[0].slug}/index.html`)).includes(`<h1>${GUIDES[0].title}</h1>`));
+  assert.ok(bodyOf(fileOf(output, "terms/index.html")).includes("<h1>이용약관</h1>"));
+  assert.ok(bodyOf(fileOf(output, "privacy/index.html")).includes("<h1>개인정보 처리방침</h1>"));
+  // 응답으로 만드는 화면은 없다.
+  for (const route of ["/courses", "/learn", "/glossary", "/academy/cert-lab/notes", "/academy/cert-lab/formulas"]) assert.ok(!output.routes.includes(route), route);
   // 읽다가 던져도 빌드를 멈추지 않는다.
   const thrown = await prerender({ template: TEMPLATE, load: async () => { throw new Error("연결 실패"); }, site: SITE, image: null, robots: ROBOTS });
   assert.deepEqual(thrown.files, output.files);
@@ -148,7 +161,7 @@ test("서버에 닿지 못하면 응답 없이 만드는 계산기 화면만 만
 
 test("응답의 모양이 달라 목록이 모두 비면 응답으로 만드는 화면은 만들지 않는다", async () => {
   const output = await run(new Map<string, unknown>([[LISTS.tree, { error: "점검 중" }], [LISTS.courses, []], [LISTS.terms, "글자"]]));
-  assert.deepEqual(output.routes, ["/", ...TOOL_ROUTES]);
+  assert.deepEqual(output.routes, ["/", ...FIXED_ROUTES]);
   assert.ok(output.stopped);
 });
 
@@ -370,6 +383,19 @@ test("홈과 정적 HTML에는 스크립트 없이도 약관과 처리방침으�
     assert.ok(page.includes(`<a href="/terms">이용약관</a>`), file);
     assert.ok(page.includes(`<a href="/privacy">개인정보 처리방침</a>`), file);
   }
+  // 서버에 닿지 못한 빌드의 첫 화면에도 있다. 간편 로그인 제공자가 홈페이지에서 처리방침 링크를 찾는다.
+  const offline = await run(new Map<string, unknown>());
+  for (const file of ["index.html", "about/index.html"]) assert.ok(fileOf(offline, file).includes(`<a href="/privacy">개인정보 처리방침</a>`), file);
+});
+
+test("서비스 소개에는 먼저 눌러 볼 화면과 만든 방식이 글로 들어간다", async () => {
+  const body = bodyOf(fileOf(await run(new Map<string, unknown>()), "about/index.html"));
+  assert.equal(ABOUT_TRY[0].to, "/protocol");
+  for (const item of ABOUT_TRY) assert.ok(body.includes(`<a href="${item.to}">${pageLabel(item.to)}</a>`), item.to);
+  assert.ok(body.includes(`<section id="${ENGINEERING_ID}">`));
+  for (const part of ENGINEERING) assert.ok(body.includes(`<h3>${part.title}</h3>`), part.title);
+  // 바깥으로 나가는 링크는 공개 저장소 하나뿐이다. 나머지 저장소는 비공개라 걸지 않는다.
+  assert.deepEqual(body.match(/href="https?:[^"]*"/g), [`href="${SOURCE_REPO.url}"`]);
 });
 
 test("응답에 든 글은 태그가 되지 못한다", async () => {

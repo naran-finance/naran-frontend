@@ -1,3 +1,4 @@
+import { ABOUT_LEAD } from "../content/about.ts";
 import { GUIDES } from "../content/guides.ts";
 import { SERIES_COPY } from "../content/marketSeries.ts";
 import { toolInfo } from "./tools/list.ts";
@@ -68,6 +69,10 @@ const FIXED: Record<string, PageMeta> = {
     title: pageTitle("경제 기사 읽기"),
     description: "경제 기사를 붙여 넣으면 금융 용어에 밑줄을 긋고 그 자리에서 뜻과 예시를 풀어 줘요. 붙여 넣은 글은 서버로 보내지 않아요.",
   },
+  "/protocol": {
+    title: pageTitle("주문 통신 실험"),
+    description: "가상 주문을 보내 증권사와 거래소가 주고받는 FIX 4.4 전문을 차례로 봐요. 메시지가 사라지거나 깨지는 상황을 골라, 양쪽 기록이 다시 맞는 과정을 확인해요.",
+  },
   "/tools": {
     title: pageTitle("금융 계산기"),
     description: "예금과 적금 이자, 대출 상환, 투자 비용, 환전 비용을 가입 없이 바로 계산해요. 계산식과 자주 하는 오해를 함께 볼 수 있어요.",
@@ -78,7 +83,7 @@ const FIXED: Record<string, PageMeta> = {
   },
   "/about": {
     title: pageTitle("서비스 소개"),
-    description: "나란은 금융을 배우고, 지나간 가격으로 판단을 연습하고, 내 판단을 돌아보는 교육 서비스예요. 매매 주문을 받지 않고 종목을 권하지 않아요.",
+    description: `${ABOUT_LEAD} 매매 주문을 받지 않고 종목을 권하지 않아요.`,
   },
   "/academy/cert-lab": {
     title: pageTitle("투자자산운용사 시험 대비 문제"),

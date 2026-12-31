@@ -9,7 +9,7 @@
 //   PRERENDER_DIST      dist 폴더(기본 dist). 인자로 줘도 된다.
 //   PRERENDER_STRICT    1이면 만들지 못한 것이 있을 때 실패로 끝낸다(기본은 알리고 넘어간다).
 //
-// 응답을 읽을 곳이 없거나 닿지 않으면 응답 없이 만들 수 있는 계산기 화면(/tools 아래)만 만들고, 한 줄로 알린 뒤 성공으로 끝난다.
+// 응답을 읽을 곳이 없거나 닿지 않으면 응답 없이 만들 수 있는 화면(계산기, 가이드, 소개, 약관 등)만 만들고, 한 줄로 알린 뒤 성공으로 끝난다.
 // 무엇을 만들지는 src/lib/prerender/가 정하고, 이 파일은 읽고 쓰는 일만 한다.
 import fs from "node:fs";
 import path from "node:path";
@@ -72,7 +72,8 @@ async function main() {
   const under = prefix => output.routes.filter(route => route.startsWith(prefix)).length;
   if (output.stopped) {
     // 응답으로 만드는 화면은 못 만들었다. 틀까지 읽지 못했으면 아무 파일도 쓰지 않은 것이다.
-    const made = output.routes.length > 0 ? `계산기 화면 ${under("/tools")}개만 정적 HTML로 만들었어요` : "정적 HTML을 만들지 않았어요";
+    // routes에는 틀(/)도 들어 있어 하나를 뺀다.
+    const made = output.routes.length > 0 ? `계산기, 가이드, 소개, 약관처럼 응답 없이 만드는 화면 ${output.routes.length - 1}개만 정적 HTML로 만들었어요` : "정적 HTML을 만들지 않았어요";
     if (source.kind === "none" && output.routes.length > 0) {
       say(`PRERENDER_API와 PRERENDER_FIXTURES가 없어 ${made}.`);
       if (site) say(`sitemap.xml에 주소 ${output.routes.length}개를 적었어요(${site}).`);

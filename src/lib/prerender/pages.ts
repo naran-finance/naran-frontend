@@ -1,7 +1,9 @@
+import { ABOUT_LEAD, ABOUT_NOT, ABOUT_TRY, ENGINEERING, ENGINEERING_AS_OF, ENGINEERING_ID, SOURCE_REPO, STACK } from "../../content/about.ts";
 import { CALENDAR_NOTE, KIND_COPY } from "../../content/econCalendar.ts";
 import { GUIDES, type Guide } from "../../content/guides.ts";
 import type { LegalDocument } from "../../content/legal.ts";
 import { SERIES_COPY, type SeriesCopy } from "../../content/marketSeries.ts";
+import { pageLabel } from "../../content/nav.ts";
 import {
   HOME_TITLE, SITE_DESCRIPTION, SITE_NAME, chapterMeta, closed, conceptMeta, courseMeta, guideMeta, slugOk, staticMeta, termMeta, toolMeta,
   type PageMeta,
@@ -173,6 +175,7 @@ const HUBS: { path: string; name: string }[] = [
   { path: "/glossary", name: "용어 사전" },
   { path: TOOLS_PATH, name: "계산기" },
   { path: "/academy/cert-lab", name: "투운사 시험" },
+  { path: "/protocol", name: "주문 통신 실험" },
   { path: "/guide", name: "ETF 가이드" },
   { path: "/about", name: "서비스 소개" },
 ];
@@ -206,6 +209,11 @@ export function plainPage(path: string, links: LinkRow[] = []): Page {
     main: html`<h1>${heading(meta)}</h1><p class="pre-lead">${meta.description}</p>${linkList(links)}`,
     data: () => [], wait: "",
   };
+}
+
+/** 주문 통신 실험. 전문은 주문을 보내야 서버가 만들어 주므로 소개와 만든 방식으로 가는 길만 적는다. */
+export function protocolPage(): Page {
+  return plainPage("/protocol", [{ to: `/about#${ENGINEERING_ID}`, name: "만든 방식과 확인한 것", note: "세션 엔진을 어떻게 만들고 무엇으로 확인했는지 적었어요." }]);
 }
 
 /** 기사 읽기. 붙여 넣은 글을 브라우저에서 다루는 화면이라 소개와 용어 사전으로 가는 길만 적는다. */
@@ -251,8 +259,21 @@ export function econCalendarPage(): Page {
   };
 }
 
+/**
+ * 서비스 소개. 화면과 같은 글(src/content/about.ts)을 쓴다.
+ * 자료 상태에 따라 달라지는 "실제 자료와 예시 자료" 같은 구역은 옮겨 오지 않는다. 앱이 뜨면 보인다.
+ */
 export function aboutPage(): Page {
-  return plainPage("/about", HUBS.filter(hub => hub.path !== "/about").map(hub => ({ to: hub.path, name: hub.name, note: fixed(hub.path).description })));
+  const page = plainPage("/about");
+  const tries = ABOUT_TRY.map(item => ({ to: item.to, name: pageLabel(item.to), note: item.text }));
+  const hubs = HUBS.filter(hub => hub.path !== "/about" && !ABOUT_TRY.some(item => item.to === hub.path)).map(hub => ({ to: hub.path, name: hub.name, note: fixed(hub.path).description }));
+  const made = html`<section id="${ENGINEERING_ID}"><h2>만든 방식과 확인한 것</h2><p class="pre-sub">${ENGINEERING_AS_OF} 기준으로 적었어요.</p>${
+    ENGINEERING.map(item => html`<h3>${item.title}</h3>${bullets(item.items)}`)}<h3>기술 구성</h3>${bullets(STACK.map(row => `${row.name}: ${row.text}`))
+  }<p>화면 코드는 공개 저장소 <a href="${SOURCE_REPO.url}">${SOURCE_REPO.name}</a>에서 볼 수 있어요. 서버와 인프라 코드는 공개하지 않았어요.</p></section>`;
+  return {
+    ...page,
+    main: html`<h1>${heading(page.meta)}</h1><p class="pre-lead">${ABOUT_LEAD}</p>${part("먼저 눌러 볼 것", linkList(tries))}${part("더 둘러보기", linkList(hubs))}${part("하지 않는 일", bullets(ABOUT_NOT))}${made}`,
+  };
 }
 
 const levelLine = (course: { level: string; minutes: number | null }, concepts: number | null) =>
