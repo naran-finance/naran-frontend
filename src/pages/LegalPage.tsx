@@ -57,7 +57,7 @@ function Block({ block }: { block: LegalBlock }) {
   }
   if (block.kind === "table") {
     return (
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label={block.caption}>
         <table className={`table lg-table${block.head.length > 2 ? " is-wide" : ""}`}>
           <caption>{block.caption}</caption>
           <thead><tr>{block.head.map(cell => <th key={cell} scope="col">{cell}</th>)}</tr></thead>

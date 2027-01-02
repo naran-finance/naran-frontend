@@ -100,7 +100,9 @@ function Calculator({ tool }: { tool: ToolDef }) {
           <p className="tl-note">값을 바꾸면 바로 다시 계산해요. 넣은 값은 주소에 남고, 이 기기에만 기억해 둬요.</p>
         </form>
 
-        <section className="tl-result" aria-label="결과">
+        <section className="tl-result" aria-labelledby="tl-result">
+          {/* 결과 그림의 제목이 h3이라, 그 위에 눈에 보이지 않는 h2를 둔다. */}
+          <h2 id="tl-result" className="sr-only">결과</h2>
           {wrongCount > 0 && (
             <Notice tone="warn">
               {shownOutcome ? "고칠 값이 있어요. 고치면 바로 다시 계산해요. 아래는 고치기 전의 결과예요." : "고칠 값이 있어요. 표시한 칸을 고치면 바로 계산해요."}

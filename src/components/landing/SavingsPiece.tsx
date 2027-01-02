@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { toQuery, initialValues } from "../../lib/tools/fields";
 import { toolPath } from "../../lib/tools/list";
@@ -27,8 +27,8 @@ export default function SavingsPiece() {
         <strong>{won(net)}</strong>
       </output>
       <dl className="lp-calc-bars">
-        <div><dt>어림으로 생각한 이자</dt><dd>{won(guess)}</dd><i style={{ width: "100%" }} /></div>
-        <div className="is-real"><dt>실제로 받는 이자</dt><dd>{won(net)}</dd><i style={{ width: `${guess > 0 ? (net / guess) * 100 : 0}%` }} /></div>
+        <div><dt>어림으로 생각한 이자</dt><dd>{won(guess)}</dd></div>
+        <div className="is-real" style={{ "--bar": `${guess > 0 ? (net / guess) * 100 : 0}%` } as CSSProperties}><dt>실제로 받는 이자</dt><dd>{won(net)}</dd></div>
       </dl>
       <label className="lp-calc-knob">
         <span>매달 넣는 돈<strong>{readWon(monthly)}</strong></span>

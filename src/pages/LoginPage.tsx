@@ -11,11 +11,11 @@ import SocialLogin from "../components/auth/SocialLogin";
 import WakeNotice from "../components/shell/WakeNotice";
 import Notice from "../components/ui/Notice";
 import { useAuth } from "../context/AuthContext";
-import { ApiError } from "../api/client";
 import { readGuestSummary, saveGuestSyncChoice, type GuestSyncChoice } from "../api/guestSync";
 import { oauthApi, type OAuthProviderItem } from "../api/oauth";
 import type { MfaTicket } from "../api/types";
 import { getSafeRedirectPath } from "../lib/safeRedirect";
+import { toSignupError, type SignupErrorNotice } from "../lib/signup";
 import { track } from "../lib/usage";
 import { FEATURES } from "../content/features";
 import { SIGNUP_PRIVACY_SUMMARY } from "../content/legal";
@@ -40,7 +40,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<SignupErrorNotice | null>(null);
   const [loading, setLoading] = useState(false);
   const [focusField, setFocusField] = useState<"idle" | "curious" | "shy">("idle");
   const [consent, setConsent] = useState(NO_CONSENT);
@@ -73,7 +73,7 @@ export default function LoginPage() {
       saveGuestSyncChoice(guestChoice);
       await oauthApi.start(provider.id, next);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "간편 로그인을 시작하지 못했어요.");
+      setError({ message: err instanceof Error ? err.message : "간편 로그인을 시작하지 못했어요.", needsReload: false });
     }
   };
 
@@ -81,7 +81,7 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
     if (tab === "signup" && !allAgreed) {
-      setError("필수 항목에 모두 동의해야 가입할 수 있어요.");
+      setError({ message: "필수 항목에 모두 동의해야 가입할 수 있어요.", needsReload: false });
       return;
     }
     setLoading(true);
@@ -94,13 +94,12 @@ export default function LoginPage() {
           return setMfa(ticket);
         }
       } else {
-        // 서버가 동의 항목을 약관, 처리방침 버전, 동의 시각과 함께 기록한다(user_consents). 하나라도 빠지면 400이다.
+        // 화면이 보여 준 약관, 처리방침 버전과 동의 항목을 함께 보낸다. 서버 버전과 다르면 409(LEGAL_VERSION_CHANGED), 필수 동의가 빠지면 400이다.
         await signup(email, password, name, consent);
       }
       navigate(next, { replace: true });
     } catch (err) {
-      if (err instanceof ApiError) setError(err.message);
-      else setError("요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+      setError(toSignupError(err, "요청을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요."));
     } finally {
       setLoading(false);
     }
@@ -130,7 +129,7 @@ export default function LoginPage() {
             <div className="login-form-heading">
               <h1>한 번 더 확인할게요</h1>
             </div>
-            <MfaStep ticket={mfa} onDone={() => navigate(next, { replace: true })} onRestart={message => { setMfa(null); setError(message); }} />
+            <MfaStep ticket={mfa} onDone={() => navigate(next, { replace: true })} onRestart={message => { setMfa(null); setError(message ? { message, needsReload: false } : null); }} />
           </div>
         ) : (
           <form className="login-form" onSubmit={submit} aria-busy={loading}>
@@ -204,7 +203,18 @@ export default function LoginPage() {
 
             <GuestSyncChoiceFields summary={guestSummary} value={guestChoice} onChange={setGuestChoice} />
 
-            {error && <Notice tone="danger">{error}</Notice>}
+            {error && (
+              <Notice
+                tone="danger"
+                action={error.needsReload && (
+                  <button type="button" className="btn btn-secondary btn-small" onClick={() => window.location.reload()}>
+                    새로고침
+                  </button>
+                )}
+              >
+                {error.message}
+              </Notice>
+            )}
 
             {byEmail && (
               <button className="btn btn-primary btn-block" type="submit" disabled={loading || (tab === "signup" && !allAgreed)}>

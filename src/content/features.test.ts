@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { FEATURE_ENVS, readFeatures } from "./features.ts";
 import { OPERATOR_FIELDS, blanksIn } from "./operator.ts";
 
-const FILLED = Object.fromEntries(OPERATOR_FIELDS.map(field => [field.env, `값-${field.key}`]));
+const FILLED = { ...Object.fromEntries(OPERATOR_FIELDS.map(field => [field.env, `값-${field.key}`])), VITE_LEGAL_EFFECTIVE_DATE: "2027-01-05" };
 
 async function legalWith(env: Record<string, string>, tag: string) {
   for (const name of FEATURE_ENVS) delete process.env[name];

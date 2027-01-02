@@ -141,7 +141,9 @@ dialog.find::backdrop, dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.45);
 
 /* 구역이 일곱이라 이 폭부터는 검색을 그림 단추로 줄여야 한 줄에 들어간다. */
 @media (max-width: 1279px) {
-  .gnb-search span, .gnb-search kbd { display: none; }
+  /* 글자는 눈에만 숨긴다. display: none으로 지우면 단추의 이름까지 없어진다. */
+  .gnb-search kbd { display: none; }
+  .gnb-search span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .gnb-search { width: 40px; height: 40px; margin: 0; padding: 0; justify-content: center; background: none; color: var(--text-muted); }
   .gnb-search:hover { background: var(--surface-soft); color: var(--text); }
   .gnb-in { gap: 16px; }

@@ -5,6 +5,7 @@ name: Deploy frontend
 #   E(ec2): AWS_DEPLOY_FRONTEND_ROLE_ARN, AWS_BUCKET, AWS_INSTANCE_ID, AWS_REGION
 #   C(aws): AWS_DEPLOY_FRONTEND_ROLE_ARN, AWS_FRONTEND_BUCKET, AWS_CLOUDFRONT_DISTRIBUTION_ID, AWS_PAGES_KVS_ARN, AWS_REGION
 #   공통: SITE_URL, PRERENDER_API, 법률 문서의 운영자 정보(VITE_OPERATOR_NAME 등 7개, 아래 build 단계)
+# 운영자 정보, 시행일, SITE_URL이 비면 빌드에서 멈춘다. 비운 채 내보내려면 draft를 고른다.
 on:
   workflow_dispatch:
     inputs:
@@ -13,6 +14,10 @@ on:
         type: choice
         options: [ec2, aws, gcp]
         required: true
+      draft:
+        description: 초안으로 내보내기(운영자 정보나 시행일이 비어도 빌드한다)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -35,6 +40,8 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
+          # 초안으로 내보낸다고 고르지 않았으면 운영 빌드다. 빠진 값이 있으면 무엇이 빠졌는지 이름을 적고 멈춘다(scripts/site-info.mjs).
+          SITE_RELEASE: ${{ inputs.draft && '0' || '1' }}
           VITE_API_BASE_URL: /api
           SITE_URL: ${{ vars.SITE_URL }}
           VITE_SITE_URL: ${{ vars.SITE_URL }}
@@ -44,7 +51,8 @@ jobs:
           VITE_AI_TRANSFER: ${{ vars.VITE_AI_TRANSFER }}
           VITE_USAGE_STATS: ${{ vars.VITE_USAGE_STATS }}
           # 약관과 처리방침의 운영자 정보(src/content/operator.ts). 저장소 변수에 같은 이름으로 넣는다.
-          # 비어 있으면 문서에 [대괄호] 자리표시와 초안 안내가 보인다. 화면에 공개되는 값이다.
+          # 화면에 공개되는 값이다. 비운 채 draft로 내보내면 문서에 [대괄호] 자리표시와 초안 안내가 보인다.
+          # 시행일은 YYYY-MM-DD로 적는다. 그대로 문서 버전이 되고, 서버가 화면을 바꿀 때 앱에 같은 값을 넘긴다(dist/site-info.txt).
           VITE_OPERATOR_NAME: ${{ vars.VITE_OPERATOR_NAME }}
           VITE_OPERATOR_EMAIL: ${{ vars.VITE_OPERATOR_EMAIL }}
           VITE_LEGAL_EFFECTIVE_DATE: ${{ vars.VITE_LEGAL_EFFECTIVE_DATE }}

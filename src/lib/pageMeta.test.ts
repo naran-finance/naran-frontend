@@ -65,6 +65,8 @@ test("주소만으로 정해지는 화면의 제목과 설명", () => {
   assert.equal(staticMeta("/tools/deposit-interest")?.title, "예금 이자 계산기 | 나란");
   assert.ok((staticMeta("/tools/loan-repayment")?.description.length ?? 0) > 40);
   assert.equal(staticMeta("/tools/no-such-tool"), null);
+  // 주문 통신 실험은 링크로 나눌 때 제 이름과 설명이 보이게 여기서 정한다.
+  assert.equal(staticMeta("/protocol")?.title, "주문 통신 실험 | 나란");
   // 응답을 받아야 아는 화면과 정적 HTML을 만들지 않는 화면은 여기서 정하지 않는다.
   assert.equal(staticMeta("/glossary/per"), null);
   assert.equal(staticMeta("/today"), null);
@@ -73,7 +75,7 @@ test("주소만으로 정해지는 화면의 제목과 설명", () => {
 test("검색에 올리는 화면만 대표 주소를 갖는다", () => {
   assert.equal(cleanPath("/glossary/per/"), "/glossary/per");
   assert.equal(cleanPath("/"), "/");
-  for (const path of ["/", "/courses", "/learn", "/glossary", "/reader", "/guide", "/about", "/market", "/terms", "/privacy", "/academy/cert-lab", "/academy/cert-lab/notes", "/academy/cert-lab/notes/bond", "/academy/cert-lab/formulas"]) assert.equal(indexedPath(path), path);
+  for (const path of ["/", "/courses", "/learn", "/glossary", "/reader", "/guide", "/about", "/protocol", "/market", "/terms", "/privacy", "/academy/cert-lab", "/academy/cert-lab/notes", "/academy/cert-lab/notes/bond", "/academy/cert-lab/formulas"]) assert.equal(indexedPath(path), path);
   assert.equal(indexedPath("/glossary/per/"), "/glossary/per");
   assert.equal(indexedPath("/learn/etf"), "/learn/etf");
   assert.equal(indexedPath("/courses/track-tax-accounts"), "/courses/track-tax-accounts");

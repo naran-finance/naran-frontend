@@ -1,8 +1,9 @@
-import { useId, type ReactNode } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useId, type ReactNode } from "react";
+import { Link, useLocation, useNavigationType, useParams } from "react-router-dom";
 import AdSlot from "../../components/platform/AdSlot";
 import ShelfLayout from "../../components/platform/ShelfLayout";
 import PageHead from "../../components/ui/PageHead";
+import { ABOUT_LEAD, ABOUT_NOT, ABOUT_TRY, ENGINEERING, ENGINEERING_AS_OF, ENGINEERING_ID, SOURCE_REPO, STACK } from "../../content/about";
 import { findGuide, GUIDES } from "../../content/guides";
 import { linkShown, pageLabel } from "../../content/nav";
 import { useCapabilities } from "../../context/CapabilitiesContext";
@@ -70,20 +71,48 @@ const DOES: { title: string; text: string; pages: string[] }[] = [
   { title: "배우기", text: "날마다 다섯 문제를 풀고, 개념과 용어를 읽고 카드로 외워요.", pages: ["/today", "/courses", "/glossary", "/glossary/cards"] },
   { title: "투운사 시험 준비", text: "세 과목 문제를 해설과 함께 풀고, 외울 것은 가리고 외우고, 모의고사로 확인해요.", pages: ["/academy/cert-lab", "/academy/cert-lab/notes", "/academy/cert-lab/formulas"] },
   { title: "연습하기", text: "지나간 가격으로 판단해 보고, 내가 세운 규칙과 버릇을 숫자로 돌아봐요.", pages: ["/replay", "/predict", "/studio"] },
+  { title: "주문 통신 들여다보기", text: "가상 주문이 증권사와 거래소를 오가는 전문을 보고, 중간에 사라지거나 깨지면 어떻게 되찾는지 확인해요.", pages: ["/protocol"] },
   { title: "계산하고 읽기", text: "이자와 대출을 계산하고, 읽던 기사의 용어를 풀고, 가진 자산의 쏠림을 봐요.", pages: ["/tools", "/reader", "/wealth"] },
   { title: "시장 보기", text: "환율, 금리, 물가의 흐름과 다음 발표가 언제인지 봐요.", pages: ["/market", "/market/calendar", "/guide"] },
   { title: "견줘 보기", text: "ETF의 보수, 크기, 구조를 같은 기준일 숫자로 나란히 놓고 봐요.", pages: ["/funds", "/compare"] },
   { title: "돌아보기", text: "가입하면 틀린 문제와 책갈피, 메모가 한곳에 모이고, 지난 한 주에 한 것을 볼 수 있어요.", pages: ["/me", "/me/weekly"] },
 ];
 
+/** 서비스 소개. 위는 처음 온 방문자가 읽고, 맨 아래 구역은 어떻게 만들었는지 궁금한 사람이 읽는다. 글은 content/about.ts에 있다. */
 export function AboutPage() {
   const { data } = useCapabilities();
+  const { hash, key } = useLocation();
+  const action = useNavigationType();
   // 실제 상품 자료가 없어 메뉴에서 뺀 화면을 가리키는 줄은 여기서도 뺀다.
   const does = DOES.filter(item => item.pages.every(to => linkShown(to, data)));
+
+  // 머리의 단추를 누르면 아래 구역으로 옮긴다. 공용 스크롤 처리는 같은 화면 안에서 주소만 바뀌면 보던 자리를 지킨다.
+  useEffect(() => {
+    if (action === "POP" || hash !== `#${ENGINEERING_ID}`) return;
+    const section = document.getElementById(ENGINEERING_ID);
+    section?.scrollIntoView({ block: "start", behavior: "instant" });
+    section?.focus({ preventScroll: true });
+  }, [key, hash, action]);
+
   return (
     <main className="page">
-      <PageHead title={pageLabel("/about")} lead="나란은 금융을 배우고, 지나간 가격으로 판단을 연습하고, 내 판단을 돌아보는 교육 서비스예요." />
+      <PageHead
+        title={pageLabel("/about")}
+        lead={ABOUT_LEAD}
+        actions={<Link className="btn btn-secondary" to={`#${ENGINEERING_ID}`}>만든 방식 보기</Link>}
+      />
       <div className="ef-about">
+        <Part title="먼저 눌러 볼 것">
+          <p>셋 다 가입하지 않아도 바로 돼요.</p>
+          <dl>
+            {ABOUT_TRY.map(item => (
+              <div key={item.to}>
+                <dt><Link to={item.to}>{pageLabel(item.to)}</Link></dt>
+                <dd>{item.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </Part>
         <Part title="할 수 있는 일">
           <dl>
             {does.map(item => (
@@ -96,11 +125,7 @@ export function AboutPage() {
           </dl>
         </Part>
         <Part title="하지 않는 일">
-          <ul>
-            <li>매매 주문을 받지 않고, 증권 계좌와 연결하지도 않아요.</li>
-            <li>어떤 종목이나 상품을 사거나 팔라고 권하지 않아요. 투자 자문과 일임도 하지 않아요.</li>
-            <li>돈을 받는 회원방이나 종목을 알려 주는 방을 운영하지 않아요.</li>
-          </ul>
+          <ul>{ABOUT_NOT.map(line => <li key={line}>{line}</li>)}</ul>
         </Part>
         <Part title="실제 자료와 예시 자료">
           <dl>
@@ -137,15 +162,36 @@ export function AboutPage() {
           <p>잘못된 설명, 불편한 점, 바라는 기능을 알려 주세요. 학교나 동아리, 회사와 함께하고 싶은 일도 여기로 보내 주시면 돼요.</p>
           <Link className="btn btn-primary" to="/feedback">{pageLabel("/feedback")}</Link>
         </Part>
+        <Part title="만든 방식과 확인한 것" id={ENGINEERING_ID}>
+          <p>어떻게 만들었는지 궁금한 분이 읽는 구역이에요. {ENGINEERING_AS_OF} 기준으로 적었어요.</p>
+          {ENGINEERING.map(part => (
+            <div key={part.title} className="ef-made">
+              <h3>{part.title}</h3>
+              <ul>{part.items.map(item => <li key={item}>{item}</li>)}</ul>
+            </div>
+          ))}
+          <div className="ef-made">
+            <h3>기술 구성</h3>
+            <dl className="ef-stack">
+              {STACK.map(row => <div key={row.name}><dt>{row.name}</dt><dd>{row.text}</dd></div>)}
+            </dl>
+          </div>
+          <p>
+            화면 코드는 공개 저장소{" "}
+            <a href={SOURCE_REPO.url} target="_blank" rel="noreferrer">{SOURCE_REPO.name}<span className="sr-only">(새 창)</span></a>에서 볼 수 있어요.
+            서버와 인프라 코드는 공개하지 않았어요.
+          </p>
+        </Part>
       </div>
     </main>
   );
 }
 
+/** 주소의 # 뒤로 찾아오는 구역(id가 있는 것)은 옮겨 온 뒤 초점을 받을 수 있게 한다. */
 function Part({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   const heading = useId();
   return (
-    <section id={id} aria-labelledby={heading}>
+    <section id={id} tabIndex={id ? -1 : undefined} aria-labelledby={heading}>
       <h2 id={heading}>{title}</h2>
       <div>{children}</div>
     </section>

@@ -32,6 +32,7 @@ export default function Landing() {
             <ul className="lp-points">
               {POINTS.map(point => <li key={point}><Icon name="check" size={18} />{point}</li>)}
             </ul>
+            <p className="lp-also">증권사와 거래소가 주문을 주고받는 통신은 <Link to="/protocol">주문 통신 실험</Link>에서 직접 볼 수 있어요.</p>
           </div>
 
           <div className="lp-stage">

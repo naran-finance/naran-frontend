@@ -83,6 +83,7 @@ const DOORS: { say: string; to: string; go: string }[] = [
   { say: "투운사 시험을 준비해요", to: "/academy/cert-lab", go: `문제 ${FACTS.certQuestions}개와 120분 모의고사` },
   { say: "경제 뉴스를 알아듣고 싶어요", to: "/reader", go: "기사를 붙여 넣고 모르는 말 풀기" },
   { say: "내 판단을 시험해 보고 싶어요", to: "/lab", go: "차트 복기, 작도, 전략 백테스트" },
+  { say: "증권 주문이 어떻게 오가는지 궁금해요", to: "/protocol", go: "가상 주문을 보내 전문을 보고 고장 내 보기" },
 ];
 
 /** 무엇을 하러 왔는지에 따라 첫 화면 하나로 바로 보낸다. 금융이 처음인 사람의 길은 위의 과정 조각이 맡는다. */

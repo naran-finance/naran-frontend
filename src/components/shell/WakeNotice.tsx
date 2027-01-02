@@ -4,7 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 import { slowReads } from "../../lib/slowReads";
 import Notice from "../ui/Notice";
 
-export const WakeMessage = () => <Notice>서버를 깨우고 있어요. 처음에는 20초쯤 걸릴 수 있어요.</Notice>;
+export const WakeMessage = () => <Notice>서버의 답이 늦어지고 있어요. 조금만 기다려 주세요.</Notice>;
 
 /** 답이 늦어지는 동안 화면 아래에 띄운다. 화면 낭독기가 새로 들어온 말을 읽도록 자리는 늘 둔다. */
 export default function WakeNotice() {

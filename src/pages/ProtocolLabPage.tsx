@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { protocolApi, type OrderSide, type ProtocolRun, type ProtocolSetup, type ScenarioId } from "../api/protocol";
 import LoadError from "../components/LoadError";
@@ -9,6 +10,7 @@ import { orderProblem, priceChoices, startPrice } from "../components/protocol/m
 import PageHead from "../components/ui/PageHead";
 import SectionHead from "../components/ui/SectionHead";
 import Segmented from "../components/ui/Segmented";
+import { ENGINEERING_ID } from "../content/about";
 import { pageLabel } from "../content/nav";
 import { useLoad } from "../hooks/useLoad";
 import { scrollBehavior } from "../lib/motion";
@@ -19,7 +21,7 @@ export default function ProtocolLabPage() {
   const setup = useLoad("protocol-setup", protocolApi.setup);
   return (
     <main className="page">
-      <PageHead title={pageLabel("/protocol")} lead="주문 하나가 증권사와 거래소 사이를 오가는 전문을 직접 보고, 중간에 사라지면 어떻게 되찾는지 확인해요. 가상 주문이라 실제 거래소에는 닿지 않아요." />
+      <PageHead title={pageLabel("/protocol")} lead="증권사와 거래소가 주문을 주고받는 메시지(전문)를 직접 봐요. 상황을 하나 고르고 가상 주문을 보내면 오간 전문이 차례로 보이고, 중간에 사라지거나 깨진 것을 어떻게 되찾는지 알 수 있어요. 실제 거래소에는 닿지 않아요." />
       {setup.data ? <Lab setup={setup.data} />
         : setup.failed ? <LoadError message="실험을 불러오지 못했어요." onRetry={setup.reload} />
         : <PageSkeleton rows={5} label="실험을 준비하는 중이에요" />}
@@ -127,6 +129,7 @@ function Lab({ setup: { scenarios, market } }: { setup: ProtocolSetup }) {
           <li>종목과 호가, 회선의 고장은 만든 것이에요. 시간도 가짜라 몇십 초 걸릴 일을 바로 보여 줘요.</li>
           <li>FIX의 모든 기능을 담지는 않았어요. 암호화, 반복 그룹, 정정 주문은 없어요. 한국거래소는 회원사에게 따로 정한 전문을 써서 이 화면과 모양이 달라요.</li>
         </ul>
+        <p>이 프로그램을 어떻게 만들고 무엇으로 확인했는지는 <Link to={`/about#${ENGINEERING_ID}`}>{pageLabel("/about")}</Link>에 적어 두었어요.</p>
       </section>
     </>
   );

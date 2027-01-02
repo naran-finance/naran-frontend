@@ -5,15 +5,15 @@ import { compose, composeShell } from "./html.ts";
 import {
   aboutPage, certPage, chapterPage, chapterRows, conceptPage, conceptTree, coursePage, coursesPage, crumbData,
   econCalendarPage, flatConcepts, formulasPage, frame, glossaryPage, guidePage, guidesPage, learnPage, legalPage,
-  cardsPage, listedCourses, marketPage, marketSeriesPage, notesPage, plainPage, readerPage, shellMain, siteData, termPage, termRows,
+  cardsPage, listedCourses, marketPage, marketSeriesPage, notesPage, plainPage, protocolPage, readerPage, shellMain, siteData, termPage, termRows,
   toolPages,
-  type Abs, type Names, type Page,
+  type Abs, type KnownNames, type Names, type Page,
 } from "./pages.ts";
 
 /**
  * 빌드된 dist에 넣을 정적 HTML과 sitemap을 만든다. 파일을 읽고 쓰는 일은 scripts/prerender.mjs가 하고,
  * 여기서는 응답을 읽는 함수(load)를 받아 "어떤 파일에 무엇을 쓸지"만 정한다.
- * 계산기 화면(/tools 아래)은 응답 없이 만들 수 있어, 서버에 닿지 못한 빌드에서도 만든다.
+ * 계산기, 가이드, 소개, 약관처럼 응답 없이 만들 수 있는 화면(fixedPages)은 서버에 닿지 못한 빌드에서도 만든다.
  */
 
 /** 응답을 어디서 읽을지 */
@@ -90,8 +90,8 @@ export interface PrerenderOutput {
   routes: string[];
   skipped: Skipped[];
   /**
-   * 응답으로 만드는 화면(개념, 과정, 용어와 그 목록, 가이드, 약관)을 만들지 못한 까닭.
-   * 이때 files에는 함께 쓰는 틀과 응답 없이 만드는 계산기 화면만 든다. 틀을 읽지 못했으면 그것도 없다.
+   * 응답으로 만드는 화면(개념, 과정, 용어와 그 목록, 투운사 정리)을 만들지 못한 까닭.
+   * 이때 files에는 함께 쓰는 틀과 응답 없이 만드는 화면(fixedPages)만 든다. 틀을 읽지 못했으면 그것도 없다.
    */
   stopped: string | null;
 }
@@ -126,6 +126,20 @@ export function robotsWithSitemap(robots: string, site: string): string {
 }
 
 const fileOf = (route: string) => (route === "/" ? "index.html" : `${route.slice(1)}/index.html`);
+
+/**
+ * 응답 없이 만드는 화면. 글이 프런트 코드(src/content와 계산기 정의)에 있어 서버에 닿지 못한 빌드에서도 만든다.
+ * 투운사 시험 화면은 안내 응답을 읽었으면 그것으로 만든 화면(cert)을 그 자리에 둔다.
+ */
+function fixedPages(known?: KnownNames, cert: Page = plainPage("/academy/cert-lab")): Page[] {
+  const draftNotice = LEGAL_IS_DRAFT ? LEGAL_DRAFT_NOTICE : null;
+  return [
+    ...toolPages(known),
+    cardsPage(), readerPage(), guidesPage(), ...GUIDES.map(guidePage), aboutPage(), protocolPage(), cert,
+    marketPage(), econCalendarPage(), ...SERIES_COPY.map(marketSeriesPage),
+    legalPage(TERMS_OF_SERVICE, draftNotice), legalPage(PRIVACY_POLICY, draftNotice),
+  ];
+}
 
 export async function prerender(input: PrerenderInput): Promise<PrerenderOutput> {
   const { template, load, site, robots } = input;
@@ -162,8 +176,8 @@ export async function prerender(input: PrerenderInput): Promise<PrerenderOutput>
   const courses = listedCourses(coursesBody);
   const terms = termRows(termsBody);
   // 서버에 닿지 못했거나 응답의 모양이 바뀐 것이다. 반쯤 빈 화면을 내보내느니 응답으로 만드는 화면은 이번 빌드에서 만들지 않는다.
-  // 계산기 화면은 응답이 필요 없으니 그대로 만든다.
-  if (concepts.length === 0 && courses.length === 0 && terms.length === 0) return write(toolPages(), "개념, 과정, 용어 목록을 하나도 읽지 못했어요");
+  // 응답이 필요 없는 화면은 그대로 만든다.
+  if (concepts.length === 0 && courses.length === 0 && terms.length === 0) return write(fixedPages(), "개념, 과정, 용어 목록을 하나도 읽지 못했어요");
   const missing = (body: unknown) => (body === null ? "목록 응답 없음" : "목록이 비어 있음");
   if (concepts.length === 0) skipped.push({ what: "/learn 아래", why: `개념 ${missing(treeBody)}` });
   if (courses.length === 0) skipped.push({ what: "/courses 아래", why: `과정 ${missing(coursesBody)}` });
@@ -209,9 +223,7 @@ export async function prerender(input: PrerenderInput): Promise<PrerenderOutput>
   });
   const cert = certPage(certBody);
   // 계산기는 읽어 온 목록에 있는 개념과 용어로만 링크를 건다. 목록 하나를 읽지 못했으면 그쪽은 계산기에 적어 둔 이름으로 건다.
-  pages.push(...toolPages({ concepts: concepts.length > 0 ? names.concepts : null, terms: terms.length > 0 ? names.terms : null }));
-  pages.push(cardsPage(), readerPage(), guidesPage(), ...GUIDES.map(guidePage), aboutPage(), cert ? from(cert, LISTS.cert) : plainPage("/academy/cert-lab"), marketPage(), econCalendarPage(), ...SERIES_COPY.map(marketSeriesPage));
-  const draftNotice = LEGAL_IS_DRAFT ? LEGAL_DRAFT_NOTICE : null;
-  pages.push(legalPage(TERMS_OF_SERVICE, draftNotice), legalPage(PRIVACY_POLICY, draftNotice));
+  const known = { concepts: concepts.length > 0 ? names.concepts : null, terms: terms.length > 0 ? names.terms : null };
+  pages.push(...fixedPages(known, cert ? from(cert, LISTS.cert) : undefined));
   return write(pages, null);
 }

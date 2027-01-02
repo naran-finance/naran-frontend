@@ -1,4 +1,4 @@
-import { DoranEmoticon, DoranStickerPicker, getDoranEmoticonMeta } from "../DoranEmoticon";
+import { DoranEmoticon, DoranStickerPicker } from "../DoranEmoticon";
 import type { ReactionState } from "./useReactions";
 
 /** 반응을 고르는 창을 여닫는 단추. 로그인하지 않았으면 나오지 않는다. 댓글과 대화에는 작게(small) 놓는다. */
@@ -18,10 +18,10 @@ export function ReactionList({ state }: { state: ReactionState }) {
   return (
     <div className="cm-reactions">
       {shown.map(item => {
-        const name = `${getDoranEmoticonMeta(item.code)?.label ?? "반응"} ${item.count}개`;
-        const face = <><DoranEmoticon code={item.code} size={22} />{item.count}</>;
+        // 이름은 그림의 이름과 보이는 수로 읽힌다(예: 도란 응원 박수 3개).
+        const face = <><DoranEmoticon code={item.code} size={22} />{item.count}<span className="sr-only">개</span></>;
         return canReact
-          ? <button key={item.code} type="button" className="cm-reaction" aria-label={name} aria-pressed={item.mine} disabled={busy} onClick={() => toggle(item.code)}>{face}</button>
+          ? <button key={item.code} type="button" className="cm-reaction" aria-pressed={item.mine} disabled={busy} onClick={() => toggle(item.code)}>{face}</button>
           : <span key={item.code} className="cm-reaction">{face}</span>;
       })}
       {picking && <DoranStickerPicker selected={null} allowClear={false} onSelect={code => { if (code) toggle(code); }} />}

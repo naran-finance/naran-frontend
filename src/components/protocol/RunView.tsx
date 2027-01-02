@@ -12,9 +12,12 @@ export default function RunView({ run, onDecode }: { run: ProtocolRun; onDecode:
   const step = run.steps[at];
   const { result } = run;
 
-  const move = (next: number) => {
+  /** 단추로 넘기면 목록 안에서 그 줄이 보이게 민다. 그때 화면까지 밀려 누르던 단추가 달아나면 그만큼 되돌린다(좁은 화면에서는 상세가 목록 아래에 놓인다). */
+  const move = (next: number, pressed: HTMLElement) => {
+    const before = pressed.getBoundingClientRect().top;
     setAt(next);
     list.current?.children[next]?.scrollIntoView({ block: "nearest" });
+    window.scrollBy(0, pressed.getBoundingClientRect().top - before);
   };
 
   return (
@@ -37,12 +40,12 @@ export default function RunView({ run, onDecode }: { run: ProtocolRun; onDecode:
 
         <section className="pt-detail" aria-label="고른 단계">
           <div className="pt-move">
-            <button type="button" className="btn btn-secondary btn-small" disabled={at === 0} onClick={() => move(at - 1)}>이전 단계</button>
+            <button type="button" className="btn btn-secondary btn-small" disabled={at === 0} onClick={event => move(at - 1, event.currentTarget)}>이전 단계</button>
             <span aria-live="polite">{at + 1} / {run.steps.length}</span>
-            <button type="button" className="btn btn-secondary btn-small" disabled={at === run.steps.length - 1} onClick={() => move(at + 1)}>다음 단계</button>
+            <button type="button" className="btn btn-secondary btn-small" disabled={at === run.steps.length - 1} onClick={event => move(at + 1, event.currentTarget)}>다음 단계</button>
           </div>
           <h3>{step.title}</h3>
-          <p className="pt-where">{route(step)} · {clock(step.atMillis)}{step.seq !== null && ` · 순번 ${step.seq}`}</p>
+          <p className="pt-where">{route(step)}, {clock(step.atMillis)}{step.seq !== null && `, 순번 ${step.seq}`}</p>
           <p>{step.summary}</p>
           {step.notes.length > 0 && (
             <div className="pt-notes">

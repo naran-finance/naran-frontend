@@ -194,6 +194,11 @@
 .ef-about dl { display: grid; gap: 16px; }
 .ef-about dt { font-weight: 700; }
 .ef-about dd { margin: 0; }
+/* 만든 방식과 확인한 것: 작은 제목마다 짧은 목록, 기술 구성은 이름과 내용을 나란히 */
+.ef-made { display: grid; gap: 8px; justify-self: stretch; margin-top: 10px; }
+.ef-about h3 { margin: 0; font-size: var(--fs-body); font-weight: 700; }
+.ef-stack { gap: 8px; }
+.ef-stack > div { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 0 16px; }
 
 /* 옆 목록이 있을 때 상품 표가 잘리지 않는 너비가 1086px이다. */
 @media (max-width: 1100px) {
